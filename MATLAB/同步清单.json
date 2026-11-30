@@ -1,9 +1,9 @@
 {
-  "date": "2026-11-27",
+  "date": "2026-11-30",
   "source": "F:\\MATLAB course",
   "target": "F:\\Obsidian Storage\\数学\\MATLAB",
-  "materials": 69,
-  "lectures": 31,
+  "materials": 74,
+  "lectures": 32,
   "files": {
     "课程讲义/01_MATLAB软件入门.md": {
       "source_sha256": "dc5f9f4b8f2f625dfc3655d015c3230fde02f505ba8ccd100d0446ce4e6d4c9c",
@@ -118,17 +118,24 @@
       "mode": "obsidian_navigation"
     },
     "课程讲义/11_MATLAB多项式运算与动态规划.md": {
-      "source_sha256": "8dfbd0baf7632de86cda6df138b9df6ef690f8fdef474daf502f8ff6cacc9d98",
-      "copy_sha256": "38fcbf3d8766a6e848367bf773c12ce782489985bb26128be9602f4d50225a6c",
-      "source_bytes": 24365,
-      "copy_bytes": 24579,
+      "source_sha256": "0ee249efb612423c333eb5e0cadbb734d6d694247fe45cab8ae6a0a96cfa8888",
+      "copy_sha256": "056dacec784a797c866721e527ec2e77a727dfabec4f95f6b4f67fbbb06542c0",
+      "source_bytes": 23856,
+      "copy_bytes": 24518,
       "mode": "obsidian_navigation"
     },
     "课程讲义/12B_第十二周实验课.md": {
-      "source_sha256": "4967b1c2b274699492fae9764e3d35f224f99dbec013778fae5ad1ad580ace78",
-      "copy_sha256": "5bb43472d07f2d55236593f0bafcb5a1635b7c264ca67a7269e2c3e362721093",
-      "source_bytes": 2809,
-      "copy_bytes": 3257,
+      "source_sha256": "a1f281e3627cae6eca21c4b203e98b6a8db7c971f9c2a1d14d1f0e860e19ec26",
+      "copy_sha256": "dae4e38df2f816b314d25076a64c55ed76b33c2b4470c4919fd2824ca31023f4",
+      "source_bytes": 2990,
+      "copy_bytes": 3456,
+      "mode": "obsidian_navigation"
+    },
+    "课程讲义/12C_第十二周实验参考代码导览.md": {
+      "source_sha256": "68e868d6955979fb190a0332250777f73f9170f9b50aae8fb2cb3044b205a4e7",
+      "copy_sha256": "e6a73e1be77638ff313289074cf9c235b08d65c2bffcd9eb4dfbdddc1daccee7",
+      "source_bytes": 2938,
+      "copy_bytes": 4115,
       "mode": "obsidian_navigation"
     },
     "课程讲义/12_MATLAB数据可视化一.md": {
@@ -139,10 +146,10 @@
       "mode": "obsidian_navigation"
     },
     "课程讲义/13_MATLAB数据可视化二.md": {
-      "source_sha256": "0165158b630b9da644d8c73f41bc6d61bc25001399afdefecfb8b0a3e3b17329",
-      "copy_sha256": "279c252994d8c180e2fca531e644aef59e158ff71322e636630549e8e890165e",
-      "source_bytes": 7230,
-      "copy_bytes": 7736,
+      "source_sha256": "21f41ff38f1e8167b4f8e8f14ffed5d2fe3441efe79202af5ad7a6fa3ea8e3cb",
+      "copy_sha256": "65024b2eac37146137b466a0cc6a507a5b5bd5975e8e24684c4dd25e79e958e1",
+      "source_bytes": 7307,
+      "copy_bytes": 7813,
       "mode": "obsidian_navigation"
     },
     "课程讲义/工具_实时脚本mlx.md": {
@@ -221,6 +228,13 @@
       "source_bytes": 20154,
       "copy_bytes": 20281,
       "mode": "obsidian_navigation"
+    },
+    "课程资料/原始课件/W12实验课代码(1).zip": {
+      "source_sha256": "ac0a34adacefaa0d0088dce6f01eceb6297bbe232cceb9030a73a188e53cc1ca",
+      "copy_sha256": "ac0a34adacefaa0d0088dce6f01eceb6297bbe232cceb9030a73a188e53cc1ca",
+      "source_bytes": 7802698,
+      "copy_bytes": 7802698,
+      "mode": "byte_identical"
     },
     "课程资料/原始课件/W6实验课代码.zip": {
       "source_sha256": "0c17eb42b5e0b57875246cd834e1cde4db2c7370a2a8b8c4dfc945661c6d3199",
@@ -334,13 +348,6 @@
       "copy_bytes": 393256,
       "mode": "byte_identical"
     },
-    "课程资料/原始课件/第九课 MATLAB进阶程序设计与问题求解.pdf": {
-      "source_sha256": "c67b5ed5472d99a4e780050a4a98ebbbaea334a7e4a0d377666c2a987de87c69",
-      "copy_sha256": "c67b5ed5472d99a4e780050a4a98ebbbaea334a7e4a0d377666c2a987de87c69",
-      "source_bytes": 1547614,
-      "copy_bytes": 1547614,
-      "mode": "byte_identical"
-    },
     "课程资料/原始课件/第九课 MATLAB进阶程序设计与问题求解（2026-11-04修订）.pdf": {
       "source_sha256": "4dfa08b8fb18a71f0f2d5a6a04d80ea4493c4e105d2439a62d9bce56a293909b",
       "copy_sha256": "4dfa08b8fb18a71f0f2d5a6a04d80ea4493c4e105d2439a62d9bce56a293909b",
@@ -432,25 +439,18 @@
       "copy_bytes": 1145016,
       "mode": "byte_identical"
     },
-    "课程资料/原始课件/第十一课 MATLAB多项式运算与动态规划(1).pdf": {
+    "课程资料/原始课件/第十一课 MATLAB多项式运算与动态规划.pdf": {
       "source_sha256": "afa20091996f45d28f7215dba984229dbe69585cf5aee55581c4bd2a57349433",
       "copy_sha256": "afa20091996f45d28f7215dba984229dbe69585cf5aee55581c4bd2a57349433",
       "source_bytes": 756905,
       "copy_bytes": 756905,
       "mode": "byte_identical"
     },
-    "课程资料/原始课件/第十一课 MATLAB多项式运算与动态规划.pdf": {
-      "source_sha256": "b95636796572112811aabc8c048f3fe6bbb0e3e78c30d882156bb2ce46868cf1",
-      "copy_sha256": "b95636796572112811aabc8c048f3fe6bbb0e3e78c30d882156bb2ce46868cf1",
-      "source_bytes": 757049,
-      "copy_bytes": 757049,
-      "mode": "byte_identical"
-    },
     "课程资料/原始课件/第十三课 MATLAB数据可视化（二）.pdf": {
-      "source_sha256": "69816df1dba44c1b1a70abfc0459dc7fb78c49e78a6b59f5e27826062c473c16",
-      "copy_sha256": "69816df1dba44c1b1a70abfc0459dc7fb78c49e78a6b59f5e27826062c473c16",
-      "source_bytes": 2713609,
-      "copy_bytes": 2713609,
+      "source_sha256": "713b5680cba8002d2ac73e0a9a5b6a64ae264dda9516454d67fab1a065f56601",
+      "copy_sha256": "713b5680cba8002d2ac73e0a9a5b6a64ae264dda9516454d67fab1a065f56601",
+      "source_bytes": 2713033,
+      "copy_bytes": 2713033,
       "mode": "byte_identical"
     },
     "课程资料/原始课件/第十二周参考作业(1).pdf": {
@@ -542,6 +542,48 @@
       "copy_sha256": "491a5c91cff55f4f75b7e3dae20e1368129c3a2f52205936cade4a175e03d17f",
       "source_bytes": 695824,
       "copy_bytes": 695824,
+      "mode": "byte_identical"
+    },
+    "课程资料/实验代码/W12实验课代码/NDM.mat": {
+      "source_sha256": "5da45a8564eed1d4297fb86e1f2abfd5fe390ad31c1e125f8548372d1e466f51",
+      "copy_sha256": "5da45a8564eed1d4297fb86e1f2abfd5fe390ad31c1e125f8548372d1e466f51",
+      "source_bytes": 7674106,
+      "copy_bytes": 7674106,
+      "mode": "byte_identical"
+    },
+    "课程资料/实验代码/W12实验课代码/W12DP.m": {
+      "source_sha256": "58ba79abd00282418874ab0308829e601a028f619f39d51521f6a89dce099764",
+      "copy_sha256": "58ba79abd00282418874ab0308829e601a028f619f39d51521f6a89dce099764",
+      "source_bytes": 1090,
+      "copy_bytes": 1090,
+      "mode": "byte_identical"
+    },
+    "课程资料/实验代码/W12实验课代码/W12实验课讲解讲义.pdf": {
+      "source_sha256": "732ba45b50db5d9b551b9829748c5bde0b5fc3503c076f350369aefecc3e2fbd",
+      "copy_sha256": "732ba45b50db5d9b551b9829748c5bde0b5fc3503c076f350369aefecc3e2fbd",
+      "source_bytes": 132062,
+      "copy_bytes": 132062,
+      "mode": "byte_identical"
+    },
+    "课程资料/实验代码/W12实验课代码/W14Abs_Of_NormalDistribution.m": {
+      "source_sha256": "f4abd609ddf989c50782842b3ca50ffc3dad680c231a5f380f52a6c314b3587b",
+      "copy_sha256": "f4abd609ddf989c50782842b3ca50ffc3dad680c231a5f380f52a6c314b3587b",
+      "source_bytes": 150,
+      "copy_bytes": 150,
+      "mode": "byte_identical"
+    },
+    "课程资料/实验代码/W12实验课代码/W14Count_And_Estimation.m": {
+      "source_sha256": "6ba5a01725f937ea2e4e4615b23d4eb96d3e4504bb347e0bf12dd171bd4e5ddd",
+      "copy_sha256": "6ba5a01725f937ea2e4e4615b23d4eb96d3e4504bb347e0bf12dd171bd4e5ddd",
+      "source_bytes": 161,
+      "copy_bytes": 161,
+      "mode": "byte_identical"
+    },
+    "课程资料/实验代码/W12实验课代码/W14Exercise1.m": {
+      "source_sha256": "ae99cfcb6e1be629ad8bd9497753abd25cf2b64212d40b08ff2e6d6a9f123fc5",
+      "copy_sha256": "ae99cfcb6e1be629ad8bd9497753abd25cf2b64212d40b08ff2e6d6a9f123fc5",
+      "source_bytes": 133,
+      "copy_bytes": 133,
       "mode": "byte_identical"
     },
     "课程资料/实验代码/W8实验课代码/Prob0401.m": {
@@ -707,13 +749,13 @@
     }
   },
   "generated": {
-    "README.md": "c5a2539f5766e602b377f0b4dfa1cfacc79df849b77052f63856e7ac1cc663ff",
+    "README.md": "09863a386bab7d5e721de8f85ebbb17574dca7d65fe20364567a15cd43831a6a",
     "MATLAB课程笔记.base": "f23dbf49dffcbf7e4c8b312df7eb998e6ab6ff8023cf1c0d76957c225fb745f0"
   },
   "links": {
-    "local_targets_checked": 109,
-    "wikilinks": 90,
-    "file_links": 19
+    "local_targets_checked": 119,
+    "wikilinks": 93,
+    "file_links": 26
   },
   "stale_copies_retained": [],
   "progress_policy": "No learner or course state files are copied or changed."

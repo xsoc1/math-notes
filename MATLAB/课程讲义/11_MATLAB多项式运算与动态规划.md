@@ -7,12 +7,12 @@ tags:
   - matlab/dynamic-programming
 matlab_mirror: true
 matlab_source: "F:/MATLAB course/课程讲义/11_MATLAB多项式运算与动态规划.md"
-matlab_source_sha256: 8dfbd0baf7632de86cda6df138b9df6ef690f8fdef474daf502f8ff6cacc9d98
+matlab_source_sha256: 0ee249efb612423c333eb5e0cadbb734d6d694247fe45cab8ae6a0a96cfa8888
 ---
 
 # 第十一课：MATLAB 多项式运算与动态规划
 
-来源：[[MATLAB/课程资料/原始课件/第十一课 MATLAB多项式运算与动态规划(1).pdf|第十一课修订原件]]，共 **30 页**；[[MATLAB/课程资料/原始课件/第十一课 MATLAB多项式运算与动态规划.pdf|旧版]]保留。2026-11-19 对照两版逐页文本，变化仅第 22 页：背包模型的总性能和预算约束补上求和符号；第 26–28 页三道正式题要求未变。
+来源：[[MATLAB/课程资料/原始课件/第十一课 MATLAB多项式运算与动态规划.pdf|第十一课现行修订 PDF]]，30 页。第 22 页补齐背包模型目标和预算式的求和符号；第 26 页文件名示例有排版差异，文字与三道正式题均未变。旧版只保留在 Git 历史，现行路径沿用不带后缀的名称。
 
 课件主线为多项式运算、卷积、最长不降子序列、矩阵链乘法和 0–1 背包。本讲义中的 Bellman 一般理论、找零、网格路径、LIS 严格版本及额外优化属于讲解补充，不是新增加的教师必做题。
 

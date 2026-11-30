@@ -6,7 +6,7 @@ tags:
 
 # MATLAB 课程总览
 
-这是 `F:\MATLAB course` 的资料与讲义阅读副本。同步日期：2026-11-27。当前收录 **31 篇讲义、69 份资料**；原始 PDF、ZIP 和 MLX 保持原字节，讲义只补库内导航、来源属性并适配链接，数学正文不重写。
+这是 `F:\MATLAB course` 的资料与讲义阅读副本。同步日期：2026-11-30。当前收录 **32 篇讲义、74 份资料**；原始 PDF、ZIP 和 MLX 保持原字节，讲义只补库内导航、来源属性并适配链接，数学正文不重写。
 
 后续收到课件或修订讲义时，先在课程仓库整理，再运行同步工具更新此处。此流程随课程维护执行，未设置后台监视。两个学习状态与正式作业继续以课程仓库为准；同步不推进学习位置，也不复制或重置学习状态。
 
@@ -33,6 +33,7 @@ tags:
 - [[MATLAB/课程讲义/10_MATLAB概率统计与曲线拟合|10_MATLAB概率统计与曲线拟合]]
 - [[MATLAB/课程讲义/11_MATLAB多项式运算与动态规划|11_MATLAB多项式运算与动态规划]]
 - [[MATLAB/课程讲义/12B_第十二周实验课|12B_第十二周实验课]]
+- [[MATLAB/课程讲义/12C_第十二周实验参考代码导览|12C_第十二周实验参考代码导览]]
 - [[MATLAB/课程讲义/12_MATLAB数据可视化一|12_MATLAB数据可视化一]]
 - [[MATLAB/课程讲义/13_MATLAB数据可视化二|13_MATLAB数据可视化二]]
 - [[MATLAB/课程讲义/工具_实时脚本mlx|工具_实时脚本mlx]]
@@ -49,6 +50,7 @@ tags:
 
 ## 课程资料
 
+- [W12实验课代码(1).zip](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E5%8E%9F%E5%A7%8B%E8%AF%BE%E4%BB%B6/W12%E5%AE%9E%E9%AA%8C%E8%AF%BE%E4%BB%A3%E7%A0%81%281%29.zip)
 - [W6实验课代码.zip](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E5%8E%9F%E5%A7%8B%E8%AF%BE%E4%BB%B6/W6%E5%AE%9E%E9%AA%8C%E8%AF%BE%E4%BB%A3%E7%A0%81.zip)
 - [W8实验课代码 (有扩充).zip](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E5%8E%9F%E5%A7%8B%E8%AF%BE%E4%BB%B6/W8%E5%AE%9E%E9%AA%8C%E8%AF%BE%E4%BB%A3%E7%A0%81%20%28%E6%9C%89%E6%89%A9%E5%85%85%29.zip)
 - [Week10参考作业数据.zip](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E5%8E%9F%E5%A7%8B%E8%AF%BE%E4%BB%B6/Week10%E5%8F%82%E8%80%83%E4%BD%9C%E4%B8%9A%E6%95%B0%E6%8D%AE.zip)
@@ -65,7 +67,6 @@ tags:
 - [[MATLAB/课程资料/原始课件/第三周参考作业.pdf|第三周参考作业.pdf]]
 - [[MATLAB/课程资料/原始课件/第三课 MATLAB符号计算（二） .pdf|第三课 MATLAB符号计算（二） .pdf]]
 - [[MATLAB/课程资料/原始课件/第九周.pdf|第九周.pdf]]
-- [[MATLAB/课程资料/原始课件/第九课 MATLAB进阶程序设计与问题求解.pdf|第九课 MATLAB进阶程序设计与问题求解.pdf]]
 - [[MATLAB/课程资料/原始课件/第九课 MATLAB进阶程序设计与问题求解（2026-11-04修订）.pdf|第九课 MATLAB进阶程序设计与问题求解（2026-11-04修订）.pdf]]
 - [[MATLAB/课程资料/原始课件/第二周.pdf|第二周.pdf]]
 - [[MATLAB/课程资料/原始课件/第二周实验课.pdf|第二周实验课.pdf]]
@@ -79,7 +80,6 @@ tags:
 - [[MATLAB/课程资料/原始课件/第六周参考作业.pdf|第六周参考作业.pdf]]
 - [[MATLAB/课程资料/原始课件/第六周实验课.pdf|第六周实验课.pdf]]
 - [[MATLAB/课程资料/原始课件/第六课 MATLAB数值微积分.pdf|第六课 MATLAB数值微积分.pdf]]
-- [[MATLAB/课程资料/原始课件/第十一课 MATLAB多项式运算与动态规划(1).pdf|第十一课 MATLAB多项式运算与动态规划(1).pdf]]
 - [[MATLAB/课程资料/原始课件/第十一课 MATLAB多项式运算与动态规划.pdf|第十一课 MATLAB多项式运算与动态规划.pdf]]
 - [[MATLAB/课程资料/原始课件/第十三课 MATLAB数据可视化（二）.pdf|第十三课 MATLAB数据可视化（二）.pdf]]
 - [[MATLAB/课程资料/原始课件/第十二周参考作业(1).pdf|第十二周参考作业(1).pdf]]
@@ -95,6 +95,12 @@ tags:
 - [[MATLAB/课程资料/实时脚本/W5test_livescript_1.pdf|W5test_livescript_1.pdf]]
 - [exm060501.mlx](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E5%AE%9E%E6%97%B6%E8%84%9A%E6%9C%AC/exm060501.mlx)
 - [[MATLAB/课程资料/实时脚本/exm060501.pdf|exm060501.pdf]]
+- [NDM.mat](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E5%AE%9E%E9%AA%8C%E4%BB%A3%E7%A0%81/W12%E5%AE%9E%E9%AA%8C%E8%AF%BE%E4%BB%A3%E7%A0%81/NDM.mat)
+- [W12DP.m](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E5%AE%9E%E9%AA%8C%E4%BB%A3%E7%A0%81/W12%E5%AE%9E%E9%AA%8C%E8%AF%BE%E4%BB%A3%E7%A0%81/W12DP.m)
+- [[MATLAB/课程资料/实验代码/W12实验课代码/W12实验课讲解讲义.pdf|W12实验课讲解讲义.pdf]]
+- [W14Abs_Of_NormalDistribution.m](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E5%AE%9E%E9%AA%8C%E4%BB%A3%E7%A0%81/W12%E5%AE%9E%E9%AA%8C%E8%AF%BE%E4%BB%A3%E7%A0%81/W14Abs_Of_NormalDistribution.m)
+- [W14Count_And_Estimation.m](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E5%AE%9E%E9%AA%8C%E4%BB%A3%E7%A0%81/W12%E5%AE%9E%E9%AA%8C%E8%AF%BE%E4%BB%A3%E7%A0%81/W14Count_And_Estimation.m)
+- [W14Exercise1.m](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E5%AE%9E%E9%AA%8C%E4%BB%A3%E7%A0%81/W12%E5%AE%9E%E9%AA%8C%E8%AF%BE%E4%BB%A3%E7%A0%81/W14Exercise1.m)
 - [Prob0401.m](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E5%AE%9E%E9%AA%8C%E4%BB%A3%E7%A0%81/W8%E5%AE%9E%E9%AA%8C%E8%AF%BE%E4%BB%A3%E7%A0%81/Prob0401.m)
 - [RandomSampleIntegral.m](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E5%AE%9E%E9%AA%8C%E4%BB%A3%E7%A0%81/W8%E5%AE%9E%E9%AA%8C%E8%AF%BE%E4%BB%A3%E7%A0%81/RandomSampleIntegral.m)
 - [W8NDucks.m](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E5%AE%9E%E9%AA%8C%E4%BB%A3%E7%A0%81/W8%E5%AE%9E%E9%AA%8C%E8%AF%BE%E4%BB%A3%E7%A0%81/W8NDucks.m)

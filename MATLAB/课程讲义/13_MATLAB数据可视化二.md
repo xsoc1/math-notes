@@ -6,7 +6,7 @@ tags:
   - matlab/visualization
 matlab_mirror: true
 matlab_source: "F:/MATLAB course/课程讲义/13_MATLAB数据可视化二.md"
-matlab_source_sha256: 0165158b630b9da644d8c73f41bc6d61bc25001399afdefecfb8b0a3e3b17329
+matlab_source_sha256: 21f41ff38f1e8167b4f8e8f14ffed5d2fe3441efe79202af5ad7a6fa3ea8e3cb
 ---
 
 # 第十三课：MATLAB 数据可视化（二）
@@ -62,6 +62,6 @@ matlab_source_sha256: 0165158b630b9da644d8c73f41bc6d61bc25001399afdefecfb8b0a3e3
 | W13.4 / 5 | 保持图元句柄，固定画幅，逐帧导出并回读 |
 | W13.5 / 5 | 本人完成[不用交的网格自测](file:///F:/MATLAB%20course/%E8%87%AA%E6%B5%8B/%E7%AC%AC%E5%8D%81%E4%B8%89%E8%AF%BE%E5%8F%82%E8%80%83%E7%BB%83%E4%B9%A0/README.md)，再决定期末方向 |
 
-第 54–55 页的独立任务见[期末作业入口](file:///F:/MATLAB%20course/%E4%BD%9C%E4%B8%9A/%E6%9C%9F%E6%9C%AB%E4%BD%9C%E4%B8%9A/README.md)。第 56–57 页的参考练习、课后反馈明确不用交；本单元新增不移动学习进度。
+新版第 54 页计完成 90 分、作品质量 15 分（最高 105 分）。第 54–55 页的独立任务见[期末作业入口](file:///F:/MATLAB%20course/%E4%BD%9C%E4%B8%9A/%E6%9C%9F%E6%9C%AB%E4%BD%9C%E4%B8%9A/README.md)。第 56–57 页的参考练习、课后反馈明确不用交；本单元新增不移动学习进度。
 
 Obsidian 导航：[[MATLAB/README|MATLAB 课程总览]]。

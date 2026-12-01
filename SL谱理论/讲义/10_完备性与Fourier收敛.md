@@ -401,7 +401,7 @@ $$
 
 ## 标准参考与延伸阅读
 
-本章谱定理已完整证明. 延伸阅读: G. Teschl, *Mathematical Methods in Quantum Mechanics*, 作者在线的 2009 版, §6.2 (紧算子谱理论). 振荡理论可对照 G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, §5.5, 定理 5.17 (该书从 $E_0$ 编号); 本节给出两端 Dirichlet 情形的完整证明. 第 2--3 章的相位与零点工具、第 4 章的正交几何及第 6 章的预解构造是本章实际依赖.
+紧算子谱理论见 Teschl 的量子力学教材 (2009 版) §6.2; 振荡定理见其常微分方程教材 §5.5, 定理 5.17 (由 $E_0$ 编号). 两书的版本见 [[Zettl参考映射#主要参考文献与经典著作|主要参考书]].
 
 ## 习题解答
 

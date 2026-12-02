@@ -1,9 +1,9 @@
 {
-  "date": "2026-11-30",
+  "date": "2026-12-02",
   "source": "F:\\MATLAB course",
   "target": "F:\\Obsidian Storage\\数学\\MATLAB",
-  "materials": 74,
-  "lectures": 32,
+  "materials": 83,
+  "lectures": 36,
   "files": {
     "课程讲义/01_MATLAB软件入门.md": {
       "source_sha256": "dc5f9f4b8f2f625dfc3655d015c3230fde02f505ba8ccd100d0446ce4e6d4c9c",
@@ -146,10 +146,24 @@
       "mode": "obsidian_navigation"
     },
     "课程讲义/13_MATLAB数据可视化二.md": {
-      "source_sha256": "21f41ff38f1e8167b4f8e8f14ffed5d2fe3441efe79202af5ad7a6fa3ea8e3cb",
-      "copy_sha256": "65024b2eac37146137b466a0cc6a507a5b5bd5975e8e24684c4dd25e79e958e1",
-      "source_bytes": 7307,
-      "copy_bytes": 7813,
+      "source_sha256": "452268b59032959c596309f02cd40310cec2145c8ecfa62e74808243f9e696e1",
+      "copy_sha256": "c7061caf2164ed4d2b11d34304640876fb093c397f6cf6a39c46f7dd756c1cff",
+      "source_bytes": 7590,
+      "copy_bytes": 8150,
+      "mode": "obsidian_navigation"
+    },
+    "课程讲义/14_MATLAB数字信号与声音处理.md": {
+      "source_sha256": "5ad886145d2bb1cfbc7b01ce7a1919756815da9ceba4ae83ac0d009077af757e",
+      "copy_sha256": "fdbf15b534665f9c9c551ddaee5af5273c9ea174777cbfab1e6d0b02090a2de8",
+      "source_bytes": 5890,
+      "copy_bytes": 6389,
+      "mode": "obsidian_navigation"
+    },
+    "课程讲义/15_MATLAB数字图像处理初步.md": {
+      "source_sha256": "e82ecff2c28c644abc183084e61b1c86e681dab22cad70017fb2d6cc8cd8cac7",
+      "copy_sha256": "f2ab4272f442b43bcd46dde8a39ef61eee9e3a00e3883f620115e8ebbffff0cb",
+      "source_bytes": 5435,
+      "copy_bytes": 5751,
       "mode": "obsidian_navigation"
     },
     "课程讲义/工具_实时脚本mlx.md": {
@@ -164,6 +178,13 @@
       "copy_sha256": "57d9518656359f2adeddc657a413b2d1f15342f34948aebce96af5f9ea2946cd",
       "source_bytes": 13664,
       "copy_bytes": 13882,
+      "mode": "obsidian_navigation"
+    },
+    "课程讲义/补充_期末GIF辅助资料导览.md": {
+      "source_sha256": "19904e5f121e74c34a470d3b0e5f1afb4429d26f5e4187b41bc0160ed15dc8b9",
+      "copy_sha256": "70ebcba5d4fc62213a22440e9a64f29ee7070900832b93e70315e801760c333e",
+      "source_bytes": 2102,
+      "copy_bytes": 2963,
       "mode": "obsidian_navigation"
     },
     "课程讲义/补充_第七周与第八周作业参考解读.md": {
@@ -213,6 +234,13 @@
       "copy_sha256": "2ada71bfa6fbc9a43625ff673587f53b1514c22b21e7abbcdd03e04e12e29e74",
       "source_bytes": 16321,
       "copy_bytes": 16476,
+      "mode": "obsidian_navigation"
+    },
+    "课程讲义/补充_第十三周练习参考解读.md": {
+      "source_sha256": "72fae2fcfec9bb4c9c183beb58cebec0e64c6d2d269881081d5535854f6726d9",
+      "copy_sha256": "691be8512424a8bd99a16fe125583120ad4470a3929f4983fdb42af74e685ead",
+      "source_bytes": 1181,
+      "copy_bytes": 1521,
       "mode": "obsidian_navigation"
     },
     "课程讲义/补充_第十二周参考作业解读.md": {
@@ -297,6 +325,13 @@
       "copy_sha256": "ac27cbd1d4b25a1b0d6889eb8d0355f8cb75a51aac97c3b84b05f1313a18d74a",
       "source_bytes": 973610,
       "copy_bytes": 973610,
+      "mode": "byte_identical"
+    },
+    "课程资料/原始课件/期末作业GIF题辅助资料(1).zip": {
+      "source_sha256": "5644207ef4e369cd6946987b597ba799f0c7b99b97b01c974c3126c0a7a094d7",
+      "copy_sha256": "5644207ef4e369cd6946987b597ba799f0c7b99b97b01c974c3126c0a7a094d7",
+      "source_bytes": 2975144,
+      "copy_bytes": 2975144,
       "mode": "byte_identical"
     },
     "课程资料/原始课件/第一周参考作业.pdf": {
@@ -446,6 +481,13 @@
       "copy_bytes": 756905,
       "mode": "byte_identical"
     },
+    "课程资料/原始课件/第十三周练习(1).pdf": {
+      "source_sha256": "f987597d7ac2bab47759fd7e0b840abf545c45fb2a3243f96e6e9ddefe285de9",
+      "copy_sha256": "f987597d7ac2bab47759fd7e0b840abf545c45fb2a3243f96e6e9ddefe285de9",
+      "source_bytes": 169958,
+      "copy_bytes": 169958,
+      "mode": "byte_identical"
+    },
     "课程资料/原始课件/第十三课 MATLAB数据可视化（二）.pdf": {
       "source_sha256": "713b5680cba8002d2ac73e0a9a5b6a64ae264dda9516454d67fab1a065f56601",
       "copy_sha256": "713b5680cba8002d2ac73e0a9a5b6a64ae264dda9516454d67fab1a065f56601",
@@ -474,6 +516,13 @@
       "copy_bytes": 3513417,
       "mode": "byte_identical"
     },
+    "课程资料/原始课件/第十五课 MATLAB数字图像处理初步(1).pdf": {
+      "source_sha256": "37f99ede22d1d7c3e04f403a6bd18c876e08b93f8234330b0ce66512dfd98e6d",
+      "copy_sha256": "37f99ede22d1d7c3e04f403a6bd18c876e08b93f8234330b0ce66512dfd98e6d",
+      "source_bytes": 3172684,
+      "copy_bytes": 3172684,
+      "mode": "byte_identical"
+    },
     "课程资料/原始课件/第十周参考作业(1).pdf": {
       "source_sha256": "5c3af1dbff0b009734ae6e5b8357ec17cd593dc70d4a9350c706358484d06276",
       "copy_sha256": "5c3af1dbff0b009734ae6e5b8357ec17cd593dc70d4a9350c706358484d06276",
@@ -486,6 +535,13 @@
       "copy_sha256": "253e3132f2c27d6079df26c6f645d880c3f155d07264a516e5554232b87ec199",
       "source_bytes": 139265,
       "copy_bytes": 139265,
+      "mode": "byte_identical"
+    },
+    "课程资料/原始课件/第十四课 MATLAB数字信号与声音处理(1).pdf": {
+      "source_sha256": "48d4dab9a4a85dedba18c814bb4df96cc0d345db9302a29cd62e1512e57e3572",
+      "copy_sha256": "48d4dab9a4a85dedba18c814bb4df96cc0d345db9302a29cd62e1512e57e3572",
+      "source_bytes": 2150560,
+      "copy_bytes": 2150560,
       "mode": "byte_identical"
     },
     "课程资料/原始课件/第十课 MATLAB概率统计与曲线拟合.pdf": {
@@ -746,16 +802,51 @@
       "source_bytes": 53464,
       "copy_bytes": 53464,
       "mode": "byte_identical"
+    },
+    "课程资料/补充资料/期末作业GIF题辅助资料/WangJingze.gif": {
+      "source_sha256": "1400c86028f330a4330d7a0f74d6458e186df90360382cac12a0ef606fa9b596",
+      "copy_sha256": "1400c86028f330a4330d7a0f74d6458e186df90360382cac12a0ef606fa9b596",
+      "source_bytes": 1019381,
+      "copy_bytes": 1019381,
+      "mode": "byte_identical"
+    },
+    "课程资料/补充资料/期末作业GIF题辅助资料/Weisuoyuwei.gif": {
+      "source_sha256": "9ca582060f7ee936e6dd7bebf3843b166aa8967f85c63d41c2aa8fdc0c878ae5",
+      "copy_sha256": "9ca582060f7ee936e6dd7bebf3843b166aa8967f85c63d41c2aa8fdc0c878ae5",
+      "source_bytes": 1908635,
+      "copy_bytes": 1908635,
+      "mode": "byte_identical"
+    },
+    "课程资料/补充资料/期末作业GIF题辅助资料/makegif.m": {
+      "source_sha256": "93e486fa6c7d7b7fa37cc1e1a1806d26277a311b479257ad95939f11d0d71c19",
+      "copy_sha256": "93e486fa6c7d7b7fa37cc1e1a1806d26277a311b479257ad95939f11d0d71c19",
+      "source_bytes": 1277,
+      "copy_bytes": 1277,
+      "mode": "byte_identical"
+    },
+    "课程资料/补充资料/期末作业GIF题辅助资料/readgif.m": {
+      "source_sha256": "c2a5b77fc513ce07ea8f31ea9a316656469c6ba3fcaefaf2e9e6d3223d394fc3",
+      "copy_sha256": "c2a5b77fc513ce07ea8f31ea9a316656469c6ba3fcaefaf2e9e6d3223d394fc3",
+      "source_bytes": 152,
+      "copy_bytes": 152,
+      "mode": "byte_identical"
+    },
+    "课程资料/补充资料/期末作业GIF题辅助资料/shuxueshiyan.gif": {
+      "source_sha256": "9867425fe1c363564f0a86113261ce1feab0070bbea77cbc48fa759851b5ca52",
+      "copy_sha256": "9867425fe1c363564f0a86113261ce1feab0070bbea77cbc48fa759851b5ca52",
+      "source_bytes": 53505,
+      "copy_bytes": 53505,
+      "mode": "byte_identical"
     }
   },
   "generated": {
-    "README.md": "09863a386bab7d5e721de8f85ebbb17574dca7d65fe20364567a15cd43831a6a",
+    "README.md": "235c01f82f95387f3462eedaddc5777cf68648ee689ce912f9ab0f58727629a2",
     "MATLAB课程笔记.base": "f23dbf49dffcbf7e4c8b312df7eb998e6ab6ff8023cf1c0d76957c225fb745f0"
   },
   "links": {
-    "local_targets_checked": 119,
-    "wikilinks": 93,
-    "file_links": 26
+    "local_targets_checked": 143,
+    "wikilinks": 107,
+    "file_links": 36
   },
   "stale_copies_retained": [],
   "progress_policy": "No learner or course state files are copied or changed."

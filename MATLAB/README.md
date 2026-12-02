@@ -6,7 +6,7 @@ tags:
 
 # MATLAB 课程总览
 
-这是 `F:\MATLAB course` 的资料与讲义阅读副本。同步日期：2026-11-30。当前收录 **32 篇讲义、74 份资料**；原始 PDF、ZIP 和 MLX 保持原字节，讲义只补库内导航、来源属性并适配链接，数学正文不重写。
+这是 `F:\MATLAB course` 的资料与讲义阅读副本。同步日期：2026-12-02。当前收录 **36 篇讲义、83 份资料**；原始 PDF、ZIP 和 MLX 保持原字节，讲义只补库内导航、来源属性并适配链接，数学正文不重写。
 
 后续收到课件或修订讲义时，先在课程仓库整理，再运行同步工具更新此处。此流程随课程维护执行，未设置后台监视。两个学习状态与正式作业继续以课程仓库为准；同步不推进学习位置，也不复制或重置学习状态。
 
@@ -36,8 +36,11 @@ tags:
 - [[MATLAB/课程讲义/12C_第十二周实验参考代码导览|12C_第十二周实验参考代码导览]]
 - [[MATLAB/课程讲义/12_MATLAB数据可视化一|12_MATLAB数据可视化一]]
 - [[MATLAB/课程讲义/13_MATLAB数据可视化二|13_MATLAB数据可视化二]]
+- [[MATLAB/课程讲义/14_MATLAB数字信号与声音处理|14_MATLAB数字信号与声音处理]]
+- [[MATLAB/课程讲义/15_MATLAB数字图像处理初步|15_MATLAB数字图像处理初步]]
 - [[MATLAB/课程讲义/工具_实时脚本mlx|工具_实时脚本mlx]]
 - [[MATLAB/课程讲义/补充_数据科学的数学基础|补充_数据科学的数学基础]]
+- [[MATLAB/课程讲义/补充_期末GIF辅助资料导览|补充_期末GIF辅助资料导览]]
 - [[MATLAB/课程讲义/补充_第七周与第八周作业参考解读|补充_第七周与第八周作业参考解读]]
 - [[MATLAB/课程讲义/补充_第七周微分方程数值解法参考资料|补充_第七周微分方程数值解法参考资料]]
 - [[MATLAB/课程讲义/补充_第三周傅里叶参考资料|补充_第三周傅里叶参考资料]]
@@ -45,6 +48,7 @@ tags:
 - [[MATLAB/课程讲义/补充_第二周与第四周作业参考解读|补充_第二周与第四周作业参考解读]]
 - [[MATLAB/课程讲义/补充_第五周作业参考解读|补充_第五周作业参考解读]]
 - [[MATLAB/课程讲义/补充_第六周参考作业解读|补充_第六周参考作业解读]]
+- [[MATLAB/课程讲义/补充_第十三周练习参考解读|补充_第十三周练习参考解读]]
 - [[MATLAB/课程讲义/补充_第十二周参考作业解读|补充_第十二周参考作业解读]]
 - [[MATLAB/课程讲义/补充_第十周参考作业解读|补充_第十周参考作业解读]]
 
@@ -60,6 +64,7 @@ tags:
 - [Week7微分方程数值解法(1).zip](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E5%8E%9F%E5%A7%8B%E8%AF%BE%E4%BB%B6/Week7%E5%BE%AE%E5%88%86%E6%96%B9%E7%A8%8B%E6%95%B0%E5%80%BC%E8%A7%A3%E6%B3%95%281%29.zip)
 - [poly2str(1).m](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E5%8E%9F%E5%A7%8B%E8%AF%BE%E4%BB%B6/poly2str%281%29.m)
 - [week2实时脚本资料更新版.zip](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E5%8E%9F%E5%A7%8B%E8%AF%BE%E4%BB%B6/week2%E5%AE%9E%E6%97%B6%E8%84%9A%E6%9C%AC%E8%B5%84%E6%96%99%E6%9B%B4%E6%96%B0%E7%89%88.zip)
+- [期末作业GIF题辅助资料(1).zip](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E5%8E%9F%E5%A7%8B%E8%AF%BE%E4%BB%B6/%E6%9C%9F%E6%9C%AB%E4%BD%9C%E4%B8%9AGIF%E9%A2%98%E8%BE%85%E5%8A%A9%E8%B5%84%E6%96%99%281%29.zip)
 - [[MATLAB/课程资料/原始课件/第一周参考作业.pdf|第一周参考作业.pdf]]
 - [[MATLAB/课程资料/原始课件/第一课 MATLAB软件入门.pdf|第一课 MATLAB软件入门.pdf]]
 - [[MATLAB/课程资料/原始课件/第七周.pdf|第七周.pdf]]
@@ -81,12 +86,15 @@ tags:
 - [[MATLAB/课程资料/原始课件/第六周实验课.pdf|第六周实验课.pdf]]
 - [[MATLAB/课程资料/原始课件/第六课 MATLAB数值微积分.pdf|第六课 MATLAB数值微积分.pdf]]
 - [[MATLAB/课程资料/原始课件/第十一课 MATLAB多项式运算与动态规划.pdf|第十一课 MATLAB多项式运算与动态规划.pdf]]
+- [[MATLAB/课程资料/原始课件/第十三周练习(1).pdf|第十三周练习(1).pdf]]
 - [[MATLAB/课程资料/原始课件/第十三课 MATLAB数据可视化（二）.pdf|第十三课 MATLAB数据可视化（二）.pdf]]
 - [[MATLAB/课程资料/原始课件/第十二周参考作业(1).pdf|第十二周参考作业(1).pdf]]
 - [[MATLAB/课程资料/原始课件/第十二周实验课.pdf|第十二周实验课.pdf]]
 - [[MATLAB/课程资料/原始课件/第十二课 MATLAB数据可视化（一）(1).pdf|第十二课 MATLAB数据可视化（一）(1).pdf]]
+- [[MATLAB/课程资料/原始课件/第十五课 MATLAB数字图像处理初步(1).pdf|第十五课 MATLAB数字图像处理初步(1).pdf]]
 - [[MATLAB/课程资料/原始课件/第十周参考作业(1).pdf|第十周参考作业(1).pdf]]
 - [[MATLAB/课程资料/原始课件/第十周实验课.pdf|第十周实验课.pdf]]
+- [[MATLAB/课程资料/原始课件/第十四课 MATLAB数字信号与声音处理(1).pdf|第十四课 MATLAB数字信号与声音处理(1).pdf]]
 - [[MATLAB/课程资料/原始课件/第十课 MATLAB概率统计与曲线拟合.pdf|第十课 MATLAB概率统计与曲线拟合.pdf]]
 - [[MATLAB/课程资料/原始课件/第四周.pdf|第四周.pdf]]
 - [[MATLAB/课程资料/原始课件/第四课 MATLAB数组定义与数组化编程.pdf|第四课 MATLAB数组定义与数组化编程.pdf]]
@@ -124,5 +132,10 @@ tags:
 - [第四章-偏微分方程的有限差分法.ppt](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E8%A1%A5%E5%85%85%E8%B5%84%E6%96%99/Week7%E5%BE%AE%E5%88%86%E6%96%B9%E7%A8%8B%E6%95%B0%E5%80%BC%E8%A7%A3%E6%B3%95/%E7%AC%AC%E5%9B%9B%E7%AB%A0-%E5%81%8F%E5%BE%AE%E5%88%86%E6%96%B9%E7%A8%8B%E7%9A%84%E6%9C%89%E9%99%90%E5%B7%AE%E5%88%86%E6%B3%95.ppt)
 - [Week8_Gauss_Seidel_Iteration(1).m](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E8%A1%A5%E5%85%85%E8%B5%84%E6%96%99/Week8%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0/Week8_Gauss_Seidel_Iteration%281%29.m)
 - [[MATLAB/课程资料/补充资料/Week8线性代数/Week8变分-梯度下降法最优步长的推导.pdf|Week8变分-梯度下降法最优步长的推导.pdf]]
+- [[MATLAB/课程资料/补充资料/期末作业GIF题辅助资料/WangJingze.gif|WangJingze.gif]]
+- [[MATLAB/课程资料/补充资料/期末作业GIF题辅助资料/Weisuoyuwei.gif|Weisuoyuwei.gif]]
+- [makegif.m](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E8%A1%A5%E5%85%85%E8%B5%84%E6%96%99/%E6%9C%9F%E6%9C%AB%E4%BD%9C%E4%B8%9AGIF%E9%A2%98%E8%BE%85%E5%8A%A9%E8%B5%84%E6%96%99/makegif.m)
+- [readgif.m](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E8%A1%A5%E5%85%85%E8%B5%84%E6%96%99/%E6%9C%9F%E6%9C%AB%E4%BD%9C%E4%B8%9AGIF%E9%A2%98%E8%BE%85%E5%8A%A9%E8%B5%84%E6%96%99/readgif.m)
+- [[MATLAB/课程资料/补充资料/期末作业GIF题辅助资料/shuxueshiyan.gif|shuxueshiyan.gif]]
 
 示例源码、作业、本人截图与运行日志在讲义中链接回课程仓库，不复制成新的学习记录。讲义中的历史学习状态不代表现在已学过该课。维护约定见 [[MATLAB/AGENTS|本目录维护说明]]。

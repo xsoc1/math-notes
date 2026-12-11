@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-02",
+  "date": "2026-12-11",
   "source": "F:\\MATLAB course",
   "target": "F:\\Obsidian Storage\\数学\\MATLAB",
-  "materials": 83,
-  "lectures": 36,
+  "materials": 86,
+  "lectures": 39,
   "files": {
     "课程讲义/01_MATLAB软件入门.md": {
       "source_sha256": "dc5f9f4b8f2f625dfc3655d015c3230fde02f505ba8ccd100d0446ce4e6d4c9c",
@@ -152,6 +152,13 @@
       "copy_bytes": 8150,
       "mode": "obsidian_navigation"
     },
+    "课程讲义/14B_第十四周实验课.md": {
+      "source_sha256": "278fbee8f220e86e465e6ba855fe3f4141a5d065d3827fd95362d06da7632983",
+      "copy_sha256": "c986a4bdf7f98f4156aff3ed2920ab05daa5b01ea78385cd9f3a97dc444c7d38",
+      "source_bytes": 3390,
+      "copy_bytes": 3838,
+      "mode": "obsidian_navigation"
+    },
     "课程讲义/14_MATLAB数字信号与声音处理.md": {
       "source_sha256": "5ad886145d2bb1cfbc7b01ce7a1919756815da9ceba4ae83ac0d009077af757e",
       "copy_sha256": "fdbf15b534665f9c9c551ddaee5af5273c9ea174777cbfab1e6d0b02090a2de8",
@@ -236,6 +243,13 @@
       "copy_bytes": 16476,
       "mode": "obsidian_navigation"
     },
+    "课程讲义/补充_第十一周作业参考解读.md": {
+      "source_sha256": "9b7e9977e41ac6cd6f5d7bb9ca4687a5ae9700e18dc56aa30b7020c7ead6601a",
+      "copy_sha256": "841e6678cffb9cd8b8700b7bc65c349c1e00dadeea334f107446bfeb6e4ba5ef",
+      "source_bytes": 3236,
+      "copy_bytes": 3774,
+      "mode": "obsidian_navigation"
+    },
     "课程讲义/补充_第十三周练习参考解读.md": {
       "source_sha256": "72fae2fcfec9bb4c9c183beb58cebec0e64c6d2d269881081d5535854f6726d9",
       "copy_sha256": "691be8512424a8bd99a16fe125583120ad4470a3929f4983fdb42af74e685ead",
@@ -255,6 +269,13 @@
       "copy_sha256": "33f454230f484e34d2e21e5a0df755a7532396215c4fe925f9cc81ce1a920c5e",
       "source_bytes": 20154,
       "copy_bytes": 20281,
+      "mode": "obsidian_navigation"
+    },
+    "课程讲义/补充_第十四周练习参考解读.md": {
+      "source_sha256": "032ca2072baf140ecb0b4437f3e730d7f916f05b8a810f6227de6f81761ed50c",
+      "copy_sha256": "c9a14fbeeff4c4b8d47c877ddd0b711c6450fe5a7dafb0014600aa4ecfd495db",
+      "source_bytes": 2872,
+      "copy_bytes": 3338,
       "mode": "obsidian_navigation"
     },
     "课程资料/原始课件/W12实验课代码(1).zip": {
@@ -474,6 +495,13 @@
       "copy_bytes": 1145016,
       "mode": "byte_identical"
     },
+    "课程资料/原始课件/第十一周(1).pdf": {
+      "source_sha256": "4db81b15470f83f71bdca6bf0c5fd8b3d3176c38bb5d80d072c91741b0a1120d",
+      "copy_sha256": "4db81b15470f83f71bdca6bf0c5fd8b3d3176c38bb5d80d072c91741b0a1120d",
+      "source_bytes": 380575,
+      "copy_bytes": 380575,
+      "mode": "byte_identical"
+    },
     "课程资料/原始课件/第十一课 MATLAB多项式运算与动态规划.pdf": {
       "source_sha256": "afa20091996f45d28f7215dba984229dbe69585cf5aee55581c4bd2a57349433",
       "copy_sha256": "afa20091996f45d28f7215dba984229dbe69585cf5aee55581c4bd2a57349433",
@@ -535,6 +563,20 @@
       "copy_sha256": "253e3132f2c27d6079df26c6f645d880c3f155d07264a516e5554232b87ec199",
       "source_bytes": 139265,
       "copy_bytes": 139265,
+      "mode": "byte_identical"
+    },
+    "课程资料/原始课件/第十四周实验课(1).pdf": {
+      "source_sha256": "ed70de7cd5c60999f5ed6602e0085ade22daa674f5c7a925be653ef38a1ce894",
+      "copy_sha256": "ed70de7cd5c60999f5ed6602e0085ade22daa674f5c7a925be653ef38a1ce894",
+      "source_bytes": 127676,
+      "copy_bytes": 127676,
+      "mode": "byte_identical"
+    },
+    "课程资料/原始课件/第十四周练习(1).pdf": {
+      "source_sha256": "4039ad09efc44c627df74bd991f794811503f0287e3c54d0a6d5810511daee20",
+      "copy_sha256": "4039ad09efc44c627df74bd991f794811503f0287e3c54d0a6d5810511daee20",
+      "source_bytes": 228461,
+      "copy_bytes": 228461,
       "mode": "byte_identical"
     },
     "课程资料/原始课件/第十四课 MATLAB数字信号与声音处理(1).pdf": {
@@ -840,13 +882,13 @@
     }
   },
   "generated": {
-    "README.md": "235c01f82f95387f3462eedaddc5777cf68648ee689ce912f9ab0f58727629a2",
+    "README.md": "39b86d629fb9fbaf78b492243c1c771fe30d761c5678c59ece79b90c60e73331",
     "MATLAB课程笔记.base": "f23dbf49dffcbf7e4c8b312df7eb998e6ab6ff8023cf1c0d76957c225fb745f0"
   },
   "links": {
-    "local_targets_checked": 143,
-    "wikilinks": 107,
-    "file_links": 36
+    "local_targets_checked": 156,
+    "wikilinks": 113,
+    "file_links": 43
   },
   "stale_copies_retained": [],
   "progress_policy": "No learner or course state files are copied or changed."

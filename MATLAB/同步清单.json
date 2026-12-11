@@ -2,8 +2,8 @@
   "date": "2026-12-11",
   "source": "F:\\MATLAB course",
   "target": "F:\\Obsidian Storage\\数学\\MATLAB",
-  "materials": 86,
-  "lectures": 39,
+  "materials": 88,
+  "lectures": 40,
   "files": {
     "课程讲义/01_MATLAB软件入门.md": {
       "source_sha256": "dc5f9f4b8f2f625dfc3655d015c3230fde02f505ba8ccd100d0446ce4e6d4c9c",
@@ -153,10 +153,10 @@
       "mode": "obsidian_navigation"
     },
     "课程讲义/14B_第十四周实验课.md": {
-      "source_sha256": "278fbee8f220e86e465e6ba855fe3f4141a5d065d3827fd95362d06da7632983",
-      "copy_sha256": "c986a4bdf7f98f4156aff3ed2920ab05daa5b01ea78385cd9f3a97dc444c7d38",
-      "source_bytes": 3390,
-      "copy_bytes": 3838,
+      "source_sha256": "ed9079c047f2d3b93a02e050d942c9a9f2ee7a2ed5a04bac988b5bc5f7e03e3d",
+      "copy_sha256": "eb1b32bb79d4abca7b441bc6c342cc5b9465ef15abd6fde3b41438755f8b5f58",
+      "source_bytes": 6029,
+      "copy_bytes": 6787,
       "mode": "obsidian_navigation"
     },
     "课程讲义/14_MATLAB数字信号与声音处理.md": {
@@ -185,6 +185,13 @@
       "copy_sha256": "57d9518656359f2adeddc657a413b2d1f15342f34948aebce96af5f9ea2946cd",
       "source_bytes": 13664,
       "copy_bytes": 13882,
+      "mode": "obsidian_navigation"
+    },
+    "课程讲义/补充_新麦穗推荐题参考导览.md": {
+      "source_sha256": "2bbb99b72dbdd29d1eb032892d10558c442f78678d78c2cab7a4b95a66c49117",
+      "copy_sha256": "eb3ffb89e1e687237d40de668ca9fe093b3a81e7bbc1fb337d6aa2447900bed1",
+      "source_bytes": 2772,
+      "copy_bytes": 3177,
       "mode": "obsidian_navigation"
     },
     "课程讲义/补充_期末GIF辅助资料导览.md": {
@@ -733,6 +740,20 @@
       "copy_bytes": 23988,
       "mode": "byte_identical"
     },
+    "课程资料/数据/W14实验课数据/W56Q3.mat": {
+      "source_sha256": "a7964f46930ce50dc6d00d56e3ec69a30ed2997b8b9e14c7896bce97a5dd77f2",
+      "copy_sha256": "a7964f46930ce50dc6d00d56e3ec69a30ed2997b8b9e14c7896bce97a5dd77f2",
+      "source_bytes": 1743,
+      "copy_bytes": 1743,
+      "mode": "byte_identical"
+    },
+    "课程资料/数据/W14实验课数据/W5Q4.mat": {
+      "source_sha256": "a7964f46930ce50dc6d00d56e3ec69a30ed2997b8b9e14c7896bce97a5dd77f2",
+      "copy_sha256": "a7964f46930ce50dc6d00d56e3ec69a30ed2997b8b9e14c7896bce97a5dd77f2",
+      "source_bytes": 1743,
+      "copy_bytes": 1743,
+      "mode": "byte_identical"
+    },
     "课程资料/数据/Week10参考作业数据/Week11作业数据/Q1.mat": {
       "source_sha256": "e75985cffe0731b0add7fa61a07315a8ebd75efa3981ab0871b160840c70fc38",
       "copy_sha256": "e75985cffe0731b0add7fa61a07315a8ebd75efa3981ab0871b160840c70fc38",
@@ -882,13 +903,13 @@
     }
   },
   "generated": {
-    "README.md": "39b86d629fb9fbaf78b492243c1c771fe30d761c5678c59ece79b90c60e73331",
+    "README.md": "a8f67e08104ed24a4fd4d69650abf13c0c5029f0c249bfacb7f462e175d43113",
     "MATLAB课程笔记.base": "f23dbf49dffcbf7e4c8b312df7eb998e6ab6ff8023cf1c0d76957c225fb745f0"
   },
   "links": {
-    "local_targets_checked": 156,
+    "local_targets_checked": 161,
     "wikilinks": 113,
-    "file_links": 43
+    "file_links": 48
   },
   "stale_copies_retained": [],
   "progress_policy": "No learner or course state files are copied or changed."

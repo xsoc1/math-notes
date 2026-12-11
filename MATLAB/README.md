@@ -6,7 +6,7 @@ tags:
 
 # MATLAB 课程总览
 
-这是 `F:\MATLAB course` 的资料与讲义阅读副本。同步日期：2026-12-11。当前收录 **39 篇讲义、86 份资料**；原始 PDF、ZIP 和 MLX 保持原字节，讲义只补库内导航、来源属性并适配链接，数学正文不重写。
+这是 `F:\MATLAB course` 的资料与讲义阅读副本。同步日期：2026-12-11。当前收录 **40 篇讲义、88 份资料**；原始 PDF、ZIP 和 MLX 保持原字节，讲义只补库内导航、来源属性并适配链接，数学正文不重写。
 
 后续收到课件或修订讲义时，先在课程仓库整理，再运行同步工具更新此处。此流程随课程维护执行，未设置后台监视。两个学习状态与正式作业继续以课程仓库为准；同步不推进学习位置，也不复制或重置学习状态。
 
@@ -41,6 +41,7 @@ tags:
 - [[MATLAB/课程讲义/15_MATLAB数字图像处理初步|15_MATLAB数字图像处理初步]]
 - [[MATLAB/课程讲义/工具_实时脚本mlx|工具_实时脚本mlx]]
 - [[MATLAB/课程讲义/补充_数据科学的数学基础|补充_数据科学的数学基础]]
+- [[MATLAB/课程讲义/补充_新麦穗推荐题参考导览|补充_新麦穗推荐题参考导览]]
 - [[MATLAB/课程讲义/补充_期末GIF辅助资料导览|补充_期末GIF辅助资料导览]]
 - [[MATLAB/课程讲义/补充_第七周与第八周作业参考解读|补充_第七周与第八周作业参考解读]]
 - [[MATLAB/课程讲义/补充_第七周微分方程数值解法参考资料|补充_第七周微分方程数值解法参考资料]]
@@ -122,6 +123,8 @@ tags:
 - [data.m](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E5%AE%9E%E9%AA%8C%E4%BB%A3%E7%A0%81/W8%E5%AE%9E%E9%AA%8C%E8%AF%BE%E4%BB%A3%E7%A0%81/data.m)
 - [prob_data401.mat](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E5%AE%9E%E9%AA%8C%E4%BB%A3%E7%A0%81/W8%E5%AE%9E%E9%AA%8C%E8%AF%BE%E4%BB%A3%E7%A0%81/prob_data401.mat)
 - [二维辛普森公式实例.docx](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E5%AE%9E%E9%AA%8C%E4%BB%A3%E7%A0%81/W8%E5%AE%9E%E9%AA%8C%E8%AF%BE%E4%BB%A3%E7%A0%81/%E4%BA%8C%E7%BB%B4%E8%BE%9B%E6%99%AE%E6%A3%AE%E5%85%AC%E5%BC%8F%E5%AE%9E%E4%BE%8B.docx)
+- [W56Q3.mat](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E6%95%B0%E6%8D%AE/W14%E5%AE%9E%E9%AA%8C%E8%AF%BE%E6%95%B0%E6%8D%AE/W56Q3.mat)
+- [W5Q4.mat](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E6%95%B0%E6%8D%AE/W14%E5%AE%9E%E9%AA%8C%E8%AF%BE%E6%95%B0%E6%8D%AE/W5Q4.mat)
 - [Q1.mat](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E6%95%B0%E6%8D%AE/Week10%E5%8F%82%E8%80%83%E4%BD%9C%E4%B8%9A%E6%95%B0%E6%8D%AE/Week11%E4%BD%9C%E4%B8%9A%E6%95%B0%E6%8D%AE/Q1.mat)
 - [Q2.mat](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E6%95%B0%E6%8D%AE/Week10%E5%8F%82%E8%80%83%E4%BD%9C%E4%B8%9A%E6%95%B0%E6%8D%AE/Week11%E4%BD%9C%E4%B8%9A%E6%95%B0%E6%8D%AE/Q2.mat)
 - [Q3.mat](file:///F:/Obsidian%20Storage/%E6%95%B0%E5%AD%A6/MATLAB/%E8%AF%BE%E7%A8%8B%E8%B5%84%E6%96%99/%E6%95%B0%E6%8D%AE/Week10%E5%8F%82%E8%80%83%E4%BD%9C%E4%B8%9A%E6%95%B0%E6%8D%AE/Week11%E4%BD%9C%E4%B8%9A%E6%95%B0%E6%8D%AE/Q3.mat)

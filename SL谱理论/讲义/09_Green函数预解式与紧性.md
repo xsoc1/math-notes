@@ -34,7 +34,7 @@ lecture_chapter: 6
 
 ## 低于下界的参数与左右解
 
-第 5 章已给出 $Q[u]\ge-C_0\|u\|_r^2$. 固定实数 $\zeta<-C_0$. 若 $(A-\zeta I)u=0$, 则
+为了构造 $A-\zeta I$ 的逆, 先固定实数 $\zeta<-C_0$, 其中 $Q[u]\ge-C_0\|u\|_r^2$ 是第 5 章的型下界. 这个选择使齐次问题只有零解: 若 $u\in D(A)$ 且 $(A-\zeta I)u=0$, 则
 
 $$
 0=((A-\zeta I)u,u)_r=Q[u]-\zeta\|u\|_r^2
@@ -55,7 +55,7 @@ $$
 
 $W=\varphi\psi'-\varphi'\psi$ 满足 $D=pW$ 为非零常数.
 
-**证明.**
+**证明：**
 
 将方程写成 $(py')'=(q-\zeta r)y$. 因而
 
@@ -80,13 +80,13 @@ G_\zeta(x,t)=-\frac1D
         \end{cases}
 $$
 
- 它对应的积分算子为
+ 对 $f\in H=L_r^2(a,b)$, 定义 $T:H\to H$ 为
 
 $$
 (Tf)(x)=\int_a^bG_\zeta(x,t)f(t)r(t)\,dt.
 $$
 
- 这里核相对于测度 $d\mu(t)=r(t)\,dt$ 定义, 所以核就是 $G_\zeta$, 不是 $G_\zeta r$.
+ 这里按测度 $d\mu(t)=r(t)\,dt$ 积分. 核有界且 $\mu([a,b])<\infty$, 所以积分存在, 且结果属于 $H$.
 
 > [!note] 定理. 点源响应的三个条件
 
@@ -96,9 +96,14 @@ $$
 G_x(t+,t)-G_x(t-,t)=-\frac1{p(t)}.
 $$
 
- 因此 $(-(p\partial_x)'+q-\zeta r)G_\zeta(x,t)=\delta_t$ 在分布意义下成立.
+ 点源等式 $-\partial_x(p\,\partial_xG_\zeta)+(q-\zeta r)G_\zeta=\delta_t$ 的含义是: 对任意 $\eta\in C_c^\infty(a,b)$,
 
-**证明.**
+$$
+\int_a^b\bigl(p(x)\partial_xG_\zeta(x,t)\eta'(x)
+            +(q(x)-\zeta r(x))G_\zeta(x,t)\eta(x)\bigr)\,dx=\eta(t).
+$$
+
+**证明：**
 
 对角线上两个表达式均为 $-\varphi(t)\psi(t)/D$, 故连续. 常数分母和两个分支交换给出 $G(x,t)=G(t,x)$. 在 $x<t$ 和 $x>t$ 上分别是齐次方程的解. 跳量为
 
@@ -106,13 +111,19 @@ $$
 -\frac{\varphi(t)\psi'(t)-\varphi'(t)\psi(t)}D=-\frac1{p(t)}.
 $$
 
- 对光滑紧支撑测试函数分段积分, 连续性消去函数值跳量, 通量跳量贡献 $-p(t)[G_x]_{t-}^{t+}=1$, 得到 $\delta_t$. 左端由 $\varphi$,右端由 $\psi$ 保证边界条件. $\square$
+ 对测试积分在 $t$ 两侧分别分部积分. 两段内部的积分由齐次方程消去, 外端项由 $\eta$ 的紧支撑消去. 剩下的项是
+
+$$
+p(t)\bigl(G_x(t-,t)-G_x(t+,t)\bigr)\eta(t)=\eta(t).
+$$
+
+左端条件由 $\varphi$ 保证, 右端条件由 $\psi$ 保证. $\square$
 
 > [!note] 定理. 逆算子的存在性与正则性
 
 $T$ 是 $A-\zeta I:D(A)\to H$ 的双侧逆, 并且 $T:H\to H^2(a,b)$ 有界.
 
-**证明.**
+**证明：**
 
 对 $f\in H$, 令 $F=rf\in L^2(a,b)$, 写成
 
@@ -128,7 +139,7 @@ y'(x)=-\frac1D\left[\psi'(x)\int_a^x\varphi F
         +\varphi'(x)\int_x^b\psi F\right].
 $$
 
- 由 Cauchy--Schwarz, $y,y'$ 连续且一致范数由 $C\|f\|_r$ 控制. 再对 $py'$ 求弱导数, 用 $pW=D$, 得
+ 两式中的积分因子都连续, $y$ 和 $y'$ 的一致范数由 Cauchy--Schwarz 估计为 $C\|f\|_r$, 其中 $C$ 只依赖已固定的系数、区间、边界条件和 $\zeta$. 再求 $py'$ 的弱导数时, 积分端点产生的系数为 $-(p\psi'\varphi-p\varphi'\psi)/D=-1$. 其余项用齐次方程化简, 得
 
 $$
 (py')'=(q-\zeta r)y-F.
@@ -146,7 +157,7 @@ $$
 
 $T=R_\zeta$ 是 $H$ 上有界自伴,单射,正的紧算子. 其中正性指 $(Tf,f)_r>0$ 对 $f\ne0$ 成立, 但不主张存在统一的正下界乘以 $\|f\|_r^2$.
 
-**证明.**
+**证明：**
 
 因 $G$ 连续且 $\mu([a,b])<\infty$, Cauchy--Schwarz 保证下列双重积分绝对可积. Fubini 与 $G(x,t)=G(t,x)\in\mathbb R$ 给出
 
@@ -180,7 +191,7 @@ $$
 
 设 $A$ 稠定且对称. 若对某实数 $\zeta$, $\operatorname{ran}(A-\zeta I)=H$, 则 $A=A^*$.
 
-**证明.**
+**证明：**
 
 对称性给出 $A\subset A^*$. 任取 $g\in D(A^*)$, 满射性使我们能选 $u\in D(A)$ 满足 $(A-\zeta I)u=(A^*-\zeta I)g$. 令 $w=g-u$, 则 $w\in D(A^*)$ 且 $(A^*-\zeta I)w=0$. 对任意 $v\in D(A)$,
 
@@ -194,7 +205,7 @@ $$
 
 第 5 章定义的正则 SL 算子 $A$ 自伴, 且有紧预解算子 $R_\zeta$. 此结论尚未用到紧自伴谱定理.
 
-**证明.**
+**证明：**
 
 $A$ 稠定,对称已在第 5 章证明, 本章 Green 公式证明了 $A-\zeta I$ 满射. 应用实满射点判据即可. $\square$
 
@@ -202,7 +213,7 @@ $A$ 稠定,对称已在第 5 章证明, 本章 Green 公式证明了 $A-\zeta I$
 
 第 5 章的周期/反周期 $H^2$ 算子同样自伴并具有紧预解式.
 
-**证明.**
+**证明：**
 
 取 $\zeta$ 低于相应积分型下界. 对非齐次方程令 $Y=(y,py')^T$, 则
 

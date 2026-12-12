@@ -20,6 +20,8 @@ properties:
     displayName: 写作技能
   version:
     displayName: 讲义版本
+  updated:
+    displayName: 讲义修订日
   file.mtime:
     displayName: 修改时间
 views:
@@ -47,6 +49,7 @@ views:
     order:
       - file.name
       - version
+      - updated
       - writing_skill
       - status
       - source_chapter

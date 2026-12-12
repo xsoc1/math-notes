@@ -9,26 +9,51 @@ note_type: theorem
 source_section: "§2.2"
 reference: "补充应用 · 由 §2.2 的表示定理推导"
 exercise_range: ""
+focus: "怎样选择测度使积分成为有界泛函"
 ---
 
-# 用Hilbert空间证明Radon–Nikodym定理
+# 08.06　用Hilbert空间证明Radon–Nikodym定理
 
 > [!important] 定理 · 补充应用 · 由 §2.2 的表示定理推导
-> 补充应用。若有限正测度 $\nu\ll\mu$ 且 $\mu$ 也有限，则有唯一到几乎处处相等的 $g\in L^1(\mu)$，$g\ge0$，满足 $\nu(E)=\int_Eg\,d\mu$。
+> 设 $\mu,\nu$ 为同一可测空间 $(\Omega,\mathcal A)$ 上的有限正测度，且 $\nu\ll\mu$，即 $\mu(E)=0$ 总推出 $\nu(E)=0$。则存在非负函数 $g\in L^1(\mu)$，使对每个 $E\in\mathcal A$ 都有
+>
+> $$
+> \nu(E)=\int_E g\,d\mu.
+> $$
+>
+> 这样的 $g$ 在 $\mu$ 几乎处处相等的意义下唯一。
 
 ^fa-08-06
 
-## 证明
+## 1. 怎样选择测度使积分成为有界泛函
 
-令 $\lambda=\mu+\nu$。实 $L^2(\lambda)$ 上 $F(u)=\int u\,d\nu$ 由[[FA06_04_Cauchy–Schwarz不等式|Cauchy–Schwarz不等式]]有界，范数至多 $\sqrt{\nu(\Omega)}$。由[[FA08_01_Hilbert空间的Riesz表示|Hilbert空间的Riesz表示]]得 $h$ 满足 $d\nu=h\,d\lambda$，从而 $d\mu=(1-h)d\lambda$。用指示函数测试得 $0\le h\le1$ 几乎处处。
+**证明：** 直接在 $L^2(\mu)$ 上积分未必能得到有界泛函。改取有限测度 $\lambda=\mu+\nu$，使 $\nu\le\lambda$。
 
-在 $h=1$ 处 $\mu$ 为零，绝对连续性给 $\nu$ 也为零。其余处令 $g=h/(1-h)$，零集上任定为零，则 $\int_Eg\,d\mu=\int_Eh\,d\lambda=\nu(E)$。分别测试两候选密度中一个严格较大的集合得到唯一性。有限符号、复测度可对实虚部的正负变差分别应用。 $\square$
+### 1.1　先求相对于较大测度的密度
 
-## 几何意义
+在实 $L^2(\lambda)$ 中定义 $F(u)=\int u\,d\nu$。因 $\nu\le\lambda$，改变 $\lambda$ 零集上的取值不影响积分。由[[FA06_04_Cauchy–Schwarz不等式#^fa-06-04|Cauchy–Schwarz不等式]]，
+
+$$
+|F(u)|\le\sqrt{\nu(\Omega)}\,\|u\|_{L^2(\nu)}\le\sqrt{\nu(\Omega)}\,\|u\|_{L^2(\lambda)}.
+$$
+
+由[[FA08_01_Hilbert空间的Riesz表示#^fa-08-01|Hilbert空间的Riesz表示]]取表示元 $h$。由于 $\lambda$ 有限，可用每个 $1_E$ 测试，得 $\nu(E)=\int_E h\,d\lambda$ 和 $\mu(E)=\int_E(1-h)\,d\lambda$。分别取 $\{h<0\}$、$\{h>1\}$，由两测度非负知 $0\le h\le1$ 几乎处处。
+
+### 1.2　解释为何可以除以一减去密度
+
+在 $A=\{h=1\}$ 上，$\mu(A)=0$。此时才用 $\nu\ll\mu$ 得 $\nu(A)=0$，因而 $\lambda(A)=0$。在 $h<1$ 处定义 $g=h/(1-h)$，其余处置零。由示性函数先推到非负简单函数，再用单调收敛，可在积分中以 $(1-h)d\lambda$ 代替 $d\mu$。故
+
+$$
+\int_Eg\,d\mu=\int_Eg(1-h)\,d\lambda=\nu(E).
+$$
+
+取 $E=\Omega$ 即知 $g$ 可积。若还存在密度 $g'$，分别在 $\{g>g'\}$ 和 $\{g<g'\}$ 上比较积分，即知二者几乎处处相等。有限符号、复测度可对实虚部的正负变差分别应用。 $\square$
+
+## 2. 几何意义
 
 辅助测度先把密度压在零与一之间，再通过比例还原相对质量。
 
-## 例题与解答
+## 3. 例题与解答
 
 $[0,1]$ 上 $d\nu=2t\,dt$、$d\mu=dt$，则 $h=2t/(1+2t)$，代回 $h/(1-h)=2t$。
 

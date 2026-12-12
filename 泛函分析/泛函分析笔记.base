@@ -4,6 +4,8 @@ filters:
     - '!file.hasTag("exercise-book")'
     - 'file.ext == "md"'
 properties:
+  focus:
+    displayName: "推导要点"
   note_type:
     displayName: "类型"
   source_section:
@@ -20,6 +22,7 @@ views:
         - 'file.hasTag("fa-structured")'
     order:
       - file.name
+      - focus
       - source_section
       - reference
       - exercise_range
@@ -46,6 +49,7 @@ views:
         - 'file.hasTag("fa-structured") && note_type == "definition"'
     order:
       - file.name
+      - focus
       - source_section
       - reference
       - exercise_range
@@ -59,6 +63,7 @@ views:
         - 'file.hasTag("fa-structured") && note_type == "theorem"'
     order:
       - file.name
+      - focus
       - source_section
       - reference
       - exercise_range

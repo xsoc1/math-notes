@@ -10,9 +10,10 @@ source_section: "§2.6"
 reference: "原书定理 2.6.12"
 book_page: 161
 exercise_range: ""
+focus: "怎样把大圆上的展开变成谱附近的估计"
 ---
 
-# Gelfand谱半径公式
+# 12.14　Gelfand谱半径公式
 
 > [!important] 原书定理 2.6.12 · 第 161 页
 > 非零复 Banach 空间上 $A\in L(X)$ 满足
@@ -23,23 +24,41 @@ exercise_range: ""
 
 ^fa-12-14
 
-## 证明
+## 1. 怎样把大圆上的展开变成谱附近的估计
 
-若 $\lambda\in\sigma(A)$，则 $\lambda^n I-A^n$ 分解为 $\lambda I-A$ 与一个可交换多项式因子的积。若积可逆，两因子因可交换均可逆，矛盾。由[[FA12_12_有界算子的谱非空紧|有界算子的谱非空紧]]得 $r(A)\le\|A^n\|^{1/n}$。
+**证明：** 记 $a_n=\|A^n\|^{1/n}$。先求每个 $a_n$ 的下界，再对整列取上极限。
 
-取 $s>r(A)$。大圆上由[[FA12_08_Neumann级数|Neumann级数]]展开 $R_\lambda=\sum_{k\ge0}A^k/\lambda^{k+1}$。给定 $X$ 与 $X^*$ 单位球中的 $x,f$，逐项积分再用[[FA12_11_预解式的解析性|预解式的解析性]]及 Cauchy 定理把大圆缩至半径 $s$：
+### 1.1　利用多项式分解得到下界
+
+若 $\lambda\in\sigma(A)$，则
+
+$$
+\lambda^nI-A^n=(\lambda I-A)\sum_{j=0}^{n-1}\lambda^{n-1-j}A^j.
+$$
+
+两因子可交换。若可交换的乘积 $BC=CB$ 可逆，记逆为 $D$，则 $B(CD)=I$ 且 $(DC)B=I$，所以 $B$ 可逆。应用于上式就会与 $\lambda\in\sigma(A)$ 矛盾。故 $\lambda^n\in\sigma(A^n)$，由[[FA12_12_有界算子的谱非空紧#^fa-12-12|有界算子的谱非空紧]]得 $r(A)\le a_n$。
+
+### 1.2　从预解式中提取幂次
+
+固定 $s>r(A)$，取 $R>\max(s,\|A\|)$。在 $|\lambda|=R$ 上由[[FA12_08_Neumann级数#^fa-12-08|Neumann级数]]有一致收敛的展开 $R_\lambda=\sum_{k\ge0}A^k/\lambda^{k+1}$。对单位球中的 $x,f$，将 $f(R_\lambda x)$ 乘以 $\lambda^n$ 后逐项积分，只有 $k=n$ 项留下。圆环 $s\le|\lambda|\le R$ 不含谱点，故由[[FA12_11_预解式的解析性#^fa-12-11|预解式的解析性]]与 Cauchy 定理可把积分曲线移到内圆：
 
 $$
 f(A^nx)=\frac1{2\pi i}\int_{|\lambda|=s}\lambda^n f(R_\lambda x)\,d\lambda.
 $$
 
-因此由[[FA10_05_范数的对偶刻画|范数的对偶刻画]]，$\|A^n\|\le s^{n+1}\max_{|\lambda|=s}\|R_\lambda\|$。开 $n$ 次方取上极限，再令 $s\downarrow r(A)$，与第一步合并。 $\square$
+令 $M_s=\max_{|\lambda|=s}\|R_\lambda\|$，它由连续性有限。估计圆周长度并用[[FA10_05_范数的对偶刻画#^fa-10-05|范数的对偶刻画]]，得 $\|A^n\|\le s^{n+1}M_s$。先固定 $s$ 开 $n$ 次方并取上极限，得 $\limsup a_n\le s$；再令 $s\downarrow r(A)$。结合
 
-## 几何意义
+$$
+r(A)\le\inf_n a_n\le\liminf_n a_n\le\limsup_n a_n
+$$
+
+即得两个等号。 $\square$
+
+## 2. 几何意义
 
 谱半径量度多次作用后的平均指数增长率；前几步即使放大，也不决定长期增长。
 
-## 例题与解答
+## 3. 例题与解答
 
 若 $r(A)<1$，取 $r(A)<q<1$，则充分大时 $\|A^n\|\le q^n$，故 $\sum A^n$ 收敛并给出 $(I-A)^{-1}$，无需 $\|A\|<1$。
 

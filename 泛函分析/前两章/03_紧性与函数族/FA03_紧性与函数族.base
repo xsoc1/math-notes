@@ -2,11 +2,15 @@ filters:
   and:
     - 'file.hasTag("fa-topic-03")'
     - 'file.ext == "md"'
+properties:
+  focus:
+    displayName: "推导要点"
 views:
   - type: table
     name: "全部条目"
     order:
       - file.name
+      - focus
       - source_section
       - reference
       - exercise_range
@@ -20,6 +24,7 @@ views:
         - 'note_type == "definition"'
     order:
       - file.name
+      - focus
       - source_section
       - reference
       - exercise_range
@@ -33,6 +38,7 @@ views:
         - 'note_type == "theorem"'
     order:
       - file.name
+      - focus
       - source_section
       - reference
       - exercise_range

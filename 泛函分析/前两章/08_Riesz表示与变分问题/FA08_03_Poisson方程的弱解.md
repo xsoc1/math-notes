@@ -10,24 +10,39 @@ source_section: "§2.2"
 reference: "原书定理 2.2.3"
 book_page: 86
 exercise_range: ""
+focus: "如何把右端估计成能量范数的倍数"
 ---
 
-# Poisson方程的弱解
+# 08.03　Poisson方程的弱解
 
 > [!important] 原书定理 2.2.3 · 第 86 页
-> 有界开集 $\Omega$，实 $f\in L^2(\Omega)$。存在唯一 $u\in H_0^1(\Omega)$ 满足 $\int\nabla u\cdot\nabla v=\int fv$ 对每个 $v\in H_0^1$ 成立。
+> 设 $\Omega\subset\mathbb R^n$ 为有界开集，$f\in L^2(\Omega)$ 为实函数。称 $u\in H_0^1(\Omega)$ 是 $-\Delta u=f$ 的齐次 Dirichlet 问题的弱解，如果对每个 $v\in H_0^1(\Omega)$ 都有
+>
+> $$
+> \int_\Omega\nabla u\cdot\nabla v=\int_\Omega fv.
+> $$
+>
+> 这样的弱解存在且唯一，并满足 $\|\nabla u\|_2\le C_P\|f\|_2$，其中 $C_P$ 为 Poincaré 常数。
 
 ^fa-08-03
 
-## 证明
+## 1. 如何把右端估计成能量范数的倍数
 
-用[[FA06_09_零边界能量空间|零边界能量空间]]的梯度内积。由[[FA06_04_Cauchy–Schwarz不等式|Cauchy–Schwarz不等式]]及[[FA06_08_Poincaré不等式|Poincaré不等式]]，$|\int fv|\le C_P\|f\|_2\|\nabla v\|_2$，故右端在该内积下连续。用[[FA08_01_Hilbert空间的Riesz表示|Hilbert空间的Riesz表示]]得唯一表示元。取 $v=u$ 得 $\|\nabla u\|_2\le C_P\|f\|_2$，若 $u=0$ 则左端为零，无须约去范数。 $\square$
+**证明：** 在[[FA06_09_零边界能量空间#^fa-06-09|零边界能量空间]] $H=H_0^1(\Omega)$ 上取内积 $(u,v)_H=\int_\Omega\nabla u\cdot\nabla v$。于是左端已是内积，只需将右端识别为关于 $v$ 的连续线性泛函。令 $F(v)=\int_\Omega fv$。由[[FA06_04_Cauchy–Schwarz不等式#^fa-06-04|Cauchy–Schwarz不等式]]与[[FA06_08_Poincaré不等式#^fa-06-08|Poincaré不等式]]，
 
-## 几何意义
+$$
+|F(v)|\le\|f\|_2\|v\|_2\le C_P\|f\|_2\|v\|_H.
+$$
+
+第一步的 $\|v\|_2$ 并非本题使用的范数，第二步才给出了所需的连续性。由[[FA08_01_Hilbert空间的Riesz表示#^fa-08-01|Hilbert空间的Riesz表示]]，存在唯一的 $u\in H$ 使 $F(v)=(v,u)_H$，实内积的对称性给出弱解等式。
+
+取 $v=u$，则 $\|u\|_H^2=F(u)\le C_P\|f\|_2\|u\|_H$。若 $u=0$ 结论成立，否则约去一个 $\|u\|_H$ 即可。 $\square$
+
+## 2. 几何意义
 
 把右端荷载沿每个试探方向的读数，转换成同一个能量空间向量。
 
-## 例题与解答
+## 3. 例题与解答
 
 在 $(0,1)$ 取 $f=1$。$u=t(1-t)/2$ 端值为零且 $-u''=1$；分部积分并由稠密性推广到所有测试函数，即为唯一弱解。
 

@@ -42,4 +42,4 @@ $\ell^2$ 用 $(x,y)=\sum x_k\overline{y_k}$；由有限和 Cauchy–Schwarz 控�
 
 ---
 
-[[FA06_00_Hilbert空间与正交方法导读|06 · Hilbert空间与正交方法]] · [[00_泛函分析学习总览|前两章总览]]
+[[FA06_00_Hilbert空间与正交方法导读#^fa-idx-06-07|06 · Hilbert空间与正交方法 · 返回本条]]

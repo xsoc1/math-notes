@@ -47,6 +47,13 @@ views:
       - property: file.name
         direction: ASC
   - type: table
+    name: 按方程选读
+    filters: file.hasTag("pde-branch")
+    order: [file.name, focus]
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
     name: 单元式笔记
     filters: /^(0[1-9]|1[0-7])_/.matches(file.basename)
     order:

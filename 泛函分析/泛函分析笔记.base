@@ -30,6 +30,13 @@ views:
       - property: file.name
         direction: ASC
   - type: table
+    name: "按章选读"
+    filters: 'file.hasTag("fa-chapter")'
+    order: [file.name, focus]
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
     name: "前两章导读"
     filters:
       and:

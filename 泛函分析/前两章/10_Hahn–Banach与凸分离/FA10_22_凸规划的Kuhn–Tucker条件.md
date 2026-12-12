@@ -55,4 +55,4 @@ $$
 
 ---
 
-[[FA10_00_Hahn–Banach与凸分离导读|10 · Hahn–Banach与凸分离]] · [[00_泛函分析学习总览|前两章总览]]
+[[FA10_00_Hahn–Banach与凸分离导读#^fa-idx-10-22|10 · Hahn–Banach与凸分离 · 返回本条]]

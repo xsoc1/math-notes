@@ -1,0 +1,41 @@
+---
+title: "Dirichlet 问题的唯一性"
+date: 2026-12-12
+tags: [partial-differential-equations, pde-structured, pde-unit-03]
+note_type: "定理"
+source_chapter: "03　格林公式及其应用"
+focus: "为什么只需研究零数据"
+---
+
+# 03.12　Dirichlet 问题的唯一性
+
+> [!important] 定理 03.12
+> 有界域上给定同一源项和同一连续边界值，Poisson 第一边值问题至多有一个经典解。
+
+^pde-uniq
+
+## 1. 为什么只需研究零数据
+
+**证明：** 任取两个解。由[[PDE01_04_线性微分算子与叠加#^pde-linear|线性性]]，差满足齐次方程和零边值。把相同边界值代入[[PDE03_11_Dirichlet最大模稳定性#^pde-stab|Dirichlet 最大模稳定性]]，得差的最大模为零，因此每一点的差都为零。这一步以两个解已经存在为起点。 $\square$ ^use-uniq-step1
+
+## 2. 几何意义
+
+若有两个候选图面，它们的竖直距离在每一点都被零控制。
+
+## 3. 例题与解答
+
+> [!example] 自拟例题
+> 圆盘边值为 $\cos 2\theta$，能直接写出单位圆盘内的调和解吗？
+
+**解：** $x^2-y^2$ 调和，在圆周上恰为给定值。代入证明存在，本定理保证唯一。
+
+## 4. 反例与条件辨析
+
+边界上取有跳跃的阶跃数据，则连续到闭盘的函数不可能满足它。至多一个不保证至少一个。
+
+> [!abstract] 在哪里用到 · 3
+> [[PDE04_01_DirichletGreen函数#^use-green-step2|Dirichlet Green 函数 · 推导]] · [[PDE04_11_三维球的Poisson公式#^use-bp-step5|三维球的 Poisson 公式 · 证明 1.2]] · [[PDE04_12_圆盘的Poisson公式#^use-disk-step4|圆盘的 Poisson 公式 · 证明]]
+
+---
+
+[[00_PDE定义与定理#03　格林公式及其应用|分篇目录 · 03]] · [[03_格林公式及其应用#^entries-uniq|单元连读 · 3.5.2 第一边值问题的唯一性]]

@@ -6,6 +6,8 @@ filters:
         - file.hasTag("mathematical-physics")
         - file.hasTag("partial-differential-equations")
 properties:
+  focus:
+    displayName: 推导要点
   file.name:
     displayName: 笔记
   note_type:
@@ -23,6 +25,27 @@ properties:
   updated:
     displayName: 最近修订
 views:
+  - type: table
+    name: 定义与定理
+    filters: file.hasTag("pde-structured")
+    order: [file.name, note_type, focus, source_chapter]
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: 定义
+    filters: file.hasTag("pde-structured") && note_type == "定义"
+    order: [file.name, note_type, focus, source_chapter]
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: 定理与结论
+    filters: file.hasTag("pde-structured") && note_type != "定义"
+    order: [file.name, note_type, focus, source_chapter]
+    sort:
+      - property: file.name
+        direction: ASC
   - type: table
     name: 单元式笔记
     filters: /^(0[1-9]|1[0-7])_/.matches(file.basename)

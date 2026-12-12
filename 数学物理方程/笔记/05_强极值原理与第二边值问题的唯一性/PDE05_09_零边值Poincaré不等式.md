@@ -1,0 +1,49 @@
+---
+title: "零边值 Poincaré 不等式"
+date: 2026-12-12
+tags: [partial-differential-equations, pde-structured, pde-unit-05]
+note_type: "定理"
+source_chapter: "05　强极值原理与第二边值问题的唯一性"
+focus: "为什么只看梯度也能约束高度"
+---
+
+# 05.09　零边值 Poincaré 不等式
+
+> [!important] 定理 05.09
+> 若有界域包含于 $0<x_1<d$，则每个 $v\in H_0^1(\Omega)$ 都满足 $\|v\|_2\le d\|\nabla v\|_2$。
+
+^pde-poin
+
+## 1. 为什么只看梯度也能约束高度
+
+**证明：** 先取光滑紧支函数并零延拓到条带。固定 $x'=(x_2,\ldots,x_n)$，从左端积分，用 Cauchy–Schwarz 得
+
+$$
+|v(x_1,x')|^2\le x_1\int_0^{x_1}|\partial_1v(s,x')|^2ds\le d\int_0^d|\partial_1v|^2ds.
+$$
+
+先对 $x_1$ 积分再对其余变量积分，得到平方范数的不等式。按[[PDE17_14_一阶Sobolev空间#^pde-hspace|一阶 Sobolev 空间]]中闭包的定义取逼近列，函数和梯度都在 $L^2$ 中收敛，故不等式传到极限。 $\square$ ^use-poin-step3
+
+## 2. 几何意义
+
+从固定高度的墙面出发，路程有限时累积的高度变化受斜率控制。
+
+## 3. 例题与解答
+
+> [!example] 自拟例题
+> 零边界时 $H^1$ 范数如何用梯度估计？
+
+**解：** 两项相加再开方，得到 $\|v\|_{H^1}\le\sqrt{1+d^2}\|\nabla v\|_2$。
+
+## 4. 反例与条件辨析
+
+放宽到全部 $H^1$，取常数一，右边为零而左边为正。
+
+> [!abstract]- 在哪里用到 · 5
+> [[PDE05_11_双线性型的强制性#^use-coercive-step1|双线性型的强制性 · 推导]] · [[PDE05_12_Lax–Milgram定理与弱解存在性#^use-lax-example|Lax–Milgram 定理与弱解存在性 · 例题]] · [[PDE16_10_先验估计#^use-prior-step1|先验估计 · 推导]] · [[PDE16_12_变系数波方程的能量估计#^use-waveest-step3|变系数波方程的能量估计 · 证明]] · [[PDE16_14_椭圆漂移项与能量唯一性#^use-ellest-step3|椭圆漂移项与能量唯一性 · 证明]]
+
+**对应题目**　[[数学物理方程/作业/作业八#题 6：Poincaré 不等式|作业八 · 第 6 题]]
+
+---
+
+[[00_PDE定义与定理#05　强极值原理与第二边值问题的唯一性|分篇目录 · 05]] · [[05_强极值原理与第二边值问题的唯一性#^entries-weakell|单元连读 · 5.4.4 延伸视角：弱形式与 Lax-Milgram 定理预览]]

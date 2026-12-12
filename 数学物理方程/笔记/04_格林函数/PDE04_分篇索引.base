@@ -1,0 +1,16 @@
+filters:
+  and:
+    - file.ext == "md"
+    - file.hasTag("pde-unit-04")
+properties:
+  note_type:
+    displayName: 类型
+  focus:
+    displayName: 推导要点
+views:
+  - type: table
+    name: 分篇索引
+    order: [file.name, note_type, focus]
+    sort:
+      - property: file.name
+        direction: ASC

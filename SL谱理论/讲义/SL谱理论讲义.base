@@ -2,7 +2,7 @@ filters:
   and:
   - file.hasTag("sl-lecture")
   - file.ext == "md"
-  - stage_type == "lecture"
+  - stage_type == "lecture" || note_type == "专题导读"
 formulas:
   prereq_count: if(prerequisites, prerequisites.length, 0)
   status_icon: if(status == "published", "✅", if(status == "audited", "🔍", if(status
@@ -25,6 +25,7 @@ properties:
 views:
 - type: table
   name: 全部讲次
+  filters: 'stage_type == "lecture"'
   order:
   - note.lecture_chapter
   - file.name
@@ -35,8 +36,9 @@ views:
 - type: table
   name: 写作队列
   filters:
-    not:
-    - status == "published"
+    and:
+    - stage_type == "lecture"
+    - status != "published"
   order:
   - note.lecture_chapter
   - file.name
@@ -48,6 +50,7 @@ views:
     direction: ASC
 - type: cards
   name: 状态卡片
+  filters: 'stage_type == "lecture"'
   order:
   - note.lecture_chapter
   - file.name
@@ -95,3 +98,9 @@ views:
   sort:
   - property: note.lecture_chapter
     direction: ASC
+- type: table
+  name: 专题导读
+  filters: 'note_type == "专题导读"'
+  order:
+  - file.name
+  - source_chapter

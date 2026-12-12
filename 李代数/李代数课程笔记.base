@@ -190,3 +190,35 @@ views:
     order:
       - file.name
       - source_chapter
+  - type: table
+    name: 专题导读
+    filters:
+      and:
+        - note_type == "专题导读"
+    order:
+      - file.name
+      - source_chapter
+  - type: table
+    name: 单元导读
+    filters:
+      and:
+        - note_type == "单元导读"
+    order:
+      - file.name
+      - source_chapter
+  - type: table
+    name: 课次索引
+    filters:
+      and:
+        - note_type == "课次索引"
+    order:
+      - file.name
+      - source_chapter
+  - type: table
+    name: 问题索引
+    filters:
+      and:
+        - note_type == "问题索引"
+    order:
+      - file.name
+      - source_chapter

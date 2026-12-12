@@ -2,7 +2,7 @@ filters:
   and:
     - file.ext == "md"
     - file.hasTag("topology/munkres/chapter2")
-    - file.name != "00_Chapter_02_Overview"
+    - file.name != "Chapter_02_Overview"
 properties:
   file.name:
     displayName: Section

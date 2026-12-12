@@ -107,4 +107,4 @@ BVE Research 项目专题文稿：*投影稠密性与有限矩检验的修复证
 
 BVE Research 项目专题文稿：*边界约束 Hilbert 空间中多项式稠密的一般准则：充分条件、矩刻画与临界指数*（2026-08-05 初稿，2026-09-20 修订，含 2026-09-21 补充，未刊证明文稿）。[固定版本源码](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/2a81b608d53e3decee04c46716a8d8f8c2d9b1b4/docs/SL_denseness_criteria.tex)；仓库内路径：`docs/SL_denseness_criteria.tex`。
 
-返回 [[00_SL谱理论讲义总览]].
+返回 [[SL谱理论讲义总览]].

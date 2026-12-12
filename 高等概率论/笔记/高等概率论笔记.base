@@ -84,3 +84,19 @@ views:
     sort:
       - property: file.name
         direction: ASC
+  - type: table
+    name: 主题导读
+    filters:
+      and:
+        - note_type == "主题导读"
+    order:
+      - file.name
+      - source_chapter
+  - type: table
+    name: 问题索引
+    filters:
+      and:
+        - note_type == "问题索引"
+    order:
+      - file.name
+      - source_chapter

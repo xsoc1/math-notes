@@ -1,0 +1,59 @@
+---
+title: "Lp空间的完备性"
+date: 2026-12-12
+tags:
+  - functional-analysis
+  - fa-structured
+  - fa-topic-04
+note_type: theorem
+source_section: "§1.4"
+reference: "对照原书 §1.4"
+book_page: 26
+exercise_range: "1.2.4"
+focus: "如何同时得到几乎处处收敛与范数收敛"
+---
+
+# 04.09　Lp空间的完备性
+
+> [!important] 定理 · 对照原书 §1.4 · 第 26 页
+> 对测度空间，$1\le p<\infty$ 时以几乎处处相等取商，$\|f\|_p=(\int|f|^p)^{1/p}<\infty$ 的函数构成 Banach 空间。
+
+^fa-04-09
+
+## 1. 如何同时得到几乎处处收敛与范数收敛
+
+**证明：** Minkowski 不等式给出三角不等式，其余范数公理由取等价类及积分性质得到。用[[绝对可和级数判据#^fa-04-08|绝对可和级数判据]]，设 $C=\sum_n\|u_n\|_p<\infty$。逐项选取可测代表元，置 $g_N=\sum_{n\le N}|u_n|$。由三角不等式，$\int g_N^p\le C^p$。非负函数 $g_N^p$ 单调递增，故单调收敛定理给出
+
+$$
+\int\Big(\sum_{n\ge1}|u_n|\Big)^p\le C^p.
+$$
+
+于是绝对值级数几乎处处有限。在该集合上定义 $f=\sum_nu_n$，其余点取零。由上式 $f\in L^p$。
+
+最后必须回到范数。把上述估计用于从第 $N+1$ 项起的级数，有
+
+$$
+\left\|f-\sum_{n=1}^N u_n\right\|_p\le\sum_{n>N}\|u_n\|_p\longrightarrow0.
+$$
+
+从而级数确在 $L^p$ 中收敛。 $\square$
+
+## 2. 几何意义
+
+积分长度只识别有正测度的差异。
+
+## 3. 例题与解答
+
+取计数测度便得到 $\ell^p$ 的完备性；截断误差的 $p$ 次方正是尾和。
+
+> [!warning] 反例与条件辨析
+> 若不取商，$[0,1]$ 上单点示性函数虽不恒为零，积分范数却为零。
+
+**对应习题**　[[泛函分析讲义上册习题册#1.2.4|1.2.4]]
+
+> [!abstract] 哪些笔记用到了本条
+> [[Sobolev空间的完备化定义|Sobolev空间的完备化定义]] · [[Hilbert空间|Hilbert空间]] · [[共鸣定理|共鸣定理]]
+
+---
+
+[[赋范空间与Banach空间导读#^fa-idx-04-09|04 · 赋范空间与Banach空间 · 返回本条]]

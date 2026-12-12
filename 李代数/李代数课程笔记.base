@@ -172,3 +172,21 @@ views:
       - source_check
       - exercise_range
       - writing_skill
+  - type: table
+    name: 讲义定义
+    filters:
+      and:
+        - file.hasTag("lie-structured")
+        - note_type == "定义"
+    order:
+      - file.name
+      - source_chapter
+  - type: table
+    name: 讲义定理
+    filters:
+      and:
+        - file.hasTag("lie-structured")
+        - note_type == "定理"
+    order:
+      - file.name
+      - source_chapter

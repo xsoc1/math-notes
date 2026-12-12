@@ -12,10 +12,12 @@
 在 Obsidian 中，纯目录、章节导航和条目索引用 `navigation` 标签标记。查看数学笔记之间的直接引用时，在全局关系图谱的「筛选条件 → 搜索文件」中输入：
 
 ```text
--tag:#navigation -file:README.md -file:AGENTS.md -file:.base -tag:#exercise-book -[note_type:整体讲义 OR 整合讲义] -file:例题与练习解答 -(tag:#textbook [author:"Miles Reid (Notes & Bilingual Exposition)"]) -path:作业 -path:测验 -tag:#homework -tag:#quiz
+-tag:#navigation -file:README.md -file:AGENTS.md -file:.base -file:/^专题总览[.]md$/ -tag:#exercise-book -[note_type:整体讲义 OR 整合讲义] -file:例题与练习解答 -(tag:#textbook [author:"Miles Reid (Notes & Bilingual Exposition)"]) -path:作业 -path:测验 -tag:#homework -tag:#quiz
 ```
 
-清空筛选即可恢复完整图谱。可将两个视图分别加入书签，命名为「数学知识图谱」和「完整仓库图谱」。数学知识图谱还隐藏整门课的合编讲义、习题册、成套例题解答、作业和测验。单元讲义和专题笔记中的题目链接仍可正常使用。筛选只影响图谱，不删笔记和链接。图谱设置和书签由本地 Obsidian 保存。
+数学知识图谱还隐藏文件名恰为 `专题总览.md` 的笔记，以及整门课的合编讲义、习题册、成套例题解答、作业和测验。筛选只影响图谱，原笔记和回链仍可使用。
+
+清空筛选即可恢复完整图谱。可将两个视图分别加入书签，命名为「数学知识图谱」和「完整仓库图谱」。图谱设置和书签由本地 Obsidian 保存。
 
 ## 笔记登记
 

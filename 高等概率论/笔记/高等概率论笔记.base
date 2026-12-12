@@ -5,13 +5,15 @@ filters:
     - file.ext == "md"
 
 properties:
-  note_type:
+  note.section:
+    displayName: 原书小节
+  note.note_type:
     displayName: 笔记类型
   source_volume:
     displayName: 来源册次
-  source_chapter:
+  note.source_chapter:
     displayName: 原书章节
-  source_pages:
+  note.source_pages:
     displayName: 原书 PDF 页码
   status:
     displayName: 状态
@@ -40,3 +42,45 @@ views:
     order:
       - file.name
       - source_chapter
+  - type: table
+    name: 上册章导航
+    filters:
+      and:
+        - 'note_type == "章导航"'
+        - 'source_volume == "上册"'
+    order:
+      - file.name
+      - source_chapter
+      - section
+      - source_pages
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: 上册定义
+    filters:
+      and:
+        - 'note_type == "定义"'
+        - 'source_volume == "上册"'
+    order:
+      - file.name
+      - source_chapter
+      - section
+      - source_pages
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: 上册定理
+    filters:
+      and:
+        - 'note_type == "定理"'
+        - 'source_volume == "上册"'
+    order:
+      - file.name
+      - source_chapter
+      - section
+      - source_pages
+    sort:
+      - property: file.name
+        direction: ASC

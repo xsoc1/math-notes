@@ -162,7 +162,7 @@ $$
 
 > [!note] 引理. 常势相位的显式解
 
-设 $Q\equiv Q_0$ 为常数,$\lambda+Q_0>0$,记 $\kappa=\sqrt{\lambda+Q_0}$.取 $\varphi(\cdot,\lambda)$ 为关系 $\tan\varphi=\kappa\tan\theta$ 的连续分支,使 $|\varphi(0,\lambda)-\alpha'|<\pi/2$.则
+设 $Q\equiv Q_0$ 为常数,$\lambda+Q_0>0$,记 $\kappa=\sqrt{\lambda+Q_0}$.取 $(\cos\theta,\kappa\sin\theta)$ 的连续辐角 $\varphi$, 使 $|\varphi(0,\lambda)-\alpha'|<\pi/2$. 则
 
 $$
 \varphi'(s)=\kappa,\qquad
@@ -180,33 +180,28 @@ $$
 
 **证明.**
 
-对 $\tan\varphi=\kappa\tan\theta$ 关于 $s$ 求导:
+当 $\cos\theta\ne0$ 时有 $\tan\varphi=\kappa\tan\theta$. 为了同时处理竖直方向, 置
 
 $$
-\sec^2\varphi\,\varphi'=\kappa\,\sec^2\theta\,\theta' .
+X=\cos\theta,\qquad Y=\kappa\sin\theta,\qquad X^2+Y^2=\cos^2\theta+\kappa^2\sin^2\theta>0.
 $$
 
- 由 $\sec^2\varphi=1+\tan^2\varphi=1+\kappa^2\tan^2\theta$,并用 (9.12)(此时 $Q\equiv Q_0=\kappa^2-\lambda$),
+由 [[#相位方程与左端初值|(9.12)]] 和 $\lambda+Q_0=\kappa^2$,
 
 $$
-\theta'=\cos^2\theta+\kappa^2\sin^2\theta
-        =\frac{1+\kappa^2\tan^2\theta}{\sec^2\theta},
+\theta'=\cos^2\theta+\kappa^2\sin^2\theta=X^2+Y^2.
 $$
 
- 代入得
+用[[03_Liouville标准形#^scaled-angle|第 2 章的缩放相位公式]], 得
 
 $$
-\varphi'=\kappa\,\frac{\sec^2\theta}{1+\kappa^2\tan^2\theta}\cdot
-        \frac{1+\kappa^2\tan^2\theta}{\sec^2\theta}=\kappa .
+\varphi'=\frac{XY'-YX'}{X^2+Y^2}=\frac{\kappa\theta'}{X^2+Y^2}=\kappa.
 $$
 
- 积分即得 (9.14) 的第二式.
-
-再估计相位与 $\kappa s$ 之差.设 $G$ 是 $\tan G(t)=\kappa\tan t$ 在 $G(0)=0$ 处的连续分支.由 $\tan$ 的 $\pi$-周期性, $G(t+\pi)=G(t)+\pi$; 又 $G$ 把 $[0,\pi/2]$ 与 $[\pi/2,\pi]$ 分别单调映到自身, 故 $|G(t)-t|\le\pi/2$ 对一切实数 $t$ 成立.于是
+积分即得 [[#常势相位的显式解|(9.14)]]. 又因 $X\cos\theta+Y\sin\theta=\cos^2\theta+\kappa\sin^2\theta>0$, 两方向的夹角总小于直角. 由初值和连续性,
 
 $$
-\bigl|\varphi(s)-\theta(s)\bigr|
-        =\bigl|G(\theta(s))-\theta(s)\bigr|\le\frac\pi2 .
+|\varphi(s)-\theta(s)|<\pi/2\qquad(0\le s\le c).
 $$
 
  另一方面 (9.14) 给出 $\varphi(s)-\kappa s=\varphi(0,\lambda)$,而 $|\varphi(0,\lambda)-\alpha'|<\pi/2$ 蕴含 $|\varphi(0,\lambda)|\le|\alpha'|+\pi/2$.因此
@@ -331,7 +326,7 @@ $$
 \theta(c,\lambda)=\beta'+k\pi,\qquad k\in\mathbb Z .
 $$
 
- 由第 2 章\"相位单调性\"定理,对固定的 $s\in(0,c]$, $\theta(s,\lambda)$ 关于 $\lambda$ 连续且严格递增;特别地 $\lambda\mapsto\theta(c,\lambda)$ 连续且严格递增. 又由 (9.27) 的左半式,$\theta(c,\lambda)\to+\infty$ ($\lambda\to+\infty$).
+ 由[[03_Liouville标准形#^prufer-parameter|第 2 章的相位单调性定理]],对固定的 $s\in(0,c]$, $\theta(s,\lambda)$ 关于 $\lambda$ 连续且严格递增;特别地 $\lambda\mapsto\theta(c,\lambda)$ 连续且严格递增. 又由 (9.27) 的左半式,$\theta(c,\lambda)\to+\infty$ ($\lambda\to+\infty$).
 
 故存在整数 $k_0$,使得对每个整数 $k\ge k_0$,方程 (9.32) 恰有一个解 $\lambda^{(k)}$,并且 $k\mapsto\lambda^{(k)}$ 严格递增 (因为 $\theta(c,\cdot)$ 严格递增).由 (9.32), 所有不小于 $\lambda^{(k_0)}$ 的特征值正是这些 $\lambda^{(k)}$; 低于 $\lambda^{(k_0)}$ 的特征值只有有限多个,记为 $m_0$ 个. 于是对 $\lambda\ge\lambda^{(k_0)}$,
 
@@ -604,7 +599,7 @@ $$
 
 ##### 习题 9.1
 
-**[主线]** 证明常势相位引理:若 $Q\equiv Q_0$,$\lambda+Q_0>0$,且 $\tan\varphi=\sqrt{\lambda+Q_0}\tan\theta$,则 $\varphi'=\sqrt{\lambda+Q_0}$,并由此证明 (9.15).
+**[主线]** 设 $Q\equiv Q_0$, $\kappa=\sqrt{\lambda+Q_0}>0$. 取 $(\cos\theta,\kappa\sin\theta)$ 的连续辐角 $\varphi$, 使 $|\varphi(0)-\alpha'|<\pi/2$. 证明 $\varphi'=\kappa$, 并由此证明 [[#常势相位的显式解|(9.15)]].
 
 ##### 习题 9.2
 
@@ -630,7 +625,7 @@ $$
 
 ##### 习题提示.
 
-\(1\) 对 $\tan\varphi=\kappa\tan\theta$ 求导,用 $\sec^2\varphi=1+\kappa^2\tan^2\theta$ 与相位方程化简; 再用 $|\varphi(0,\lambda)-\alpha'|<\pi/2$ 控制初值. (2) 由 $N(\lambda_n)=n$ 双向夹逼,见推论\"两种形式的等价\". (3) $c=\int_0^1(1+x)\,dx=3/2$. (4) 由 $\lambda_n=(n/A)^2+O(n)$ 展开比值;严格递增保证比值 $>1$. (5) 每个常数段内 $\varphi'=\sqrt{\lambda\rho}$,跳点处 $|\Delta\varphi|<\pi$,求和后主项为 $\sqrt\lambda\int\sqrt\rho$. (6) 对两个问题分别用定理\"Weyl 渐近(计数函数形式)\"后相减. $\square$
+\(1\) 用 [[03_Liouville标准形#^scaled-angle|(2.34)]] 求辐角导数. 用两方向的内积控制角度差. (2) 由 $N(\lambda_n)=n$ 双向夹逼,见推论\"两种形式的等价\". (3) $c=\int_0^1(1+x)\,dx=3/2$. (4) 由 $\lambda_n=(n/A)^2+O(n)$ 展开比值;严格递增保证比值 $>1$. (5) 每个常数段内 $\varphi'=\sqrt{\lambda\rho}$,跳点处 $|\Delta\varphi|<\pi$,求和后主项为 $\sqrt\lambda\int\sqrt\rho$. (6) 对两个问题分别用定理\"Weyl 渐近(计数函数形式)\"后相减. $\square$
 
 ## 本章小结
 
@@ -656,27 +651,13 @@ Weyl 公式把特征值渐近归结为 Liouville 长度 $c=\int_a^b\sqrt{r/p}\,d
 
 #### 习题 9.1 的解答.
 
-**[主线]** 记 $\kappa=\sqrt{\lambda+Q_0}$.由 $\tan\varphi=\kappa\tan\theta$ 求导得
+**[主线]** 令 $X=\cos\theta$, $Y=\kappa\sin\theta$. 常势下 $\theta'=X^2+Y^2>0$, 因而
 
 $$
-\sec^2\varphi\,\varphi'=\kappa\sec^2\theta\,\theta'.
+\varphi'=\frac{XY'-YX'}{X^2+Y^2}=\frac{\kappa\theta'}{X^2+Y^2}=\kappa.
 $$
 
- 又 $\sec^2\varphi=1+\kappa^2\tan^2\theta$,且由相位方程
-
-$$
-\theta'=\cos^2\theta+\kappa^2\sin^2\theta
-=\frac{1+\kappa^2\tan^2\theta}{\sec^2\theta},
-$$
-
- 故
-
-$$
-\varphi'=\kappa\,\frac{\sec^2\theta}{1+\kappa^2\tan^2\theta}\cdot
-\frac{1+\kappa^2\tan^2\theta}{\sec^2\theta}=\kappa .
-$$
-
- 积分得 $\varphi(s)=\varphi(0)+\kappa s$. 由 $|\varphi-\theta|\le\pi/2$ 及 $|\varphi(0)-\alpha'|<\pi/2$ 得 $|\varphi(0)|\le|\alpha'|+\pi/2$,于是
+即使 $X=0$, 分母也为正. 两方向的内积 $\cos^2\theta+\kappa\sin^2\theta>0$, 所以连续取角给出 $|\varphi-\theta|<\pi/2$. 积分得 $\varphi(s)=\varphi(0)+\kappa s$. 由 $|\varphi-\theta|\le\pi/2$ 及 $|\varphi(0)-\alpha'|<\pi/2$ 得 $|\varphi(0)|\le|\alpha'|+\pi/2$,于是
 
 $$
 |\theta(s)-\kappa s|

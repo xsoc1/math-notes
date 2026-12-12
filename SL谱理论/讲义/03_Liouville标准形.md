@@ -257,15 +257,19 @@ $$
     \end{cases}
 $$
 
- 其中 $\rho>0$, $\theta$ 为连续提升的相位角. 局部可写
+其中 $\rho>0$. 向量 $(\varphi',\varphi)$ 由初值唯一性处处非零, 选定起始角后沿区间连续跟踪它的辐角 $\theta$. 当 $\varphi'\ne0$ 时,
 
 $$
-\theta(s,\lambda)=\arctan\frac{\varphi(s,\lambda)}{\varphi'(s,\lambda)}.
+\theta(s,\lambda)\equiv\arctan\frac{\varphi(s,\lambda)}{\varphi'(s,\lambda)}\pmod{\pi}.
 $$
 
+在 $\varphi'=0$ 处向量仍有方向, 应沿原来的分支继续取角.
 
 
-> [!note] 命题.
+
+> [!note] 命题. Prüfer 相位方程
+
+^prufer-phase
 
 在上述极坐标表示下,$\theta$ 满足一阶方程
 
@@ -277,7 +281,7 @@ $$
 
 **证明.**
 
-由 $\theta=\arctan(\varphi/\varphi')$,
+对非零向量 $(X,Y)=\rho(\cos\theta,\sin\theta)$, 在每一点附近可选光滑的局部辐角. 对两分量求导, 交叉相减得到 $XY'-YX'=\rho^2\theta'$. 取 $X=\varphi'$, $Y=\varphi$, 得
 
 $$
 \theta'=\frac{\varphi'^2-\varphi\varphi''}{\varphi'^2+\varphi^2}.
@@ -327,9 +331,11 @@ $$
 
 > [!note] 定理. 相位单调性
 
+^prufer-parameter
+
 设 $Q$ 连续有界,$\theta(s,\lambda)$ 由初值 $\theta(0,\lambda)=\alpha$ 确定.则对固定的 $s>0$, $\theta(s,\lambda)$ 关于 $\lambda$ 严格递增.
 
-证明的要点如下:将 $\theta'$ 的方程对 $\lambda$ 求导,得到
+**证明.** 相位方程的右端关于相位和参数连续可微, 由常微分方程解对参数的可微依赖, 将 $\theta'$ 的方程对 $\lambda$ 求导,得到
 
 $$
 \left(\partial_\lambda\theta\right)'
@@ -343,7 +349,9 @@ $$
     \exp\!\left(\int_t^s \bigl[\lambda+Q(u)-1\bigr]\sin(2\theta(u,\lambda))\,du\right)dt>0.
 $$
 
- 因此在右端点定义
+指数因子恒正; 若 $\sin\theta$ 在 $[0,s]$ 恒为零, 则 $\theta$ 是常数, 与相位方程给出的 $\theta'=1$ 矛盾. 这就说明了积分为何严格为正. $\square$
+
+在右端点定义
 
 $$
 w(\lambda):=\theta(c,\lambda),
@@ -367,36 +375,47 @@ $$
 
 **证明.**
 
-令 $\phi$ 由 $\tan\phi=\sqrt{\lambda}\tan\theta$ 定义,取连续分支使 $|\phi-\theta|<\pi/2$.求导得
+对 $Q\in L^1$, 相位方程按积分形式理解. 其右端及对角变量的导数均由 $1+|\lambda|+|Q|$ 控制. 将区间分成有限段, 使此上界在每段的积分小于 $1/2$. 在各段从左端初值开始逐次代入积分方程, 两次迭代之差的最大值每步至少减半, 故一致收敛到唯一的绝对连续解. 逐段接续即可. 以下求导几乎处处成立.
+
+令 $\kappa=\sqrt\lambda$, 取 $(\cos\theta,\kappa\sin\theta)$ 的连续辐角 $\phi$, 初值选在离 $\alpha$ 最近的分支. 该向量与 $(\cos\theta,\sin\theta)$ 的内积为 $\cos^2\theta+\kappa\sin^2\theta>0$, 所以 $|\phi-\theta|<\pi/2$ 始终成立. 由[[#^prufer-phase|辐角求导公式]],
 
 $$
-\sec^2\phi\,\phi'=\sqrt{\lambda}\sec^2\theta\,\theta'.
+\phi'=\frac{\kappa\theta'}{\cos^2\theta+\kappa^2\sin^2\theta},
+\qquad \sin^2\phi=\frac{\kappa^2\sin^2\theta}{\cos^2\theta+\kappa^2\sin^2\theta}.\tag{2.34}
 $$
 
- 由 $\sec^2\phi=1+\lambda\tan^2\theta$ 及相位方程可得
+^scaled-angle
+
+代入相位方程, 得
 
 $$
 \phi'=\sqrt{\lambda}+\frac{Q}{\sqrt{\lambda}}\sin^2\phi.
 $$
 
- 积分并用 $\sin^2\phi\le1$ 得
+积分并用 $\sin^2\phi\le1$ 得
 
 $$
 \phi(c,\lambda)\ge\phi(0,\lambda)+c\sqrt{\lambda}
-        -\frac{1}{\sqrt{\lambda}}\int_0^c|Q|.
+-\frac{1}{\sqrt{\lambda}}\int_0^c|Q|.
 $$
 
- 又 $|\phi(0,\lambda)-\alpha|<\pi/2$,故 $\phi(0,\lambda)$ 有界; 由 $\theta\ge\phi-\pi/2$ 即得所述下界. $\square$
+又 $|\phi(0,\lambda)-\alpha|<\pi/2$,故 $\phi(0,\lambda)$ 有界; 由 $\theta\ge\phi-\pi/2$ 即得所述下界. $\square$
 
 > [!note] 定理. 特征值存在性
 
-$w(\lambda)=\theta(c,\lambda)$ 连续且严格递增,并且 $w(\lambda)\to+\infty$($\lambda\to+\infty$). 因此对每个充分大的整数 $k$,方程
+设 $Q\in C[0,c]$. 则 $w(\lambda)=\theta(c,\lambda)$ 连续且严格递增,并且 $w(\lambda)\to+\infty$($\lambda\to+\infty$). 因此对每个充分大的整数 $k$,方程
 
 $$
 w(\lambda)=\beta+k\pi
 $$
 
- 恰有一个解, 可记为 $\lambda^{(k)}$. 这些解随相位整数 $k$ 增大而趋于 $+\infty$. 这里 $k$ 标记右端相位水平, 尚不等同于从最低特征值开始的谱排序序号. 第7章先建立从 $n=1$ 开始的全谱排序, 再在正则 Dirichlet 情形证明 第 $n$ 个特征值对应相位 $n\pi$.
+恰有一个解, 可记为 $\lambda^{(k)}$. 这些解随相位整数 $k$ 增大而趋于 $+\infty$.
+
+**证明.**
+
+由[[#^prufer-parameter|相位单调性]]及前一引理, 只要 $\beta+k\pi>w(0)$, 介值定理就给出唯一的正解. 若这些解有共同上界 $B$, 就有 $\beta+k\pi\le w(B)$, 与 $k$ 可以任意大矛盾. 解随 $k$ 严格递增, 故趋于正无穷. $\square$
+
+这里 $k$ 标记右端相位水平, 尚不等同于从最低特征值开始的谱排序序号. [[10_完备性与Fourier收敛#从谱序号到 Dirichlet 零点数|第 7 章的振荡定理]]将说明, 在正则 Dirichlet 情形, 第 $n$ 个特征值恰好对应相位 $n\pi$.
 
 > [!note] 推论. 结点计数
 
@@ -405,6 +424,10 @@ $$
 **证明.**
 
 当 $\lambda+Q>0$ 时, $\theta'=\cos^2\theta+(\lambda+Q)\sin^2\theta>0$, 故 $\theta$ 严格递增. 零点对应 $\theta\equiv0\pmod\pi$;从 $0$ 到 $k\pi$ 严格递增的相位 恰好穿过 $\pi,2\pi,\dots,(k-1)\pi$ 各一次,故零点数为 $k-1$. $\square$
+
+> [!example] 例. 相位在竖直方向仍有定义
+
+取 $Q=-1$, $\lambda=1$, 解 $\varphi\equiv1$ 对应 $\theta\equiv\pi/2$. 此时 $\varphi'$ 处处为零, 比值 $\varphi/\varphi'$ 无处有定义. 但向量 $(\varphi',\varphi)=(0,1)$ 始终向上, 相位方程也给出 $\theta'=0$. 若保持同一左端角而增大 $\lambda$, 右端相位仍严格增大. 这两个结论分别比较空间变量与谱参数.
 
 ## 习题
 
@@ -442,7 +465,7 @@ $$
 
 ##### 习题 2.9
 
-**[拓展]** 验证变换 $\tan\phi=\sqrt{\lambda}\tan\theta$ 把相位方程变为 $\phi'=\sqrt{\lambda}+(Q/\sqrt{\lambda})\sin^2\phi$, 并用它证明 $\theta(c,\lambda)\to+\infty$.
+**[拓展]** 设 $\lambda>0$, $Q\in C[0,c]$. 取 $(\cos\theta,\sqrt{\lambda}\sin\theta)$ 的连续辐角 $\phi$, 使 $|\phi(0)-\alpha|<\pi/2$. 验证缩放把相位方程变为 $\phi'=\sqrt{\lambda}+(Q/\sqrt{\lambda})\sin^2\phi$, 并用它证明 $\theta(c,\lambda)\to+\infty$.
 
 本节习题解答见本页末的习题解答.
 
@@ -585,15 +608,11 @@ $$
 
 #### 习题 2.6 的解答.
 
-**[主线]** 由 $\theta=\arctan(\varphi/\varphi')$,
-
-
+**[主线]** 令 $X=\varphi'$, $Y=\varphi$. 对 $X=\rho\cos\theta$, $Y=\rho\sin\theta$ 求导, 相减消去 $\rho'$ 得 $XY'-YX'=\rho^2\theta'$. 因 $\rho>0$,
 
 $$
 \theta'=\frac{\varphi'^2-\varphi\varphi''}{\varphi'^2+\varphi^2}.
 $$
-
-
 
 代入 $\varphi''=-[\lambda+Q]\varphi$ 以及 $\varphi'^2+\varphi^2=\rho^2$,即得结论.
 
@@ -628,43 +647,15 @@ Dirichlet 条件 $z(\pi)=0$ 要求 $k\pi=j\pi$, $j\in\mathbb N_+$, 即 $\lambda=
 
 #### 习题 2.9 的解答.
 
-**[拓展]** 由 $\tan\phi=\sqrt{\lambda}\tan\theta$ 得
-
-
+**[拓展]** 令 $X=\cos\theta$, $Y=\sqrt\lambda\sin\theta$, $D=X^2+Y^2>0$. 由 $XY'-YX'=\sqrt\lambda\,\theta'$ 及 $\theta'=D+Q\sin^2\theta$, 得
 
 $$
-\sec^2\phi\,\phi'=\sqrt{\lambda}\sec^2\theta\,\theta'.
+\phi'=\frac{\sqrt\lambda\,\theta'}D
+=\sqrt\lambda+\frac{Q}{\sqrt\lambda}\frac{Y^2}{D}
+=\sqrt\lambda+\frac{Q}{\sqrt\lambda}\sin^2\phi.
 $$
 
-
-
-又 $\sec^2\phi=1+\lambda\tan^2\theta$,且
-
-
-
-$$
-\theta'=\cos^2\theta+(\lambda+Q)\sin^2\theta
-=\frac{1+(\lambda+Q)\tan^2\theta}{\sec^2\theta},
-$$
-
-
-
-所以
-
-
-
-$$
-\phi'
-=\sqrt{\lambda}\frac{1+(\lambda+Q)\tan^2\theta}
-{1+\lambda\tan^2\theta}
-=\sqrt{\lambda}+\frac{Q}{\sqrt{\lambda}}\sin^2\phi.
-$$
-
-
-
-把上式在 $[0,c]$ 上积分:
-
-
+两方向内积为 $\cos^2\theta+\sqrt\lambda\sin^2\theta>0$, 故初值所选的分支始终满足 $|\phi-\theta|<\pi/2$. 把上式在 $[0,c]$ 上积分:
 
 $$
 \phi(c,\lambda)
@@ -672,12 +663,11 @@ $$
 -\frac{1}{\sqrt{\lambda}}\int_0^c|Q|.
 $$
 
-
-
 由于 $\phi(0,\lambda)$ 有界,右端当 $\lambda\to+\infty$ 时趋于 $+\infty$.又 $|\phi-\theta|<\pi/2$,故 $\theta(c,\lambda)\to+\infty$.于是对每个充分大的整数 $k$, 连续严格递增函数 $w(\lambda)=\theta(c,\lambda)$ 必与水平线 $\beta+k\pi$ 相交一次,给出一个特征值;$k$ 任意大, 故特征值有无穷多个且趋于 $+\infty$.
 
 ## 相关链接
 
+- [[11_特征值渐近与Weyl公式#常势相位的显式解|缩放相位在 Weyl 估计中的应用]]
 - [[00_SL谱理论讲义总览]]
 - [[02_正则Sturm-Liouville问题|上一章]]
 - [[05_Sturm比较定理与零点交错|下一章]]

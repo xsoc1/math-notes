@@ -117,6 +117,8 @@ $$
 
 > [!note] 定理. 一维能量空间的紧性
 
+^sobolev-compact
+
 包含映射 $H^1(a,b)\hookrightarrow C[a,b]\hookrightarrow L^2_r(a,b)$ 的第一步是连续且紧的, 第二步连续. 因而 $H^1\hookrightarrow L^2_r$ 紧.
 
 **证明.**
@@ -292,6 +294,8 @@ $$
 
 > [!note] 定义. 伴随算子
 
+^adjoint-operator
+
 对稠定算子 $A$, 令
 
 $$
@@ -383,6 +387,9 @@ $$
 
 ## 相关链接
 
+- [[10_完备性与Fourier收敛#范数收敛,端点与一致收敛|算子域上的一致收敛]]
+- [[08_特征值的变分刻画与单调性#^form-absolute|型域上的绝对一致收敛]]
+- [[21_右定算子与左定空间#^selfadjoint-closed|由伴随定义证明闭性]]
 - [[00_SL谱理论讲义总览]]
 - [[06_特征函数正交性与广义Fourier级数|上一章]]
 - [[09_Green函数预解式与紧性|下一章]]

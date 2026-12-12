@@ -122,6 +122,8 @@ $$
 
 > [!note] 定理. 稀疏族的代数含义
 
+^poly-degree-basis
+
 每个 $p_j$ 都属于 $D(A_c)=\mathcal H_c^2$. $D(A_c)$ 中不存在次数恰为 $2$ 或 $3$ 的多项式. $\{p_j:j\in I\}$ 是 $D(A_c)\cap\mathbb C[x]$ 的代数基: 该子空间的每个多项式都唯一表示为它们的有限线性组合.
 
 **证明.**
@@ -201,6 +203,7 @@ Jones--Littlejohn--Quintero Roba, *Krein--Sobolev Orthogonal Polynomials II*, Ax
 
 ## 相关链接
 
+- [[27_现代左定理论的阅读入口#^rate-modes|由次数判定修正多项式属于哪个初段]]
 - [[00_SL谱理论讲义总览]]
 - [[22_边界条件与Krein模型|上一章]]
 - [[24_第二第三左定空间中的完备性|下一章]]

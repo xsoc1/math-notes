@@ -61,7 +61,7 @@ views:
   filters:
     and:
     - lecture_chapter >= 16
-    - lecture_chapter <= 17
+    - lecture_chapter <= 20
   order:
   - note.lecture_chapter
   - file.name
@@ -74,7 +74,20 @@ views:
   filters:
     and:
     - lecture_chapter >= 11
-    - lecture_chapter <= 17
+    - lecture_chapter <= 20
+  order:
+  - note.lecture_chapter
+  - file.name
+  - note.prerequisites
+  sort:
+  - property: note.lecture_chapter
+    direction: ASC
+- type: table
+  name: 稳定构造与最优逼近
+  filters:
+    and:
+    - lecture_chapter >= 18
+    - lecture_chapter <= 20
   order:
   - note.lecture_chapter
   - file.name

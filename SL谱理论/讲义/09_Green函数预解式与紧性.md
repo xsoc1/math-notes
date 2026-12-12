@@ -80,11 +80,15 @@ G_\zeta(x,t)=-\frac1D
         \end{cases}
 $$
 
+^green-formula
+
  对 $f\in H=L_r^2(a,b)$, 定义 $T:H\to H$ 为
 
 $$
 (Tf)(x)=\int_a^bG_\zeta(x,t)f(t)r(t)\,dt.
 $$
+
+^green-resolvent
 
  这里按测度 $d\mu(t)=r(t)\,dt$ 积分. 核有界且 $\mu([a,b])<\infty$, 所以积分存在, 且结果属于 $H$.
 
@@ -95,6 +99,8 @@ $G_\zeta$ 在闭正方形上连续,实对称, 对 $t\in(a,b)$ 满足两端边界
 $$
 G_x(t+,t)-G_x(t-,t)=-\frac1{p(t)}.
 $$
+
+^green-jump
 
  点源等式 $-\partial_x(p\,\partial_xG_\zeta)+(q-\zeta r)G_\zeta=\delta_t$ 的含义是: 对任意 $\eta\in C_c^\infty(a,b)$,
 
@@ -319,6 +325,8 @@ $$
 **[主线]** 对 $f\in H$, 令 $u=R_wf\in D(A)$. 则 $(A-z)u=f+(w-z)u$. 作用 $R_z$ 得 $R_wf=R_zf+(w-z)R_zR_wf$, 即所需恒等式. 若 $R_w$ 紧, 则 $R_zR_w$ 紧, 因为有界算子保持收敛. 于是 $R_z=R_w+(z-w)R_zR_w$ 是两个紧算子之和, 仍紧. 和的紧性用连续选取两个收敛子列证明.
 
 ## 相关链接
+
+使用本章结论：[[08_特征值的变分刻画与单调性|第 8 章]]
 
 - [[00_SL谱理论讲义总览]]
 - [[07_自伴边界条件与Hilbert空间框架|上一章]]

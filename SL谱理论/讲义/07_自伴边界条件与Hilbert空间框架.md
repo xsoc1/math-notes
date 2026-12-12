@@ -85,12 +85,16 @@ $$
 
 > [!note] 定理. Sobolev 完备性,迹和分部积分
 
+^sobolev-traces
+
 $H^1,H^2$ 都是 Hilbert 空间. 取上述连续代表后, $u(a),u(b)$ 是 $H^1$ 上的有界线性泛函; 对 $H^2$ 函数, $u'(a),u'(b)$ 也有意义并连续. 对 $u,v\in H^1$,
 
 $$
 \int_a^b u'\bar v\,dx+\int_a^bu\bar v'\,dx
         =u(b)\bar v(b)-u(a)\bar v(a).
 $$
+
+^sobolev-ibp
 
 
 
@@ -137,12 +141,16 @@ $$
 p\in C^1[a,b],\quad p>0,\qquad q,r\in C[a,b],\quad r>0.
 $$
 
+^regular-coefficients
+
  每个端点选择 Dirichlet 条件, 或选择一个实数 Robin 参数. 统一约定为
 
 $$
 u(a)=0\ \text{或}\ p(a)u'(a)=h_au(a),\qquad
         u(b)=0\ \text{或}\ p(b)u'(b)=-h_bu(b).
 $$
+
+^robin-convention
 
  Neumann 对应 $h=0$. 若选 Dirichlet, 下文所有含该端点的 $h$ 项均省去.
 
@@ -162,6 +170,8 @@ $$
         +h_au(a)\bar v(a)+h_bu(b)\bar v(b),\qquad Q[u]=\mathfrak a(u,u).
 $$
 
+^sl-form
+
 
 
 $H^1$ 元素的端点导数一般没有定义, 因此不能在型域上直接施加 Robin 导数条件. $C_c^\infty(a,b)\subset D(A)$ 在 $L^2_r$ 中稠密, 所以 $A$ 稠定. 这里的稠密性可由简单函数逼近,将区间指示函数在端点小区间上平滑化得到, 再用带权范数等价.
@@ -175,11 +185,15 @@ $$
         =\bigl[p(u\bar v'-u'\bar v)\bigr]_a^b.
 $$
 
+^lagrange-boundary
+
  在 $D(A)$ 上右边为零; 更强地, 对 $u\in D(A),v\in V$ 有
 
 $$
 (Au,v)_r=\mathfrak a(u,v).
 $$
+
+^operator-form
 
 
 
@@ -259,6 +273,8 @@ $$
 $$
 Q[u]\ge c_0\|u'\|_2^2-C_0\|u\|_r^2.
 $$
+
+^form-lower
 
  若 $\zeta<-C_0$, 则 $\mathfrak a_\zeta(u,v)=\mathfrak a(u,v)-\zeta(u,v)_r$ 是 $V$ 上的内积, 其范数与 $H^1$ 范数等价. 因而 $(V,\mathfrak a_\zeta)$ 是 Hilbert 空间.
 
@@ -386,6 +402,8 @@ $$
 **[拓展]** 设 $-u''=\lambda u$ 且 $u(\pi)=\sigma u(0)$, $u'(\pi)=\sigma u'(0)$, $\sigma=\pm1$. 分部积分的端点项相消, 得 $\lambda\|u\|_2^2=\|u'\|_2^2\ge0$, 无负特征值. 若 $\lambda=0$, 则 $u'=0$ 几乎处处, 所以 $u$ 常数. 周期条件允许任意常数, 零特征空间一维; 反周期要求常数等于其相反数, 只有零函数, 故零不是特征值.
 
 ## 相关链接
+
+使用本章结论：[[11_特征值渐近与Weyl公式|第 9 章]] · [[12_从L2展开到能量空间|第 10 章]] · [[23_正交多项式与Krein-Sobolev系|第 13 章]]
 
 - [[10_完备性与Fourier收敛#范数收敛,端点与一致收敛|算子域上的一致收敛]]
 - [[08_特征值的变分刻画与单调性#^form-absolute|型域上的绝对一致收敛]]

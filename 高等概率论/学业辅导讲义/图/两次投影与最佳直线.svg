@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" role="img" aria-labelledby="t d">
+	<title id="t">从常数预测到直线预测的两次正交投影</title>
+	<desc id="d">第一次把 Y 投到常数直线上，垂直余量是中心化的 Y。第二次把这一余量投到中心化的 X 方向，剩下的垂直余量是最佳直线的预测误差。</desc>
+	<defs>
+		<marker id="v" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" orient="auto">
+			<path d="M0 0L10 5 0 10Z" fill="#23394e"/>
+		</marker>
+		<marker id="u" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" orient="auto">
+			<path d="M0 0L10 5 0 10Z" fill="#086964"/>
+		</marker>
+		<marker id="w" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" orient="auto">
+			<path d="M0 0L10 5 0 10Z" fill="#b44922"/>
+		</marker>
+	</defs>
+	<rect width="720" height="300" rx="12" fill="#f8f9f6"/>
+	<path d="M360 20V280" stroke="#ccd4d6"/>
+	<g font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="18" fill="#243747" text-anchor="middle">
+		<g font-weight="bold">
+			<text x="180" y="36">第一步　取出常数部分</text>
+			<text x="540" y="36">第二步　用 X 解释剩下的波动</text>
+		</g>
+		<g fill="none" stroke="#809097" stroke-width="1.5">
+			<path d="M25 211H327m-6 -4 6 4-6 4M390 211H693m-6 -4 6 4-6 4"/>
+			<path d="M196 211v-14h14M525 211v-14h14"/>
+			<path d="M466 211A54 54 0 0 0 450.6 173.2"/>
+		</g>
+		<path d="M49 211 210 82" stroke="#23394e" stroke-width="3" marker-end="url(#v)"/>
+		<path d="M49 211H210" stroke="#086964" stroke-width="3.4" marker-end="url(#u)"/>
+		<path d="M210 211V82" stroke="#b44922" stroke-width="3" marker-end="url(#w)"/>
+		<path d="M412 211 539 87" stroke="#b44922" stroke-width="3" marker-end="url(#w)"/>
+		<path d="M412 211H539" stroke="#086964" stroke-width="3.4" marker-end="url(#u)"/>
+		<path d="M539 211V87" stroke="#23394e" stroke-width="3" marker-end="url(#v)"/>
+		<g font-family="Cambria, Georgia, serif" font-size="20">
+			<text x="40" y="235" font-style="italic">O</text><text x="400" y="235" font-style="italic">O</text>
+			<text x="124" y="130" font-style="italic">Y</text>
+			<text x="135" y="238" fill="#086964">E[Y] · 1</text>
+			<text x="266" y="151" fill="#b44922">Y − E[Y]</text>
+			<text x="461" y="99" fill="#b44922">Y − E[Y]</text>
+			<text x="471" y="191" font-style="italic">θ</text>
+			<text x="638" y="237">X − E[X]</text>
+			<text x="474" y="238" fill="#086964">b<tspan baseline-shift="sub" font-size="14">∗</tspan> (X − E[X])</text>
+		</g>
+		<text x="287" y="200" font-size="16">常数方向</text>
+		<text x="613" y="149" font-size="16">直线预测残差</text>
+		<g fill="#465d69" font-size="16">
+			<text x="180" y="279">竖边的长度是 Y 的标准差</text>
+			<text x="540" y="279">竖边的长度是均方误差的平方根</text>
+		</g>
+	</g>
+</svg>

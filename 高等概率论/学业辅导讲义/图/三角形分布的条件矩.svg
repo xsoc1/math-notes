@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" width="720" height="320" role="img" aria-labelledby="t d">
+	<title id="t">三角形的纵截线与两个条件矩</title>
+	<desc id="d">横坐标从四分之一变到四分之三，截线关于零对称，长度变为三倍，条件二阶矩变为九倍。</desc>
+	<rect width="720" height="320" rx="12" fill="#f8f9f6"/>
+	<path d="M360 20V300" stroke="#ccd4d6"/>
+	<g font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="18" fill="#243747">
+		<g font-weight="bold" text-anchor="middle">
+			<text x="180" y="35">固定横坐标，看纵截线</text>
+			<text x="540" y="35">同一条截线，两种预测</text>
+		</g>
+		<path d="M66 158 286 53V263Z" fill="#dcebe8" stroke="#628e8f" stroke-width="1.8"/>
+		<g fill="none" stroke="#6d7e87" stroke-width="1.6">
+			<path d="M42 158H320m-6 -4 6 4-6 4M66 266V50m-4 6 4-6 4 6"/>
+			<path d="M414 253H681m-6 -4 6 4-6 4M427 265V50m-4 6 4-6 4 6"/>
+			<path d="M66 53H286M66 263H286M427 71H655V253" stroke-dasharray="4 5" stroke="#adb9bd"/>
+		</g>
+		<g fill="#086964" stroke="#086964">
+			<path d="M121 131.75V184.25M231 79.25V236.75" stroke-width="5" stroke-linecap="round"/>
+			<circle cx="121" cy="158" r="4.5" fill="white" stroke-width="2.5"/><circle cx="231" cy="158" r="4.5" fill="white" stroke-width="2.5"/>
+			<path d="M427 253H655" stroke-width="4"/>
+		</g>
+		<g font-family="Cambria, Georgia, serif" font-size="18">
+			<text x="36" y="59">1</text><text x="29" y="269">−1</text><text x="48" y="181">0</text>
+			<text x="293" y="180">1</text><text x="324" y="163" font-style="italic">x</text>
+			<text x="78" y="65" font-style="italic">y</text>
+			<text x="109" y="119" fill="#086964">1/4</text><text x="219" y="67" fill="#086964">3/4</text>
+			<text x="391" y="77">1/3</text><text x="407" y="257">0</text><text x="650" y="276">1</text>
+			<text x="685" y="258" font-style="italic">x</text>
+			<text x="452" y="112" fill="#ae4019" font-size="20">E[Y² | X = x] = x²/3</text>
+			<text x="653" y="240" text-anchor="end" fill="#086964" font-size="19">E[Y | X = x] = 0</text>
+		</g>
+		<path d="M427 253Q541 253 655 71" stroke="#b44922" stroke-width="3.2" fill="none"/>
+		<circle cx="484" cy="241.625" r="4.5" fill="#b44922"/><circle cx="598" cy="150.625" r="4.5" fill="#b44922"/>
+		<g fill="#465d69" text-anchor="middle" font-size="16">
+			<text x="180" y="299">中点不变，截线长度变为 3 倍</text>
+			<text x="540" y="299">均值不变，二阶矩变为 9 倍</text>
+		</g>
+	</g>
+</svg>

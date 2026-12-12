@@ -9,6 +9,8 @@ properties:
     displayName: 用途
   status:
     displayName: 状态
+  title:
+    displayName: 讲题
 views:
   - type: table
     name: 全部材料
@@ -24,7 +26,11 @@ views:
     filters: 'note_type == "教师讲义"'
     order:
       - file.name
+      - title
       - status
+    sort:
+      - property: file.name
+        direction: ASC
   - type: table
     name: 教师题解
     filters: 'note_type == "教师题解"'

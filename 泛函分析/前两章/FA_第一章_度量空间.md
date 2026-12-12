@@ -1,7 +1,7 @@
 ---
 title: "第一章　度量空间"
 date: 2026-12-12
-tags: [functional-analysis, fa-chapter]
+tags: [functional-analysis, fa-chapter, navigation]
 note_type: "章导读"
 focus: "先看极限是否存在，再看什么条件能保证逼近收敛。"
 ---

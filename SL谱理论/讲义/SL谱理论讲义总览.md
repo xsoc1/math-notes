@@ -1,7 +1,7 @@
 ---
 title: SL 谱理论讲义总览
 date: 2026-12-12
-tags: [SL, spectral-theory]
+tags: [SL, spectral-theory, navigation]
 stage_type: navigation
 status: self-reviewed
 ---

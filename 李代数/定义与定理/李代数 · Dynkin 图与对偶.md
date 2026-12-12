@@ -1,6 +1,6 @@
 ---
 title: "李代数 · Dynkin 图与对偶"
-tags: [lie-algebra, lie-navigation, mathematics/lie-algebras]
+tags: [lie-algebra, lie-navigation, mathematics/lie-algebras, navigation]
 note_type: "专题导读"
 source_chapter: "06　Dynkin 图与对偶"
 ---

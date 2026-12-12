@@ -1,6 +1,6 @@
 ---
 title: "导读 · Vinberg 分类与对称化"
-tags: [lie-algebra, lie-navigation, mathematics/lie-algebras]
+tags: [lie-algebra, lie-navigation, mathematics/lie-algebras, navigation]
 note_type: "单元导读"
 source_chapter: "§16"
 ---

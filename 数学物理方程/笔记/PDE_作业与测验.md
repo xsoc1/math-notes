@@ -1,7 +1,7 @@
 ---
 title: "PDE 作业与测验"
 date: 2026-12-12
-tags: [partial-differential-equations, pde-practice-index]
+tags: [partial-differential-equations, pde-practice-index, navigation]
 note_type: "题目导读"
 focus: "从题号找解题方法"
 ---

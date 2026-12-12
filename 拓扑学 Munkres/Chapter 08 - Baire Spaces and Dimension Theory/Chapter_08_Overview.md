@@ -1,7 +1,7 @@
 ---
 title: "Chapter 8: Baire Spaces and Dimension Theory"
 date: 2026-07-28
-tags: ["topology/munkres/chapter8"]
+tags: ["topology/munkres/chapter8", navigation]
 aliases: ["Chapter 8 Overview"]
 ---
 

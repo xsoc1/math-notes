@@ -1,6 +1,6 @@
 ---
 title: "SL · 正则问题与振荡"
-tags: [SL, spectral-theory, sl-lecture]
+tags: [SL, spectral-theory, sl-lecture, navigation]
 note_type: "专题导读"
 source_chapter: "第 1–3 章"
 ---

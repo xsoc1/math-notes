@@ -1,7 +1,7 @@
 ---
 title: "Chapter 7: Complete Metric Spaces and Function Spaces"
 date: 2026-07-28
-tags: ["topology/munkres/chapter7"]
+tags: ["topology/munkres/chapter7", navigation]
 aliases: ["Chapter 7 Overview"]
 ---
 

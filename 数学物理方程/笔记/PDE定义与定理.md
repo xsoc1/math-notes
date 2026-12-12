@@ -1,7 +1,7 @@
 ---
 title: "PDE 定义与定理"
 date: 2026-12-12
-tags: [partial-differential-equations, pde-index]
+tags: [partial-differential-equations, pde-index, navigation]
 note_type: 分篇导读
 aliases: ["数学物理方程分篇目录"]
 ---

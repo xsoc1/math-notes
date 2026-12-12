@@ -1,6 +1,6 @@
 ---
 title: "SL · 构造与谱逼近"
-tags: [SL, spectral-theory, sl-lecture]
+tags: [SL, spectral-theory, sl-lecture, navigation]
 note_type: "专题导读"
 source_chapter: "第 17–20 章"
 ---

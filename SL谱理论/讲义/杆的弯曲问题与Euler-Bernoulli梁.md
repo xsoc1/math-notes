@@ -1,7 +1,7 @@
 ---
 title: 杆的弯曲、屈曲与经典 SL 模型
 date: 2026-09-22
-tags: [SL, spectral-theory]
+tags: [SL, spectral-theory, navigation]
 stage_type: navigation
 status: self-reviewed
 lecture_chapter: 1

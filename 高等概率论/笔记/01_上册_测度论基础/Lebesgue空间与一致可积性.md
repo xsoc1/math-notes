@@ -10,6 +10,7 @@ tags:
   - theory-note
   - chapter-09
   - source/upper-volume
+  - navigation
 aliases:
   - "Lebesgue 空间"
   - "一致可积"

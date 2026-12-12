@@ -1,7 +1,7 @@
 ---
 title: "调和方程与边值问题"
 date: 2026-12-12
-tags: [partial-differential-equations, pde-branch]
+tags: [partial-differential-equations, pde-branch, navigation]
 note_type: "分类导读"
 focus: "在边界上给出函数值，怎样确定内部的解？只给法向导数又会失去什么？"
 ---

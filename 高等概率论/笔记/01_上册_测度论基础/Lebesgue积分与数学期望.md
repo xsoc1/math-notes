@@ -9,6 +9,7 @@ tags:
   - theory-note
   - chapter-07
   - source/upper-volume
+  - navigation
 aliases:
   - "Lebesgue 积分"
   - "数学期望与方差"

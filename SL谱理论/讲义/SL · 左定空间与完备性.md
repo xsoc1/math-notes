@@ -1,6 +1,6 @@
 ---
 title: "SL · 左定空间与完备性"
-tags: [SL, spectral-theory, sl-lecture]
+tags: [SL, spectral-theory, sl-lecture, navigation]
 note_type: "专题导读"
 source_chapter: "第 10–16 章"
 ---

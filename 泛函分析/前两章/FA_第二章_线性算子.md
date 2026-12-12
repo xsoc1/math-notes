@@ -1,7 +1,7 @@
 ---
 title: "第二章　线性算子"
 date: 2026-12-12
-tags: [functional-analysis, fa-chapter]
+tags: [functional-analysis, fa-chapter, navigation]
 note_type: "章导读"
 focus: "从算子的范数出发，判断方程何时可解、解是否稳定。"
 ---

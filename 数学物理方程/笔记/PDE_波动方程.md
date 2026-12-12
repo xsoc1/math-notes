@@ -1,7 +1,7 @@
 ---
 title: "波动方程"
 date: 2026-12-12
-tags: [partial-differential-equations, pde-branch]
+tags: [partial-differential-equations, pde-branch, navigation]
 note_type: "分类导读"
 focus: "弦上的一个点何时会动？哪些初始数据能影响它？"
 ---

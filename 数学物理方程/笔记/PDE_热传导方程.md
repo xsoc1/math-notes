@@ -1,7 +1,7 @@
 ---
 title: "热传导方程"
 date: 2026-12-12
-tags: [partial-differential-equations, pde-branch]
+tags: [partial-differential-equations, pde-branch, navigation]
 note_type: "分类导读"
 focus: "一根杆的初始温度已知，怎样求它以后的温度？"
 ---

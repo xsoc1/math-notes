@@ -3,6 +3,7 @@ title: "Chapter 6: Metrization Theorems and Paracompactness"
 date: 2026-07-28
 tags:
   - topology/munkres/chapter6
+  - navigation
 aliases:
   - "Chapter 6 Overview"
   - "Ch6_Overview"

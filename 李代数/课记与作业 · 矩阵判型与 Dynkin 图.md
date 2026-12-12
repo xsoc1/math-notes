@@ -1,6 +1,6 @@
 ---
 title: "课记与作业 · 矩阵判型与 Dynkin 图"
-tags: [lie-algebra, lie-navigation, mathematics/lie-algebras]
+tags: [lie-algebra, lie-navigation, mathematics/lie-algebras, navigation]
 note_type: "课次索引"
 source_chapter: "第 8—13 讲"
 ---

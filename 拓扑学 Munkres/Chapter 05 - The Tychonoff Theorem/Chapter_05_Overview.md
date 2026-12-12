@@ -1,7 +1,7 @@
 ---
 title: "Chapter 5: The Tychonoff Theorem"
 date: 2026-07-28
-tags: ["topology/munkres/chapter5"]
+tags: ["topology/munkres/chapter5", navigation]
 aliases: ["Chapter 5 Overview", "Ch5_Overview"]
 ---
 

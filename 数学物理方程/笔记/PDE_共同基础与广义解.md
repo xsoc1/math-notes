@@ -1,7 +1,7 @@
 ---
 title: "共同基础与广义解"
 date: 2026-12-12
-tags: [partial-differential-equations, pde-branch]
+tags: [partial-differential-equations, pde-branch, navigation]
 note_type: "分类导读"
 focus: "怎样读懂方程里的算子？函数不可导时，方程还有意义吗？"
 ---

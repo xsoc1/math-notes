@@ -3,6 +3,7 @@ title: "Chapter 4: Countability and Separation Axioms"
 date: 2026-07-28
 tags:
   - topology/munkres/chapter4
+  - navigation
 aliases:
   - "Chapter 4 Overview"
   - "Ch4_Overview"

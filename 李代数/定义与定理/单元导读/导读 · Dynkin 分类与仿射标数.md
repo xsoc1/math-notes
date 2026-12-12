@@ -1,6 +1,6 @@
 ---
 title: "导读 · Dynkin 分类与仿射标数"
-tags: [lie-algebra, lie-navigation, mathematics/lie-algebras]
+tags: [lie-algebra, lie-navigation, mathematics/lie-algebras, navigation]
 note_type: "单元导读"
 source_chapter: "§18"
 ---

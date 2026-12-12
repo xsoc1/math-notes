@@ -5,6 +5,7 @@ tags:
   - topology/munkres/chapter3
   - topology/connectedness
   - topology/compactness
+  - navigation
 ---
 
 # Chapter 3: Connectedness and Compactness

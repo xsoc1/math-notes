@@ -4,6 +4,7 @@ date: 2026-07-08
 tags:
   - topology/munkres/chapter2
   - math/topology
+  - navigation
 ---
 
 # Chapter 2: Topological Spaces and Continuous Functions

@@ -56,3 +56,16 @@ views:
   sort:
   - property: note.lecture_chapter
     direction: ASC
+- type: table
+  name: 约束与逼近
+  filters:
+    and:
+    - lecture_chapter >= 16
+    - lecture_chapter <= 17
+  order:
+  - note.lecture_chapter
+  - file.name
+  - note.prerequisites
+  sort:
+  - property: note.lecture_chapter
+    direction: ASC

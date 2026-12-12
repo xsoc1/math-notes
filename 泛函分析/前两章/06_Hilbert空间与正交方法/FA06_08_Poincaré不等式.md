@@ -1,0 +1,48 @@
+---
+title: "Poincaré不等式"
+date: 2026-12-12
+tags:
+  - functional-analysis
+  - fa-structured
+  - fa-topic-06
+note_type: theorem
+source_section: "§1.6"
+reference: "对照原书 §1.6"
+book_page: 57
+exercise_range: "2.3.14"
+---
+
+# Poincaré不等式
+
+> [!important] 定理 · 对照原书 §1.6 · 第 57 页
+> 有界开集 $\Omega$ 上，$u\in C_c^\infty(\Omega)$，整数 $m\ge1$，则
+>
+> $$
+> \sum_{|\alpha|<m}\|D^\alpha u\|_2^2\le C_{\Omega,m}\sum_{|\alpha|=m}\|D^\alpha u\|_2^2.
+> $$
+
+^fa-06-08
+
+## 证明
+
+零延拓到边长 $L$ 的立方体，从第一坐标的左端积分，用[[FA06_04_Cauchy–Schwarz不等式|Cauchy–Schwarz不等式]]得 $|u(t,x')|^2\le L\int|\partial_1u(s,x')|^2ds$。积分得 $\|u\|_2\le L\|\partial_1u\|_2$。对每个低阶导数重复此步直到阶数 $m$，再平方求和。 $\square$
+
+## 几何意义
+
+边界固定后，沿一条线累积斜率就能控制高度。
+
+## 例题与解答
+
+对 $(0,1)$ 上紧支撑函数，$\int|u|^2\le\int|u'|^2$。在[[FA06_09_零边界能量空间|零边界能量空间]]中取光滑紧支撑逼近列，函数及一阶导数分别在二范数下收敛，故不等式可传到极限。
+
+> [!warning] 反例与条件辨析
+> 若放开零边界又不扣均值，常数一的梯度为零，函数却非零。
+
+**对应习题**　[[泛函分析讲义上册习题册#2.3.14|2.3.14]]
+
+> [!abstract] 哪些笔记用到了本条
+> [[FA04_12_Sobolev空间的完备化定义|Sobolev空间的完备化定义]] · [[FA06_09_零边界能量空间|零边界能量空间]] · [[FA08_03_Poisson方程的弱解|Poisson方程的弱解]]
+
+---
+
+[[FA06_00_Hilbert空间与正交方法导读|06 · Hilbert空间与正交方法]] · [[00_泛函分析学习总览|前两章总览]]

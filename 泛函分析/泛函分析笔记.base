@@ -14,6 +14,58 @@ properties:
     displayName: "编写状态"
 views:
   - type: table
+    name: "前两章条目"
+    filters:
+      and:
+        - 'file.hasTag("fa-structured")'
+    order:
+      - file.name
+      - source_section
+      - reference
+      - exercise_range
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: "前两章导读"
+    filters:
+      and:
+        - 'file.hasTag("fa-structured-index")'
+    order:
+      - file.name
+      - source_section
+      - reference
+      - exercise_range
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: "新版定义"
+    filters:
+      and:
+        - 'file.hasTag("fa-structured") && note_type == "definition"'
+    order:
+      - file.name
+      - source_section
+      - reference
+      - exercise_range
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: "新版定理"
+    filters:
+      and:
+        - 'file.hasTag("fa-structured") && note_type == "theorem"'
+    order:
+      - file.name
+      - source_section
+      - reference
+      - exercise_range
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
     name: "全部理论与导航"
     order:
       - file.name

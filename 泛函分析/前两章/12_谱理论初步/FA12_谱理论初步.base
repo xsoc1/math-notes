@@ -1,0 +1,41 @@
+filters:
+  and:
+    - 'file.hasTag("fa-topic-12")'
+    - 'file.ext == "md"'
+views:
+  - type: table
+    name: "全部条目"
+    order:
+      - file.name
+      - source_section
+      - reference
+      - exercise_range
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: "定义"
+    filters:
+      and:
+        - 'note_type == "definition"'
+    order:
+      - file.name
+      - source_section
+      - reference
+      - exercise_range
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: "定理"
+    filters:
+      and:
+        - 'note_type == "theorem"'
+    order:
+      - file.name
+      - source_section
+      - reference
+      - exercise_range
+    sort:
+      - property: file.name
+        direction: ASC

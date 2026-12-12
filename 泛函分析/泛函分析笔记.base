@@ -30,6 +30,26 @@ views:
       - property: file.name
         direction: ASC
   - type: table
+    name: 结构化笔记
+    filters: 'file.hasTag("fa-structured")'
+    order: [file.name, note_type, focus, source_section, reference]
+    groupBy:
+      property: file.folder
+      direction: ASC
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: 讲义
+    filters: 'file.inFolder("泛函分析/讲义") && !file.hasTag("navigation") && note_type != "overview"'
+    order: [file.name, source_section, exercise_range]
+    groupBy:
+      property: file.folder
+      direction: ASC
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
     name: "按章选读"
     filters: 'file.hasTag("fa-chapter")'
     order: [file.name, focus]

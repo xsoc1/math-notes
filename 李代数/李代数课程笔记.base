@@ -36,6 +36,23 @@ views:
       - source_check
       - exercise_range
       - file.mtime
+  - type: table
+    name: 结构化笔记
+    filters: 'file.hasTag("lie-structured") && !file.hasTag("navigation")'
+    order: [file.name, note_type, source_chapter]
+    groupBy:
+      property: file.folder
+      direction: ASC
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: 讲义
+    filters: 'file.inFolder("李代数/讲义") && !file.hasTag("navigation")'
+    order: [file.name, note_type, source_chapter, status]
+    sort:
+      - property: file.name
+        direction: ASC
   - type: list
     name: 按文件查看
     order:

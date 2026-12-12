@@ -4,7 +4,12 @@
 
 ## 目录结构
 
-按课程阅读时，从总览选择专题，再进入单元或章节，最后打开具体条目。查证明依据时，直接点击正文引用。自管笔记按主题命名，阅读顺序见目录和页内编号；MATLAB 阅读副本沿用课程源文件名。
+从课程总览选择专题，再进入单元或章节。泛函分析、高等概率论、数学物理方程和李代数各有两条阅读路线，在课程 Base 里也能按同名视图切换：
+
+- **结构化笔记**：按定义或定理查阅。点击证明中的引用可直达依据，再从使用处返回。
+- **讲义**：按单元、课次或整篇顺读。作业、测验、习题集和教材原件另存。
+
+只有连读材料的课程沿用讲义路线，不重复建空目录。自管笔记以主题命名，顺序见目录和页内编号。MATLAB 的同步副本保留源文件名和原有的 `课程讲义/` 路径。
 
 - [跨主题阅读索引](%E8%B7%A8%E4%B8%BB%E9%A2%98%E9%98%85%E8%AF%BB%E7%B4%A2%E5%BC%95.md)按定义、证明方法和应用组织跨课程阅读路线。
 - [Obsidian 技能与 Agent 调用指南](Obsidian%E6%8A%80%E8%83%BD%E4%B8%8EAgent%E8%B0%83%E7%94%A8%E6%8C%87%E5%8D%97.md)介绍本库的工具和笔记格式。
@@ -17,30 +22,35 @@
 
 数学知识图谱还隐藏文件名恰为 `专题总览.md` 的笔记，以及整门课的合编讲义、习题册、成套例题解答、作业和测验。筛选只影响图谱，原笔记和回链仍可使用。
 
-清空筛选即可恢复完整图谱。可将两个视图分别加入书签，命名为「数学知识图谱」和「完整仓库图谱」。图谱设置和书签由本地 Obsidian 保存。
+在「颜色组」中按 `note_type` 添加两组，其他笔记保持主题默认色：
+
+- 定义（蓝 `#64A8FF`）：`[note_type:/^(定义|definition)$/]`
+- 结论（金 `#F4B942`）：`[note_type:/^(定理|引理|命题|推论|性质|原理|theorem|lemma|proposition|corollary|property|principle)$/]`
+
+将此视图保存为「数学知识图谱」。另将不设筛选和颜色组的视图保存为「完整仓库图谱」。图谱设置和书签由本地 Obsidian 保存。
 
 ## 笔记登记
 
-文件数按 2026-12-12 的公开目录统计。Markdown 计入各目录的维护文档。原始资料与附件按各课程索引查阅。
+文件数按 2026-12-13 的公开目录统计。Markdown 计入各目录的维护文档。原始资料与附件按各课程索引查阅。
 
 | 目录 | 阅读入口 | 内容 | Markdown / Base |
 | --- | --- | --- | --- |
 | 拓扑学 Munkres | [打开拓扑学 Munkres](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E6%8B%93%E6%89%91%E5%AD%A6%E6%80%BB%E8%A7%88.md) | Munkres 第 1–8 章，按三个专题导读；各章入口见下方章节表。 | 47 / 2 |
-| 实变函数 | [打开实变函数](%E5%AE%9E%E5%8F%98%E5%87%BD%E6%95%B0/%E5%AE%9E%E5%8F%98%E5%87%BD%E6%95%B0%E7%AE%80%E6%98%8E%E6%95%99%E7%A8%8B%E9%87%8D%E7%82%B9%E4%B8%8E%E6%95%B0%E5%AD%A6%E6%80%9D%E6%83%B3.md) | 实变函数概念、证明方法与学习脉络。 | 1 / 0 |
-| 高等概率论 | [打开高等概率论](%E9%AB%98%E7%AD%89%E6%A6%82%E7%8E%87%E8%AE%BA/%E7%AC%94%E8%AE%B0/%E9%AB%98%E7%AD%89%E6%A6%82%E7%8E%87%E8%AE%BA%E6%80%BB%E8%A7%88.md) | [上册结构化笔记](高等概率论/笔记/01_上册_测度论基础/上册总览.md)：4 个主题、12 章、123 篇定义、159 篇定理；另有上下册习题与 7 篇学业辅导材料，含[从正交到独立](高等概率论/学业辅导讲义/从正交到独立_Hilbert空间中的概率论.md)。 | 310 / 2 |
+| 实变函数 | [打开实变函数](%E5%AE%9E%E5%8F%98%E5%87%BD%E6%95%B0/%E8%AE%B2%E4%B9%89/%E5%AE%9E%E5%8F%98%E5%87%BD%E6%95%B0%E7%AE%80%E6%98%8E%E6%95%99%E7%A8%8B%E9%87%8D%E7%82%B9%E4%B8%8E%E6%95%B0%E5%AD%A6%E6%80%9D%E6%83%B3.md) | 实变函数概念、证明方法与学习脉络。 | 1 / 0 |
+| 高等概率论 | [打开高等概率论](%E9%AB%98%E7%AD%89%E6%A6%82%E7%8E%87%E8%AE%BA/%E9%AB%98%E7%AD%89%E6%A6%82%E7%8E%87%E8%AE%BA%E6%80%BB%E8%A7%88.md) | [上册结构化笔记](高等概率论/结构化笔记/01_上册_测度论基础/上册总览.md)：4 个主题、12 章、123 篇定义、159 篇定理；另有上下册习题与 7 篇学业辅导材料，含[从正交到独立](高等概率论/讲义/从正交到独立_Hilbert空间中的概率论.md)。 | 310 / 2 |
 | 泛函分析 | [打开泛函分析](%E6%B3%9B%E5%87%BD%E5%88%86%E6%9E%90/%E6%B3%9B%E5%87%BD%E5%88%86%E6%9E%90%E5%AD%A6%E4%B9%A0%E6%80%BB%E8%A7%88.md) | 按章进入 12 个专题，再查 206 篇定义和定理。附原书习题与作业副本。 | 269 / 23 |
-| 数学物理方程 | [打开数学物理方程](%E6%95%B0%E5%AD%A6%E7%89%A9%E7%90%86%E6%96%B9%E7%A8%8B/%E8%AF%BE%E7%A8%8B%E7%AC%94%E8%AE%B0%E6%80%BB%E8%A7%88.md) | [分篇目录](数学物理方程/笔记/PDE定义与定理.md)：按调和方程、热传导方程、波动方程和共同基础与广义解分组，17 个单元下设 78 篇定义、96 篇定理及相关结论。另有[独立讲义](数学物理方程/数学推导主线快速入门讲义.md)、单元连读版、12 份作业与 2 份测验。 | 214 / 18 |
+| 数学物理方程 | [打开数学物理方程](%E6%95%B0%E5%AD%A6%E7%89%A9%E7%90%86%E6%96%B9%E7%A8%8B/%E8%AF%BE%E7%A8%8B%E7%AC%94%E8%AE%B0%E6%80%BB%E8%A7%88.md) | [分篇目录](数学物理方程/结构化笔记/PDE定义与定理.md)：按调和方程、热传导方程、波动方程和共同基础与广义解分组，17 个单元下设 78 篇定义、96 篇定理及相关结论。另有[独立讲义](数学物理方程/讲义/数学推导主线快速入门讲义.md)、单元连读版、12 份作业与 2 份测验。 | 214 / 18 |
 | SL 谱理论 | [打开SL 谱理论](SL%E8%B0%B1%E7%90%86%E8%AE%BA/%E8%AE%B2%E4%B9%89/SL%E8%B0%B1%E7%90%86%E8%AE%BA%E8%AE%B2%E4%B9%89%E6%80%BB%E8%A7%88.md) | Sturm–Liouville 讲义（4 个专题、20 章）、习题分类、符号与物理模型索引。 | 35 / 1 |
-| 变分法 | [打开变分法](%E5%8F%98%E5%88%86%E6%B3%95/%E5%8F%98%E5%88%86%E6%B3%95%E5%9F%BA%E6%9C%AC%E5%BC%95%E7%90%86.md) | 测试函数与变分法基本引理。 | 1 / 0 |
-| 李代数 | [打开李代数](%E6%9D%8E%E4%BB%A3%E6%95%B0/%E6%9D%8E%E4%BB%A3%E6%95%B0%E8%AF%BE%E7%A8%8B%E6%80%BB%E8%A7%88.md) | 十三讲课记、整合讲义、[定义与定理索引](%E6%9D%8E%E4%BB%A3%E6%95%B0/%E5%AE%9A%E4%B9%89%E4%B8%8E%E5%AE%9A%E7%90%86/%E5%AE%9A%E4%B9%89%E4%B8%8E%E5%AE%9A%E7%90%86%E7%B4%A2%E5%BC%95.md)、作业与参考书练习。 | 216 / 1 |
+| 变分法 | [打开变分法](%E5%8F%98%E5%88%86%E6%B3%95/%E8%AE%B2%E4%B9%89/%E5%8F%98%E5%88%86%E6%B3%95%E5%9F%BA%E6%9C%AC%E5%BC%95%E7%90%86.md) | 测试函数与变分法基本引理。 | 1 / 0 |
+| 李代数 | [打开李代数](%E6%9D%8E%E4%BB%A3%E6%95%B0/%E6%9D%8E%E4%BB%A3%E6%95%B0%E8%AF%BE%E7%A8%8B%E6%80%BB%E8%A7%88.md) | 十三讲课记、整合讲义、[定义与定理索引](%E6%9D%8E%E4%BB%A3%E6%95%B0/%E7%BB%93%E6%9E%84%E5%8C%96%E7%AC%94%E8%AE%B0/%E5%AE%9A%E4%B9%89%E4%B8%8E%E5%AE%9A%E7%90%86%E7%B4%A2%E5%BC%95.md)、作业与参考书练习。 | 216 / 1 |
 | 2026 浙大暑期学校 | [打开2026 浙大暑期学校](2026%E6%B5%99%E5%A4%A7%E6%9A%91%E6%9C%9F%E5%AD%A6%E6%A0%A1/%E8%AF%BE%E7%A8%8B%E6%80%BB%E7%BB%93.md) | 代数几何、黎曼几何及其课程作业。 | 24 / 1 |
-| 代数几何初步 | [打开代数几何初步](%E4%BB%A3%E6%95%B0%E5%87%A0%E4%BD%95%E5%88%9D%E6%AD%A5/Undergraduate%20Algebraic%20Geometry/Undergraduate%20Algebraic%20Geometry.md) | Reid 专题讲义与习题解析；原书原文另存暑校目录。 | 2 / 0 |
+| 代数几何初步 | [打开代数几何初步](%E4%BB%A3%E6%95%B0%E5%87%A0%E4%BD%95%E5%88%9D%E6%AD%A5/%E8%AE%B2%E4%B9%89/Undergraduate%20Algebraic%20Geometry.md) | Reid 专题讲义与习题解析；原书原文另存暑校目录。 | 2 / 0 |
 | MATLAB | [打开MATLAB](MATLAB/README.md) | 课程资料与讲义阅读副本，课程总览说明来源和同步边界。 | 43 / 1 |
 | AI 教学工程 | [打开AI 教学工程](AI%E6%95%99%E5%AD%A6%E5%B7%A5%E7%A8%8B/Obsidian_Codex%E4%BE%A7%E6%A0%8F%E6%8F%92%E4%BB%B6%E5%BC%80%E5%8F%91%E8%B0%83%E7%A0%94.md) | Codex 侧栏与 OpenMAIC 教学工程调研。 | 2 / 0 |
 | 数学前沿研究资料 | [Barreto 三页稿阅读指导](数学前沿研究资料/Barreto三页稿_阅读指导.md) | 三页稿的行列式构造、素数整除与 Dirichlet L 函数论证阅读。 | 1 / 0 |
 
-- 概率论专题：[学业辅导讲义](%E9%AB%98%E7%AD%89%E6%A6%82%E7%8E%87%E8%AE%BA/%E5%AD%A6%E4%B8%9A%E8%BE%85%E5%AF%BC%E8%AE%B2%E4%B9%89/%E8%AE%B2%E4%B9%89%E6%80%BB%E8%A7%88.md)。
-- PDE 贯通阅读：[数学推导主线快速入门讲义](%E6%95%B0%E5%AD%A6%E7%89%A9%E7%90%86%E6%96%B9%E7%A8%8B/%E6%95%B0%E5%AD%A6%E6%8E%A8%E5%AF%BC%E4%B8%BB%E7%BA%BF%E5%BF%AB%E9%80%9F%E5%85%A5%E9%97%A8%E8%AE%B2%E4%B9%89.md)。
+- 概率论专题：[学业辅导讲义](%E9%AB%98%E7%AD%89%E6%A6%82%E7%8E%87%E8%AE%BA/%E8%AE%B2%E4%B9%89/%E8%AE%B2%E4%B9%89%E6%80%BB%E8%A7%88.md)。
+- PDE 贯通阅读：[数学推导主线快速入门讲义](%E6%95%B0%E5%AD%A6%E7%89%A9%E7%90%86%E6%96%B9%E7%A8%8B/%E8%AE%B2%E4%B9%89/%E6%95%B0%E5%AD%A6%E6%8E%A8%E5%AF%BC%E4%B8%BB%E7%BA%BF%E5%BF%AB%E9%80%9F%E5%85%A5%E9%97%A8%E8%AE%B2%E4%B9%89.md)。
 - MATLAB 附件清单见 [同步清单](MATLAB/%E5%90%8C%E6%AD%A5%E6%B8%85%E5%8D%95.json)。
 
 ## MATLAB
@@ -102,20 +112,20 @@
 
 ## 2026 浙大暑期学校
 
-- Reid 专题讲义：[[2026浙大暑期学校/代数几何课程记录/Undergraduate Algebraic Geometry/Undergraduate Algebraic Geometry_专题重编与习题解析|专题重编与习题解析]]；[[2026浙大暑期学校/代数几何课程记录/Undergraduate Algebraic Geometry/Undergraduate Algebraic Geometry|原书原文]]保留独立入口。
+- Reid 专题讲义：[[2026浙大暑期学校/代数几何课程记录/讲义/Undergraduate Algebraic Geometry_专题重编与习题解析|专题重编与习题解析]]；[[2026浙大暑期学校/代数几何课程记录/Undergraduate Algebraic Geometry/Undergraduate Algebraic Geometry|原书原文]]保留独立入口。
 - [[2026浙大暑期学校/课程总结|2026 浙大暑期学校课程总结]]
-- [[2026浙大暑期学校/代数几何课程记录/课程记录/第一讲：仿射簇与平面曲线|代数几何课程记录]]
-- [[2026浙大暑期学校/黎曼几何课程记录/单值化定理|黎曼几何课程总览]]
+- [[2026浙大暑期学校/代数几何课程记录/讲义/第一讲：仿射簇与平面曲线|代数几何课程记录]]
+- [[2026浙大暑期学校/黎曼几何课程记录/讲义/单值化定理|黎曼几何课程总览]]
 
 ## 李代数
 
-按问题查阅：[[李代数/定义与定理/定义与定理索引|定义与定理索引]]按 7 个专题、21 个单元编排，对应整合讲义第 1—19 节和附录 A、B，另列五条从问题出发的阅读路线。64 篇定义、90 篇定理及证明工具都附几何意义、例子和反例。证明中的链接直达所用陈述，篇末可回到引用它的证明。[[李代数/李代数课程笔记.base|课程 Base]] 可按“讲义定义”和“讲义定理”筛选。
+按问题查阅：[[李代数/结构化笔记/定义与定理索引|定义与定理索引]]按 7 个专题、21 个单元编排，对应整合讲义第 1—19 节和附录 A、B，另列五条从问题出发的阅读路线。64 篇定义、90 篇定理及证明工具都附几何意义、例子和反例。证明中的链接直达所用陈述，篇末可回到引用它的证明。[[李代数/李代数课程笔记.base|课程 Base]] 可按“讲义定义”和“讲义定理”筛选。
 
 按课程顺序查阅各讲与作业，可从课程总览进入。想从矩阵交换子一路读到 Kac-Moody 代数和 Dynkin 图分类，可读整合讲义。2026-12-12 完成 29 篇笔记的语言修订与数学校读。重点补证见第二讲的 Poisson 括号、整合讲义 §12–13 的仿射构造与 Serre 关系、§16.6 的主子式判据和 §19 的对偶实现。作业 1、2 补充已有解答的推导，原题和作答留白保留。
 
-整合讲义 2.10 按第一至十三讲补订。可从[[李代数/李代数入门整合讲义#相关课程记录|十三讲与正文对照]]回查原记录和证明，或用[[李代数/李代数入门整合讲义#D.2 关键定义的位置|术语索引]]查定义。补入辛标准基的构造、最大理想正负部的理想性及仿射配对表，区分顶点标数、虚根与中心元。
+整合讲义 2.10 按第一至十三讲补订。可从[[李代数/讲义/李代数入门整合讲义#相关课程记录|十三讲与正文对照]]回查原记录和证明，或用[[李代数/讲义/李代数入门整合讲义#D.2 关键定义的位置|术语索引]]查定义。补入辛标准基的构造、最大理想正负部的理想性及仿射配对表，区分顶点标数、虚根与中心元。
 
-- [[李代数/李代数入门整合讲义|李代数入门整合讲义]]
+- [[李代数/讲义/李代数入门整合讲义|李代数入门整合讲义]]
 - [[李代数/李代数课程总览|李代数课程总览]]
 - [[李代数/李代数课程总览#4. 讲义与习题文件导航|十三讲课记与作业]]
 - [[李代数/当代数学园地1 Kac-Moody代数导引习题集|Kac-Moody 参考书习题集]]
@@ -125,14 +135,14 @@
 
 | 章节 | 内容 | 笔记数 |
 |---|---|---|
-| [Chapter 1](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/Chapter%2001%20-%20Set%20Theory%20and%20Logic/Chapter_01_Overview.md) | Set Theory and Logic（集合论与逻辑） | 1 |
-| [Chapter 2](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/Chapter%2002%20-%20Topological%20Spaces%20and%20Continuous%20Functions/Chapter_02_Overview.md) | Topological Spaces and Continuous Functions（拓扑空间与连续函数） | 12 |
-| [Chapter 3](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/Chapter%2003%20-%20Connectedness%20and%20Compactness/Chapter_03_Overview.md) | Connectedness and Compactness（连通性与紧致性） | 8 |
-| [Chapter 4](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/Chapter%2004%20-%20Countability%20and%20Separation%20Axioms/Chapter_04_Overview.md) | Countability and Separation Axioms（可数性与分离性公理） | 8 |
-| [Chapter 5](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/Chapter%2005%20-%20The%20Tychonoff%20Theorem/Chapter_05_Overview.md) | The Tychonoff Theorem（Tychonoff 定理） | 2 |
-| [Chapter 6](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/Chapter%2006%20-%20Metrization%20Theorems%20and%20Paracompactness/Chapter_06_Overview.md) | Metrization Theorems and Paracompactness（度量化定理与仿紧性） | 4 |
-| [Chapter 7](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/Chapter%2007%20-%20Complete%20Metric%20Spaces%20and%20Function%20Spaces/Chapter_07_Overview.md) | Complete Metric Spaces and Function Spaces（完备度量空间与函数空间） | 5 |
-| [Chapter 8](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/Chapter%2008%20-%20Baire%20Spaces%20and%20Dimension%20Theory/Chapter_08_Overview.md) | Baire Spaces and Dimension Theory（Baire 空间与维数论） | 3 |
+| [Chapter 1](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2001%20-%20Set%20Theory%20and%20Logic/Chapter_01_Overview.md) | Set Theory and Logic（集合论与逻辑） | 1 |
+| [Chapter 2](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2002%20-%20Topological%20Spaces%20and%20Continuous%20Functions/Chapter_02_Overview.md) | Topological Spaces and Continuous Functions（拓扑空间与连续函数） | 12 |
+| [Chapter 3](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2003%20-%20Connectedness%20and%20Compactness/Chapter_03_Overview.md) | Connectedness and Compactness（连通性与紧致性） | 8 |
+| [Chapter 4](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2004%20-%20Countability%20and%20Separation%20Axioms/Chapter_04_Overview.md) | Countability and Separation Axioms（可数性与分离性公理） | 8 |
+| [Chapter 5](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2005%20-%20The%20Tychonoff%20Theorem/Chapter_05_Overview.md) | The Tychonoff Theorem（Tychonoff 定理） | 2 |
+| [Chapter 6](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2006%20-%20Metrization%20Theorems%20and%20Paracompactness/Chapter_06_Overview.md) | Metrization Theorems and Paracompactness（度量化定理与仿紧性） | 4 |
+| [Chapter 7](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2007%20-%20Complete%20Metric%20Spaces%20and%20Function%20Spaces/Chapter_07_Overview.md) | Complete Metric Spaces and Function Spaces（完备度量空间与函数空间） | 5 |
+| [Chapter 8](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2008%20-%20Baire%20Spaces%20and%20Dimension%20Theory/Chapter_08_Overview.md) | Baire Spaces and Dimension Theory（Baire 空间与维数论） | 3 |
 | 合计 | 含课程总览 1 篇 | 44 md + 2 base |
 
 ## SL 谱理论

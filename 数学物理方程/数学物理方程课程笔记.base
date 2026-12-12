@@ -33,6 +33,23 @@ views:
       - property: file.name
         direction: ASC
   - type: table
+    name: 结构化笔记
+    filters: 'file.hasTag("pde-structured")'
+    order: [file.name, note_type, focus, source_chapter]
+    groupBy:
+      property: file.folder
+      direction: ASC
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: 讲义
+    filters: 'file.inFolder("数学物理方程/讲义") && !file.hasTag("navigation")'
+    order: [file.name, note_type, source_chapter, status]
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
     name: 定义
     filters: file.hasTag("pde-structured") && note_type == "定义"
     order: [file.name, note_type, focus, source_chapter]
@@ -55,7 +72,7 @@ views:
         direction: ASC
   - type: table
     name: 单元式笔记
-    filters: /^(0[1-9]|1[0-7])_/.matches(file.basename)
+    filters: file.inFolder("数学物理方程/讲义") && file.hasTag("lecture-notes") && file.basename != "数学推导主线快速入门讲义"
     order:
       - file.name
       - source_chapter

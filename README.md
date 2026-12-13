@@ -1,5 +1,7 @@
 # Math Notes
 
+**[在线阅读](https://xsoc1.github.io/math-notes/)** · [关系图谱](https://xsoc1.github.io/math-notes/#graph) · [仓库总览](https://xsoc1.github.io/math-notes/#note/README)
+
 个人数学学习笔记，以中文为主。在 Obsidian 中可沿双链阅读，在 GitHub 中可从下方目录直接打开各课程入口。
 
 ## 目录结构
@@ -13,6 +15,14 @@
 
 - [跨主题阅读索引](%E8%B7%A8%E4%B8%BB%E9%A2%98%E9%98%85%E8%AF%BB%E7%B4%A2%E5%BC%95.md)按定义、证明方法和应用组织跨课程阅读路线。
 - [Obsidian 技能与 Agent 调用指南](Obsidian%E6%8A%80%E8%83%BD%E4%B8%8EAgent%E8%B0%83%E7%94%A8%E6%8C%87%E5%8D%97.md)介绍本库的工具和笔记格式。
+
+## 在线阅读与搜索
+
+网页左侧按课程展开，正文中的引用可直达标题或陈述块，页末可查反向链接。按 `Ctrl + K`（Mac 用 `⌘ + K`）搜索标题、别名、路径或正文，空格分隔多个关键词。关系图谱默认只显示结构化条目；切换「全部笔记」可查阅讲义等材料的关联。选择节点后点击标题打开笔记，互引合并为一条连线。
+
+站点随 `main` 分支推送自动更新。网页只收录已提交的公开 Markdown 笔记及配图，排除隐藏目录与 AGENTS 维护文件。Base、PDF 等附件通过笔记链接在 GitHub 查看。搜索在浏览器内完成。
+
+本地预览：在 `.github/pages` 用 Node.js 24 运行 `npm ci --ignore-scripts`、`npm run build`，再用 `python -m http.server 8080 --bind 127.0.0.1 --directory dist` 启动。构建读取当前 Git 提交中的笔记，未提交的草稿不进索引。
 
 ## 数学知识图谱
 

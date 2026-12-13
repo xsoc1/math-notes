@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="按课程阅读数学笔记，检索定义、定理和证明，沿引用探索知识图谱。">
+	<title>数学笔记</title>
+	<link rel="icon" href="./logo.svg">
+	<link rel="stylesheet" href="./style.css">
+	<script>
+		try {document.documentElement.dataset.theme=localStorage.getItem("math-theme")||"light";} catch {}
+		window.MathJax={
+			startup:{typeset:false},loader:{load:["ui/safe"]},
+			tex:{maxBuffer:65536},
+			output:{fontPath:new URL("./mathjax-newcm",document.baseURI).href},
+			options:{enableMenu:false}
+		};
+	</script>
+	<script defer src="./mathjax/tex-chtml.js"></script>
+	<script type="module" src="./app.js"></script>
+</head>
+<body>
+	<header>
+		<button id="menu" title="课程目录" data-icon="menu"></button>
+		<a class="brand" href="./"><img alt="" src="./logo.svg">数学笔记</a>
+		<nav>
+			<a href="./" id="read" class="active" data-icon="book">笔记阅读</a>
+			<a href="#graph" id="network" data-icon="graph">关系图谱</a>
+		</nav>
+		<button id="search" data-icon="search" title="搜索笔记"><span>搜索笔记或正文…</span><kbd>Ctrl K</kbd></button>
+		<button id="theme" title="切换明暗模式"></button>
+		<a class="github" title="GitHub 仓库" target="_blank" rel="noopener" href="https://github.com/xsoc1/math-notes" data-icon="github"></a>
+	</header>
+	<div id="reader">
+		<div id="shade"></div>
+		<aside id="sidebar">
+			<div class="row"><b>课程目录</b><button title="全部折叠" id="fold" data-icon="fold"></button></div>
+			<div id="tree"></div>
+			<div id="totals" data-icon="library"></div>
+		</aside>
+		<main id="scroll">
+			<div id="sheet">
+				<div id="pathbar">
+					<button id="toggle" data-icon="panel" title="切换侧栏"></button>
+					<div id="crumbs"></div>
+					<a id="focus-graph" data-icon="graph" title="在图谱中查看"></a>
+					<button id="copy" data-icon="link" title="复制链接"></button>
+					<a id="source" title="在 GitHub 查看原文" data-icon="external" target="_blank" rel="noopener"></a>
+				</div>
+				<article id="paper">正在打开笔记…</article>
+				<footer id="backlinks"></footer>
+			</div>
+		</main>
+		<aside id="rail">
+			<div id="near">
+				<div class="row"><b data-icon="graph">局部关系图</b><a id="expand" data-icon="expand" title="展开关系图谱"></a></div>
+				<div id="mini"></div>
+				<div class="legend"><span>当前</span><span>定义</span><span>结论</span></div>
+			</div>
+			<div id="outline"><b data-icon="list">本页目录</b><div id="toc"></div></div>
+			<button id="incoming" data-icon="links"></button>
+		</aside>
+	</div>
+	<section id="graph" hidden>
+		<canvas id="map" aria-label="笔记关系图谱"></canvas>
+		<div class="toolbar">
+			<select id="mode" aria-label="图谱范围"><option value="core">数学知识图谱</option><option value="all">全部笔记</option></select>
+			<select id="course" aria-label="按课程筛选"></select>
+			<div class="locate"><label data-icon="search"><input id="find" placeholder="定位节点…" autocomplete="off" aria-label="定位节点"></label><div id="matches" hidden></div></div>
+		</div>
+		<div id="zoom"><button data-icon="plus" title="放大"></button><button data-icon="minus" title="缩小"></button><button data-icon="fit" title="显示全图"></button></div>
+		<div id="stats"><div class="legend"><span>定义</span><span>结论</span><span>其他</span></div><div id="count"></div></div>
+		<div id="selection" hidden></div>
+	</section>
+	<dialog id="modal">
+		<label data-icon="search"><input id="query" aria-label="搜索笔记或正文" placeholder="搜索标题、别名、课程或正文…" autocomplete="off"><button id="close" title="关闭搜索" data-icon="x"></button></label>
+		<div id="hint" aria-live="polite"></div><div id="results"></div>
+		<div class="commands">↑ ↓ 选择　　Enter 打开　　Esc 关闭</div>
+	</dialog>
+	<div id="toast" role="status" hidden></div>
+</body>
+</html>

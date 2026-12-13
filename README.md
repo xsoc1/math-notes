@@ -14,15 +14,17 @@
 - [跨主题阅读索引](%E8%B7%A8%E4%B8%BB%E9%A2%98%E9%98%85%E8%AF%BB%E7%B4%A2%E5%BC%95.md)按定义、证明方法和应用组织跨课程阅读路线。
 - [Obsidian 技能与 Agent 调用指南](Obsidian%E6%8A%80%E8%83%BD%E4%B8%8EAgent%E8%B0%83%E7%94%A8%E6%8C%87%E5%8D%97.md)介绍本库的工具和笔记格式。
 
-在 Obsidian 中，纯目录、章节导航和条目索引用 `navigation` 标签标记。查看数学笔记之间的直接引用时，在全局关系图谱的「筛选条件 → 搜索文件」中输入：
+## 数学知识图谱
+
+默认图谱和「数学知识图谱」书签只显示各课程「结构化笔记」里的定义与结论，以及这些条目之间的直接引用。要查看讲义、目录、习题集、作业和测验及其连线，切换到「完整仓库图谱」。两种视图共用原笔记和回链。
+
+在 Obsidian 全局关系图谱的「筛选条件 → 搜索文件」中输入：
 
 ```text
--tag:#navigation -file:README.md -file:AGENTS.md -file:.base -file:/^专题总览[.]md$/ -tag:#exercise-book -[note_type:整体讲义 OR 整合讲义] -file:例题与练习解答 -(tag:#textbook [author:"Miles Reid (Notes & Bilingual Exposition)"]) -path:作业 -path:测验 -tag:#homework -tag:#quiz
+path:"/结构化笔记/" -tag:#navigation [note_type:/^(定义|definition|定理|引理|命题|推论|性质|原理|theorem|lemma|proposition|corollary|property|principle)$/]
 ```
 
-数学知识图谱还隐藏文件名恰为 `专题总览.md` 的笔记，以及整门课的合编讲义、习题册、成套例题解答、作业和测验。筛选只影响图谱，原笔记和回链仍可使用。
-
-在「颜色组」中按 `note_type` 添加两组，其他笔记保持主题默认色：
+新增条目放在课程的 `结构化笔记/` 下，按实际类型填写 `note_type`。纯目录、章节导航和条目索引用 `navigation` 标签标记。图谱中的条目应与各课程 Base 的「结构化笔记」视图一致。在「颜色组」中按 `note_type` 添加两组：
 
 - 定义（蓝 `#64A8FF`）：`[note_type:/^(定义|definition)$/]`
 - 结论（金 `#F4B942`）：`[note_type:/^(定理|引理|命题|推论|性质|原理|theorem|lemma|proposition|corollary|property|principle)$/]`

@@ -3,15 +3,21 @@ const $=id=>document.getElementById(id);
 function place(card,link,y)
 {
 	const rect=[...link.getClientRects()].find(r=>r.top<=y && y<=r.bottom) || link.getBoundingClientRect();
-	const gap=9,edge=12,width=card.offsetWidth;
+	const edge=12;
+	const panel=link.closest(".collection")?.getBoundingClientRect();
+	const space=panel && innerWidth-panel.right-9-edge,beside=space>=320;
+	// On narrow screens leave no intervening row to trigger while moving into the card.
+	const gap=panel && !beside?0:9;
+	card.style.maxWidth=beside?space+"px":"";
+	const width=card.offsetWidth;
 	const above=rect.top-gap-edge,below=innerHeight-rect.bottom-gap-edge;
 	let left=rect.left-22,room=innerHeight-2*edge;
 	card.style.top=card.style.bottom="auto";
 	const sidebar=link.closest("#tree") && rect.right+gap+width+edge<=innerWidth;
 	const outline=link.closest("#toc") && rect.left-gap>=width+edge;
-	if(sidebar || outline)
+	if(beside || sidebar || outline)
 	{
-		left=sidebar?rect.right+gap:rect.left-gap-width;
+		left=beside?panel.right+gap:sidebar?rect.right+gap:rect.left-gap-width;
 		const upper=rect.top<innerHeight/2;
 		const inset=Math.max(edge,(upper?rect.top:innerHeight-rect.bottom)-18);
 		card.style[upper?"top":"bottom"]=inset+"px";
@@ -59,16 +65,21 @@ function excerpt(part,href)
 
 export function link_previews({linked_note,fragment,math_ready,pretty,icon})
 {
-	const card=$("peek"),body=$("peek-body"),open=$("peek-open"),modal=$("modal");
+	const card=$("peek"),body=$("peek-body"),open=$("peek-open");
 	const course=document.createTextNode("");
 	$("peek-course").append(course);
 	let active,leave;
+	const watch=new MutationObserver(()=>
+	{
+		if(active && (!active.link.isConnected || active.link.closest("[hidden]"))) dismiss();
+	});
 
 	function dismiss()
 	{
 		if(!active) return;
 		clearTimeout(active.timer);
 		clearTimeout(leave);
+		watch.disconnect();
 		const {link,title}=active;
 		if(title) link.title=title;
 		link.removeAttribute("aria-details");
@@ -84,13 +95,13 @@ export function link_previews({linked_note,fragment,math_ready,pretty,icon})
 		else
 		{
 			clearTimeout(leave);
-			leave=setTimeout(dismiss,180);
+			leave=setTimeout(dismiss,active.link.closest(".shelf")?280:180);
 		}
 	}
 	async function show(job)
 	{
 		const {link,note,y}=job;
-		if(!link.isConnected) return dismiss();
+		if(!link.isConnected || link.closest("[hidden]")) return dismiss();
 		const section=new URLSearchParams(link.hash.split("?")[1]).get("at");
 		(link.closest("dialog") || document.body).append(card);
 		course.data=note.course;
@@ -135,13 +146,15 @@ export function link_previews({linked_note,fragment,math_ready,pretty,icon})
 		if(e.pointerType==="touch" || e.buttons) return;
 		if(card.contains(e.target)) return clearTimeout(leave);
 		const link=e.target.closest('a[href^="#note/"]');
-		if(!(link instanceof HTMLAnchorElement) || !link.closest("#reader,#results,#selection")) return;
+		if(!(link instanceof HTMLAnchorElement) || !link.closest("#reader,#results,#selection,.shelf")) return;
 		if(e.type==="focusin" && !link.matches(":focus-visible")) return;
 		if(link===active?.link) return clearTimeout(leave);
 		dismiss();
 		const note=linked_note(link.hash);
 		if(!note) return;
 		const job=active={link,note,y:e.clientY,title:link.title};
+		const shelf=link.closest(".shelf");
+		if(shelf) watch.observe(shelf,{childList:true,subtree:true,attributeFilter:["hidden"]});
 		link.removeAttribute("title");
 		job.timer=setTimeout(()=>show(job),240);
 	}
@@ -169,10 +182,18 @@ export function link_previews({linked_note,fragment,math_ready,pretty,icon})
 	});
 	window.addEventListener("resize",dismiss);
 	window.addEventListener("blur",dismiss);
-	modal.addEventListener("close",dismiss);
+	document.addEventListener("close",e=>{if(active && e.target.contains(active.link)) dismiss();},true);
 	card.onclick=e=>
 	{
-		if(modal.open && e.target.closest("a") && !e.ctrlKey && !e.metaKey) modal.close();
+		const panel=card.closest("dialog"),a=e.target.closest("a");
+		if(!panel || !a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+		// Follow the original row so "recent" resumes the saved reading position.
+		if(panel.matches(".collection") && a.href===active?.link.href)
+		{
+			e.preventDefault();
+			active.link.click();
+		}
+		else panel.close();
 	};
 	$("peek-close").onclick=dismiss;
 	return dismiss;

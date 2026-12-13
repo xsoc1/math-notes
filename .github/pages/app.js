@@ -1,9 +1,9 @@
 import {normalize,note_url,anchor_key} from "./common.js";
 import {local_graph,full_graph} from "./graph.js";
 import {tracks,subjects,title,entry_title,reading_list} from "./reading.js?catalog=3";
-import {link_previews} from "./peek.js";
+import {link_previews} from "./peek.js?collections=1";
 import {reading_history} from "./recent.js";
-import {favorites} from "./favorites.js";
+import {favorites,statements} from "./favorites.js";
 
 const $=id=>document.getElementById(id);
 const icons={
@@ -301,15 +301,29 @@ async function fragment(id,section,peek=false)
 		}
 		return box;
 	}
-	const start=target(root,section);
+	let start=target(root,section);
+	// Some lecture bookmarks are assigned when the article is opened, not at build time.
+	if(!start && peek)
+	{
+		for(const {at,host} of statements(root,notes[id]))
+		{
+			if(at!==section) continue;
+			start=host.matches(".call-title")?host.parentElement:host;
+			break;
+		}
+	}
 	if(!start) return box;
 	let end=start.nextElementSibling;
 	box.append(start);
 	const heading="h1,h2,h3,h4,h5,h6";
-	if(start.matches(heading))
+	// A standalone bold label can introduce several paragraphs, equations and a list of axioms.
+	const bold=peek && start.matches("p") && start.childNodes.length===1 && start.firstChild.nodeName==="STRONG";
+	if(start.matches(heading) || bold)
 	{
-		while(end && (!end.matches(heading) || end.tagName>start.tagName))
+		while(end)
 		{
+			if(bold && (!end.matches("p,ol,ul,.table-wrap") || end.firstChild?.nodeName==="STRONG")) break;
+			if(end.matches(heading) && end.tagName<=start.tagName) break;
 			const next=end.nextElementSibling;
 			box.append(end);
 			end=next;

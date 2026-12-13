@@ -1,6 +1,6 @@
 import {normalize,note_url,anchor_key} from "./common.js";
 import {local_graph,full_graph} from "./graph.js";
-import {tracks,subjects,title,course_key,entry_title,material_order,reading_list} from "./reading.js";
+import {tracks,subjects,title,entry_title,reading_list} from "./reading.js?catalog=3";
 
 const $=id=>document.getElementById(id);
 const icons={
@@ -66,7 +66,7 @@ const sources=new Map(),by_path=new Map();
 const pretty=s=>s.replace(/([a-zA-Z])(?=[\u3400-\u9fff])/g,"$1 ").replace(/([\u3400-\u9fff])(?=[a-zA-Z])/g,"$1 ");
 const tree=$("tree");
 const section_rows=new Map();
-let courses,groups;
+let courses,groups,extras;
 function branch(parent,label,cls,mark)
 {
 	const box=el("details","",cls),summary=el("summary"),list=el("div");
@@ -101,10 +101,12 @@ function add_track(parent,key,track,index)
 	section_rows.set(url,summary);
 	for(const [name,pages] of track.sections)
 	{
+		const volume=track.volumes?.get(name);
+		if(volume) list.append(el("div",volume.label+" · "+volume.subject,"volume"));
 		const target=name?branch(list,pretty(name),"chapter").list:list;
 		for(const n of pages)
 		{
-			n.trail=[title(key),tracks[index],pretty(name)].filter(Boolean);
+			n.trail=[title(key),tracks[index],n.volume,pretty(name)].filter(Boolean);
 			add_page(target,n);
 		}
 	}
@@ -130,24 +132,15 @@ function directory()
 			courses.get(key).forEach((track,index)=>add_track(list,key,track,index));
 		}
 	}
-	const extras=new Map();
-	for(const n of notes)
-	{
-		if(n.row) continue;
-		const key=course_key(n);
-		if(!extras.has(key)) extras.set(key,[]);
-		extras.get(key).push(n);
-	}
 	const other=branch(tree,"索引与配套资料","extras","library");
 	const keys=new Set([...groups.flatMap(group=>group.keys),...extras.keys()]);
 	for(const key of keys)
 	{
 		if(!extras.has(key)) continue;
 		const target=key==="仓库"?other.list:branch(other.list,title(key),"chapter").list;
-		const materials=extras.get(key);
-		materials.sort((a,b)=>material_order(a,notes)-material_order(b,notes));
-		for(const n of materials)
+		for(const n of extras.get(key))
 		{
+			if(n===cross) continue;
 			n.trail=key==="仓库"?["仓库总览"]:["索引与配套资料",title(key)];
 			add_page(target,n);
 		}
@@ -313,6 +306,26 @@ function amend(n)
 		}
 	}
 }
+function page_turns(n)
+{
+	const pager=$("pager");
+	pager.replaceChildren();
+	for(const rel of ["prev","next"])
+	{
+		const other=notes[n[rel]],prev=rel==="prev";
+		const item=other?link(other,""):el("div");
+		const label=el("span",prev?"上一篇":"下一篇");
+		if(other)
+		{
+			item.rel=rel;
+			if(other.volume && other.volume!==n.volume) label.append(" · "+other.volume);
+			label.insertAdjacentHTML(prev?"afterbegin":"beforeend",icon("arrow"));
+		}
+		const text=other?pretty(entry_title(other)):(prev?"已是首篇":"已是末篇");
+		item.append(label,el("div",text));
+		pager.append(item);
+	}
+}
 function surroundings(n)
 {
 	$("read").href=note_url(n.p);
@@ -325,6 +338,7 @@ function surroundings(n)
 	}
 	$("expand").href=$("focus-graph").href="#graph/"+encodeURIComponent(n.p);
 	local_graph(n,notes,$("mini"));
+	page_turns(n);
 	const foot=$("backlinks");
 	foot.replaceChildren();
 	$("incoming").hidden=foot.hidden=!n.back.length;
@@ -470,6 +484,17 @@ function overview(root)
 		}
 	}
 }
+function volume_header(volume)
+{
+	const heading=el("h2","","volume");
+	heading.append(el("span",volume.label+" · "+volume.subject),el("small",volume.count+" 篇"));
+	const routes=volume.label==="上册"?"测度论 · 四条问题路线":"下册问题索引";
+	const overview=by_path.get(volume.dir+"/"+volume.label+"总览.md");
+	const problems=by_path.get(volume.dir+"/"+routes+".md");
+	if(overview) heading.append(link(overview,volume.label+"总览"));
+	if(problems) heading.append(link(problems,"问题索引"));
+	return heading;
+}
 function course_view(root,key,index)
 {
 	const pair=courses.get(key);
@@ -485,6 +510,8 @@ function course_view(root,key,index)
 	root.append(el("h1",title(key)),tabs);
 	for(const [name,pages] of track.sections)
 	{
+		const volume=track.volumes?.get(name);
+		if(volume) root.append(volume_header(volume));
 		let list=root;
 		if(name)
 		{
@@ -695,7 +722,7 @@ document.addEventListener("click",e=>
 });
 async function start()
 {
-	const lib=await (await request("./library.json?catalog=1")).json();
+	const lib=await (await request("./library.json?catalog=3")).json();
 	rev=lib.rev;
 	notes=lib.notes;
 	for(const n of notes)
@@ -706,7 +733,7 @@ async function start()
 		by_path.set(n.p,n);
 	}
 	for(const n of notes) for(const id of n.links) notes[id].back.push(n.id);
-	({courses,groups}=reading_list(notes));
+	({courses,groups,extras}=reading_list(notes));
 	directory();
 	addEventListener("hashchange",route);
 	await route();

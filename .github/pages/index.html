@@ -6,7 +6,7 @@
 	<meta name="description" content="按课程阅读数学笔记，检索定义、定理和证明，沿引用探索知识图谱。">
 	<title>数学笔记</title>
 	<link rel="icon" href="./logo.svg">
-	<link rel="stylesheet" href="./style.css?catalog=2">
+	<link rel="stylesheet" href="./style.css?catalog=3">
 	<script>
 		try {document.documentElement.dataset.theme=localStorage.getItem("math-theme")||"light";} catch {}
 		window.MathJax={
@@ -17,7 +17,7 @@
 		};
 	</script>
 	<script defer src="./mathjax/tex-chtml.js"></script>
-	<script type="module" src="./app.js?catalog=2"></script>
+	<script type="module" src="./app.js?catalog=3"></script>
 </head>
 <body>
 	<header>
@@ -50,6 +50,7 @@
 				</div>
 				<article id="paper">正在打开笔记…</article>
 				<footer id="backlinks"></footer>
+				<div id="pager" role="navigation" aria-label="按目录翻篇"></div>
 			</div>
 		</main>
 		<aside id="rail">

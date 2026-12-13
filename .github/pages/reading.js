@@ -3,7 +3,7 @@ export const tracks=["结构化笔记","讲义"];
 export const subjects={
 	"泛函分析":["H","度量空间、线性算子与谱理论"],
 	"拓扑学 Munkres":["τ","集合、连续性与拓扑空间"],
-	"高等概率论":["P","测度论基础与概率论辅导"],
+	"高等概率论":["P","测度论基础、条件期望与极限定理"],
 	"数学物理方程":["∂","调和方程、热传导与波动方程"],
 	"李代数":["𝔤","李括号、表示与根系"],
 	"SL谱理论":["λ","Sturm–Liouville 问题"],
@@ -61,6 +61,36 @@ function guide_positions(notes)
 	}
 	return positions;
 }
+// A reading sequence follows the rendered list, never the graph or the visit history.
+function sequence(pages)
+{
+	for(const [i,n] of pages.entries())
+	{
+		n.prev=pages[i-1]?.id;
+		n.next=pages[i+1]?.id;
+	}
+}
+
+// The two volumes share chapter numbering, so a volume starts a heading, not a new sequence.
+function volume_headings(track)
+{
+	const headings=new Map();
+	let volume;
+	for(const [name,pages] of track.sections)
+	{
+		const dir=pages[0].p.split("/").slice(0,-2).join("/");
+		const match=dir.match(/\/\d+_([上下]册)_(.+)$/);
+		if(!match) continue;
+		if(dir!==volume?.dir)
+		{
+			volume={dir,label:match[1],subject:match[2],count:0};
+			headings.set(name,volume);
+		}
+		volume.count+=pages.length;
+		for(const n of pages) n.volume=volume.label;
+	}
+	return headings;
+}
 export function reading_list(notes)
 {
 	const positions=guide_positions(notes);
@@ -72,11 +102,16 @@ export function reading_list(notes)
 		const chapter=n.title.match(/^第\s*(\d+)\s*章\s*(.+)/);
 		if(chapter) topology.set(Number(chapter[1]),"第 "+Number(chapter[1])+" 章　"+chapter[2]);
 	}
-	const courses=new Map();
+	const courses=new Map(),extras=new Map();
 	for(const n of notes)
 	{
-		if(!n.kind && n.lecture==null) continue;
 		const key=course_key(n);
+		if(!n.kind && n.lecture==null)
+		{
+			if(!extras.has(key)) extras.set(key,[]);
+			extras.get(key).push(n);
+			continue;
+		}
 		if(!courses.has(key)) courses.set(key,tracks.map(()=>({sections:new Map(),count:0})));
 		const track=courses.get(key)[n.kind?0:1],name=section_name(n,topology);
 		if(!track.sections.has(name)) track.sections.set(name,[]);
@@ -97,19 +132,27 @@ export function reading_list(notes)
 					return a.lecture-b.lecture;
 				});
 			}
+			sequence([...track.sections.values()].flat());
 		}
+		if(key==="高等概率论") pair[0].volumes=volume_headings(pair[0]);
+	}
+	for(const pages of extras.values())
+	{
+		pages.sort((a,b)=>material_order(a,notes)-material_order(b,notes));
+		sequence(pages);
 	}
 	const keys=[...new Set([...Object.keys(subjects),...courses.keys()])].filter(k=>courses.has(k));
 	const groups=[true,false].map(both=>({
 		label:both?"结构化笔记与讲义":"其他课程讲义",
 		keys:keys.filter(k=>Boolean(courses.get(k)[0].count)===both)
 	})).filter(group=>group.keys.length);
-	return {courses,groups};
+	return {courses,groups,extras};
 }
 
 // Sort chapter guides and weekly assignments by their printed numbers, not filenames.
-export function material_order(n,notes)
+function material_order(n,notes)
 {
+	if(n.p==="跨主题阅读索引.md") return -1;
 	const heading=n.title.match(/(?:第\s*|Chapter\s+|作业\s*)(\d+|[一二三四五六七八九十]+)/);
 	if(heading)
 	{

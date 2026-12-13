@@ -62,6 +62,7 @@ summary::-webkit-details-marker{display:none}
 #tree .track-link{flex:none;margin-left:auto;gap:6px;padding:4px 6px;min-height:28px;font-size:12px;font-weight:400;font-variant-numeric:tabular-nums}
 #tree .track-link .i{width:13px;height:13px}
 #tree .track-link:hover{color:var(--accent);background:var(--bg)}
+#tree .volume{margin:11px 9px 5px;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.05em}
 #tree .chapter>summary{font-size:13px;align-items:baseline;padding-left:7px}
 #tree .chapter>summary .i{height:12px;align-self:flex-start;margin-top:4px}
 #tree details a:not(.track-link){font-size:13px;line-height:1.55;padding:7px 6px 7px 9px;gap:7px;min-height:34px;align-items:flex-start}
@@ -123,6 +124,18 @@ pre,.preview{padding:16px}
 hr{border:none;height:1px;background:var(--border)}
 #backlinks{margin-top:44px;border-top:1px solid var(--border);padding-top:22px}
 #backlinks a{display:flex;justify-content:space-between;gap:10px;margin:12px 0;align-items:baseline}
+#pager{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:36px}
+#pager>*{padding:15px 18px;border:1px solid var(--border);border-radius:10px;color:var(--muted);overflow-wrap:anywhere}
+#pager>a{color:var(--ink);font-size:15px;font-weight:550;transition:background .15s,border-color .15s}
+#pager>a:hover,#pager>a:focus-visible{background:var(--violet);border-color:var(--accent);color:var(--accent)}
+#pager span{display:flex;align-items:center;gap:4px;margin-bottom:5px;font-size:13px;font-weight:400}
+#pager a span{color:var(--accent)}
+#pager .arrow{width:15px;height:15px}
+#pager [rel=prev] .arrow{transform:rotate(180deg);margin-left:-4px}
+#pager [rel=next] .arrow{margin-right:-4px}
+#pager>:last-child{text-align:right}
+#pager>:last-child span{justify-content:flex-end}
+#pager>div{border-color:transparent;background:var(--panel)}
 small{color:var(--muted);flex:none;font-size:12px}
 .flash{animation:highlight 2s}
 @keyframes highlight{from{background:color-mix(in srgb,#f9c359 32%,var(--bg))}}
@@ -221,6 +234,12 @@ mark{color:var(--accent);background:var(--active)}
 	#sheet{padding:15px 20px 75px}
 	#pathbar{margin:0 -6px 16px;gap:0}
 	#crumbs{font-size:12px;gap:3px}
+	#crumbs:has(span:nth-of-type(4)){flex-wrap:wrap;row-gap:0}
+	#crumbs .arrow:nth-of-type(3){display:none}
+	#crumbs span:nth-of-type(4){flex-basis:100%}
+	#pager{gap:9px;margin-top:26px}
+	#pager>*{padding:12px}
+	#pager>a{font-size:14px}
 	#paper{font-size:15.5px}
 	#paper h2{font-size:1.24em}
 	#paper h1{font-size:27px}
@@ -273,6 +292,10 @@ mark{color:var(--accent);background:var(--active)}
 .switcher{border-bottom:1px solid var(--border);margin-top:16px;gap:22px}
 .switcher a{padding:11px 0;color:var(--muted);font-weight:600}
 .switcher [aria-current]{border-bottom:2px solid currentColor;color:var(--accent)}
+#catalog .volume{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px}
+#catalog .volume small{font-weight:400;margin-right:auto}
+#catalog .volume a{color:var(--accent);font-weight:500;font-size:13px}
+#catalog .volume a:hover{text-decoration:underline;text-underline-offset:4px}
 #catalog details{border-bottom:1px solid var(--border)}
 #catalog summary{padding:16px 10px;font-size:16px}
 #catalog summary .i{width:15px;color:var(--muted)}

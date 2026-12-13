@@ -1,6 +1,7 @@
 import {normalize,note_url,anchor_key} from "./common.js";
 import {local_graph,full_graph} from "./graph.js";
 import {tracks,subjects,title,entry_title,reading_list} from "./reading.js?catalog=3";
+import {link_previews} from "./peek.js";
 
 const $=id=>document.getElementById(id);
 const icons={
@@ -272,27 +273,47 @@ function jump(node)
 	node.classList.remove("flash");
 	requestAnimationFrame(()=>node.classList.add("flash"));
 }
-async function preview(a)
+// Embeds and hover cards resolve the same block IDs and heading ranges.
+async function fragment(id,section,peek=false)
 {
-	const tmp=el("div"),box=el("div","","preview");
-	tmp.innerHTML=await content(a.dataset.doc);
-	const section=a.dataset.section;
-	if(section)
+	const tmp=el("template"),box=document.createDocumentFragment();
+	tmp.innerHTML=await content(id);
+	const root=tmp.content;
+	if(!section)
 	{
-		const start=target(tmp,section);
-		if(!start) return;
-		let end=start.nextElementSibling;
-		box.append(start);
-		if(start.matches("h1,h2,h3,h4,h5,h6"))
+		if(!peek) return root;
+		const statement=notes[id].kind && root.querySelector("blockquote.call");
+		if(statement) box.append(statement);
+		else
 		{
-			while(end && (!end.matches("h1,h2,h3,h4,h5,h6") || end.tagName>start.tagName))
-			{
-				let next=end.nextElementSibling;
-				box.append(end);end=next;
-			}
+			if(root.firstElementChild?.matches("h1")) root.firstElementChild.remove();
+			box.append(root);
+		}
+		return box;
+	}
+	const start=target(root,section);
+	if(!start) return box;
+	let end=start.nextElementSibling;
+	box.append(start);
+	const heading="h1,h2,h3,h4,h5,h6";
+	if(start.matches(heading))
+	{
+		while(end && (!end.matches(heading) || end.tagName>start.tagName))
+		{
+			const next=end.nextElementSibling;
+			box.append(end);
+			end=next;
 		}
 	}
-	else box.append(...tmp.childNodes);
+	else if(peek && start.matches("p") && end?.matches("p:has(> .formula.display:only-child)")) box.append(end);
+	return box;
+}
+async function preview(a)
+{
+	const part=await fragment(Number(a.dataset.doc),a.dataset.section);
+	if(!part.childNodes.length) return;
+	const box=el("div","","preview");
+	box.append(part);
 	a.after(box);
 }
 let diagram;
@@ -675,6 +696,7 @@ function show_catalog(saved)
 async function route(restore=false)
 {
 	const id=++route_id;
+	dismiss_preview();
 	release();
 	save_position();
 	const key=history.state?.reading || performance.timeOrigin+":"+ ++serial;
@@ -728,6 +750,7 @@ async function route(restore=false)
 	catch(e) {console.error(e);notify("加载失败，请刷新页面重试");}
 }
 const modal=$("modal"),query=$("query"),results=$("results");
+const dismiss_preview=link_previews({linked_note,fragment,math_ready,pretty,icon});
 let full,indexing,search_timer,highlight=0,shown=0;
 function paint(text,word)
 {
@@ -739,6 +762,7 @@ function paint(text,word)
 }
 function search()
 {
+	if(modal.open) dismiss_preview();
 	const terms=normalize(query.value).trim().split(" ").filter(Boolean);
 	const hits=[];
 	if(terms.length)
@@ -797,6 +821,7 @@ function search()
 function open_search()
 {
 	if(!notes) return;
+	dismiss_preview();
 	modal.showModal();query.select();query.focus();
 	if(!full && !indexing)
 	{
@@ -822,7 +847,7 @@ query.onkeydown=e=>
 };
 document.addEventListener("keydown",e=>
 {
-	if(e.key==="Escape") close_tree();
+	if(e.key==="Escape" && !e.defaultPrevented) close_tree();
 	if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k") {e.preventDefault();open_search();}
 });
 document.addEventListener("click",e=>

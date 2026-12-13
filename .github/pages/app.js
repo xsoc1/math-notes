@@ -1,5 +1,6 @@
 import {normalize,note_url,anchor_key} from "./common.js";
 import {local_graph,full_graph} from "./graph.js";
+import {tracks,subjects,title,course_key,entry_title,material_order,reading_list} from "./reading.js";
 
 const $=id=>document.getElementById(id);
 const icons={
@@ -10,7 +11,6 @@ const icons={
 	moon:"M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z",
 	sun:"M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1",
 	github:"M12 1a11.2 11.2 0 0 0-3.54 21.83c.56.11.77-.24.77-.54v-2.1c-3.13.68-3.8-1.31-3.8-1.31-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.14.08 1.73 1.16 1.73 1.16 1.01 1.73 2.65 1.23 3.29.94.1-.73.39-1.23.71-1.51-2.5-.28-5.12-1.25-5.12-5.55 0-1.23.44-2.24 1.16-3.03-.12-.28-.5-1.44.11-2.99 0 0 .95-.3 3.09 1.16a10.69 10.69 0 0 1 5.62 0c2.15-1.46 3.09-1.16 3.09-1.16.62 1.55.23 2.71.12 2.99a4.35 4.35 0 0 1 1.15 3.03c0 4.31-2.63 5.26-5.13 5.54.41.35.77 1.03.77 2.08v3.09c0 .3.2.66.78.54A11.2 11.2 0 0 0 12 1Z",
-	folder:"M2 6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z",
 	page:"M5 3h9l5 5v13H5ZM14 3v6h5M9 13h6m-6 4h5",
 	list:"M4 6h.1M4 12h.1M4 18h.1M9 6h12M9 12h12M9 18h12",
 	links:"M10 7V4l-7 7 7 7v-4c6 0 9 1 11 6 0-8-3-12-11-13Z",
@@ -63,74 +63,111 @@ function notify(message)
 }
 let notes,rev,graph,current,route_id=0;
 const sources=new Map(),by_path=new Map();
-const depth=name=>name.replace(/^\d+[_ ]+/,"").replaceAll("_"," ");
 const pretty=s=>s.replace(/([a-zA-Z])(?=[\u3400-\u9fff])/g,"$1 ").replace(/([\u3400-\u9fff])(?=[a-zA-Z])/g,"$1 ");
-const order=["泛函分析","拓扑学 Munkres","高等概率论","数学物理方程","李代数","SL谱理论","变分法","代数几何初步","2026浙大暑期学校","MATLAB","AI教学工程","结构化笔记","讲义"];
-const rank=s=>order.includes(s)?order.indexOf(s):100;
-function chapter(title)
-{
-	const match=title.match(/^第([一二三四五六七八九十])章/);
-	return match?"一二三四五六七八九十".indexOf(match[1])+1:0;
-}
-const collator=new Intl.Collator("zh-CN",{numeric:true});
 const tree=$("tree");
+const section_rows=new Map();
+let courses,groups;
+function branch(parent,label,cls,mark)
+{
+	const box=el("details","",cls),summary=el("summary"),list=el("div");
+	summary.innerHTML=icon("arrow")+(mark?icon(mark):"");
+	summary.append(el("span",label));
+	summary.title=label;
+	box.append(summary,list);
+	parent.append(box);
+	return {summary,list};
+}
+function add_page(list,n,mark="page",cls="")
+{
+	const a=link(n,"");
+	a.className=cls;
+	const label=pretty(entry_title(n));
+	a.title=label;
+	a.innerHTML=icon(mark);
+	a.append(el("span",label));
+	list.append(a);
+	n.row=a;
+}
+function add_track(parent,key,track,index)
+{
+	if(!track.count) return;
+	const {summary,list}=branch(parent,tracks[index],"track",index?"book":"library");
+	const url=course_url(key,index);
+	const jump=nav_link(url,String(track.count),"track-link");
+	jump.title="查看"+title(key)+" · "+tracks[index]+"目录";
+	jump.setAttribute("aria-label",jump.title);
+	jump.insertAdjacentHTML("beforeend",icon("external"));
+	summary.append(jump);
+	section_rows.set(url,summary);
+	for(const [name,pages] of track.sections)
+	{
+		const target=name?branch(list,pretty(name),"chapter").list:list;
+		for(const n of pages)
+		{
+			n.trail=[title(key),tracks[index],pretty(name)].filter(Boolean);
+			add_page(target,n);
+		}
+	}
+}
 function directory()
 {
-	const root={folders:new Map(),pages:[]};
-	for(const n of notes)
-	{
-		let group=root;
-		for(const folder of n.p.split("/").slice(0,-1))
-		{
-			if(!group.folders.has(folder)) group.folders.set(folder,{folders:new Map(),pages:[]});
-			group=group.folders.get(folder);
-		}
-		group.pages.push(n);
-	}
-	function branch(parent,group)
-	{
-		for(const [name,child] of [...group.folders].sort(([a],[b])=>rank(a)-rank(b)||collator.compare(a,b)))
-		{
-			const folder=el("details"),summary=el("summary"),title=el("span",depth(name));
-			summary.innerHTML=icon("arrow")+icon("folder");
-			summary.append(title);
-			summary.title=depth(name);
-			const children=el("div");
-			folder.append(summary,children);
-			parent.append(folder);
-			branch(children,child);
-		}
-		group.pages.sort((a,b)=>a.seq-b.seq||chapter(a.title)-chapter(b.title)||collator.compare(a.title,b.title));
-		for(const n of group.pages)
-		{
-			const row=link(n,"");
-			row.innerHTML=icon("page");
-			row.append(el("span",n.p==="README.md"?"仓库说明":pretty(n.title)));
-			parent.append(row);
-			n.row=row;
-		}
-	}
-	branch(tree,root);
-	const cross=by_path.get("跨主题阅读索引.md")?.row;
-	if(cross)
-	{
-		cross.classList.add("pin");
-		cross.querySelector("svg").remove();
-		cross.insertAdjacentHTML("afterbegin",icon("graph"));
-		tree.prepend(cross);
-	}
 	const home=nav_link("#home","仓库总览","pin");
 	home.id="home";
 	home.insertAdjacentHTML("afterbegin",icon("book"));
-	tree.prepend(home);
+	tree.append(home);
+	const cross=by_path.get("跨主题阅读索引.md");
+	if(cross)
+	{
+		cross.trail=["仓库总览"];
+		add_page(tree,cross,"graph","pin");
+	}
+	for(const group of groups)
+	{
+		tree.append(el("h3",group.label));
+		for(const key of group.keys)
+		{
+			const {list}=branch(tree,title(key),"subject-row","book");
+			courses.get(key).forEach((track,index)=>add_track(list,key,track,index));
+		}
+	}
+	const extras=new Map();
+	for(const n of notes)
+	{
+		if(n.row) continue;
+		const key=course_key(n);
+		if(!extras.has(key)) extras.set(key,[]);
+		extras.get(key).push(n);
+	}
+	const other=branch(tree,"索引与配套资料","extras","library");
+	const keys=new Set([...groups.flatMap(group=>group.keys),...extras.keys()]);
+	for(const key of keys)
+	{
+		if(!extras.has(key)) continue;
+		const target=key==="仓库"?other.list:branch(other.list,title(key),"chapter").list;
+		const materials=extras.get(key);
+		materials.sort((a,b)=>material_order(a,notes)-material_order(b,notes));
+		for(const n of materials)
+		{
+			n.trail=key==="仓库"?["仓库总览"]:["索引与配套资料",title(key)];
+			add_page(target,n);
+		}
+	}
 	$("totals").append(notes.length.toLocaleString("en-US")+" 篇笔记");
+}
+function highlight_row(row)
+{
+	const last=tree.querySelector(".selected");
+	last?.classList.remove("selected");
+	last?.removeAttribute("aria-current");
+	row.classList.add("selected");
+	row.setAttribute("aria-current","page");
+	for(let f=row.closest("details");f;f=f.parentElement.closest("details")) f.open=true;
+	if(row.id==="home") tree.scrollTop=0;
+	else row.scrollIntoView({block:"nearest"});
 }
 function reveal(n)
 {
-	tree.querySelector(".selected")?.classList.remove("selected");
-	n.row.classList.add("selected");
-	for(let f=n.row.closest("details");f;f=f.parentElement.closest("details")) f.open=true;
-	n.row.scrollIntoView({block:"nearest"});
+	highlight_row(n.row);
 }
 const close_tree=()=>document.body.classList.remove("drawer");
 $("fold").onclick=()=>tree.querySelectorAll("details[open]").forEach(d=>d.open=false);
@@ -139,7 +176,8 @@ $("shade").onclick=close_tree;
 $("menu").onclick=()=>
 {
 	document.body.classList.toggle("drawer");
-	if(current && $("catalog").hidden) reveal(current);
+	const selected=tree.querySelector(".selected");
+	if(selected) highlight_row(selected);
 };
 $("copy").onclick=async()=>
 {
@@ -280,11 +318,10 @@ function surroundings(n)
 	$("read").href=note_url(n.p);
 	$("source").href="https://github.com/xsoc1/math-notes/blob/main/"+n.p.split("/").map(encodeURIComponent).join("/");
 	$("crumbs").replaceChildren();
-	const parts=n.p.split("/").slice(0,-1);
-	for(const s of parts.length?parts:["仓库总览"])
+	for(const s of n.trail)
 	{
 		if($("crumbs").children.length) $("crumbs").insertAdjacentHTML("beforeend",icon("arrow"));
-		$("crumbs").append(el("span",depth(s)));
+		$("crumbs").append(el("span",s));
 	}
 	$("expand").href=$("focus-graph").href="#graph/"+encodeURIComponent(n.p);
 	local_graph(n,notes,$("mini"));
@@ -367,40 +404,13 @@ paper.onclick=e=>
 		jump($(a.hash.slice(1)));
 	}
 };
-const tracks=["结构化笔记","讲义"];
-const subjects={
-	"泛函分析":["H","度量空间、线性算子与谱理论"],
-	"拓扑学 Munkres":["τ","集合、连续性与拓扑空间"],
-	"高等概率论":["P","测度论基础与概率论辅导"],
-	"数学物理方程":["∂","调和方程、热传导与波动方程"],
-	"李代数":["𝔤","李括号、表示与根系"],
-	"SL谱理论":["λ","Sturm–Liouville 问题"],
-	"变分法":["δ","变分法基本引理"],
-	"代数几何初步":["V","Reid 代数几何讲义"],
-	"代数几何课程记录":["X","2026 浙大暑期学校"],
-	"黎曼几何课程记录":["K","2026 浙大暑期学校"],
-	"MATLAB":["M","数值计算、程序设计与实验"]
-};
-const names={"SL谱理论":"SL 谱理论","代数几何课程记录":"代数几何 · 暑校","黎曼几何课程记录":"黎曼几何 · 暑校"};
-const title=key=>names[key]||key;
 const course_url=(key,i)=>"#course/"+encodeURIComponent(key)+"/"+i;
-const courses=new Map();
 const nav_link=(href,label,cls)=>
 {
 	const node=el("a",label,cls);
 	node.href=href;
 	return node;
 };
-function collect_courses()
-{
-	for(const n of notes)
-	{
-		if(!n.kind && n.lecture==null) continue;
-		const key=n.course==="2026浙大暑期学校"?n.p.split("/")[1]:n.course;
-		if(!courses.has(key)) courses.set(key,[[],[]]);
-		courses.get(key)[n.kind?0:1].push(n);
-	}
-}
 function surface()
 {
 	const ns="http://www.w3.org/2000/svg";
@@ -434,13 +444,10 @@ function overview(root)
 	const count=notes.filter(n=>n.kind).length.toLocaleString("en-US");
 	banner.append(surface(),el("h1","仓库总览"),el("p",courses.size+" 门课程  ·  "+count+" 篇结构化笔记  ·  "+notes.filter(n=>n.lecture!=null).length+" 篇讲义"));
 	root.append(banner);
-	const keys=[...new Set([...Object.keys(subjects),...courses.keys()])].filter(k=>courses.has(k));
-	for(const both of [true,false])
+	for(const group of groups)
 	{
-		const group=keys.filter(k=>Boolean(courses.get(k)[0].length)===both);
-		if(!group.length) continue;
-		root.append(el("h2",both?"结构化笔记与讲义":"其他课程讲义"));
-		for(const key of group)
+		root.append(el("h2",group.label));
+		for(const key of group.keys)
 		{
 			const row=el("div","","subject"),name=el("div","","subject-name");
 			const [sign,summary]=subjects[key]||[key[0],""];
@@ -448,14 +455,14 @@ function overview(root)
 			mark.setAttribute("aria-hidden","true");
 			name.append(el("h3",title(key)),el("small",summary));
 			row.append(mark,name);
-			courses.get(key).forEach((items,i)=>
+			courses.get(key).forEach(({sections,count},i)=>
 			{
-				if(!items.length) return;
-				const href=items.length===1?note_url(items[0].p):course_url(key,i);
+				if(!count) return;
+				const href=count===1?note_url(sections.values().next().value[0].p):course_url(key,i);
 				const a=nav_link(href,tracks[i],i?"lectures":"structured");
-				a.setAttribute("aria-label",title(key)+" · "+tracks[i]+" "+items.length+" 篇");
+				a.setAttribute("aria-label",title(key)+" · "+tracks[i]+" "+count+" 篇");
 				a.insertAdjacentHTML("afterbegin",icon(i?"book":"library"));
-				a.append(el("span",items.length+" 篇"));
+				a.append(el("span",count+" 篇"));
 				a.insertAdjacentHTML("beforeend",icon("arrow"));
 				row.append(a);
 			});
@@ -466,41 +473,31 @@ function overview(root)
 function course_view(root,key,index)
 {
 	const pair=courses.get(key);
-	const items=pair[index];
+	const track=pair[index];
 	const tabs=el("div","","switcher");
 	pair.forEach((list,i)=>
 	{
-		if(!list.length) return;
-		const a=nav_link(course_url(key,i),tracks[i]+" · "+list.length+" 篇");
+		if(!list.count) return;
+		const a=nav_link(course_url(key,i),tracks[i]+" · "+list.count+" 篇");
 		if(i===index) a.setAttribute("aria-current","page");
 		tabs.append(a);
 	});
 	root.append(el("h1",title(key)),tabs);
-	const groups=new Map();
-	for(const n of items)
+	for(const [name,pages] of track.sections)
 	{
-		const folder=n.p.split("/").at(-2);
-		const name=/^(结构化笔记|课程讲义|讲义)$/.test(folder)?"":folder;
-		if(!groups.has(name)) groups.set(name,[]);
-		groups.get(name).push(n);
-	}
-	for(const name of [...groups.keys()].sort(collator.compare))
-	{
-		const pages=groups.get(name);
 		let list=root;
 		if(name)
 		{
 			const details=el("details"),summary=el("summary");
 			summary.innerHTML=icon("arrow");
-			summary.append(el("b",name.replace(/_/g," ")),el("small",pages.length+" 篇"));
+			summary.append(el("b",pretty(name)),el("small",pages.length+" 篇"));
 			details.append(summary);
 			root.append(details);
 			list=details;
 		}
-		pages.sort((a,b)=>index?a.lecture-b.lecture:a.seq-b.seq||collator.compare(a.info,b.info));
 		for(const n of pages)
 		{
-			const a=link(n,pretty(n.title));
+			const a=link(n,pretty(entry_title(n)));
 			a.className="entry";
 			a.insertAdjacentHTML("afterbegin",icon("page"));
 			if(n.kind) a.append(el("small",n.kind));
@@ -514,7 +511,7 @@ function show_catalog()
 {
 	const [,raw,track]=location.hash.split("/");
 	const key=decodeURIComponent(raw||""),index=Number(track);
-	const selected=courses.get(key)?.[index]?.length;
+	const selected=courses.get(key)?.[index]?.count;
 	const root=$("catalog");
 	const path=el("div","","catalog-path");
 	const toggle=el("button");
@@ -539,9 +536,7 @@ function show_catalog()
 	}
 	document.title=(selected?title(key)+" · "+tracks[index]:"仓库总览")+" · 数学笔记";
 	$("read").href=selected?location.hash:"#home";
-	tree.querySelector(".selected")?.classList.remove("selected");
-	$("home").classList.add("selected");
-	tree.scrollTop=0;
+	highlight_row(selected?section_rows.get(course_url(key,index)):$("home"));
 	scroll.scrollTop=reuse?catalog_scroll:0;
 }
 
@@ -590,7 +585,7 @@ async function route()
 			$("read").href=note_url(n.p);
 		}
 		await open_note(n,new URLSearchParams(query).get("at"),id);
-		document.title=current?.title+" · 数学笔记";
+		if(id===route_id) document.title=n.title+" · 数学笔记";
 	}
 	catch(e) {console.error(e);notify("加载失败，请刷新页面重试");}
 }
@@ -637,7 +632,7 @@ function search()
 		{
 			const row=link(n,""),title=el("b");
 			title.append(paint(n.p==="README.md"?"仓库说明":n.title,terms.find(t=>n.name.includes(t))));
-			row.append(title,el("small",n.p.split("/").slice(0,-1).map(depth).join(" › ")||"仓库"));
+			row.append(title,el("small",n.trail.join(" › ")));
 			const body=full?.[n.id];
 			const word=terms.find(t=>body?.includes(t)&&!n.name.includes(t));
 			if(word)
@@ -711,7 +706,7 @@ async function start()
 		by_path.set(n.p,n);
 	}
 	for(const n of notes) for(const id of n.links) notes[id].back.push(n.id);
-	collect_courses();
+	({courses,groups}=reading_list(notes));
 	directory();
 	addEventListener("hashchange",route);
 	await route();

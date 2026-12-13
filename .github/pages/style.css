@@ -43,17 +43,34 @@ kbd{border:1px solid var(--border);border-radius:5px;background:var(--bg);font:1
 summary{list-style:none}
 summary::-webkit-details-marker{display:none}
 #tree summary:hover,#tree a:hover{background:var(--hover)}
-#tree span,#toc a,#crumbs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toc a,#crumbs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tree summary .arrow{width:14px;height:14px;margin-right:-3px}
 #tree details[open]>summary .arrow{transform:rotate(90deg)}
-#tree details>div{margin:1px 0 2px 15px;border-left:1px solid var(--border);padding-left:4px}
+#tree details>div{margin:1px 0 2px 14px;border-left:1px solid var(--border);padding-left:2px}
 #tree .i{color:var(--muted);width:17px}
 #tree details[open]>summary{font-weight:600;color:var(--ink)}
-#tree details[open]>summary .folder{color:var(--accent);fill:var(--active)}
 #tree a{color:var(--muted);font-size:13.5px;padding-left:12px}
 #tree a.pin{padding-left:8px;color:var(--text);font-size:14px}
 #tree a.pin .i{width:17px}
-#tree a.pin+details{border-top:1px solid var(--border);padding-top:8px;margin-top:8px}
+#tree h3{border-top:1px solid var(--border);margin:12px 5px 5px;padding:15px 4px 4px;color:var(--muted);font-size:12px;letter-spacing:.05em;font-weight:550}
+#tree .extras{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+#tree summary>span,#tree a>span{overflow-wrap:anywhere}
+#tree .subject-row>summary{font-weight:550}
+#tree .subject-row[open]>summary .book,#tree details:has(.selected)>summary .i{color:var(--accent)}
+#tree .track>summary{font-size:13.5px;padding-block:2px;padding-right:4px}
+#tree .track>summary .book,#tree .track>summary .library{width:15px}
+#tree .track-link{flex:none;margin-left:auto;gap:6px;padding:4px 6px;min-height:28px;font-size:12px;font-weight:400;font-variant-numeric:tabular-nums}
+#tree .track-link .i{width:13px;height:13px}
+#tree .track-link:hover{color:var(--accent);background:var(--bg)}
+#tree .chapter>summary{font-size:13px;align-items:baseline;padding-left:7px}
+#tree .chapter>summary .i{height:12px;align-self:flex-start;margin-top:4px}
+#tree details a:not(.track-link){font-size:13px;line-height:1.55;padding:7px 6px 7px 9px;gap:7px;min-height:34px;align-items:flex-start}
+#tree details a .page{width:14px;height:16px;margin-top:2px}
+#tree summary.selected{background:var(--active);color:var(--accent)}
+#tree .track-link:focus-visible{outline-offset:-2px}
+#tree .track:has(.selected)>summary,#tree .chapter:has(.selected)>summary{color:var(--accent)}
+#tree .chapter .page{display:none}
+#tree .chapter>div{margin-left:15px}
 #tree a.selected{background:var(--active);color:var(--accent);font-weight:600}
 #tree a.selected .i{color:inherit}
 #tree .page{width:15px}

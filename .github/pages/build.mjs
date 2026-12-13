@@ -327,7 +327,7 @@ if(!knowledge.length||!edge_count) throw Error("Empty knowledge graph");
 json("library",{rev,notes});
 json("search",search);
 json("graph",{core:layout(knowledge),all:layout(notes)});
-for(const asset of ["index.html","app.js","graph.js","common.js","style.css","logo.svg"])
+for(const asset of ["index.html","app.js","graph.js","common.js","reading.js","style.css","logo.svg"])
 	fs.copyFileSync(asset,output+asset);
 for(const file of ["tex-chtml.js","input","output","a11y","ui","sre"])
 	fs.cpSync("node_modules/mathjax/"+file,output+"mathjax/"+file,{recursive:true});

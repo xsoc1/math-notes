@@ -178,9 +178,10 @@ $("copy").onclick=async()=>
 	try {await navigator.clipboard.writeText(href);notify("已复制笔记链接");}
 	catch {prompt("复制笔记链接",href);}
 };
-const scroll=$("scroll"),paper=$("paper"),toc=$("toc");
+const scroll=$("scroll"),toc=$("toc");
+let paper=$("paper");
 const load_json=async path=>(await request(path+"?v="+rev)).json();
-async function content(id)
+function content(id)
 {
 	if(!sources.has(id))
 	{
@@ -188,6 +189,74 @@ async function content(id)
 		sources.set(id,request("notes/"+id+".html?v="+rev).then(r=>r.text()).catch(e=>{sources.delete(id);throw e;}));
 	}
 	return sources.get(id);
+}
+function linked_note(hash)
+{
+	const [path]=hash.slice(6).split("?");
+	return by_path.get(decodeURIComponent(path)+".md");
+}
+// Warm one intended destination, not every link in the chapter.
+let intent;
+function warm_link(e)
+{
+	clearTimeout(intent);
+	const a=e.target.closest('a[href^="#note/"]');
+	if(!a || navigator.connection?.saveData) return;
+	const n=linked_note(a.getAttribute("href"));
+	if(!n || n===current || recent.has(n.id) || sources.has(n.id)) return;
+	const load=()=>content(n.id).catch(()=>{});
+	if(e.type==="pointerover") intent=setTimeout(load,75);
+	else load();
+}
+document.addEventListener("pointerover",warm_link);
+document.addEventListener("pointerout",()=>clearTimeout(intent));
+document.addEventListener("pointerdown",warm_link);
+document.addEventListener("focusin",warm_link);
+
+// Each visit has its own position, including repeated visits to the same URL.
+history.scrollRestoration="manual";
+const positions=new Map();
+let visit,serial=0;
+function save_position()
+{
+	if(!visit) return;
+	const pos={top:scroll.scrollTop};
+	if(!$("catalog").hidden)
+		pos.sections=Array.from($("catalog").querySelectorAll("details"),d=>d.open);
+	else
+	{
+		pos.folds=Array.from(paper.querySelectorAll(".fold-call"),b=>b.closest(".call").classList.contains("folded"));
+		const box=scroll.getBoundingClientRect();
+		const block=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2)?.closest("#paper > *");
+		if(block && pos.top)
+		{
+			pos.index=Array.prototype.indexOf.call(paper.children,block);
+			pos.offset=block.getBoundingClientRect().top-box.top;
+		}
+	}
+	positions.set(visit,pos);
+	visit=null;
+}
+// Keep the same line in view while late fonts, diagrams and lazy equations change the layout.
+let pin;
+function release()
+{
+	pin?.disconnect();
+	pin=null;
+}
+for(const event of ["wheel","touchstart","pointerdown","keydown"])
+	document.addEventListener(event,release,{passive:true,capture:true});
+function align_block(block,offset)
+{
+	release();
+	const align=()=>
+	{
+		const delta=block.getBoundingClientRect().top-scroll.getBoundingClientRect().top-offset;
+		if(Math.abs(delta)>=1) scroll.scrollTop+=delta;
+	};
+	align();
+	pin=new ResizeObserver(align);
+	pin.observe($("sheet"));
 }
 function target(root,at)
 {
@@ -199,7 +268,7 @@ function jump(node)
 {
 	if(!node) return notify("没有找到该段落，已打开笔记");
 	node.closest(".folded")?.classList.remove("folded");
-	node.scrollIntoView({block:"start"});
+	align_block(node,28);
 	node.classList.remove("flash");
 	requestAnimationFrame(()=>node.classList.add("flash"));
 }
@@ -268,13 +337,6 @@ function outline(n)
 		const row=el("a",h.textContent.replace(/[　\s]+/g," "),h.tagName);
 		row.href=note_url(n.p,h.dataset.heading);
 		row.title=row.textContent;
-		row.onclick=e=>
-		{
-			if(e.ctrlKey||e.metaKey) return;
-			e.preventDefault();
-			history.pushState(null,"",row.href);
-			jump(h);
-		};
 		toc.append(row);
 	}
 	$("outline").hidden=!titles.length;
@@ -353,53 +415,95 @@ function surroundings(n)
 	}
 }
 let match="";
-async function typeset(id)
+let math,rendering;
+function math_ready()
 {
-	const fields=paper.querySelectorAll(".formula");
+	if(!math) math=new Promise((resolve,reject)=>
+	{
+		const script=el("script");
+		script.onload=()=>resolve(window.MathJax.startup.promise);
+		script.onerror=reject;
+		script.src="./mathjax/tex-chtml.js";
+		document.head.append(script);
+	});
+	return math;
+}
+async function typeset(article)
+{
+	const job=rendering=Symbol();
+	const fields=[...article.querySelectorAll(".formula")].filter(f=>!f.firstElementChild);
 	if(!fields.length) return;
 	try
 	{
-		await window.MathJax.startup.promise;
-		if(id!==route_id) return;
-		if(fields.length<270) await MathJax.typesetPromise([...fields]);
+		await math_ready();
+		if(job!==rendering) return;
+		if(fields.length<270) await MathJax.typesetPromise(fields);
 		else
 		{
 			const local=new IntersectionObserver(entries=>
 			{
 				const visible=entries.filter(e=>e.isIntersecting).map(e=>e.target);
 				for(const f of visible) local.unobserve(f);
-				if(visible.length && observer===local) MathJax.typesetPromise(visible);
+				if(visible.length && observer===local)
+					MathJax.typesetPromise(visible).catch(()=>{if(observer===local) notify("公式排版未完成，请刷新页面重试");});
 			},{root:scroll,rootMargin:"800px"});
 			observer=local;
 			for(const node of fields) observer.observe(node);
 		}
 	}
-	catch {notify("公式排版未完成，请刷新页面重试");}
+	catch {if(article===paper) notify("公式排版未完成，请刷新页面重试");}
 }
-async function open_note(n,at,id)
+// Reattach recent articles with their finished formulas, images and diagrams.
+const recent=new Map();
+async function open_note(n,at,id,key,saved)
 {
 	const keyword=match;match="";
-	if(current!==n || (observer && !paper.querySelector("mjx-container")))
+	if(current!==n)
 	{
-		const html=await content(n.id);
-		if(id!==route_id) return;
-		current=n;
-		document.title=n.title+" · 数学笔记";
-		window.MathJax.typesetClear?.([paper]);
+		let article=recent.get(n.id);
+		const cached=Boolean(article);
+		if(!article)
+		{
+			if(n.lecture!=null) math_ready().catch(()=>{});
+			const html=await content(n.id);
+			if(id!==route_id) return;
+			article=el("article");
+			article.id="paper";
+			article.innerHTML=html;
+			await Promise.allSettled([...article.querySelectorAll("a.embed")].map(preview));
+			if(id!==route_id) return;
+		}
+		else recent.delete(n.id);
 		observer?.disconnect();
+		observer=null;
+		if(current)
+		{
+			window.MathJax.typesetClear?.([paper]);
+			paper.querySelectorAll(".flash").forEach(node=>node.classList.remove("flash"));
+			recent.set(current.id,paper);
+			if(recent.size>4) recent.delete(recent.keys().next().value);
+		}
 		titles=[];
-		paper.innerHTML=html;
-		scroll.scrollTop=0;
-		reveal(n);
+		paper.replaceWith(article);
+		paper=article;
+		current=n;
 		surroundings(n);
-		await Promise.allSettled([...paper.querySelectorAll("a.embed")].map(preview));
-		if(id!==route_id) {if(current===n) current=null;return;}
-		amend(n);
+		if(!cached) amend(n);
+		reveal(n);
 		outline(n);
-		await Promise.all([typeset(id),diagrams(paper.querySelectorAll(".mermaid")).catch(()=>notify("图表未加载"))]);
+		typeset(paper);
+		diagrams(paper.querySelectorAll(".mermaid:not([data-processed])")).catch(()=>notify("图表未加载"));
 	}
-	if(id!==route_id) return;
-	if(at) jump(target(paper,at));
+	visit=key;
+	if(saved)
+	{
+		paper.querySelectorAll(".fold-call").forEach((btn,i)=>
+			btn.closest(".call").classList.toggle("folded",saved.folds[i]));
+		const block=paper.children[saved.index];
+		if(block) align_block(block,saved.offset);
+		else scroll.scrollTop=saved.top;
+	}
+	else if(at) jump(target(paper,at));
 	else if(keyword)
 	{
 		const item=[...paper.querySelectorAll("p,li,td,h2,h3,.call-title")].find(node=>normalize(node.textContent).includes(keyword));
@@ -408,7 +512,7 @@ async function open_note(n,at,id)
 	else scroll.scrollTop=0;
 	track();
 }
-paper.onclick=e=>
+$("sheet").onclick=e=>
 {
 	const a=e.target.closest("a");
 	if(!a) return;
@@ -534,7 +638,7 @@ function course_view(root,key,index)
 	}
 }
 let catalog_hash,catalog_scroll=0;
-function show_catalog()
+function show_catalog(saved)
 {
 	const [,raw,track]=location.hash.split("/");
 	const key=decodeURIComponent(raw||""),index=Number(track);
@@ -564,12 +668,18 @@ function show_catalog()
 	document.title=(selected?title(key)+" · "+tracks[index]:"仓库总览")+" · 数学笔记";
 	$("read").href=selected?location.hash:"#home";
 	highlight_row(selected?section_rows.get(course_url(key,index)):$("home"));
-	scroll.scrollTop=reuse?catalog_scroll:0;
+	if(saved) root.querySelectorAll("details").forEach((d,i)=>d.open=saved.sections[i]);
+	scroll.scrollTop=saved?.top??(reuse?catalog_scroll:0);
 }
 
-async function route()
+async function route(restore=false)
 {
 	const id=++route_id;
+	release();
+	save_position();
+	const key=history.state?.reading || performance.timeOrigin+":"+ ++serial;
+	if(!history.state?.reading) history.replaceState({...history.state,reading:key},"");
+	const saved=restore?positions.get(key):null;
 	if(!$("reader").hidden && !$("catalog").hidden) catalog_scroll=scroll.scrollTop;
 	close_tree();
 	const show=/^#graph(?:\/|$)/.test(location.hash);
@@ -595,11 +705,11 @@ async function route()
 		$("sheet").hidden=$("rail").hidden=catalog;
 		if(catalog)
 		{
-			show_catalog();
+			show_catalog(saved);
+			visit=key;
 			return;
 		}
-		const [path,query]=location.hash.slice(6).split("?");
-		const n=by_path.get(decodeURIComponent(path)+".md");
+		const n=linked_note(location.hash);
 		if(!n)
 		{
 			notify("笔记路径已变更，请搜索新位置");
@@ -611,7 +721,8 @@ async function route()
 			reveal(n);
 			$("read").href=note_url(n.p);
 		}
-		await open_note(n,new URLSearchParams(query).get("at"),id);
+		const at=new URLSearchParams(location.hash.split("?")[1]).get("at");
+		await open_note(n,at,id,key,saved);
 		if(id===route_id) document.title=n.title+" · 数学笔记";
 	}
 	catch(e) {console.error(e);notify("加载失败，请刷新页面重试");}
@@ -722,7 +833,7 @@ document.addEventListener("click",e=>
 });
 async function start()
 {
-	const lib=await (await request("./library.json?catalog=3")).json();
+	const lib=await (await request($("library").href)).json();
 	rev=lib.rev;
 	notes=lib.notes;
 	for(const n of notes)
@@ -735,7 +846,7 @@ async function start()
 	for(const n of notes) for(const id of n.links) notes[id].back.push(n.id);
 	({courses,groups,extras}=reading_list(notes));
 	directory();
-	addEventListener("hashchange",route);
+	addEventListener("hashchange",()=>route(true));
 	await route();
 }
 start().catch(e=>{console.error(e);paper.textContent="笔记索引未加载，请刷新重试。";});

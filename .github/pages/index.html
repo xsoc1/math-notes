@@ -6,7 +6,12 @@
 	<meta name="description" content="按课程阅读数学笔记，检索定义、定理和证明，沿引用探索知识图谱。">
 	<title>数学笔记</title>
 	<link rel="icon" href="./logo.svg">
+	<link id="library" rel="preload" as="fetch" href="./library.json?v=__REV__" crossorigin>
+	<link rel="modulepreload" href="./common.js">
+	<link rel="modulepreload" href="./graph.js">
+	<link rel="modulepreload" href="./reading.js?catalog=3">
 	<link rel="stylesheet" href="./style.css?catalog=3">
+	<link rel="stylesheet" href="./formulas.css?v=__REV__">
 	<script>
 		try {document.documentElement.dataset.theme=localStorage.getItem("math-theme")||"light";} catch {}
 		window.MathJax={
@@ -16,8 +21,7 @@
 			options:{enableMenu:false}
 		};
 	</script>
-	<script defer src="./mathjax/tex-chtml.js"></script>
-	<script type="module" src="./app.js?catalog=3"></script>
+	<script type="module" src="./app.js?v=__REV__"></script>
 </head>
 <body>
 	<header>

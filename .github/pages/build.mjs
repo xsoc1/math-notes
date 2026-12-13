@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path/posix";
 import {execFileSync} from "node:child_process";
+import {createRequire} from "node:module";
+import MathJax from "mathjax";
 import MarkdownIt from "markdown-it";
 import footnote from "markdown-it-footnote";
 import {parse} from "yaml";
@@ -185,7 +187,7 @@ function wikilink(file,inside,embed)
 function shield(file)
 {
 	const fragments=[];
-	const slot=(html,text)=>{fragments.push({html,text});return "\uE000"+(fragments.length-1)+"\uE001";};
+	const slot=(html,text,math)=>{fragments.push({html,text,math});return "\uE000"+(fragments.length-1)+"\uE001";};
 	const source=file.body.replace(/[\uE000\uE001]/g,"").replace(/^([ \t]*)(?:\x60{3,}|~{3,})[^\n]*\n[\s\S]*?^\1(?:\x60{3,}|~{3,})[ \t]*$|\x60+[^\n\x60]*\x60+|%%[\s\S]*?%%|!?\[\[[^\n]*?\]\]|(?<!\\)\$\$[\s\S]*?(?<!\\)\$\$|(?<!\\)\$(?!\s)(?:\\.|[^$\n\\])+?(?<!\s)\$|<\/?(?:br|sup|sub|tr|td|table)\s*\/?>/gm,raw=>
 	{
 		if(raw.startsWith("%%")) return "";
@@ -194,7 +196,8 @@ function shield(file)
 		{
 			const block=raw.startsWith("$$"),n=block?2:1;
 			const tex=raw.slice(n,-n).replace(/\n\s*> ?/g,"\n").trim();
-			return slot('<span class="formula'+(block?' display':'')+'">'+(block?'\\[':'\\(')+escape(tex)+(block?'\\]':'\\)')+'</span>',raw);
+			const body=(block?'\\[':'\\(')+escape(tex)+(block?'\\]':'\\)');
+			return slot(formula(body,block),raw,{tex,block});
 		}
 		if(raw.startsWith("[[")||raw.startsWith("![["))
 		{
@@ -268,9 +271,30 @@ function book_targets(tokens,file)
 		if(alias) head.attrSet("data-alt",anchor_key(alias));
 	}
 }
-function render_note(file)
+const formula=(body,block)=>'<span class="formula'+(block?' display':'')+'">'+body+'</span>';
+
+// Definitions and theorems arrive ready to read. Long lectures still typeset near the viewport.
+const equations=new Map();
+async function prepare_math(file,fragments)
+{
+	for(const part of fragments)
+	{
+		if(!part.math) continue;
+		if(!equations.has(part.text))
+		{
+			const {tex,block}=part.math;
+			const result=await MathJax.tex2chtmlPromise(tex,{display:block});
+			const markup=MathJax.startup.adaptor.outerHTML(result);
+			if(markup.includes("<mjx-merror")) throw Error("MathJax: "+file.p+" "+tex);
+			equations.set(part.text,formula(markup,block));
+		}
+		part.html=equations.get(part.text);
+	}
+}
+async function render_note(file)
 {
 	const {source,fragments}=shield(file);
+	if(file.data.kind) await prepare_math(file,fragments);
 	const env={file};
 	const tokens=md.parse(source,env);
 	anchor_blocks(tokens,fragments);
@@ -314,7 +338,15 @@ function layout(subset)
 
 fs.mkdirSync(output+"notes",{recursive:true});
 read_tree();
-const search=notes.map(n=>render_note(files.get(n.p)));
+await MathJax.init({
+	loader:{require:createRequire(import.meta.url),load:["input/tex","output/chtml","ui/safe"]},
+	tex:{maxBuffer:65536},startup:{typeset:false}
+});
+const search=[];
+for(const n of notes) search.push(await render_note(files.get(n.p)));
+const styles=MathJax.startup.adaptor.textContent(MathJax.chtmlStylesheet());
+write("formulas.css",styles.replaceAll("@mathjax/mathjax-newcm-font/","./mathjax-newcm/"));
+console.log({equations:equations.size});
 const knowledge=notes.filter(n=>n.kind);
 const membership=new Set(knowledge.map(n=>n.id));
 const edge_count=knowledge.reduce((num,n)=>num+n.links.filter(i=>membership.has(i)).length,0);
@@ -327,7 +359,8 @@ if(!knowledge.length||!edge_count) throw Error("Empty knowledge graph");
 json("library",{rev,notes});
 json("search",search);
 json("graph",{core:layout(knowledge),all:layout(notes)});
-for(const asset of ["index.html","app.js","graph.js","common.js","reading.js","style.css","logo.svg"])
+write("index.html",fs.readFileSync("index.html","utf8").replaceAll("__REV__",rev));
+for(const asset of ["app.js","graph.js","common.js","reading.js","style.css","logo.svg"])
 	fs.copyFileSync(asset,output+asset);
 for(const file of ["tex-chtml.js","input","output","a11y","ui","sre"])
 	fs.cpSync("node_modules/mathjax/"+file,output+"mathjax/"+file,{recursive:true});

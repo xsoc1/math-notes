@@ -3,6 +3,7 @@ import {local_graph,full_graph} from "./graph.js";
 import {tracks,subjects,title,entry_title,reading_list} from "./reading.js?catalog=3";
 import {link_previews} from "./peek.js";
 import {reading_history} from "./recent.js";
+import {favorites} from "./favorites.js";
 
 const $=id=>document.getElementById(id);
 const icons={
@@ -10,6 +11,7 @@ const icons={
 	graph:"M14 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM8 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM22 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM6 15l4-7m3-1 4 6m-9 5 8-1",
 	search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6",
 	history:"M3 11a9 9 0 1 1 2.2 7M3 5v6h6M12 7v5l3 2",
+	bookmark:"M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z",
 	menu:"M3 6h18M3 12h18M3 18h18",
 	moon:"M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z",
 	sun:"M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1",
@@ -219,7 +221,7 @@ document.addEventListener("focusin",warm_link);
 // Each visit has its own position, including repeated visits to the same URL.
 history.scrollRestoration="manual";
 const positions=new Map();
-let visit,journal,serial=0;
+let visit,journal,bookmarks,serial=0;
 function position()
 {
 	const pos={top:scroll.scrollTop};
@@ -276,7 +278,7 @@ function target(root,at)
 function jump(node)
 {
 	if(!node) return notify("没有找到该段落，已打开笔记");
-	node.closest(".folded")?.classList.remove("folded");
+	for(let box=node.closest(".folded");box;box=box.parentElement.closest(".folded")) box.classList.remove("folded");
 	align_block(node,28);
 	node.classList.remove("flash");
 	requestAnimationFrame(()=>node.classList.add("flash"));
@@ -518,6 +520,7 @@ async function open_note(n,at,id,key,saved)
 		current=n;
 		surroundings(n);
 		if(!cached) amend(n);
+		bookmarks.mount(n,paper,cached);
 		reveal(n);
 		outline(n);
 		typeset(paper);
@@ -836,6 +839,7 @@ function open_search()
 {
 	if(!notes) return;
 	$("recent").close();
+	$("favorites").close();
 	dismiss_preview();
 	modal.showModal();query.select();query.focus();
 	if(!full && !indexing)
@@ -887,6 +891,7 @@ async function start()
 	({courses,groups,extras}=reading_list(notes));
 	directory();
 	journal=reading_history({by_path,position,el,icon,link,label:n=>pretty(entry_title(n))});
+	bookmarks=favorites({by_path,el,icon,label:n=>pretty(entry_title(n)),notify,math_ready});
 	addEventListener("hashchange",()=>route(true));
 	await route();
 }

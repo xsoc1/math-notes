@@ -25,14 +25,15 @@ header .i{width:20px;height:20px}
 .brand{font-size:20px;letter-spacing:.045em;font-weight:700;gap:11px;width:calc(var(--side) - 2.1vw);flex:none}
 .brand img{width:37px}
 nav{height:100%;gap:32px}
-nav a{height:100%;position:relative;color:var(--muted);font-size:15px;font-weight:550}
+nav a[data-icon]{height:100%;position:relative;color:var(--muted);font-size:15px;font-weight:550;gap:0}
+nav .i{margin-right:9px}
 nav a.active,nav a:hover{color:var(--accent)}
 nav a.active:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;border-radius:3px 3px 0 0;background:var(--accent)}
 #search{margin-left:auto;width:clamp(215px,25vw,370px);height:37px;font-size:13px;justify-content:flex-start;background:var(--panel);border:1px solid var(--border);padding:0 10px;gap:10px}
 #search:hover{border-color:var(--wire)}
 #search .i{width:17px}
-#show-recent{width:auto;padding:0 7px;gap:7px}
-#show-recent span,nav a{white-space:nowrap}
+:is(#show-recent,#show-favorites){width:auto;padding:0 7px;gap:7px}
+:is(#show-recent,#show-favorites) span,nav a{white-space:nowrap}
 kbd{border:1px solid var(--border);border-radius:5px;background:var(--bg);font:12px "Segoe UI",sans-serif;margin-left:auto;padding:2px 6px}
 .github .i{fill:currentColor;stroke:none;width:22px;height:22px;color:var(--ink)}
 #reader,#graph{height:calc(100dvh - var(--header));position:relative}
@@ -83,6 +84,13 @@ summary::-webkit-details-marker{display:none}
 #pathbar{margin:0 -6px 28px;gap:4px}
 #crumbs{flex:1;min-width:0;color:var(--muted);font-size:13px;margin:0 8px 0 4px}
 #crumbs .i{width:14px;opacity:.65}
+#favorite-note{width:auto;padding:0 8px;font-size:13px;gap:5px;white-space:nowrap}
+#paper .save-target{position:relative;padding-right:33px}
+.save-item{position:absolute;right:-5px;top:0;color:var(--muted)}
+.call-title .save-item{top:-4px}
+.save-item:hover{background:var(--bg)}
+button[aria-pressed=true]:has(.bookmark){color:var(--accent)}
+button[aria-pressed=true] .bookmark{fill:currentColor}
 #paper{font:16px/1.98 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
 #paper *{scroll-margin-top:28px}
 #paper h1,#paper h2,#paper h3,#paper h4{line-height:1.48;margin:1.4em 0 .65em}
@@ -199,25 +207,30 @@ dialog input{flex:auto;color:var(--text);font-size:16px}
 .snippet{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 mark{color:var(--accent);background:var(--active)}
 .commands{border-top:1px solid var(--border)}
-#recent[open]{display:flex;flex-direction:column;width:min(570px,94vw);max-height:80dvh}
-#recent .row{flex:none;padding:12px 15px 12px 21px}
-#recent-title{margin:0;font-size:17px}
-#recent-title .i{width:21px;height:21px;color:var(--accent)}
-#recent .row:first-child{border-bottom:1px solid var(--border)}
-#recent .row:last-child{border-top:1px solid var(--border);background:var(--panel);color:var(--muted);font-size:12px;padding-block:9px;min-height:50px}
+.collection[open]{display:flex;flex-direction:column;width:min(570px,94vw);max-height:80dvh}
+.collection .row{flex:none;padding:12px 15px 12px 21px}
+.collection h2{margin:0;font-size:17px}
+.collection h2 .i{width:21px;height:21px;color:var(--accent)}
+.collection .row:first-child{border-bottom:1px solid var(--border)}
+.collection .row:last-child{border-top:1px solid var(--border);background:var(--panel);color:var(--muted);font-size:12px;padding-block:9px;min-height:50px}
 #clear-recent{width:auto;font-size:13px;padding:0 7px}
-#visits{list-style:none;margin:0;padding:7px 9px;max-height:min(58dvh,540px);overflow:auto;overscroll-behavior:contain}
-#visits li{display:flex;align-items:center;gap:7px;padding:0 6px 0 12px;border-radius:7px}
-#visits li:hover,#visits li:focus-within{background:var(--violet)}
-#visits a{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 12px;padding:11px 0}
-#visits b{font-size:15px;font-weight:600;overflow-wrap:anywhere}
-#visits a:hover b{color:var(--accent)}
-#visits time,#visits small{font-size:12px;color:var(--muted)}
-#visits time{font-variant-numeric:tabular-nums}
-#visits small{grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#visits .i{width:16px}
-#no-visits{text-align:center;color:var(--muted);padding:clamp(24px,8vh,75px) 10px}
-#no-visits b{display:block;font-size:16px;margin-bottom:6px}
+.shelf{list-style:none;margin:0;padding:7px 9px;max-height:min(58dvh,540px);overflow:auto;overscroll-behavior:contain}
+.shelf li{display:flex;align-items:center;gap:7px;padding:0 6px 0 12px;border-radius:7px}
+.shelf li:hover,.shelf li:focus-within{background:var(--violet)}
+.shelf a,.saved-entry{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 12px;padding:11px 0}
+.shelf b{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.shelf a:hover b{color:var(--accent)}
+.shelf time,.shelf small{font-size:12px;color:var(--muted)}
+.shelf time{font-variant-numeric:tabular-nums}
+.shelf small{grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shelf .i{width:16px}
+.collection .empty{text-align:center;color:var(--muted);padding:clamp(24px,8vh,75px) 10px}
+.collection .empty b{display:block;font-size:16px;margin-bottom:6px}
+#filter-favorites{margin-left:auto;flex:none;width:min(43%,220px);font-size:14px;padding:5px 10px;border:1px solid var(--border);background:var(--panel);border-radius:7px}
+#saved-items .saved-entry{grid-template-columns:auto minmax(0,1fr);column-gap:10px}
+.saved-entry>span{align-self:start;background:var(--violet);color:var(--accent);border-radius:5px;padding:2px 7px;font-size:12px;font-weight:550}
+.saved-entry>span.entire{background:var(--hover);color:var(--muted)}
+.saved-entry small{grid-column:2}
 #toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);padding:10px 20px;z-index:10}
 #peek{
 	position:fixed;z-index:12;display:flex;flex-direction:column;width:min(496px,100vw - 24px);
@@ -247,14 +260,23 @@ mark{color:var(--accent);background:var(--active)}
 	.collapsed #sidebar{display:none}
 	.collapsed #reader{grid-template-columns:minmax(0,1fr) var(--rail)}
 }
-@media(max-width:1120px){
+@media(max-width:1190px){
 	header{gap:12px}
-	#show-recent{width:32px;padding:0}
-	#show-recent span{display:none}
+	:is(#show-recent,#show-favorites){width:32px;padding:0}
+	:is(#show-recent,#show-favorites) span{display:none}
+	#favorite-note{width:32px;padding:0}
+	#favorite-note span{display:none}
+}
+@media(max-width:1120px){
 	#reader{--rail:0px}
 	#rail{display:none}
 	#focus-graph{display:flex!important}
 	#sheet{max-width:840px}
+}
+@media(min-width:901px) and (max-width:980px){
+	header{gap:8px}
+	nav{gap:16px}
+	#search{width:215px}
 }
 @media(max-width:900px){
 	.brand{width:auto;margin-right:12px}
@@ -278,7 +300,7 @@ mark{color:var(--accent);background:var(--active)}
 	.brand img{width:29px}
 	header .github,nav .i{display:none}
 	nav{gap:15px}
-	nav a{font-size:13px}
+	nav a[data-icon]{font-size:13px}
 	#sheet{padding:15px 20px 75px}
 	#pathbar{margin:0 -6px 16px;gap:0}
 	#crumbs{font-size:12px;gap:3px}
@@ -302,21 +324,29 @@ mark{color:var(--accent);background:var(--active)}
 	#selection{bottom:92px;left:12px;transform:none;min-width:0;width:calc(100% - 85px);max-width:none}
 	#selection a{font-size:14px}
 }
-@media(max-width:430px){
+@media(max-width:455px){
 	.brand img{display:none}
 	nav{gap:10px}
 	header{gap:2px;padding:0 6px}
-	#visits{padding-inline:5px}
-	#visits li{padding:0 2px 0 10px;gap:4px}
-	#recent .row{padding-inline:15px 8px}
+	#crumbs:has(span:nth-of-type(3)):not(:has(span:nth-of-type(4))){flex-wrap:wrap;row-gap:0}
+	#crumbs:not(:has(span:nth-of-type(4))) .arrow:nth-of-type(2){display:none}
+	#crumbs span:nth-of-type(3):last-child{flex-basis:100%}
+	.shelf{padding-inline:5px}
+	.shelf li{padding:0 2px 0 10px;gap:4px}
+	.collection .row{padding-inline:15px 8px}
 }
 @media(max-width:400px){
 	#source{display:none}
 }
-@media(max-width:355px){
-	header button,#search,#show-recent{width:27px;padding:0}
+@media(max-width:385px){
+	nav a span{display:none}
+	.brand{margin-right:3px;font-size:16px}
+	nav{gap:10px}
+}
+@media(max-width:340px){
+	header button,#search,:is(#show-recent,#show-favorites){width:30px;padding:0}
 	.brand{margin-right:0;font-size:15px}
-	nav{gap:7px}
+	nav{gap:6px}
 }
 /* Course directory */
 @media(min-width:901px){

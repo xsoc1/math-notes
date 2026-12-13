@@ -43,3 +43,7 @@ aliases: ["袁书上册 · Riesz–Fischer 完备性定理"]
 
 > [!info] 在哪些地方用到 · 1
 > 泛函分析：[[泛函分析/结构化笔记/06_Hilbert空间与正交方法/正交分解定理#^use-prediction-closed|正交分解：预测子空间为何闭]]
+
+> [!info]- 使用处 · 高等概率论下册
+> - [[信息与条件平均#^use-projection-proof0-1|信息与条件平均：推导用到完备性]]
+> - [[Kolmogorov 收敛准则#^use-variance-series-proof0-1|Kolmogorov 收敛准则：证明用到完备性]]

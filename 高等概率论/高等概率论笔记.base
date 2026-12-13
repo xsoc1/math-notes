@@ -6,6 +6,10 @@ filters:
     - file.ext == "md"
 
 properties:
+  note.focus:
+    displayName: 推导要点
+  note.sequence:
+    displayName: 阅读顺序
   note.section:
     displayName: 原书小节
   note.note_type:
@@ -41,8 +45,8 @@ views:
       - file.mtime
   - type: table
     name: 结构化笔记
-    filters: 'file.hasTag("measure/upper") && (note_type == "定义" || note_type == "定理")'
-    order: [file.name, note_type, source_chapter, section, source_pages]
+    filters: '(file.hasTag("measure/upper") || file.hasTag("probability/lower")) && (note_type == "定义" || note_type == "定理")'
+    order: [file.name, note_type, source_volume, source_chapter, section, source_pages, focus]
     groupBy:
       property: file.folder
       direction: ASC
@@ -120,3 +124,35 @@ views:
     order:
       - file.name
       - source_chapter
+
+  - type: table
+    name: 下册章导航
+    filters: 'source_volume == "下册" && note_type == "章导航"'
+    order: [file.name, source_chapter, section, exercise_range, source_pages]
+    sort:
+      - property: file.name
+        direction: ASC
+
+  - type: table
+    name: 下册定义
+    filters: 'source_volume == "下册" && note_type == "定义"'
+    order: [file.name, source_chapter, section, focus, source_pages]
+    sort:
+      - property: sequence
+        direction: ASC
+
+  - type: table
+    name: 下册定理
+    filters: 'source_volume == "下册" && note_type == "定理"'
+    order: [file.name, source_chapter, section, focus, source_pages]
+    sort:
+      - property: sequence
+        direction: ASC
+
+  - type: table
+    name: 下册推导要点
+    filters: 'source_volume == "下册" && (note_type == "定义" || note_type == "定理")'
+    order: [file.name, source_chapter, section, focus, source_pages]
+    sort:
+      - property: sequence
+        direction: ASC

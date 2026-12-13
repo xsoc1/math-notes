@@ -41,3 +41,7 @@ aliases: ["袁书上册 · Doob–Dynkin 因子分解"]
 
 
 [[测度论 · 四条问题路线#四条学习路线|返回问题路线]]
+
+> [!info]- 使用处 · 高等概率论下册
+> - [[给定随机变量的条件期望#^use-observation-proof0-1|给定随机变量的条件期望：证明用到Doob–Dynkin 因子分解]]
+> - [[Fisher–Neyman 因子分解定理#^use-factorization-proof0-3|Fisher–Neyman 因子分解定理：证明用到因子分解]]

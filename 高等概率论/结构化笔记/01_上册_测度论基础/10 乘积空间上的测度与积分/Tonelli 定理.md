@@ -45,3 +45,12 @@ aliases: ["袁书上册 · Tonelli 定理"]
 > 泛函分析：[[泛函分析/结构化笔记/11_共轭空间与弱收敛/Young卷积估计#^use-young-tonelli|Young 估计：交换非负积分]] · [[泛函分析/结构化笔记/11_共轭空间与弱收敛/测度的Cauchy变换#^use-cauchy-kernel|Cauchy 核的局部可积性]]
 >
 > 数学物理方程：[[数学物理方程/结构化笔记/17_广义解与广义函数解/磨光核的逼近定理#^use-approx-step2|磨光逼近：积分误差估计]]
+
+> [!info]- 使用处 · 高等概率论下册
+> - [[独立变量的混合矩分解#^use-mixed-proof0-1|独立变量的混合矩分解：证明用到Tonelli 定理]]
+> - [[有限测度的卷积#^use-convolution-proof0-1|有限测度的卷积：推导用到非负换序]]
+> - [[独立和的分布与密度#^use-sum-law-proof0-1|独立和的分布与密度：证明用到Tonelli 定理]]
+> - [[条件密度公式#^use-cond-density-proof0-1|条件密度公式：证明用到非负积分换序]]
+> - [[特征函数的积分与截断二阶矩#^use-frequency-window-proof0-1|特征函数的积分与截断二阶矩：证明用到非负换序]]
+> - [[Kolmogorov 独立同分布强大数定律#^use-iid-strong-proof0-2|Kolmogorov 独立同分布强大数定律：证明用到非负换序]]
+> - [[核估计的逐点与一致相合#^use-kernel-consistency-proof0-2|核估计的逐点与一致相合：证明用到非负换序]]

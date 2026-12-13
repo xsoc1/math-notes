@@ -45,3 +45,8 @@ aliases: ["袁书上册 · Hölder 不等式"]
 > 泛函分析：[[泛函分析/结构化笔记/04_赋范空间与Banach空间/Sobolev空间的完备化定义#^use-sobolev-holder|弱导数等式中的极限]] · [[泛函分析/结构化笔记/11_共轭空间与弱收敛/Lp空间的共轭空间#^use-dual-holder|Lp 对偶：积分泛函的范数上界]]
 >
 > 数学物理方程：[[数学物理方程/结构化笔记/11_热方程解的渐近性态/热核的范数衰减#^use-heat-holder|热核的范数衰减]]
+
+> [!info]- 使用处 · 高等概率论下册
+> - [[协方差与不相关#^use-covariance-proof0-1|协方差与不相关：推导用到Hölder 不等式]]
+> - [[条件 Hölder 不等式#^use-cond-holder-proof0-1|条件 Hölder 不等式：证明用到Hölder 不等式]]
+> - [[特征函数的增量不等式#^use-increment-proof0-1|特征函数的增量不等式：证明用到Cauchy–Schwarz 不等式]]

@@ -45,3 +45,7 @@ aliases: ["袁书上册 · Jensen 不等式"]
 > 泛函分析：[[泛函分析/结构化笔记/11_共轭空间与弱收敛/Young卷积估计#^use-young-probability|Young 估计：把卷积核归一化]]
 >
 > 数学物理方程：[[数学物理方程/结构化笔记/17_广义解与广义函数解/磨光核的逼近定理#^use-approx-step2|磨光逼近：概率权重下的平均]]
+
+> [!info]- 使用处 · 高等概率论下册
+> - [[幂和的 cᵣ 不等式#^use-power-sum-proof0-1|幂和的 cᵣ 不等式：证明用到凸性]]
+> - [[条件 Jensen 不等式#^use-cond-jensen-meaning1|条件 Jensen 不等式：解释用到Jensen 的支撑线]]

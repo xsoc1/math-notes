@@ -47,3 +47,8 @@ aliases: ["袁书上册 · Fubini 定理"]
 > 数学物理方程：[[数学物理方程/结构化笔记/09_热方程的柯西问题/Fourier卷积定理#^use-product-step1|Fourier 卷积定理：绝对可积后换序]]
 
 [[测度论 · 四条问题路线#四条学习路线|返回问题路线]]
+
+> [!info]- 使用处 · 高等概率论下册
+> - [[特征函数唯一性定理#^use-unique-cf-proof0-3|特征函数唯一性定理：证明用到换序]]
+> - [[Bochner 判别定理#^use-bochner-proof0-5|Bochner 判别定理：证明用到绝对可积换序]]
+> - [[Hartman–Wintner 重对数律#^use-hw-lil-proof0-3|Hartman–Wintner 重对数律：证明用到Fubini 定理]]

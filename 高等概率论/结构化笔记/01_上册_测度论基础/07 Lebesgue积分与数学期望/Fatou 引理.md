@@ -47,3 +47,7 @@ $n\mathbf{1}_{(0,1/n)}$ 给严格不等式 $0<1$；取负后若不加条件则�
 
 > [!info] 在哪些地方用到 · 3
 > [[控制收敛定理#证明与推导|控制收敛定理]] · [[Riesz–Fischer 完备性定理#证明与推导|Riesz–Fischer 完备性定理]] · [[Vitali 收敛定理#证明与推导|Vitali 收敛定理]]
+
+> [!info]- 使用处 · 高等概率论下册
+> - [[特征函数偶阶导数与矩#^use-even-moment-proof0-2|特征函数偶阶导数与矩：证明用到Fatou 引理]]
+> - [[Kolmogorov 有限方差表示#^use-kolmogorov-form-proof0-3|Kolmogorov 有限方差表示：证明用到Fatou 引理]]

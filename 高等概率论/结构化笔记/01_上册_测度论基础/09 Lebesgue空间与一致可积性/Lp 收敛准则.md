@@ -29,7 +29,7 @@ aliases: ["袁书上册 · Lp 收敛准则"]
 
 **（iii）推出（ii）。** 令 $Y_n=|X_n|^p,Y=|X|^p$。由[[依概率收敛的连续映射定理#^ipc|依概率收敛的连续映射定理]]，$\min(Y_n,Y)$ 依概率收敛于 $Y$，且由可积的 $Y$ 控制。概率测度有限，由 [[Riesz 子列原理#^riesz|Riesz 子列原理]]，从任意子列都能再选出几乎处处收敛于 $Y$ 的子列。再用[[控制收敛定理#^dct|控制收敛定理]]，可知每条子列都有进一步的子列使期望趋于 $EY$。因此整列都有 $E\min(Y_n,Y)\to EY$。于是 $E|Y_n-Y|=EY_n+EY-2E\min(Y_n,Y)\to0$。由 [[Vitali 收敛定理#^vitali|Vitali 收敛定理]]得一致可积性。 ^proof-via-vitali
 
-**（ii）推出（i）。** 一致可积性给出 $\sup_n E|X_n|^p<\infty$。由 Riesz 子列原理取 $X_{n_k}\to X$ 几乎处处，对非负随机变量列用 Fatou 引理，得 $E|X|^p\le\liminf_k E|X_{n_k}|^p<\infty$。由幂和不等式，$|X_n-X|^p\le\max(1,2^{p-1})(|X_n|^p+|X|^p)$。右端的期望一致有界，且由 $|X_n|^p$ 的一致可积性和 $|X|^p$ 的积分绝对连续性，右端在小概率事件上的积分可一致地任意小。由[[一致可积的小集判据#^uit|一致可积的小集判据]]，左端也一致可积。它又依概率收敛于零，再用 Vitali 收敛定理即得 $E|X_n-X|^p\to0$。 $\square$ ^proof-via-uit
+**（ii）推出（i）。** 一致可积性给出 $\sup_n E|X_n|^p<\infty$。由 Riesz 子列原理取 $X_{n_k}\to X$ 几乎处处，对非负随机变量列用 [[Fatou 引理#^fatou|Fatou 引理]]，得 $E|X|^p\le\liminf_k E|X_{n_k}|^p<\infty$。由幂和不等式，$|X_n-X|^p\le\max(1,2^{p-1})(|X_n|^p+|X|^p)$。右端的期望一致有界，且由 $|X_n|^p$ 的一致可积性和 $|X|^p$ 的积分绝对连续性，右端在小概率事件上的积分可一致地任意小。由[[一致可积的小集判据#^uit|一致可积的小集判据]]，左端也一致可积。它又依概率收敛于零，再用 Vitali 收敛定理即得 $E|X_n-X|^p\to0$。 $\square$ ^proof-via-uit
 
 ## 2. 几何直观
 

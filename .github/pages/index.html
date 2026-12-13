@@ -6,7 +6,7 @@
 	<meta name="description" content="按课程阅读数学笔记，检索定义、定理和证明，沿引用探索知识图谱。">
 	<title>数学笔记</title>
 	<link rel="icon" href="./logo.svg">
-	<link rel="stylesheet" href="./style.css">
+	<link rel="stylesheet" href="./style.css?catalog=1">
 	<script>
 		try {document.documentElement.dataset.theme=localStorage.getItem("math-theme")||"light";} catch {}
 		window.MathJax={
@@ -17,14 +17,14 @@
 		};
 	</script>
 	<script defer src="./mathjax/tex-chtml.js"></script>
-	<script type="module" src="./app.js"></script>
+	<script type="module" src="./app.js?catalog=1"></script>
 </head>
 <body>
 	<header>
 		<button id="menu" title="课程目录" data-icon="menu"></button>
-		<a class="brand" href="./"><img alt="" src="./logo.svg">数学笔记</a>
+		<a class="brand" href="#home"><img alt="" src="./logo.svg">数学笔记</a>
 		<nav>
-			<a href="./" id="read" class="active" data-icon="book">笔记阅读</a>
+			<a href="#home" id="read" class="active" data-icon="book">笔记阅读</a>
 			<a href="#graph" id="network" data-icon="graph">关系图谱</a>
 		</nav>
 		<button id="search" data-icon="search" title="搜索笔记"><span>搜索笔记或正文…</span><kbd>Ctrl K</kbd></button>
@@ -39,6 +39,7 @@
 			<div id="totals" data-icon="library"></div>
 		</aside>
 		<main id="scroll">
+			<section id="catalog" hidden></section>
 			<div id="sheet">
 				<div id="pathbar">
 					<button id="toggle" data-icon="panel" title="切换侧栏"></button>

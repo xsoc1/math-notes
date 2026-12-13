@@ -23,6 +23,31 @@ const repo_url = p=>root+encode(p);
 const clean = s=>s.replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n");
 const label = s=>s.replace(/^\d+(?:\.\d+)+[　 ]+/,"").replace(/\*\*|__|[^\S\n]*\^[\w-]+$/g,"").trim();
 
+// Use the course's own lecture types. Directories also contain guides and assignments.
+function lecture_order(p,props,body)
+{
+	const chapter=body.match(/^# (?:第\s*|§)(\d+)(?:\.(\d+))?/m);
+	const title=basename(p);
+	if(p.startsWith("MATLAB/课程讲义/"))
+	{
+		const lesson=title.match(/^(\d+)([A-Z]?)_/);
+		return lesson?Number(lesson[1])*10+"ABCD".indexOf(lesson[2]||"A"):null;
+	}
+	if(!p.includes("/讲义/")||props.note_type==="overview"||props.note_type==="备课说明") return null;
+	if(p.startsWith("SL谱理论/")) return props.stage_type==="lecture"?Number(chapter?.[1]||0):null;
+	if(p.startsWith("数学物理方程/") && chapter?.[2])
+		return (chapter[1]==="2"?5:11)+Number(chapter[2]);
+	if(p.startsWith("李代数/"))
+	{
+		const num=title.match(/第([一二三四五六七八九十]+)讲/);
+		if(!num) return props.note_type==="整合讲义"?0:1;
+		const digit="〇一二三四五六七八九".indexOf(num[1].at(-1));
+		return num[1].startsWith("十")?10+Math.max(0,digit):digit;
+	}
+	if(p.startsWith("高等概率论/")) return title==="课程总导入"?0:title.startsWith("第一篇")?1:2;
+	return Number(chapter?.[1]||body.match(/^# (\d+)\s/m)?.[1]||0);
+}
+
 // Read only blobs in HEAD. The checkout can contain drafts, deletions and local attachments.
 function read_tree()
 {
@@ -73,6 +98,16 @@ function read_tree()
 		const title=String(props.title||basename(p));
 		const course=p.includes("/")?p.split("/")[0]:"仓库";
 		const data={p,title,course,kind,nav,id:notes.length,links:[],seq:Number(props.sequence)||0,info:props.reference||props.source_section||"",aliases:[props.aliases||[]].flat().join(" ")};
+		if(!nav && !kind)
+		{
+			const lecture=lecture_order(p,props,body);
+			if(lecture!==null) data.lecture=lecture;
+		}
+		if(kind && !data.seq && (course==="高等概率论" || course==="李代数"))
+		{
+			const order=body.match(/(?:定义|定理) · (\d+)\.(\d+)\.(\d+)/) || String(props.source_chapter).replace("§A.","§20.").replace("§B.","§21.").match(/§(\d+)\.(\d+)/);
+			if(order) data.seq=Number(order[1])*1e5+Number(order[2])*100+Number(order[3]||0);
+		}
 		notes.push(data);
 		Object.assign(file,{body,data,edges:new Set()});
 	}

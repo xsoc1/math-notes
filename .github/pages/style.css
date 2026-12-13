@@ -224,3 +224,79 @@ mark{color:var(--accent);background:var(--active)}
 	header{gap:2px;padding:0 6px}
 	#source{display:none}
 }
+/* Course directory */
+@media(min-width:901px){
+	#reader.browsing{grid-template-columns:var(--side) minmax(0,1fr)}
+	.collapsed #reader.browsing{grid-template-columns:minmax(0,1fr)}
+}
+#catalog{max-width:1060px;padding:22px clamp(32px,4.5vw,72px) 90px;margin:auto}
+.catalog-path,.switcher,.subject,.subject a,.entry,#catalog summary{display:flex;align-items:center;gap:10px}
+.catalog-path{font-size:13px;color:var(--muted);margin:0 0 26px -6px}
+.catalog-path a:hover{color:var(--accent)}
+.catalog-path .arrow{width:13px}
+#catalog h1{font-size:clamp(27px,2.3vw,36px);letter-spacing:.025em;line-height:1.4;margin:0}
+.banner{position:relative;isolation:isolate;padding:12px 0 25px}
+.banner p{color:var(--muted);margin:10px 0 0;word-spacing:3px;font-size:15px}
+.banner svg{position:absolute;right:0;bottom:4px;width:47%;max-height:140px;z-index:-1;color:var(--accent)}
+#catalog h2{font-size:15px;font-weight:600;letter-spacing:.035em;margin:1.7em 0 0;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.subject{min-height:82px;border-bottom:1px solid var(--border);gap:16px}
+.subject .sign{width:40px;height:40px;flex:none;display:grid;place-content:center;background:var(--violet);color:var(--accent);font:italic 24px Georgia,serif;border-radius:11px}
+.subject-name{flex:1}
+.subject h3{margin:0 0 3px;font-size:17px;font-weight:650}
+.subject small{display:block;font-size:13px}
+.subject a{gap:9px;flex:none;font-size:14px;font-weight:550;line-height:24px;border-radius:8px;padding:9px 12px;color:var(--text)}
+.subject .structured{width:clamp(180px,20vw,226px)}
+.subject .lectures{width:clamp(142px,16vw,185px)}
+.subject a span{color:var(--muted);font-weight:400;font-size:13px;margin-left:auto;font-variant-numeric:tabular-nums}
+.subject .i,.entry .i{color:var(--muted)}
+.subject .structured .i:not(.arrow){color:var(--accent)}
+.subject .arrow,.entry .arrow{width:14px}
+.subject a:hover,#catalog summary:hover,.entry:hover{background:var(--violet);color:var(--accent)}
+.subject a:hover *,.entry:hover *{color:inherit}
+.switcher{border-bottom:1px solid var(--border);margin-top:16px;gap:22px}
+.switcher a{padding:11px 0;color:var(--muted);font-weight:600}
+.switcher [aria-current]{border-bottom:2px solid currentColor;color:var(--accent)}
+#catalog details{border-bottom:1px solid var(--border)}
+#catalog summary{padding:16px 10px;font-size:16px}
+#catalog summary .i{width:15px;color:var(--muted)}
+#catalog details[open] summary .i{transform:rotate(90deg)}
+#catalog details[open]{padding-bottom:12px}
+.entry{padding:13px 10px;font-size:15px;overflow-wrap:anywhere}
+.entry:last-child{border:none}
+#catalog>.entry{border-bottom:1px solid var(--border)}
+#catalog details .entry{padding:9px 15px 9px 34px}
+#catalog summary small,.entry small,.entry .arrow{margin-left:auto}
+@media(max-width:1040px){
+	.subject{gap:10px}
+	.subject .lectures{width:141px}
+	.subject .structured{width:182px}
+	.subject a{padding:8px;gap:6px}
+}
+@media(max-width:900px){
+	.catalog-path{margin:0 0 16px}
+	.catalog-path button{display:none}
+}
+@media(max-width:690px){
+	#catalog{padding:17px 19px 65px}
+	.banner{padding:4px 0 10px}
+	.banner p{font-size:13px;word-spacing:0}
+	.banner svg{max-width:118px;top:-1px}
+	.banner svg{width:32%;max-height:44px}
+	#catalog h2{font-size:14px;margin-top:20px}
+	.subject{flex-wrap:wrap;gap:8px 12px;padding:14px 0}
+	.subject .sign{width:35px;height:35px;font-size:21px}
+	.subject-name{flex:auto;width:calc(100% - 52px)}
+	.subject h3{font-size:16px;margin:0}
+	.subject small{font-size:12px}
+	.subject .structured,.subject .lectures{width:auto;flex:1;padding:7px 9px;background:var(--panel);font-size:13px}
+	.subject .structured{flex:1.4}
+	.subject a span{font-size:12px}
+	.subject .arrow{width:11px}
+	.subject .i:not(.arrow){width:15px}
+	#catalog summary{font-size:15px;padding:14px 4px}
+	#catalog details .entry{padding-left:15px}
+}
+@media(max-width:370px){
+	.subject a>.i:not(.arrow){display:none}
+	.banner svg{display:none}
+}

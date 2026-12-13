@@ -16,7 +16,7 @@ aliases: ["袁书下册 · Kolmogorov 有限方差表示"]
 # Kolmogorov 有限方差表示
 
 > [!note] 定理 · 22.02.05
-> 无穷可分律有有限二阶矩当且仅当 $K(dx)=(1+x^2)G(dx)$ 有限。此时
+> 设 $X$ 的分布无穷可分，典范参数为 $(\gamma,G)$，特征函数为 $e^{q(t)}$，$q$ 为在零点取值零的连续对数。则 $X$ 有有限二阶矩当且仅当 $K(dx)=(1+x^2)G(dx)$ 有限。此时
 >
 > $$
 > q=itm+\int (e^{itx}-1-itx)x^{-2}dK,
@@ -38,11 +38,19 @@ $$
 -2\Re q(t)/t^2\to\operatorname{Var}X.
 $$
 
-对[[Lévy–Khinchin 表示定理#^lk-representation|典范表示]]中相应非负核用 [[高等概率论/结构化笔记/01_上册_测度论基础/07 Lebesgue积分与数学期望/Fatou 引理#^fatou|Fatou 引理]]得总量有限。 ^use-kolmogorov-form-proof0-3
+由[[Lévy–Khinchin 表示定理#^lk-representation|典范表示]]，左侧是 $2(1-\cos tx)/(t^2x^2)$ 对 $K$ 的积分（$x=0$ 时取 $1$）。核非负且逐点趋于 $1$，由[[高等概率论/结构化笔记/01_上册_测度论基础/07 Lebesgue积分与数学期望/Fatou 引理#^fatou|Fatou 引理]]得 $K(\mathbb R)\le\operatorname{Var}X<\infty$。 ^use-kolmogorov-form-proof0-3
 
-反之把线性差积入 $m=\gamma+\int x\,dG$，由二阶余项界及控制收敛得 $q=itm-t^2K(\mathbb R)/2+o(t^2)$。
+反之，若 $K$ 有限，则 $\int |x|\,dG<\infty$。把线性差积入 $m=\gamma+\int x\,dG$，由二阶余项界及控制收敛得 $q=itm-t^2K(\mathbb R)/2+o(t^2)$。
 
-对 $2(1-\cos tX)/t^2$ 用 Fatou 得二阶矩有限，比较系数即可。 $\square$
+将指数还原成特征函数，二次项还包括 $(itm)^2/2$，故
+
+$$
+E\frac{2(1-\cos tX)}{t^2}
+=\frac{2(1-\Re e^{q(t)})}{t^2}
+\longrightarrow K(\mathbb R)+m^2.
+$$
+
+由 Fatou 引理得 $EX^2\le K(\mathbb R)+m^2<\infty$。再比较特征函数的一、二次项，得 $EX=m$、$EX^2=K(\mathbb R)+m^2$，即得所求。 $\square$
 
 ## 2. 几何与概率意义
 

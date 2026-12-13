@@ -16,7 +16,7 @@ aliases: ["袁书下册 · Hájek–Rényi 不等式"]
 # Hájek–Rényi 不等式
 
 > [!note] 定理 · 14.04.05
-> 设 $X_1,\ldots,X_n$ 相互独立，均值为零且平方可积。记 $S_k=\sum_{j=1}^k X_j$。若 $c_1\ge\cdots\ge c_n>0$，则
+> 设 $X_1,\ldots,X_n$ 相互独立，均值为零且平方可积。记 $S_k=\sum_{j=1}^k X_j$。若 $c_1\ge\cdots\ge c_n\ge0$，则
 >
 > $$
 > P(\max c_k|S_k|\ge t)\le t^{-2}\sum c_k^2EX_k^2,
@@ -28,13 +28,13 @@ aliases: ["袁书下册 · Hájek–Rényi 不等式"]
 
 ## 1. 证明
 
-**证明：** 对首次加权越界事件 $A_k$，按[[Kolmogorov 最大不等式#^kolmogorov-max|首次越界的平方估计]]对每个 $j$ 有 ^use-hajek-renyi-proof0-1
+**证明：** 令 $A_k=\{c_k|S_k|\ge t\}\cap\bigcap_{i<k}\{c_i|S_i|<t\}$。当 $c_k=0$ 时，$A_k$ 为空。按[[Kolmogorov 最大不等式#^kolmogorov-max|首次越界的平方估计]]对每个 $j$ 有 ^use-hajek-renyi-proof0-1
 
 $$
 \sum_{k\le j}E[S_k^2;A_k]\le ES_j^2.
 $$
 
-乘 $c_j^2-c_{j+1}^2\ge0$（置 $c_{n+1}=0$）求和，左边至少是 $t^2$ 乘越界概率，右边交换有限和即得。 $\square$
+乘 $c_j^2-c_{j+1}^2\ge0$（置 $c_{n+1}=0$）对 $j$ 求和。左边为 $\sum_{k=1}^n c_k^2 E[S_k^2;A_k]\ge t^2\sum_{k=1}^nP(A_k)$，右边代入 $ES_j^2=\sum_{k=1}^j EX_k^2$，交换有限和即得。 $\square$
 
 ## 2. 几何与概率意义
 

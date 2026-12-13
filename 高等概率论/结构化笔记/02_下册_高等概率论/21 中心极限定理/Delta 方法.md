@@ -16,7 +16,7 @@ aliases: ["袁书下册 · Delta 方法"]
 # Delta 方法
 
 > [!note] 定理 · 21.03.02
-> 若 $a_n\to\infty$，$a_n(T_n-\theta)\Rightarrow Z$，$g$ 为在 $\theta$ 可微的 Borel 映射，则
+> 设 $T_n,Z$ 是 $\mathbb R^k$ 值随机向量，$\theta\in\mathbb R^k$。若 $a_n\to\infty$，$a_n(T_n-\theta)\Rightarrow Z$，且 Borel 映射 $g\colon\mathbb R^k\to\mathbb R^m$ 在 $\theta$ 处全可微，则
 >
 > $$
 > a_n(g(T_n)-g(\theta))\Rightarrow Dg(\theta)Z.
@@ -32,14 +32,14 @@ aliases: ["袁书下册 · Delta 方法"]
 
 ## 2. 几何与概率意义
 
-在极限点附近用一阶展开代替原函数。若放大以后余项仍依概率趋于零，极限分布就由导数和原来的随机波动共同决定。
+这是将原书定理 21.20 的 $\sqrt n$ 推广到任意趋于无穷的确定尺度 $a_n$。在极限点附近用一阶展开代替原函数，只需该点处有全微分。若放大以后余项仍依概率趋于零，极限分布就由导数和原来的随机波动共同决定。
 
 ## 3. 例题与解答
 
 > [!example] 讲解例题（自拟）
 > 独立同分布样本均值 $\mu>0$、方差 $0<\sigma^2<\infty$ 时，样本均值的对数有怎样的渐近方差？
 
-**解：** 用[[Lindeberg–Lévy 中心极限定理#^iid-clt|样本均值极限]]乘导数 $1/\mu$，得 $\sigma^2/\mu^2$，非正处任意补定义。 ^use-delta-solution1
+**解：** 令 $g(x)=\log x$（$x>0$），在非正处补定义为零。由[[Lindeberg–Lévy 中心极限定理#^iid-clt|样本均值极限]]和 $g'(\mu)=1/\mu$ 得 $\sqrt n\bigl(g(\bar X_n)-\log\mu\bigr)\Rightarrow N(0,\sigma^2/\mu^2)$。这里的渐近方差是 $\sqrt n$ 尺度下极限正态律的方差。 ^use-delta-solution1
 
 ## 4. 反例与边界
 

@@ -22,7 +22,7 @@ aliases: ["袁书下册 · Kolmogorov 重对数律"]
 > B_n^2=\sum_{k\le n}EX_k^2\to\infty.
 > $$
 >
-> 若 $|X_k|\le M_n$ 对 $k\le n$ 几乎必然成立，确定界 $M_n=o(B_n/\sqrt{\log\log B_n^2})$，则部分和 $S_n=\sum_{k\le n}X_k$ 满足[[重对数律的归一化#^lil|双侧重对数律]]。
+> 若 $|X_k|\le M_n$ 对 $k\le n$ 几乎必然成立，确定界 $M_n=o(B_n/\sqrt{\log\log B_n^2})$，则对充分大的 $n$ 取尺度 $b_n=\sqrt{2B_n^2\log\log B_n^2}$，部分和 $S_n=\sum_{k\le n}X_k$ 满足[[重对数律的归一化#^lil|双侧重对数律]]，即 $\limsup_n S_n/b_n=1$、$\liminf_n S_n/b_n=-1$ 几乎必然同时成立。
 
 ^kolmogorov-lil
 
@@ -30,7 +30,7 @@ aliases: ["袁书下册 · Kolmogorov 重对数律"]
 
 ### 1.1 用稠密网格控制每一段
 
-**证明：** 记尺度为 $b_n$。单步方差至多 $M_n^2=o(B_n^2)$，可按[[几何方差分块引理#^variance-blocks|几何分块]]取 $B_{n_j}^2\sim q^j$。给定 $0<\epsilon<1$，先取 $1<q<(1+\epsilon)^2$。 ^use-kolmogorov-lil-proof0-1
+**证明：** 单步方差至多 $M_n^2=o(B_n^2)$，可按[[几何方差分块引理#^variance-blocks|几何分块]]取 $B_{n_j}^2\sim q^j$。给定 $0<\epsilon<1$，先取 $1<q<(1+\epsilon)^2$。 ^use-kolmogorov-lil-proof0-1
 
 块内若越过 $(1+\epsilon)b_n$，则到 $n_j$ 的最大值至少为 $(1+\epsilon)b_{n_{j-1}}$。由[[有界小增量的指数上下界#^exponential|指数界]]，概率至多 $j^{-(1+\epsilon)^2/q+o(1)}$，可和。 ^use-kolmogorov-lil-proof0-2
 
@@ -38,9 +38,9 @@ aliases: ["袁书下册 · Kolmogorov 重对数律"]
 
 ### 1.2 用稀疏网格保留独立大块
 
-下界另取充分大的 $q$，使 $(1-\epsilon)^2/(1-1/q)<1$ 且 $2/\sqrt q<\epsilon$。独立块和超过 $(1-\epsilon)b_{n_j}$ 的概率为 $j^{-(1-\epsilon)^2/(1-1/q)+o(1)}$，总和发散。
+下界另取充分大的 $q$，使 $(1-\epsilon)^2/(1-1/q)<1$ 且 $2/\sqrt q<\epsilon$。各块和 $S_{n_j}-S_{n_{j-1}}$ 相互独立，方差渐近于 $(1-1/q)B_{n_j}^2$。块和大于等于 $(1-\epsilon)b_{n_j}$ 的概率为 $j^{-(1-\epsilon)^2/(1-1/q)+o(1)}$，总和发散。
 
-两次应用指数界的 $x$ 都与 $\sqrt{\log j}$ 同阶，界的假设由 $M_{n_j}$ 保证。用[[Borel–Cantelli 第二引理#^bc-two|第二引理]]得无穷多次成功。前段由已证上界最终损失至多 $2b_{n_{j-1}}<\epsilon b_{n_j}$，故上极限至少 $1-2\epsilon$。 ^use-kolmogorov-lil-proof1-2
+两次应用指数界的 $x$ 都与 $\sqrt{\log j}$ 同阶，相应标准差 $B$ 都与 $B_{n_j}$ 同阶。因 $\log\log B_{n_j}^2\sim\log j$，有 $xM_{n_j}/B\to0$，满足指数界的假设。用[[Borel–Cantelli 第二引理#^bc-two|第二引理]]得无穷多次成功。前段由已证上界最终损失至多 $2b_{n_{j-1}}<\epsilon b_{n_j}$，故上极限至少 $1-2\epsilon$。 ^use-kolmogorov-lil-proof1-2
 
 令 $\epsilon\downarrow0$ 并取负即得。 $\square$
 

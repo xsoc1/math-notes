@@ -10,13 +10,13 @@ focus: "边界值与斜率怎样共同约束解"
 # 02.09　Robin 问题
 
 > [!info] 定义 02.09
-> 第三边值问题在边界指定 $\partial_\nu u+h u=g$，与内部方程同时求解。$h,g$ 是给定的边界函数。
+> 第三边值问题在边界指定 $\partial_\nu u+h u=g$，与内部方程同时求解。$h,g$ 是给定的边界函数。课件 §1.2 第 26 页写作 $u+\alpha\partial_\nu u=g_0$；在 $\alpha\ne0$ 处可取 $h=1/\alpha,\ g=g_0/\alpha$。在 $\alpha=0$ 处，课件的条件是 Dirichlet 条件；在 $h=0$ 处，本式则是 Neumann 条件。
 
 ^pde-robin
 
 ## 1. 边界值与斜率怎样共同约束解
 
-取两个解相减，差 $w$ 满足 $\partial_\nu w=-hw$。在 [[Green第一公式#^pde-greenone|Green 第一公式]]中代入 $w$，若差调和，得 $\int_\Omega|\nabla w|^2=-\int_{\partial\Omega}hw^2$。当域有界连通、边界光滑、解光滑到边界且连续的 $h\ge0$ 在一处为正时，两边都为零，先得常数，再得零。 ^use-robin-step1
+取两个解相减，差 $w$ 满足 $\partial_\nu w=-hw$。在 [[Green第一公式#^pde-greenone|Green 第一公式]]中代入 $w$，若差调和，得 $\int_\Omega|\nabla w|^2=-\int_{\partial\Omega}hw^2$。当域有界连通、边界光滑、解光滑到边界且连续的 $h\ge0$ 在一处为正时，两边都为零，故 $w$ 为常数，而 $h$ 在一块边界上严格为正，迫使该常数为零。 ^use-robin-step1
 
 ## 2. 几何意义
 

@@ -11,7 +11,7 @@ focus: "先确保每点有人负责，再按原覆盖的编号归并。"
 # 06.12　仿紧 Hausdorff 空间的单位分解
 
 > [!important] 定理 06.12
-> 仿紧 Hausdorff 空间的每个开覆盖都有从属于它的单位分解。
+> 仿紧 Hausdorff 空间的每个开覆盖都有从属于它的单位分解（原书 §41 定理 41.7）。
 
 ^top-parapart
 
@@ -19,11 +19,11 @@ focus: "先确保每点有人负责，再按原覆盖的编号归并。"
 
 ### 1.1 安排支集
 
-**证明：** 对开覆盖 $(U_i)$ 用[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/仿紧 Hausdorff 空间正规#^top-paranormal|仿紧 Hausdorff 空间正规]]两次，先得局部有限开族 $(V_j)$ 覆盖，$\overline V_j\subseteq U_{i(j)}$，再得局部有限 $(W_k)$ 覆盖，$\overline W_k\subseteq V_{j(k)}$。按 $j(k)=j$ 合并 $\overline W_k$ 得闭集 $F_j\subseteq V_j$，闭性由[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/局部有限族与闭包交换#^top-lf|局部有限族的闭包公式]]。用[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/正规性的闭邻域缩小判据#^top-shrink|邻域缩小判据]]在中间插入闭包含于 $V_j$ 的开集，再用 [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/Urysohn 引理与连续分离#^top-ury|Urysohn 引理与连续分离]]取连续 $g_j:X\to[0,1]$ 在 $F_j$ 为一，在该开集外为零。 ^use-top-parapart-arg
+**证明：** 对开覆盖 $(U_i)$ 用[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/仿紧 Hausdorff 空间正规#^top-paranormal|仿紧 Hausdorff 空间正规]]两次，先得局部有限开覆盖 $(V_j)$，$\overline V_j\subseteq U_{i(j)}$，再得局部有限开覆盖 $(W_k)$，$\overline W_k\subseteq V_{j(k)}$。按 $j(k)=j$ 合并 $\overline W_k$ 得 $F_j\subseteq V_j$（无相应项时取空集）。$F_j$ 的闭性由[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/局部有限族与闭包交换#^top-lf|局部有限族的闭包公式]]得到。用[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/正规性的闭邻域缩小判据#^top-shrink|邻域缩小判据]]取开集 $O_j$ 使 $F_j\subseteq O_j\subseteq\overline O_j\subseteq V_j$，再用 [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/Urysohn 引理与连续分离#^top-ury|Urysohn 引理与连续分离]]取连续 $g_j:X\to[0,1]$ 在 $F_j$ 为一，在 $O_j$ 外为零。 ^use-top-parapart-arg
 
 ### 1.2 按原指标归一化
 
-支集包含于 $V_j$，故 $g=\sum_j g_j$ 局部为有限和，连续且至少为一。令 $\phi_i=\sum_{i(j)=i}g_j/g$。每个支集包含于相应支集的局部有限闭并，因而落在 $U_i$ 内，合并后仍局部有限。总和为一。 $\square$
+因 $\operatorname{supp}g_j\subseteq\overline O_j\subseteq V_j$，$g=\sum_j g_j$ 局部为有限和，故连续。各 $F_j$ 覆盖 $X$，故 $g\ge1$。令 $\phi_i=(\sum_{i(j)=i}g_j)/g$，空和为零。则各 $\phi_i$ 连续非负且总和为一。由局部有限性，$\bigcup_{i(j)=i}\operatorname{supp}g_j$ 是闭集，包含 $\operatorname{supp}\phi_i$ 且包含于 $U_i$。每点有邻域仅遇有限个 $V_j$，所以也只遇这些 $j$ 对应的有限多个原指标的支集。 $\square$
 
 ## 2. 几何与结构意义
 
@@ -37,7 +37,7 @@ focus: "先确保每点有人负责，再按原覆盖的编号归并。"
 
 ## 4. 反例与边界
 
-只用开覆盖成员上的正函数而不管边界，会使零延拓在那里跳跃，支集从属是必要的控制。
+开集上的正函数在边界处补零可能产生跳跃。例如在 $(0,\infty)$ 上取常数一，补零后在零处不连续。改取 $x/(1+x)$，补零后虽连续，支集却为 $[0,\infty)$，仍不包含于原开集。可见零延拓连续并不保证支集从属。
 
 ---
 

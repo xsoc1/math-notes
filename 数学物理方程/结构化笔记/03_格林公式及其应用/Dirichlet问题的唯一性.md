@@ -31,7 +31,9 @@ focus: "为什么只需研究零数据"
 
 ## 4. 反例与条件辨析
 
-边界上取有跳跃的阶跃数据，则[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/连续映射的复合、限制与局部性#^top-rules|连续到闭盘的函数]]不可能满足它。至多一个不保证至少一个。 ^use-top-rules
+即使边界数据连续，解也未必存在。取穿孔单位圆盘 $\Omega=\{x\in\mathbb R^2:0<|x|<1\}$，在外圆给零、在孤立边界点 $0$ 给一，这在边界上是连续函数。若有连续到闭盘的调和解 $u$，记 $M=\max_{\overline\Omega}|u|$。在 $\varepsilon<r=|x|<1$ 上，调和函数 $M\log r/\log\varepsilon$ 在内圆取 $M$、外圆取零，故由最大值原理同时控制 $\pm u$。固定 $0<r<1$，令 $\varepsilon\downarrow0$ 得 $u=0$，与 $u(0)=1$ 矛盾。
+
+若在圆周上取有跳跃的阶跃数据，由于[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/连续映射的复合、限制与局部性#^top-rules|连续到闭盘的函数]]限制到圆周后仍连续，这样的边值不可能实现。此例的边值已不符合定理的连续性要求。 ^use-top-rules
 
 > [!abstract] 在哪里用到 · 3
 > [[DirichletGreen函数#^use-green-step2|Dirichlet Green 函数 · 推导]] · [[三维球的Poisson公式#^use-bp-step5|三维球的 Poisson 公式 · 证明 1.2]] · [[圆盘的Poisson公式#^use-disk-step4|圆盘的 Poisson 公式 · 证明]]

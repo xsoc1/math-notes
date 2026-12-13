@@ -16,19 +16,27 @@ aliases: ["袁书下册 · 条件 Fatou 引理"]
 # 条件 Fatou 引理
 
 > [!note] 定理 · 15.02.02
-> 对非负 $X_n$，
+> （i）若对每个 $n$ 都有 $X_n\ge Y$ 几乎处处，且 $EY^-<\infty$，则
 >
 > $$
 > E(\liminf X_n\mid\mathcal G)\le\liminf E(X_n\mid\mathcal G)
 > $$
 >
->  几乎处处。
+> 几乎处处。特别地，非负列可取 $Y=0$。
+>
+> （ii）若对每个 $n$ 都有 $X_n\le Z$ 几乎处处，且 $EZ^+<\infty$，则几乎处处有
+>
+> $$
+> E(\limsup X_n\mid\mathcal G)\ge\limsup E(X_n\mid\mathcal G).
+> $$
 
 ^cond-fatou
 
 ## 1. 证明
 
-**证明：** 令 $Y_m=\inf_{n\ge m}X_n$，由保序性，其条件期望不超过尾段条件期望的下确界。让 $m$ 增大，对左边用[[条件单调收敛定理#^cond-monotone|条件单调收敛]]。 $\square$ ^use-cond-fatou-proof0-1
+**证明：** 先设 $X_n\ge0$。令 $Y_m=\inf_{n\ge m}X_n$，由保序性，其条件期望不超过尾段条件期望的下确界。让 $m$ 增大，对左边用[[条件单调收敛定理#^cond-monotone|条件单调收敛]]，即得非负情形。 ^use-cond-fatou-proof0-1
+
+对一般的（i），将非负情形用于 $X_n+Y^-$，再从两边减去几乎处处有限的 $E(Y^-\mid\mathcal G)$ 即可。对 $-X_n$ 取下界 $-Z$，因 $(-Z)^-=Z^+$，由（i）即得（ii）。 $\square$
 
 ## 2. 几何与概率意义
 
@@ -43,7 +51,7 @@ aliases: ["袁书下册 · 条件 Fatou 引理"]
 
 ## 4. 反例与边界
 
-把前例取负，左右成为零与负一，无公共可积下界时不等式会反向。
+把前例取负，左右成为零与负一，说明去掉公共可积下界后，（i）可能失效。
 
 ---
 

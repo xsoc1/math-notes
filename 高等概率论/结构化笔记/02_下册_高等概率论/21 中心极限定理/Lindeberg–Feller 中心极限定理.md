@@ -16,13 +16,13 @@ aliases: ["袁书下册 · Lindeberg–Feller 中心极限定理"]
 # Lindeberg–Feller 中心极限定理
 
 > [!note] 定理 · 21.01.05
-> 设随机变量 $X_j$ 相互独立，均值为零且平方可积。记 $S_n=\sum_{j\le n}X_j$，$B_n^2=\sum_{j\le n}EX_j^2>0$。以 $X_j/B_n$ 成行，[[Lindeberg 与 Feller 条件#^lindeberg|Lindeberg 条件]]等价于 Feller 条件和 $S_n/B_n\Rightarrow N(0,1)$ 同时成立。
+> 设随机变量 $X_j$ 相互独立且平方可积。记 $S_n=\sum_{j\le n}X_j$，$B_n^2=\sum_{j\le n}\operatorname{Var}X_j$，假设至少一项方差为正，从 $B_n>0$ 的首项起考虑。以 $(X_j-EX_j)/B_n$（$1\le j\le n$）成行，[[Lindeberg 与 Feller 条件#^lindeberg|Lindeberg 条件]]等价于 Feller 条件 $\max_{j\le n}\operatorname{Var}X_j/B_n^2\to0$ 和 $(S_n-ES_n)/B_n\Rightarrow N(0,1)$ 同时成立。
 
 ^feller-clt
 
 ## 1. 证明
 
-**证明：** 归一化后每行独立、总方差一，故可逐行用[[经典阵列正态收敛准则#^array-clt|阵列正态准则]]。其中 Feller 条件也迫使 $B_n\to\infty$，因为任一固定正方差项占比必须趋零。 $\square$ ^use-feller-clt-proof0-1
+**证明：** 中心化并归一后，每行内各项相互独立，总方差为一，故对整个三角阵应用[[经典阵列正态收敛准则#^array-clt|阵列正态准则]]。若各项均值为零，归一化行和就是 $S_n/B_n$。Feller 条件也迫使 $B_n\to\infty$，因为任一固定正方差项占比必须趋零。 $\square$ ^use-feller-clt-proof0-1
 
 ## 2. 几何与概率意义
 

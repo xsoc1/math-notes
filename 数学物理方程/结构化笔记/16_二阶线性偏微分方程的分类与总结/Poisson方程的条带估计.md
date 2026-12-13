@@ -10,7 +10,7 @@ focus: "域的宽度怎样进入误差常数"
 # 16.09　Poisson 方程的条带估计
 
 > [!important] 定理 16.09
-> 有界域位于 $0<x_1<d$，$u$ 连续到边界且 $\Delta u=f$，边值为 $g$，数据有界。则 $\|u\|_\infty\le\|g\|_\infty+d^2\|f\|_\infty/8$。
+> 设有界域 $\Omega$ 位于条带 $0<x_1<d$ 内，实值函数 $u\in C^2(\Omega)\cap C(\overline\Omega)$ 满足 $\Delta u=f$，边值为 $g$，数据有界。以 $\|\cdot\|_\infty$ 表示各自定义域上的上确界范数，则 $\|u\|_\infty\le\|g\|_\infty+d^2\|f\|_\infty/8$。
 
 ^pde-width
 

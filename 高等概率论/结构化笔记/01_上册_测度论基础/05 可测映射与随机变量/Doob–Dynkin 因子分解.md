@@ -13,13 +13,13 @@ aliases: ["袁书上册 · Doob–Dynkin 因子分解"]
 # Doob–Dynkin 因子分解
 
 > [!note] 定理 · 05.03.03
-> $X:\Omega\to(E,G)$，实函数 $Y$ 关于 $\sigma(X)$ 可测当且仅当 $Y=h\circ X$，其中 $h:E\to\mathbb{R}$ 可测。
+> 设 $X:\Omega\to E$，$(E,G)$ 为可测空间。实值或广义实值函数 $Y$ 关于 $\sigma(X)$ 可测，当且仅当 $Y=h\circ X$，其中 $h$ 是定义在 $(E,G)$ 上的可测函数，分别取值于 $\mathbb R$ 或 $\overline{\mathbb R}$。若 $|Y|\le M<\infty$，还可取 $|h|\le M$。
 
 ^doob
 
 ## 1. 证明与推导
 
-**证明：** 反向由合成。正向按[[简单函数逼近定理#^approx|简单函数逼近定理]]取简单 $s_n\to Y$。由[[映射族生成的信息#^obs|映射族生成的信息]]每个水平集为某个 $B\in G$ 的逆像，直接把示性函数换为 $\mathbf{1}_B$ 得可测 $h_n$ 且 $s_n=h_n\circ X$。按[[可测函数的极限运算#^flim|可测函数的极限运算]]在有限收敛集取极限，其余置零；所有 $X(\omega)$ 都在前一集合。 $\square$ ^proof
+**证明：** 反向由合成。正向按[[简单函数逼近定理#^approx|简单函数逼近定理]]取简单 $s_n\to Y$。由[[映射族生成的信息#^obs|映射族生成的信息]]每个水平集为某个 $B\in G$ 的逆像，直接把示性函数换为 $\mathbf{1}_B$ 得可测 $h_n$ 且 $s_n=h_n\circ X$。由[[可测函数的极限运算#^flim|可测函数的极限运算]]，$h_n$ 有广义极限的集合可测。在该集上令 $h=\lim_n h_n$，其余处置零。因为 $h_n(X(\omega))=s_n(\omega)\to Y(\omega)$，所有 $X(\omega)$ 都在收敛集内，故 $h\circ X=Y$。若 $Y$ 为实值，就只在极限有限的集合上取极限，其余处置零。若 $|Y|\le M$，再将 $h$ 截断到 $[-M,M]$，合成后的值仍为 $Y$。 $\square$ ^proof
 
 ## 2. 几何直观
 

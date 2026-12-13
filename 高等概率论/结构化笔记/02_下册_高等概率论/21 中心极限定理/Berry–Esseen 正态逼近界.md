@@ -16,7 +16,7 @@ aliases: ["袁书下册 · Berry–Esseen 正态逼近界"]
 # Berry–Esseen 正态逼近界
 
 > [!note] 定理 · 21.04.02
-> 独立中心化 $X_i$，$\sum EX_i^2=1$，$\beta=\sum E|X_i|^3<\infty$。则和的分布函数与 标准正态分布函数 $\Phi$ 的最大差至多 $36\beta$。
+> 设 $X_1,\ldots,X_n$ 相互独立，$EX_i=0$，$\sum_i EX_i^2=1$，$\beta=\sum_i E|X_i|^3<\infty$。记和的分布函数为 $F$，标准正态分布函数为 $\Phi$，则 $\sup_x|F(x)-\Phi(x)|\le36\beta$。
 
 ^berry-esseen
 
@@ -26,13 +26,20 @@ aliases: ["袁书下册 · Berry–Esseen 正态逼近界"]
 
 由[[指数余项与特征函数的局部展开#^remainder|三阶余项]]与同方差正态比较，常数项和一、二次项完全抵消，故单因子差至多 $r_i|t|^3/2$（正态三阶绝对矩不超过 $2v_i^{3/2}$）。 ^use-berry-esseen-proof0-2
 
-用独立副本差展开模平方，$E|X_i-X'_i|^3\le8r_i$ 给
+记 $\phi_i=\phi_{X_i}(t)$，用独立副本差展开模平方，$E|X_i-X'_i|^3\le8r_i$ 给
 
 $$
 |\phi_i|\le\exp(-v_it^2/2+2r_i|t|^3/3).
 $$
 
-逐因子替换，$|t|\le1/(4\beta)$ 时其余因子乘积至多 $e^{-5t^2/24}$。故总差至多 $\beta |t|^3 e^{-5t^2/24}/2$。
+逐因子替换。当 $|t|\le1/(4\beta)$ 时，替换第 $i$ 个因子所余乘积的模至多为 $e^{-5t^2/24}$。事实上，已替换的正态因子模为 $e^{-v_jt^2/2}$，故乘积的指数上界为
+
+$$
+-\tfrac12(1-v_i)t^2+\tfrac23\beta|t|^3
+\le-\tfrac38t^2+\tfrac16t^2=-\tfrac5{24}t^2.
+$$
+
+故总差至多 $\beta |t|^3 e^{-5t^2/24}/2$。
 
 用[[Esseen 平滑不等式#^smoothing|平滑不等式]]取上述截点、$A=1/\sqrt{2\pi}$，系数至多 ^use-berry-esseen-proof0-6
 
@@ -42,7 +49,7 @@ $$
 
 ## 2. 几何与概率意义
 
-三阶绝对矩衡量较大偏差对正态逼近的影响。除以标准差的三次方后，这个量不随测量单位改变。
+三阶绝对矩衡量较大偏差对正态逼近的影响。对未标准化的独立和，令 $B^2=\sum_i\operatorname{Var}X_i>0$。把定理用于 $(X_i-EX_i)/B$，界中的 $\beta$ 就是 $\sum_i E|X_i-EX_i|^3/B^3$，不随测量单位改变。
 
 ## 3. 例题与解答
 

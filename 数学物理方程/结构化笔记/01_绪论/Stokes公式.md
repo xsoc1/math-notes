@@ -22,7 +22,7 @@ focus: "曲面的定向怎样决定边界走向"
 
 **证明：** 先在正向参数片 $x=X(s,t)$ 上令 $A=F(X)\cdot X_s,B=F(X)\cdot X_t$。展开 $\partial_sB-\partial_tA$，含 $X_{st}$ 与 $X_{ts}$ 的两项抵消，余项为 $(DF\,X_s)\cdot X_t-(DF\,X_t)\cdot X_s$，按[[旋度#^pde-curl|旋度]]的三个分量展开正是 $(\nabla\times F)\cdot(X_s\times X_t)$。 ^use-stokes-step1
 
-对平面场 $(B,-A)$ 用[[散度定理#^pde-gauss|散度定理]]，外法向线元为 $(dt,-ds)$，故边界项是 $A\,ds+B\,dt=F\cdot dx$。用有限分片单位把场拆在各参数片内，片内人工边界处截断为零，各片相加只留下真实边界。 $\square$ ^use-stokes-step2
+对平面场 $(B,-A)$ 用[[散度定理#^pde-gauss|散度定理]]，外法向线元为 $(dt,-ds)$，故边界项是 $A\,ds+B\,dt=F\cdot dx$。若参数域有角点，在每个角点的 $\varepsilon$ 邻域内将边界磨圆。换去和补上的弧长均为 $O(\varepsilon)$，改变的面积为 $O(\varepsilon^2)$，而场及其一阶导数有界，故对光滑化的参数域用公式后令 $\varepsilon\downarrow0$ 即可。用有限分片单位把场拆在各参数片内，片内人工边界处截断为零，各片相加只留下真实边界。 $\square$ ^use-stokes-step2
 
 ## 2. 几何意义
 

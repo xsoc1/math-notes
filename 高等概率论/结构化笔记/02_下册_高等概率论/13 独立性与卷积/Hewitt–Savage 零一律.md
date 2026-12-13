@@ -22,9 +22,17 @@ aliases: ["袁书下册 · Hewitt–Savage 零一律"]
 
 ## 1. 证明
 
-**证明：** 给定可交换事件 $A$ 和 $\epsilon>0$，选取前 $m$ 项事件 $B$ 使 $P(A\triangle B)<\epsilon$；可这样逼近的事件含柱集且对补、可列并封闭（先截成有限并再分配误差）。
+**证明：** 在序列空间上用 $P$ 表示序列的分布，令 $E$ 为代表可交换事件的可测集。给定 $\epsilon>0$，选取只依赖前 $m$ 项的事件 $B$ 使 $P(E\triangle B)<\epsilon$；可这样逼近的事件含柱集且对补、可列并封闭（先截成有限并再分配误差）。
 
-交换前后两块长 $m$ 的坐标得 $B'$。同分布与独立保证置换保测，故 $B'$ 也逼近 $A$。由[[不交分组后的独立性#^groups|分组独立]]有 $P(B\cap B')=P(B)^2$，与 $P(A)$ 之差至多 $2\epsilon$，令误差趋零。 $\square$ ^use-permutation-law-proof0-2
+令 $\pi$ 交换前 $m$ 项和紧接着的 $m$ 项，记 $B'=\pi^{-1}B$。可交换性给出 $P(E\triangle\pi^{-1}E)=0$，独立同分布保证 $\pi$ 保测，因而
+
+$$
+P(E\triangle B')
+\le P(E\triangle\pi^{-1}E)+P(\pi^{-1}(E\triangle B))
+<\epsilon.
+$$
+
+由[[不交分组后的独立性#^groups|分组独立]]有 $P(B\cap B')=P(B)^2$，与 $P(E)$ 之差至多 $2\epsilon$。又 $|P(B)-P(E)|<\epsilon$，令 $\epsilon\downarrow0$ 得 $P(E)=P(E)^2$。 $\square$ ^use-permutation-law-proof0-2
 
 ## 2. 几何与概率意义
 

@@ -22,7 +22,7 @@ aliases: ["袁书下册 · Lévy 测度与截断漂移"]
 > h_\tau=x\mathbf1_{\{|x|\le\tau\}},
 > $$
 >
-> Lévy 表示为
+> 其中 $h_\tau$ 是截断函数。取高斯方差 $v\ge0$、漂移 $b_\tau\in\mathbb R$，Lévy 表示为
 >
 > $$
 > q=it b_\tau-vt^2/2+\int(e^{itx}-1-it h_\tau)d\nu.
@@ -34,11 +34,11 @@ aliases: ["袁书下册 · Lévy 测度与截断漂移"]
 
 从[[Lévy–Khinchin 表示定理#^lk-representation|典范表示]]取 $v=G\{0\},\nu=G/w$（零外），$b_\tau=\gamma+\int(h_\tau-h)d\nu$。差在零附近为三阶，远处有界，故修正绝对可积。 ^use-jumps-proof0-1
 
-反向取 $G=v\delta_0+w\nu$。负半轴累积量 $\nu(-\infty,x]$ 和正半轴负尾量 $-\nu(x,\infty)$ 由区间差恢复跳测度。
+反向取 $G=v\delta_0+w\nu$、$\gamma=b_\tau+\int(h-h_\tau)\,d\nu$。负半轴累积量 $\nu(-\infty,x]$ 和正半轴负尾量 $-\nu(x,\infty)$ 由区间差恢复跳测度。
 
 ## 2. 几何与概率意义
 
-改变截断位置会改变哪些跳跃需要减去一次项。相应地调整漂移参数，便可保持整个特征指数不变。
+改变截断位置会改变哪些跳跃需要减去一次项。相应地调整漂移参数，便可保持整个特征指数不变。对单个分布，按 $|x|\le\tau$ 保留端点，换算恒等式对任意 $\tau>0$ 成立。若由典范参数的弱收敛推断截断漂移收敛，则须留意截断处的不连续性，通常选取满足 $\nu(\{-\tau,\tau\})=0$ 的截点。
 
 ## 3. 例题与解答
 

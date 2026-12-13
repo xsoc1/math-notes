@@ -11,6 +11,7 @@
 	<link rel="modulepreload" href="./graph.js">
 	<link rel="modulepreload" href="./reading.js?catalog=3">
 	<link rel="modulepreload" href="./peek.js">
+	<link rel="modulepreload" href="./recent.js">
 	<link rel="stylesheet" href="./style.css?v=__REV__">
 	<link rel="stylesheet" href="./formulas.css?v=__REV__">
 	<script>
@@ -33,6 +34,7 @@
 			<a href="#graph" id="network" data-icon="graph">关系图谱</a>
 		</nav>
 		<button id="search" data-icon="search" title="搜索笔记"><span>搜索笔记或正文…</span><kbd>Ctrl K</kbd></button>
+		<button id="show-recent" data-icon="history" title="最近阅读" aria-label="最近阅读" aria-haspopup="dialog" disabled><span>最近阅读</span></button>
 		<button id="theme" title="切换明暗模式"></button>
 		<a class="github" title="GitHub 仓库" target="_blank" rel="noopener" href="https://github.com/xsoc1/math-notes" data-icon="github"></a>
 	</header>
@@ -83,6 +85,21 @@
 		<label data-icon="search"><input id="query" aria-label="搜索笔记或正文" placeholder="搜索标题、别名、课程或正文…" autocomplete="off"><button id="close" title="关闭搜索" data-icon="x"></button></label>
 		<div id="hint" aria-live="polite"></div><div id="results"></div>
 		<div class="commands">↑ ↓ 选择　　Enter 打开　　Esc 关闭</div>
+	</dialog>
+	<dialog id="recent" aria-labelledby="recent-title">
+		<div class="row">
+			<h2 id="recent-title" data-icon="history">最近阅读</h2>
+			<button id="close-recent" aria-label="关闭最近阅读" data-icon="x" autofocus></button>
+		</div>
+		<ol id="visits"></ol>
+		<div id="no-visits">
+			<b>还没有阅读记录</b>
+			打开笔记后，可以从这里接着读。
+		</div>
+		<div class="row">
+			<span id="retention"></span>
+			<button id="clear-recent">清空记录</button>
+		</div>
 	</dialog>
 	<section id="peek" aria-labelledby="peek-title" hidden>
 		<div class="peek-head">

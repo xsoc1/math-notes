@@ -2,12 +2,14 @@ import {normalize,note_url,anchor_key} from "./common.js";
 import {local_graph,full_graph} from "./graph.js";
 import {tracks,subjects,title,entry_title,reading_list} from "./reading.js?catalog=3";
 import {link_previews} from "./peek.js";
+import {reading_history} from "./recent.js";
 
 const $=id=>document.getElementById(id);
 const icons={
 	book:"M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20",
 	graph:"M14 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM8 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM22 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM6 15l4-7m3-1 4 6m-9 5 8-1",
 	search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6",
+	history:"M3 11a9 9 0 1 1 2.2 7M3 5v6h6M12 7v5l3 2",
 	menu:"M3 6h18M3 12h18M3 18h18",
 	moon:"M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z",
 	sun:"M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1",
@@ -217,10 +219,9 @@ document.addEventListener("focusin",warm_link);
 // Each visit has its own position, including repeated visits to the same URL.
 history.scrollRestoration="manual";
 const positions=new Map();
-let visit,serial=0;
-function save_position()
+let visit,journal,serial=0;
+function position()
 {
-	if(!visit) return;
 	const pos={top:scroll.scrollTop};
 	if(!$("catalog").hidden)
 		pos.sections=Array.from($("catalog").querySelectorAll("details"),d=>d.open);
@@ -228,14 +229,21 @@ function save_position()
 	{
 		pos.folds=Array.from(paper.querySelectorAll(".fold-call"),b=>b.closest(".call").classList.contains("folded"));
 		const box=scroll.getBoundingClientRect();
-		const block=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2)?.closest("#paper > *");
+		const block=document.elementsFromPoint(box.left+box.width/2,box.top+box.height/2).find(e=>e.parentElement===paper);
 		if(block && pos.top)
 		{
 			pos.index=Array.prototype.indexOf.call(paper.children,block);
 			pos.offset=block.getBoundingClientRect().top-box.top;
 		}
 	}
+	return pos;
+}
+function save_position()
+{
+	if(!visit) return;
+	const pos=position();
 	positions.set(visit,pos);
+	if(pos.folds) journal.leave(pos);
 	visit=null;
 }
 // Keep the same line in view while late fonts, diagrams and lazy equations change the layout.
@@ -519,7 +527,9 @@ async function open_note(n,at,id,key,saved)
 	if(saved)
 	{
 		paper.querySelectorAll(".fold-call").forEach((btn,i)=>
-			btn.closest(".call").classList.toggle("folded",saved.folds[i]));
+		{
+			if(i<saved.folds.length) btn.closest(".call").classList.toggle("folded",saved.folds[i]);
+		});
 		const block=paper.children[saved.index];
 		if(block) align_block(block,saved.offset);
 		else scroll.scrollTop=saved.top;
@@ -532,6 +542,7 @@ async function open_note(n,at,id,key,saved)
 	}
 	else scroll.scrollTop=0;
 	track();
+	journal.record(n.p);
 }
 $("sheet").onclick=e=>
 {
@@ -699,8 +710,9 @@ async function route(restore=false)
 	dismiss_preview();
 	release();
 	save_position();
-	const key=history.state?.reading || performance.timeOrigin+":"+ ++serial;
-	if(!history.state?.reading) history.replaceState({...history.state,reading:key},"");
+	const previous=history.state?.reading;
+	const key=previous || performance.timeOrigin+":"+ ++serial;
+	if(!previous) history.replaceState({...history.state,reading:key},"");
 	const saved=restore?positions.get(key):null;
 	if(!$("reader").hidden && !$("catalog").hidden) catalog_scroll=scroll.scrollTop;
 	close_tree();
@@ -744,7 +756,9 @@ async function route(restore=false)
 			$("read").href=note_url(n.p);
 		}
 		const at=new URLSearchParams(location.hash.split("?")[1]).get("at");
-		await open_note(n,at,id,key,saved);
+		// Explicit citations and normal page turns keep their own destinations.
+		const last=journal.restore(n.p,id===1 && (!at || previous));
+		await open_note(n,at,id,key,saved || last);
 		if(id===route_id) document.title=n.title+" · 数学笔记";
 	}
 	catch(e) {console.error(e);notify("加载失败，请刷新页面重试");}
@@ -821,6 +835,7 @@ function search()
 function open_search()
 {
 	if(!notes) return;
+	$("recent").close();
 	dismiss_preview();
 	modal.showModal();query.select();query.focus();
 	if(!full && !indexing)
@@ -871,6 +886,7 @@ async function start()
 	for(const n of notes) for(const id of n.links) notes[id].back.push(n.id);
 	({courses,groups,extras}=reading_list(notes));
 	directory();
+	journal=reading_history({by_path,position,el,icon,link,label:n=>pretty(entry_title(n))});
 	addEventListener("hashchange",()=>route(true));
 	await route();
 }

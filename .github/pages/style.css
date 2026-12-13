@@ -31,6 +31,8 @@ nav a.active:after{content:"";position:absolute;bottom:-1px;left:0;right:0;heigh
 #search{margin-left:auto;width:clamp(215px,25vw,370px);height:37px;font-size:13px;justify-content:flex-start;background:var(--panel);border:1px solid var(--border);padding:0 10px;gap:10px}
 #search:hover{border-color:var(--wire)}
 #search .i{width:17px}
+#show-recent{width:auto;padding:0 7px;gap:7px}
+#show-recent span,nav a{white-space:nowrap}
 kbd{border:1px solid var(--border);border-radius:5px;background:var(--bg);font:12px "Segoe UI",sans-serif;margin-left:auto;padding:2px 6px}
 .github .i{fill:currentColor;stroke:none;width:22px;height:22px;color:var(--ink)}
 #reader,#graph{height:calc(100dvh - var(--header));position:relative}
@@ -197,6 +199,25 @@ dialog input{flex:auto;color:var(--text);font-size:16px}
 .snippet{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 mark{color:var(--accent);background:var(--active)}
 .commands{border-top:1px solid var(--border)}
+#recent[open]{display:flex;flex-direction:column;width:min(570px,94vw);max-height:80dvh}
+#recent .row{flex:none;padding:12px 15px 12px 21px}
+#recent-title{margin:0;font-size:17px}
+#recent-title .i{width:21px;height:21px;color:var(--accent)}
+#recent .row:first-child{border-bottom:1px solid var(--border)}
+#recent .row:last-child{border-top:1px solid var(--border);background:var(--panel);color:var(--muted);font-size:12px;padding-block:9px;min-height:50px}
+#clear-recent{width:auto;font-size:13px;padding:0 7px}
+#visits{list-style:none;margin:0;padding:7px 9px;max-height:min(58dvh,540px);overflow:auto;overscroll-behavior:contain}
+#visits li{display:flex;align-items:center;gap:7px;padding:0 6px 0 12px;border-radius:7px}
+#visits li:hover,#visits li:focus-within{background:var(--violet)}
+#visits a{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 12px;padding:11px 0}
+#visits b{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+#visits a:hover b{color:var(--accent)}
+#visits time,#visits small{font-size:12px;color:var(--muted)}
+#visits time{font-variant-numeric:tabular-nums}
+#visits small{grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#visits .i{width:16px}
+#no-visits{text-align:center;color:var(--muted);padding:clamp(24px,8vh,75px) 10px}
+#no-visits b{display:block;font-size:16px;margin-bottom:6px}
 #toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);padding:10px 20px;z-index:10}
 #peek{
 	position:fixed;z-index:12;display:flex;flex-direction:column;width:min(496px,100vw - 24px);
@@ -227,13 +248,15 @@ mark{color:var(--accent);background:var(--active)}
 	.collapsed #reader{grid-template-columns:minmax(0,1fr) var(--rail)}
 }
 @media(max-width:1120px){
+	header{gap:12px}
+	#show-recent{width:32px;padding:0}
+	#show-recent span{display:none}
 	#reader{--rail:0px}
 	#rail{display:none}
 	#focus-graph{display:flex!important}
 	#sheet{max-width:840px}
 }
 @media(max-width:900px){
-	header{gap:12px}
 	.brand{width:auto;margin-right:12px}
 	nav{gap:18px}
 	#menu{display:flex!important}
@@ -279,11 +302,21 @@ mark{color:var(--accent);background:var(--active)}
 	#selection{bottom:92px;left:12px;transform:none;min-width:0;width:calc(100% - 85px);max-width:none}
 	#selection a{font-size:14px}
 }
-@media(max-width:400px){
+@media(max-width:430px){
 	.brand img{display:none}
 	nav{gap:10px}
 	header{gap:2px;padding:0 6px}
+	#visits{padding-inline:5px}
+	#visits li{padding:0 2px 0 10px;gap:4px}
+	#recent .row{padding-inline:15px 8px}
+}
+@media(max-width:400px){
 	#source{display:none}
+}
+@media(max-width:355px){
+	header button,#search,#show-recent{width:27px;padding:0}
+	.brand{margin-right:0;font-size:15px}
+	nav{gap:7px}
 }
 /* Course directory */
 @media(min-width:901px){

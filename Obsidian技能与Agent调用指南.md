@@ -44,8 +44,8 @@ obsidian unresolved verbose vault="数学"
 obsidian tags counts vault="数学"
 
 # 3. 查询指定笔记的反向链接（Backlinks）與出链（Links）
-obsidian backlinks file="实变函数简明教程重点与数学思想" vault="数学"
-obsidian links path="实变函数/实变函数简明教程重点与数学思想.md" vault="数学"
+obsidian backlinks file="Banach不动点定理" vault="数学"
+obsidian links path="泛函分析/结构化笔记/02_压缩映象原理/Banach不动点定理.md" vault="数学"
 
 # 4. 全文搜索关键词并携带行号上下文
 obsidian search:context query="Carathéodory" vault="数学"

@@ -24,17 +24,17 @@ $$
 R-\omega\cdot x-\frac{|x|^2}{R^2}(R-\omega\cdot x^*)=\frac{R^2-|x|^2}{R}.
 $$
 
-球心情形直接用常数校正。由[[Green函数的通量归一化#^pde-mass|Green 函数的通量归一化]]，所得正核积分为一。 ^use-bp-step3
+球心情形直接用常数校正。由 [[Green函数的通量归一化#^pde-mass|Green 函数的通量归一化]]，所得正核积分为一。 ^use-bp-step3
 
 ### 1.2　恢复连续边值
 
 固定球面点 $y$，令 $z=x-y$。分子为 $-|z|^2-2y\cdot z$，所以核是 $|z|^{-1}$ 和它的一阶偏导的线性组合，在内部调和。任一紧子球离边界有正距离，核的导数一致有界，故可在积分下求导。
 
-当 $x\to p\in\partial B_R$ 时，写 $u(x)-g(p)=\int P(g(y)-g(p))$。先在 $p$ 附近取小片使差小于 $\varepsilon$，其贡献至多 $\varepsilon$。余下部分分母离零，分子一致趋零，故得到边值。唯一性用[[Dirichlet问题的唯一性#^pde-uniq|Dirichlet 问题的唯一性]]。 $\square$ ^use-bp-step5
+当 $x\to p\in\partial B_R$ 时，写 $u(x)-g(p)=\int P(g(y)-g(p))$。先在 $p$ 附近取小片使差小于 $\varepsilon$，其贡献至多 $\varepsilon$。余下部分分母离零，分子一致趋零，故得到边值。唯一性用 [[Dirichlet问题的唯一性#^pde-uniq|Dirichlet 问题的唯一性]]。 $\square$ ^use-bp-step5
 
 ## 2. 几何意义
 
-观察点越靠近边缘，正权重越集中在邻近的球面小片。
+当观察点趋于球面上一点时，Poisson 核的总质量保持为一，而该边界点任意固定邻域之外的质量趋于零。
 
 ## 3. 例题与解答
 

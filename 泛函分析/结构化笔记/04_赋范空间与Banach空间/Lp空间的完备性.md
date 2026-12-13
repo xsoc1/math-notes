@@ -40,7 +40,7 @@ $$
 
 ## 2. 几何意义
 
-积分长度只识别有正测度的差异。
+在零测集上改变函数值不改变范数。因此，极限由一个几乎处处相等的函数类给出。
 
 ## 3. 例题与解答
 
@@ -52,7 +52,7 @@ $$
 **对应习题**　[[泛函分析讲义上册习题册#1.2.4|1.2.4]]
 
 > [!abstract] 哪些笔记用到了本条
-> [[Sobolev空间的完备化定义|Sobolev空间的完备化定义]] · [[Hilbert空间|Hilbert空间]] · [[共鸣定理|共鸣定理]]
+> [[Sobolev空间的完备化定义#^use-sobolev-limits|Sobolev空间的完备化定义]] · [[Hilbert空间#^example|Hilbert空间]] · [[共鸣定理#^example-convergence|共鸣定理]]
 >
 > 数学物理方程：[[数学物理方程/结构化笔记/17_广义解与广义函数解/一阶Sobolev空间#^use-sobolev-components|一阶 Sobolev 空间：逐分量取极限]]
 

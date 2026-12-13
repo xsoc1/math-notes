@@ -16,7 +16,7 @@ aliases: ["袁书下册 · Marcinkiewicz–Zygmund 弱大数定律"]
 # Marcinkiewicz–Zygmund 弱大数定律
 
 > [!note] 定理 · 19.01.06
-> 独立同分布，$0<p<2,E|X|^p<\infty$。令 $a=0$（$p<1$）或 $a=EX$（$p\ge1$），则 $(S_n-na)/n^{1/p}\to0$ 依概率。
+> 设 $X_1,X_2,\ldots$ 相互独立，均与 $X$ 同分布，记 $S_n=\sum_{k=1}^n X_k$。设$0<p<2,E|X|^p<\infty$。令 $a=0$（$p<1$）或 $a=EX$（$p\ge1$），则 $(S_n-na)/n^{1/p}\to0$ 依概率。
 
 ^mz-weak
 

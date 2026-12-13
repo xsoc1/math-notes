@@ -13,27 +13,37 @@ aliases: ["袁书上册 · Lp 收敛准则"]
 # Lp 收敛准则
 
 > [!note] 定理 · 09.03.05
-> 在概率空间上设 $0<p<\infty$，$X_n,X\in L^p$，若 $X_n$ [[依概率收敛#^ip|依概率收敛]]于 $X$，则以下三条等价：$L^p$ 收敛、$|X_n|^p$ [[一致可积性#^ui|一致可积]]、$E|X_n|^p\to E|X|^p$。
+> 在概率空间上，设 $0<p<\infty$，$X_n,X\in L^p$，且 $X_n$ [[依概率收敛#^ip|依概率收敛]]于 $X$。下列条件等价：
+>
+> （i）$X_n$ 在 $L^p$ 中收敛于 $X$；
+>
+> （ii）$\{|X_n|^p\}$ [[一致可积性#^ui|一致可积]]；
+>
+> （iii）$E|X_n|^p\to E|X|^p$。
 
 ^lpcrit
 
-## 证明与推导
+## 1. 证明与推导
 
-**证明：** $L^p$ 收敛推出矩收敛：$p\ge1$ 用[[Minkowski 不等式#^mink|Minkowski 不等式]]，否则用[[幂和不等式#^cr|幂和不等式]]得幂差绝对值不超过差的幂。矩收敛时令 $Y_n=|X_n|^p,Y=|X|^p$，由[[依概率收敛的连续映射定理#^ipc|依概率收敛的连续映射定理]]和[[控制收敛定理#^dct|控制收敛定理]]有 $E\min(Y_n,Y)\to EY$，故 $E|Y_n-Y|\to0$，用[[Vitali 收敛定理#^vitali|Vitali 收敛定理]]得一致可积。反向由[[幂和不等式#^cr|幂和界]]及[[一致可积的小集判据#^uit|一致可积的小集判据]]得 $|X_n-X|^p$ 一致可积，再用 Vitali。 $\square$
+**证明：** **（i）推出（iii）。** 当 $p\ge1$ 时，由 [[Minkowski 不等式#^mink|Minkowski 不等式]]，$\big|\|X_n\|_p-\|X\|_p\big|\le\|X_n-X\|_p$。当 $0<p<1$ 时，由[[幂和不等式#^cr|幂和不等式]]，$\big||X_n|^p-|X|^p\big|\le|X_n-X|^p$。两种情形都得到矩收敛。 ^proof
 
-## 几何直观
+**（iii）推出（ii）。** 令 $Y_n=|X_n|^p,Y=|X|^p$。由[[依概率收敛的连续映射定理#^ipc|依概率收敛的连续映射定理]]，$\min(Y_n,Y)$ 依概率收敛于 $Y$，且由可积的 $Y$ 控制。概率测度有限，由 [[Riesz 子列原理#^riesz|Riesz 子列原理]]，从任意子列都能再选出几乎处处收敛于 $Y$ 的子列。再用[[控制收敛定理#^dct|控制收敛定理]]，可知每条子列都有进一步的子列使期望趋于 $EY$。因此整列都有 $E\min(Y_n,Y)\to EY$。于是 $E|Y_n-Y|=EY_n+EY-2E\min(Y_n,Y)\to0$。由 [[Vitali 收敛定理#^vitali|Vitali 收敛定理]]得一致可积性。 ^proof-via-vitali
+
+**（ii）推出（i）。** 由幂和不等式，$|X_n-X|^p\le\max(1,2^{p-1})(|X_n|^p+|X|^p)$。右端一致可积，故由[[一致可积的小集判据#^uit|一致可积的小集判据]]，左端也一致可积。它又依概率收敛于零，再用 Vitali 收敛定理即得 $E|X_n-X|^p\to0$。 $\square$ ^proof-via-uit
+
+## 2. 几何直观
 
 概率靠近只管底面，矩的守恒排除高度流失。
 
-## 例题
+## 3. 例题
 
-> [!example] 有统一 $q>p$ 阶矩界呢？
+> [!example] 已知 $X_n$ 依概率收敛于 $X$。若存在 $q>p$ 使 $\sup_n E|X_n|^q<\infty$，怎样证明 $X_n$ 在 $L^p$ 中收敛于 $X$？
 
-**解：** 对 $Y_n$ 用[[de la Vallée Poussin 判据#^dlvp|de la Vallée Poussin 判据]]的 $q/p$ 次幂。
+**解：** 令 $Y_n=|X_n|^p$，取 $\Phi(t)=t^{q/p}$（$t\ge0$）。因为 $q/p>1$，所以 $\Phi(t)/t\to\infty$，且 $\sup_n E\Phi(Y_n)=\sup_n E|X_n|^q<\infty$。由 [[de la Vallée Poussin 判据#^dlvp|de la Vallée Poussin 判据]]，$\{Y_n\}$ 一致可积。再由本定理的（ii）推出（i），即得所求。 ^example
 
-## 反例与边界
+## 4. 反例与边界
 
-只同矩而不依概率靠近不够，正负一交替趋不到常量一。
+仅有矩相同还不够。例如令 $X_n=(-1)^n$，$X=1$，则对每个 $p>0$ 都有 $E|X_n|^p=E|X|^p=1$，但奇数项与 $X$ 的距离恒为 $2$。
 
 ---
 

@@ -16,7 +16,7 @@ aliases: ["袁书下册 · Kolmogorov 最大不等式"]
 # Kolmogorov 最大不等式
 
 > [!note] 定理 · 14.04.03
-> 独立零均值平方可积增量的部分和满足
+> 设 $X_1,\ldots,X_n$ 相互独立，均值为零且平方可积。记 $S_k=\sum_{j=1}^k X_j$，则
 >
 > $$
 > P(\max_{k\le n}|S_k|\ge t)\le t^{-2}\sum EX_k^2,

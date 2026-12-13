@@ -16,17 +16,17 @@ focus: "一点收敛怎样控制整列的尾差"
 
 ## 1. 一点收敛怎样控制整列的尾差
 
-**证明：** 取任意紧集 $K$，先补入 $p$。对 $m\ge n$，差 $u_m-u_n$ 非负且调和，故[[Harnack不等式#^pde-har|Harnack 不等式]]给出 ^use-hsecond-step1
+**证明：** 取任意紧集 $K$，先补入 $p$。对 $m\ge n$，差 $u_m-u_n$ 非负且调和，故 [[Harnack不等式#^pde-har|Harnack 不等式]]给出 ^use-hsecond-step1
 
 $$
 \sup_K|u_m-u_n|\le C_{K\cup\{p\}}(u_m(p)-u_n(p)).
 $$
 
-常数不依赖 $m,n$，右侧随两指标趋于无穷而趋零。逐点极限在重叠紧集上一致，由[[Harnack第一定理#^pde-hfirst|Harnack 第一定理]]在各内部闭球上得调和性。 $\square$ ^use-hsecond-step3
+常数不依赖 $m,n$，右侧随两指标趋于无穷而趋零。逐点极限在重叠紧集上一致，由 [[Harnack第一定理#^pde-hfirst|Harnack 第一定理]]在各内部闭球上得调和性。 $\square$ ^use-hsecond-step3
 
 ## 2. 几何意义
 
-单调性把不定号的尾差变成可以沿球链比较的非负高度。
+单调性保证后项与前项的差是非负调和函数。于是可以用 Harnack 不等式把一点处的误差估计推广到整个紧集。
 
 ## 3. 例题与解答
 

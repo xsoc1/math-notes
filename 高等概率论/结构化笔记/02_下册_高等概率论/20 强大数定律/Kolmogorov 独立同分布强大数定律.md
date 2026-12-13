@@ -16,7 +16,7 @@ aliases: ["袁书下册 · Kolmogorov 独立同分布强大数定律"]
 # Kolmogorov 独立同分布强大数定律
 
 > [!note] 定理 · 20.02.03
-> 独立同律 $X_n$ 的平均几乎必然有有限极限，当且仅当 $E|X_1|<\infty$；极限必为 $EX_1$。
+> 设 $X_1,X_2,\ldots$ 独立同分布，记 $S_n=\sum_{k=1}^n X_k$。样本均值 $S_n/n$ 几乎必然收敛到有限极限，当且仅当 $E|X_1|<\infty$。此时极限几乎必然等于 $EX_1$。
 
 ^iid-strong
 
@@ -32,7 +32,7 @@ $$
 
 内和用积分比较。
 
-用[[Kolmogorov 收敛准则#^variance-series|收敛准则]]和[[Kronecker 引理#^kronecker|Kronecker 引理]]消去中心化平均。$EY_k\to EX$，其平均同极限。反之相邻平均相减给 $X_n/n\to0$，由[[Borel–Cantelli 第二引理#^bc-two|第二引理]]尾和有限，按单位区间积分得一阶矩有限。 $\square$ ^use-iid-strong-proof0-5
+用[[Kolmogorov 收敛准则#^variance-series|收敛准则]]和 [[Kronecker 引理#^kronecker|Kronecker 引理]]消去中心化平均。$EY_k\to EX$，其平均同极限。反之相邻平均相减给 $X_n/n\to0$，由[[Borel–Cantelli 第二引理#^bc-two|第二引理]]尾和有限，按单位区间积分得一阶矩有限。 $\square$ ^use-iid-strong-proof0-5
 
 ## 2. 几何与概率意义
 

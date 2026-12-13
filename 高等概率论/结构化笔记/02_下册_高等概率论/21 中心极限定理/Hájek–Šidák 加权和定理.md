@@ -16,7 +16,7 @@ aliases: ["袁书下册 · Hájek–Šidák 加权和定理"]
 # Hájek–Šidák 加权和定理
 
 > [!note] 定理 · 21.02.02
-> 独立同律 $X_k$ 均值 $\mu$、方差 $\sigma^2>0$ 有限。若权重满足
+> 设 $X_1,X_2,\ldots$ 独立同分布，公共均值为 $\mu$，公共方差为 $\sigma^2$，其中 $0<\sigma^2<\infty$。若权重满足
 >
 > $$
 > \sum_k c_{nk}^2=1,\max_k|c_{nk}|\to0,

@@ -14,7 +14,7 @@ source_chapter: "§5.6 · 定义 5.5"
 
 # A 型 Cartan 矩阵
 
-> [!note] 定义
+> [!note] 定义 · 条目 05.05
 > 在 $\mathfrak{sl}_n(\mathbb{C})$ 中取[[正根与简单根#^la-pos|简单根]] $\alpha_j=\varepsilon_j-\varepsilon_{j+1}$ 和 $h_i=E_{ii}-E_{i+1,i+1}$。称 $(\alpha_j(h_i))_{i,j=1}^{n-1}$ 为 $A_{n-1}$ 型 Cartan 矩阵。
 
 ^la-an
@@ -23,7 +23,7 @@ source_chapter: "§5.6 · 定义 5.5"
 
 ## 1. 几何意义
 
-相邻的坐标差共用一个位置且符号相反，所以对角为二、相邻为负一、更远为零。这给出一条链。
+在 A 型中，每个简单根只与左右相邻的简单根相连。把简单根按链上的次序排列，Cartan 矩阵的非零元便集中在主对角线及其两侧紧邻的对角线上。
 
 ## 2. 例子
 

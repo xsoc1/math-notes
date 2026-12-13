@@ -16,7 +16,7 @@ aliases: ["袁书下册 · Hájek–Rényi 不等式"]
 # Hájek–Rényi 不等式
 
 > [!note] 定理 · 14.04.05
-> 独立中心化平方可积增量，$c_1\ge\cdots\ge c_n>0$，则
+> 设 $X_1,\ldots,X_n$ 相互独立，均值为零且平方可积。记 $S_k=\sum_{j=1}^k X_j$。若 $c_1\ge\cdots\ge c_n>0$，则
 >
 > $$
 > P(\max c_k|S_k|\ge t)\le t^{-2}\sum c_k^2EX_k^2,

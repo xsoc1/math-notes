@@ -16,11 +16,11 @@ focus: "边界上给的是函数值"
 
 ## 1. 边界上给的是函数值
 
-若能找到延拓 $G$ 在边界等于 $g$ 且内部二阶可微，令 $w=u-G$。逐式相减得 $w|_{\partial\Omega}=0$ 和 $-\Delta w=f+\Delta G$。解出新的[[Poisson方程#^pde-poisson|Poisson 方程]]后把 $G$ 加回。 ^use-dir-step1
+若能找到延拓 $G$ 在边界等于 $g$ 且内部二阶可微，令 $w=u-G$。逐式相减得 $w|_{\partial\Omega}=0$ 和 $-\Delta w=f+\Delta G$。解出新的 [[Poisson方程#^pde-poisson|Poisson 方程]]后把 $G$ 加回。 ^use-dir-step1
 
 ## 2. 几何意义
 
-图面的边缘被固定在一条给定曲线上，斜率仍由内部方程决定。
+Dirichlet 条件规定边界上每一点的函数值。将解画成图面时，它的边缘必须通过给定的边界曲线。
 
 ## 3. 例题与解答
 

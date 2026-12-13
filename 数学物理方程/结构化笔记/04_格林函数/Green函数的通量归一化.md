@@ -10,7 +10,7 @@ focus: "核的边界权重为何加起来为一"
 # 04.06　Green 函数的通量归一化
 
 > [!important] 性质 04.06
-> 有界光滑域上固定内点 $x$，假定[[DirichletGreen函数#^pde-green|Dirichlet Green 函数]]在边界附近一阶连续到边界，则
+> 有界光滑域上固定内点 $x$，假定 [[DirichletGreen函数#^pde-green|Dirichlet Green 函数]]在边界附近一阶连续到边界，则
 >
 > $$
 > \int_{\partial\Omega}-\partial_{\nu_y}G(y,x)\,dS_y=1.
@@ -24,7 +24,7 @@ focus: "核的边界权重为何加起来为一"
 
 ## 2. 几何意义
 
-从内点分给整条边界的权重总和固定，靠近某段时只改变分配。
+把常数函数一代入边界积分表示式，就得到边界权重的积分等于一。因此常数边值在域内仍保持原值。
 
 ## 3. 例题与解答
 

@@ -10,7 +10,7 @@ focus: "怎样恢复联合初始极限"
 # 09.05　全空间热方程的 Poisson 公式
 
 > [!important] 定理 09.05
-> 若 $\varphi$ 在 $\mathbb R^n$ 有界连续，则 $u(x,t)=\int K_t(x-y)\varphi(y)dy$ 为无源热方程[[Cauchy问题#^pde-cauchy|Cauchy 问题]]的有界经典解，在每一有限时间条带的有界解类中唯一。
+> 若 $\varphi$ 在 $\mathbb R^n$ 有界连续，则 $u(x,t)=\int K_t(x-y)\varphi(y)dy$ 为无源热方程 [[Cauchy问题#^pde-cauchy|Cauchy 问题]]的有界经典解，在每一有限时间条带的有界解类中唯一。
 
 ^pde-hkrep
 
@@ -18,7 +18,7 @@ focus: "怎样恢复联合初始极限"
 
 ### 1.1　先验算正时间
 
-**证明：** 由[[Gauss热核#^pde-hk|Gauss 热核]]的质量，$|u|\le\|\varphi\|_\infty$。分别求导得 ^use-hkrep-step1
+**证明：** 由 [[Gauss热核#^pde-hk|Gauss 热核]]的质量，$|u|\le\|\varphi\|_\infty$。分别求导得 ^use-hkrep-step1
 
 $$
 \frac{\partial_t K_t}{K_t}=-\frac n{2t}+\frac{|x|^2}{4\kappa t^2}=\kappa\frac{\Delta K_t}{K_t}.
@@ -32,7 +32,7 @@ $$
 
 ## 2. 几何意义
 
-一个点的温度是邻近初温的加权平均；随时间退到零，平均窗缩成一点。
+正时间的温度是初始温度关于热核的加权平均。附近的点权重较大，远处的点也有非零权重。
 
 ## 3. 例题与解答
 

@@ -28,11 +28,11 @@ aliases: ["袁书下册 · 条件 Hölder 不等式"]
 
 ## 1. 证明
 
-**证明：** 普通[[高等概率论/结构化笔记/01_上册_测度论基础/09 Lebesgue空间与一致可积性/Hölder 不等式#^holder|Hölder 不等式]]确保可积。用 $A+\epsilon,B+\epsilon$ 分别归一化，套 $uv\le u^p/p+v^q/q$ 再作条件平均，用[[条件期望提出已知因子#^known-factor|提出已知因子]]得商的条件平均至多一。令 $\epsilon=1/n$ 趋零。 $\square$ ^use-cond-holder-proof0-1
+**证明：** 普通 [[高等概率论/结构化笔记/01_上册_测度论基础/09 Lebesgue空间与一致可积性/Hölder 不等式#^holder|Hölder 不等式]]确保可积。用 $A+\epsilon,B+\epsilon$ 分别归一化，套 $uv\le u^p/p+v^q/q$ 再作条件平均，用[[条件期望提出已知因子#^known-factor|提出已知因子]]得商的条件平均至多一。令 $\epsilon=1/n$ 趋零。 $\square$ ^use-cond-holder-proof0-1
 
 ## 2. 几何与概率意义
 
-每组有自己的长度单位。
+通常的 Hölder 不等式用两个常数范数控制乘积积分。取条件期望后，相应的两个界随可用信息而变，不等式几乎处处成立。
 
 ## 3. 例题与解答
 

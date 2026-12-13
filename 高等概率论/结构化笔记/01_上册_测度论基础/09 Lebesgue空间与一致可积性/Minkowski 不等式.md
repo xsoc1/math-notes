@@ -17,21 +17,21 @@ aliases: ["袁书上册 · Minkowski 不等式"]
 
 ^mink
 
-## 证明与推导
+## 1. 证明与推导
 
-**证明：** 端点直接用绝对值三角不等式。中间情形由[[幂和不等式#^cr|幂和不等式]]知 $h=f+g\in L^p$，对 $(|f|+|g|)|h|^{p-1}$ 分别用[[Hölder 不等式#^holder|Hölder 不等式]]，得 $\Vert h\Vert_p^p\le(\Vert f\Vert_p+\Vert g\Vert_p)\Vert h\Vert_p^{p-1}$，非零时约去。 $\square$
+**证明：** 端点直接用绝对值三角不等式。中间情形由[[幂和不等式#^cr|幂和不等式]]知 $h=f+g\in L^p$，对 $(|f|+|g|)|h|^{p-1}$ 分别用 [[Hölder 不等式#^holder|Hölder 不等式]]，得 $\Vert h\Vert_p^p\le(\Vert f\Vert_p+\Vert g\Vert_p)\Vert h\Vert_p^{p-1}$，非零时约去。 $\square$ ^proof
 
-## 几何直观
+## 2. 几何直观
 
-绕道长度不会比直达短。
+把函数相加看作向量相加，Minkowski 不等式就是相应 $L^p$ 范数的三角不等式。
 
-## 例题
+## 3. 例题
 
 > [!example] 比较两函数的范数差？
 
 **解：** 将 $f=(f-g)+g$ 代入并交换，得 $|\Vert f\Vert_p-\Vert g\Vert_p|\le\Vert f-g\Vert_p$。
 
-## 反例与边界
+## 4. 反例与边界
 
 $p<1$ 时两不交单位区间的示性函数和的大小为 $2^{1/p}>2$。
 
@@ -40,6 +40,6 @@ $p<1$ 时两不交单位区间的示性函数和的大小为 $2^{1/p}>2$。
 [[Lebesgue空间与一致可积性#^section-9-1|§9.1 几个重要的积分不等式]] · 袁德美、王学军《测度论基础与高等概率论》上册，PDF 226–233。
 
 > [!info] 在哪些地方用到 · 3
-> [[Riesz–Fischer 完备性定理#证明与推导|Riesz–Fischer 完备性定理]] · [[Lp 收敛准则#证明与推导|Lp 收敛准则]]
+> [[Riesz–Fischer 完备性定理#^proof|Riesz–Fischer 完备性定理]] · [[Lp 收敛准则#^proof|Lp 收敛准则]]
 >
 > 泛函分析：[[泛函分析/结构化笔记/04_赋范空间与Banach空间/Lp空间的完备性#^use-lp-partial-sums|Lp 完备性：部分和的范数估计]]

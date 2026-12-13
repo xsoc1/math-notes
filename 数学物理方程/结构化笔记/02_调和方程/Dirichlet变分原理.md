@@ -18,7 +18,7 @@ focus: "极小性如何等价于方程"
 
 ### 1.1　从一元极小值恢复逐点等式
 
-**证明：** 任取 $\varphi\in V_0$。因 $u+t\varphi$ 对每个实数 $t$ 都可容许，一阶变分为零。特别取 $\varphi$ 光滑且紧支于内部，由[[Green第一公式#^pde-greenone|Green 第一公式]]得 ^use-var-step1
+**证明：** 任取 $\varphi\in V_0$。因 $u+t\varphi$ 对每个实数 $t$ 都可容许，一阶变分为零。特别取 $\varphi$ 光滑且紧支于内部，由 [[Green第一公式#^pde-greenone|Green 第一公式]]得 ^use-var-step1
 
 $$
 0=\int_\Omega(\nabla u\cdot\nabla\varphi-f\varphi)=\int_\Omega(-\Delta u-f)\varphi.
@@ -34,7 +34,7 @@ $$
 
 ## 2. 几何意义
 
-过极小点的每一条容许直线都给一条开口向上的抛物线，线性项恰好消失。
+沿任意保持边界值的扰动方向，能量都是扰动参数的一元函数。它在零处取得极小值，因此一阶变分为零。
 
 ## 3. 例题与解答
 

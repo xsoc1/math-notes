@@ -16,13 +16,13 @@ focus: "如何确定点质量的频率常数"
 
 ## 1. 如何确定点质量的频率常数
 
-按[[Fourier变换#^pde-fourier|Fourier 变换]]，$\xi^\alpha D^\beta\widehat\eta$ 是 $D^\alpha(x^\beta\eta)$ 的变换乘一个模为一的常数。取上确界可用其 $L^1$ 范数控制，再选次数大于 $n$ 的衰减权，得有限个 Schwartz 半范数的界。所以变换连续，配对良定义。对可积函数交换两积分即回到原公式。 ^use-dfourier-step1
+按 [[Fourier变换#^pde-fourier|Fourier 变换]]，$\xi^\alpha D^\beta\widehat\eta$ 是 $D^\alpha(x^\beta\eta)$ 的变换乘一个模为一的常数。取上确界可用其 $L^1$ 范数控制，再选次数大于 $n$ 的衰减权，得有限个 Schwartz 半范数的界。所以变换连续，配对良定义。对可积函数交换两积分即回到原公式。 ^use-dfourier-step1
 
 于是 $\langle\widehat{\delta_0},\eta\rangle=\widehat\eta(0)=c_n\int\eta$。再把 $\partial_j$ 按[[分布导数#^pde-dd|分布导数]]移到测试函数并对指数求导，得 $\widehat{\partial_jT}=i\xi_j\widehat T$。 ^use-dfourier-step2
 
 ## 2. 几何意义
 
-集中在一点的单位质量在所有频率上振幅相同。
+原点处的单位点质量对各个频率的指数函数给出相同的值，所以它的 Fourier 变换是一个由归一化约定决定的常数。
 
 ## 3. 例题与解答
 

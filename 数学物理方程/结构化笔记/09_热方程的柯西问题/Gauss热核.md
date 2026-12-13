@@ -20,13 +20,13 @@ focus: "扩散的尺度和常数如何确定"
 
 ## 1. 扩散的尺度和常数如何确定
 
-用[[Fourier变换#^pde-fourier|Fourier 变换]]，单位点源的频率初值为 $c_n$，热方程化成 $\widehat K_t'=-\kappa|\xi|^2\widehat K_t$，故乘子为 $e^{-\kappa t|\xi|^2}$。为算逆积分，令 $I(b)=\int_\mathbb R e^{-s\xi^2}e^{ib\xi}d\xi$，$s>0$。 ^use-hk-step1
+用 [[Fourier变换#^pde-fourier|Fourier 变换]]，单位点源的频率初值为 $c_n$，热方程化成 $\widehat K_t'=-\kappa|\xi|^2\widehat K_t$，故乘子为 $e^{-\kappa t|\xi|^2}$。为算逆积分，令 $I(b)=\int_\mathbb R e^{-s\xi^2}e^{ib\xi}d\xi$，$s>0$。 ^use-hk-step1
 
 对 $b$ 求导并以 $\xi e^{-s\xi^2}=-(e^{-s\xi^2})'/(2s)$ 分部，得 $I'=-bI/(2s)$。平方积分转平面极坐标得 $I(0)^2=2\pi\int_0^\infty re^{-sr^2}dr=\pi/s$。解出 $I(b)$，取 $s=\kappa t$，各维相乘再乘 $c_n^2$ 得所给核。换元 $x=\sqrt{4\kappa t}\,z$ 得总质量一。
 
 ## 2. 几何意义
 
-长度按 $\sqrt t$ 展宽，峰高按 $t^{-n/2}$ 降低，体积保持一。
+热核的扩散长度按 $\sqrt t$ 增大，中心的峰值按 $t^{-n/2}$ 降低。前者使有效体积按 $t^{n/2}$ 增长，两者正好相抵，因而总积分保持为一。
 
 ## 3. 例题与解答
 

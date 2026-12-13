@@ -16,13 +16,13 @@ aliases: ["袁书下册 · Rosenthal 不等式"]
 # Rosenthal 不等式
 
 > [!note] 定理 · 14.03.03
-> 独立中心化变量与 $p>2$ 满足
+> 设 $p>2$，$X_1,\ldots,X_n$ 相互独立，均值为零且 $p$ 阶绝对矩有限。下式中双边估计的常数只依赖于 $p$：
 >
 > $$
 > E|\sum X_i|^p\asymp_p \sum E|X_i|^p+(\sum EX_i^2)^{p/2},
 > $$
 >
-> 假定各矩有限。
+> 其中各项的求和范围均为 $1\le i\le n$。
 
 ^rosenthal
 

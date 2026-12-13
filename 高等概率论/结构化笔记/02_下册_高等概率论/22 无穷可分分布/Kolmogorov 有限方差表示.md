@@ -38,7 +38,7 @@ $$
 -2\Re q(t)/t^2\to\operatorname{Var}X.
 $$
 
-对[[Lévy–Khinchin 表示定理#^lk-representation|典范表示]]中相应非负核用[[高等概率论/结构化笔记/01_上册_测度论基础/07 Lebesgue积分与数学期望/Fatou 引理#^fatou|Fatou 引理]]得总量有限。 ^use-kolmogorov-form-proof0-3
+对[[Lévy–Khinchin 表示定理#^lk-representation|典范表示]]中相应非负核用 [[高等概率论/结构化笔记/01_上册_测度论基础/07 Lebesgue积分与数学期望/Fatou 引理#^fatou|Fatou 引理]]得总量有限。 ^use-kolmogorov-form-proof0-3
 
 反之把线性差积入 $m=\gamma+\int x\,dG$，由二阶余项界及控制收敛得 $q=itm-t^2K(\mathbb R)/2+o(t^2)$。
 
@@ -46,7 +46,7 @@ $$
 
 ## 2. 几何与概率意义
 
-方差按跳量大小分配，零点份额是高斯方差。
+方差测度按跳跃幅度记录各部分对方差的贡献。原点处的质量对应高斯部分，其余部分反映不同幅度的跳跃。
 
 ## 3. 例题与解答
 

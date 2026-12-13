@@ -16,7 +16,7 @@ aliases: ["袁书下册 · Khinchin 弱大数定律"]
 # Khinchin 弱大数定律
 
 > [!note] 定理 · 19.01.05
-> 独立同分布且 $E|X_1|<\infty$ 时，$S_n/n\to EX_1$ 依概率。
+> 设 $X_1,X_2,\ldots$ 独立同分布，$E|X_1|<\infty$。记 $S_n=\sum_{k=1}^n X_k$，则样本均值 $S_n/n$ 依概率收敛于 $EX_1$。
 
 ^khinchin-law
 
@@ -39,7 +39,7 @@ aliases: ["袁书下册 · Khinchin 弱大数定律"]
 
 ## 4. 反例与边界
 
-独立标准 Cauchy 样本的平均仍有同一律：由[[可积特征函数的密度反演#^inversion|Cauchy 密度反演]]和[[特征函数的乘法与缩放#^product-cf|独立和公式]]得 $(e^{-|t|/n})^n=e^{-|t|}$。对称性不能代替绝对可积性。 ^use-khinchin-law-boundary1
+独立标准 Cauchy 样本的平均仍有同一律：由 [[可积特征函数的密度反演#^inversion|Cauchy 密度反演]]和[[特征函数的乘法与缩放#^product-cf|独立和公式]]得 $(e^{-|t|/n})^n=e^{-|t|}$。对称性不能代替绝对可积性。 ^use-khinchin-law-boundary1
 
 ---
 

@@ -5,7 +5,7 @@ note_type: 定理
 chapter: 4
 section: 34
 sequence: 430
-focus: "在紧空间里，可数尺度的存在会自动给出可数个窗口。"
+focus: "在紧 Hausdorff 空间中，第二可数性与可度量化等价。"
 ---
 
 # 04.30　紧 Hausdorff 空间的可度量化判据
@@ -17,11 +17,11 @@ focus: "在紧空间里，可数尺度的存在会自动给出可数个窗口。
 
 ## 1. 证明
 
-**证明：** 紧空间 Lindelöf，若可度量化则由[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/度量空间的三种可数性等价#^top-metcount|度量空间的三种可数性等价]]得第二可数。反向由[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/紧 Hausdorff 空间正规#^top-comnormal|紧 Hausdorff 空间正规]]得正则，再用[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/Urysohn 度量化定理#^top-urymet|Urysohn 度量化定理]]。 $\square$ ^use-top-compactmet-arg
+**证明：** 紧空间 Lindelöf，若可度量化则由[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/度量空间的三种可数性等价#^top-metcount|度量空间的三种可数性等价]]得第二可数。反向由[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/紧 Hausdorff 空间正规#^top-comnormal|紧 Hausdorff 空间正规]]得正则，再用 [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/Urysohn 度量化定理#^top-urymet|Urysohn 度量化定理]]。 $\square$ ^use-top-compactmet-arg
 
 ## 2. 几何与结构意义
 
-在紧空间里，可数尺度的存在会自动给出可数个窗口。
+在紧度量空间中，对趋于零的每个给定尺度都可以取有限网。这些有限网共同给出一组可数基，而反向蕴含来自度量化定理。
 
 ## 3. 例题
 

@@ -16,7 +16,7 @@ aliases: ["袁书下册 · Kolmogorov 重对数律"]
 # Kolmogorov 重对数律
 
 > [!note] 定理 · 25.01.04
-> 独立中心变量 $X_k$，
+> 设 $X_1,X_2,\ldots$ 是相互独立、均值为零的随机变量，且
 >
 > $$
 > B_n^2=\sum_{k\le n}EX_k^2\to\infty.

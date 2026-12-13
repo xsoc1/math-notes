@@ -21,13 +21,13 @@ focus: "连续做两次有限选择，将点对分离提升到集合对。"
 
 ## 2. 几何与结构意义
 
-连续做两次有限选择，将点对分离提升到集合对。
+先用一个闭集的紧性把点与闭集分离，再用另一个闭集的紧性把前一步的有限多个分离同时实现。
 
 ## 3. 例题
 
 > [!example] 讲解题 · 任意多个闭区间的积是否正规？
 
-**解：** 任意多个闭区间之积由[[拓扑学 Munkres/结构化笔记/05_乘积紧性/Tychonoff 任意乘积紧性定理#^top-tych|Tychonoff 任意乘积紧性定理]]紧且 Hausdorff，因而正规。 ^use-top-comnormal-example
+**解：** 任意多个闭区间之积由 [[拓扑学 Munkres/结构化笔记/05_乘积紧性/Tychonoff 任意乘积紧性定理#^top-tych|Tychonoff 任意乘积紧性定理]]紧且 Hausdorff，因而正规。 ^use-top-comnormal-example
 
 ## 4. 反例与边界
 

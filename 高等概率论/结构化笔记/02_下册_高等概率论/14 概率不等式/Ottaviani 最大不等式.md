@@ -16,7 +16,7 @@ aliases: ["袁书下册 · Ottaviani 最大不等式"]
 # Ottaviani 最大不等式
 
 > [!note] 定理 · 14.04.02
-> 独立增量、部分和 $S_k$ 满足
+> 设 $X_1,\ldots,X_n$ 相互独立，记 $S_k=\sum_{j=1}^k X_j$。若
 >
 > $$
 > \min_{k\le n}P(|S_n-S_k|\le b)\ge a>0,

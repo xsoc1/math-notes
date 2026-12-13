@@ -14,7 +14,7 @@ source_chapter: "§19.4"
 
 # Cartan 子代数上的对称双线性型
 
-> [!note] 定义
+> [!note] 定义 · 条目 19.02
 > 设 $A$ 为可对称化 GCM，取极小实现和 $D=\operatorname{diag}(\varepsilon_i)>0$ 使 $D^{-1}A$ 对称。令 $\mathfrak{h}'=\operatorname{span}\{h_i\}$，选 $\mathfrak{h}=\mathfrak{h}'\oplus U$。规定对称[[双线性型与非退化性#^la-bil|双线性型]]满足
 > $$
 > (h_i\mid x)=\varepsilon_i\alpha_i(x),
@@ -27,7 +27,7 @@ source_chapter: "§19.4"
 
 ## 1. 几何意义
 
-简单余根与整个空间的配对由简单根决定；补空间自身的配对取零，仍可和余根发生非零配对。
+简单余根同整个 Cartan 子代数的配对由简单根确定。即使把补空间内任意两个向量的配对规定为零，补空间与余根之间的配对仍可非零。
 
 ## 2. 例子
 

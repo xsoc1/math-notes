@@ -20,13 +20,13 @@ focus: "怎样消去梯度内积"
 
 ## 1. 怎样消去梯度内积
 
-**证明：** 对 $(u,v)$ 和 $(v,u)$ 各用一次[[Green第一公式#^pde-greenone|Green 第一公式]]。两式中的 $\int\nabla u\cdot\nabla v$ 与 $\int\nabla v\cdot\nabla u$ 相等，故相减后体积分只剩交错的二阶项。 ^use-greentwo-step1
+**证明：** 对 $(u,v)$ 和 $(v,u)$ 各用一次 [[Green第一公式#^pde-greenone|Green 第一公式]]。两式中的 $\int\nabla u\cdot\nabla v$ 与 $\int\nabla v\cdot\nabla u$ 相等，故相减后体积分只剩交错的二阶项。 ^use-greentwo-step1
 
 若两函数都调和，体积分为零，于是 $\int u\partial_\nu v=\int v\partial_\nu u$，积分均取遍全部边界。区域带孔时内圈法线指向孔心。 $\square$
 
 ## 2. 几何意义
 
-交换两个函数后，内部的一阶相互作用抵消了，剩下的差异完全记在边界上。
+交换两个函数后分别写出第一恒等式。两式相减，内部的梯度内积项抵消，就得到第二恒等式。
 
 ## 3. 例题与解答
 

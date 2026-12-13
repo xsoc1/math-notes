@@ -36,17 +36,17 @@ $$
 \lambda^nI-A^n=(\lambda I-A)\sum_{j=0}^{n-1}\lambda^{n-1-j}A^j.
 $$
 
-两因子可交换。若可交换的乘积 $BC=CB$ 可逆，记逆为 $D$，则 $B(CD)=I$ 且 $(DC)B=I$，所以 $B$ 可逆。应用于上式就会与 $\lambda\in\sigma(A)$ 矛盾。故 $\lambda^n\in\sigma(A^n)$，由[[有界算子的谱非空紧#^fa-12-12|有界算子的谱非空紧]]得 $r(A)\le a_n$。
+两因子可交换。若可交换的乘积 $BC=CB$ 可逆，记逆为 $D$，则 $B(CD)=I$ 且 $(DC)B=I$，所以 $B$ 可逆。应用于上式就会与 $\lambda\in\sigma(A)$ 矛盾。故 $\lambda^n\in\sigma(A^n)$，由[[有界算子的谱非空紧#^fa-12-12|有界算子的谱非空紧]]得 $r(A)\le a_n$。 ^proof-contradiction
 
 ### 1.2　从预解式中提取幂次
 
-固定 $s>r(A)$，取 $R>\max(s,\|A\|)$。在 $|\lambda|=R$ 上由[[Neumann级数#^fa-12-08|Neumann级数]]有一致收敛的展开 $R_\lambda=\sum_{k\ge0}A^k/\lambda^{k+1}$。对单位球中的 $x,f$，将 $f(R_\lambda x)$ 乘以 $\lambda^n$ 后逐项积分，只有 $k=n$ 项留下。圆环 $s\le|\lambda|\le R$ 不含谱点，故由[[预解式的解析性#^fa-12-11|预解式的解析性]]与 Cauchy 定理可把积分曲线移到内圆：
+固定 $s>r(A)$，取 $R>\max(s,\|A\|)$。在 $|\lambda|=R$ 上由 [[Neumann级数#^fa-12-08|Neumann级数]]有一致收敛的展开 $R_\lambda=\sum_{k\ge0}A^k/\lambda^{k+1}$。对单位球中的 $x,f$，将 $f(R_\lambda x)$ 乘以 $\lambda^n$ 后逐项积分，只有 $k=n$ 项留下。圆环 $s\le|\lambda|\le R$ 不含谱点，故由[[预解式的解析性#^fa-12-11|预解式的解析性]]与 Cauchy 定理可把积分曲线移到内圆： ^proof
 
 $$
 f(A^nx)=\frac1{2\pi i}\int_{|\lambda|=s}\lambda^n f(R_\lambda x)\,d\lambda.
 $$
 
-令 $M_s=\max_{|\lambda|=s}\|R_\lambda\|$，它由连续性有限。估计圆周长度并用[[范数的对偶刻画#^fa-10-05|范数的对偶刻画]]，得 $\|A^n\|\le s^{n+1}M_s$。先固定 $s$ 开 $n$ 次方并取上极限，得 $\limsup a_n\le s$；再令 $s\downarrow r(A)$。结合
+令 $M_s=\max_{|\lambda|=s}\|R_\lambda\|$，它由连续性有限。估计圆周长度并用[[范数的对偶刻画#^fa-10-05|范数的对偶刻画]]，得 $\|A^n\|\le s^{n+1}M_s$。先固定 $s$ 开 $n$ 次方并取上极限，得 $\limsup a_n\le s$；再令 $s\downarrow r(A)$。结合 ^proof-estimate
 
 $$
 r(A)\le\inf_n a_n\le\liminf_n a_n\le\limsup_n a_n
@@ -56,7 +56,7 @@ $$
 
 ## 2. 几何意义
 
-谱半径量度多次作用后的平均指数增长率；前几步即使放大，也不决定长期增长。
+谱半径描述算子迭代时范数的渐近指数增长率。有限次迭代的放大倍数不能单独决定这一增长率。
 
 ## 3. 例题与解答
 

@@ -16,7 +16,7 @@ aliases: ["袁书下册 · Hartman–Wintner 重对数律"]
 # Hartman–Wintner 重对数律
 
 > [!note] 定理 · 25.02.01
-> 独立同律，$EX=0,EX^2=\sigma^2<\infty$。令 $d_n=\sqrt{2n\log\log n}$，则 $S_n/d_n$ 的上、下极限几乎必然为 $\sigma,-\sigma$。
+> 设 $X_1,X_2,\ldots$ 相互独立，均与 $X$ 同分布，记 $S_n=\sum_{k=1}^n X_k$。设 $EX=0,EX^2=\sigma^2<\infty$。令 $d_n=\sqrt{2n\log\log n}$，则 $S_n/d_n$ 的上、下极限几乎必然为 $\sigma,-\sigma$。
 
 ^hw-lil
 
@@ -28,7 +28,7 @@ aliases: ["袁书下册 · Hartman–Wintner 重对数律"]
 
 固定这样的序列，$\cosh u\le e^{u^2/2}$（比较幂级数），按[[有界小增量的指数上下界#^exponential|首次越界法]]得最大值尾界 $\exp(-z^2/(2\sum r_i^2))$。 ^use-hw-lil-proof0-2
 
-在 $n_j=\lceil q^j\rceil$ 取 $z=(1+\epsilon)\sigma d_{n_{j-1}}$，$1<q<(1+\epsilon)^2$，同[[Kolmogorov 重对数律#^kolmogorov-lil|分块上界]]并对符号和绝对值用[[高等概率论/结构化笔记/01_上册_测度论基础/10 乘积空间上的测度与积分/Fubini 定理#^fub|Fubini 定理]]，得绝对上极限不超过 $\sigma$。零方差时直接成立。 ^use-hw-lil-proof0-3
+在 $n_j=\lceil q^j\rceil$ 取 $z=(1+\epsilon)\sigma d_{n_{j-1}}$，$1<q<(1+\epsilon)^2$，同[[Kolmogorov 重对数律#^kolmogorov-lil|分块上界]]并对符号和绝对值用 [[高等概率论/结构化笔记/01_上册_测度论基础/10 乘积空间上的测度与积分/Fubini 定理#^fub|Fubini 定理]]，得绝对上极限不超过 $\sigma$。零方差时直接成立。 ^use-hw-lil-proof0-3
 
 ### 1.2 独立副本给出粗上界
 

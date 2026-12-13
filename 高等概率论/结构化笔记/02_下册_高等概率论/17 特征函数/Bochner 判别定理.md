@@ -9,14 +9,14 @@ section: "17.4"
 source_pages: "PDF 134–138"
 reference: "§17.4.2 Bochner 定理"
 sequence: 1700402
-focus: "有限窗口把矩阵的正性转为逆积分的非负性。"
+focus: "用非负定性、归一化和原点连续性判别概率测度的特征函数。"
 aliases: ["袁书下册 · Bochner 判别定理"]
 ---
 
 # Bochner 判别定理
 
 > [!note] 定理 · 17.04.02
-> 实轴上的复函数为概率特征函数当且仅当[[非负定复函数#^positive-definite|非负定]]、零点连续且 $f(0)=1$。
+> 设 $f:\mathbb R\to\mathbb C$。存在概率测度以 $f$ 为特征函数，当且仅当 $f$ [[非负定复函数#^positive-definite|非负定]]、在原点连续且 $f(0)=1$。
 
 ^bochner
 

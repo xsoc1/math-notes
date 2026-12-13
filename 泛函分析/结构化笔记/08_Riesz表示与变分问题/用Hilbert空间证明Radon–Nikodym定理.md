@@ -31,13 +31,13 @@ focus: "怎样选择测度使积分成为有界泛函"
 
 ### 1.1　先求相对于较大测度的密度
 
-在实 $L^2(\lambda)$ 中定义 $F(u)=\int u\,d\nu$。因 $\nu\le\lambda$，改变 $\lambda$ 零集上的取值不影响积分。由[[Cauchy–Schwarz不等式#^fa-06-04|Cauchy–Schwarz不等式]]，
+在实 $L^2(\lambda)$ 中定义 $F(u)=\int u\,d\nu$。因 $\nu\le\lambda$，改变 $\lambda$ 零集上的取值不影响积分。由 [[Cauchy–Schwarz不等式#^fa-06-04|Cauchy–Schwarz不等式]]， ^proof-bound
 
 $$
 |F(u)|\le\sqrt{\nu(\Omega)}\,\|u\|_{L^2(\nu)}\le\sqrt{\nu(\Omega)}\,\|u\|_{L^2(\lambda)}.
 $$
 
-由[[Hilbert空间的Riesz表示#^fa-08-01|Hilbert空间的Riesz表示]]取表示元 $h$。由于 $\lambda$ 有限，可用每个 $1_E$ 测试，得 $\nu(E)=\int_E h\,d\lambda$ 和 $\mu(E)=\int_E(1-h)\,d\lambda$。分别取 $\{h<0\}$、$\{h>1\}$，由两测度非负知 $0\le h\le1$ 几乎处处。
+由 [[Hilbert空间的Riesz表示#^fa-08-01|Hilbert空间的Riesz表示]]取表示元 $h$。由于 $\lambda$ 有限，可用每个 $1_E$ 测试，得 $\nu(E)=\int_E h\,d\lambda$ 和 $\mu(E)=\int_E(1-h)\,d\lambda$。分别取 $\{h<0\}$、$\{h>1\}$，由两测度非负知 $0\le h\le1$ 几乎处处。 ^proof
 
 ### 1.2　解释为何可以除以一减去密度
 
@@ -51,7 +51,7 @@ $$
 
 ## 2. 几何意义
 
-辅助测度先把密度压在零与一之间，再通过比例还原相对质量。
+先对两个测度的和取密度，所得密度介于零与一之间。再利用两个密度之间的比例求出所需的 Radon–Nikodym 导数。
 
 ## 3. 例题与解答
 
@@ -61,7 +61,7 @@ $[0,1]$ 上 $d\nu=2t\,dt$、$d\mu=dt$，则 $h=2t/(1+2t)$，代回 $h/(1-h)=2t$�
 > 零点 Dirac 测度对 Lebesgue 测度不绝对连续。对单点集合积分总为零，不能给出点质量一。
 
 > [!abstract] 哪些笔记用到了本条
-> [[Lp空间的共轭空间|Lp空间的共轭空间]]
+> [[Lp空间的共轭空间#^proof|Lp空间的共轭空间]]
 >
 > 高等概率论：[[高等概率论/结构化笔记/01_上册_测度论基础/08 符号测度与Radon-Nikodym定理/Radon–Nikodym 定理#^use-rn-pieces|Radon–Nikodym 定理：逐片构造密度]]
 

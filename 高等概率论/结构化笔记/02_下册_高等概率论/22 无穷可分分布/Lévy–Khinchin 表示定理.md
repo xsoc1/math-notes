@@ -24,7 +24,7 @@ aliases: ["袁书下册 · Lévy–Khinchin 表示定理"]
 
 ### 1.1 从卷积根提取参数
 
-**证明：** 由[[无穷可分分布的 Poisson 逼近#^poisson-approx|Poisson 逼近]]，若跳量律为 $H_n$，则 $G_n=nwH_n,\gamma_n=n\int h\,dH_n$，且指数在紧集一致收敛。 ^use-lk-representation-proof0-1
+**证明：** 由 [[无穷可分分布的 Poisson 逼近#^poisson-approx|Poisson 逼近]]，若跳量律为 $H_n$，则 $G_n=nwH_n,\gamma_n=n\int h\,dH_n$，且指数在紧集一致收敛。 ^use-lk-representation-proof0-1
 
 由[[典范参数的紧性与唯一性#^canonical-tight|紧性引理]]抽取参数收敛的子列（有限测度先抽总量收敛，再在极限总量正时归一化用[[高等概率论/结构化笔记/01_上册_测度论基础/12 弱收敛/胎紧推出相对紧#^pro|胎紧性定理]]）。核有界连续，可传到极限。 ^use-lk-representation-proof0-2
 
@@ -36,7 +36,7 @@ aliases: ["袁书下册 · Lévy–Khinchin 表示定理"]
 
 ## 2. 几何与概率意义
 
-位置、连续波动与跳跃从同一个指数中分离出来。
+特征指数分为三部分：一次项描述位置，高斯项描述连续的随机波动，积分项记录各种大小的跳跃。
 
 ## 3. 例题与解答
 

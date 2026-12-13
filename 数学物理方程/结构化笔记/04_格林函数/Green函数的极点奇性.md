@@ -10,7 +10,7 @@ focus: "调和校正会不会改变最高阶"
 # 04.02　Green 函数的极点奇性
 
 > [!important] 性质 04.02
-> 固定极点 $x$，设 $G$ 为[[DirichletGreen函数#^pde-green|Dirichlet Green 函数]]，$N$ 为相应基本解。$y\ne x$ 时 $\Delta_yG=0$；$y\to x$ 时 $G(y,x)=N(y-x)+O(1)$。
+> 固定极点 $x$，设 $G$ 为 [[DirichletGreen函数#^pde-green|Dirichlet Green 函数]]，$N$ 为相应基本解。$y\ne x$ 时 $\Delta_yG=0$；$y\to x$ 时 $G(y,x)=N(y-x)+O(1)$。
 
 ^pde-pole
 
@@ -20,7 +20,7 @@ focus: "调和校正会不会改变最高阶"
 
 ## 2. 几何意义
 
-从极点附近放大看，边界带来的有限修正相对尖峰越来越小。
+在极点附近，Green 函数与基本解之差是调和函数。奇性的主要部分因此完全由基本解决定。
 
 ## 3. 例题与解答
 

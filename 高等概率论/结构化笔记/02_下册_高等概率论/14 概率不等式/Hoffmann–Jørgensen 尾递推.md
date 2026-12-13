@@ -16,7 +16,7 @@ aliases: ["袁书下册 · Hoffmann–Jørgensen 尾递推"]
 # Hoffmann–Jørgensen 尾递推
 
 > [!note] 定理 · 14.04.06
-> 独立步长，
+> 设 $X_1,\ldots,X_n$ 相互独立，记 $S_k=\sum_{j=1}^k X_j$。分别记部分和与单项的绝对值的最大值为
 >
 > $$
 > M=\max_{k\le n}|S_k|,L=\max_{k\le n}|X_k|.

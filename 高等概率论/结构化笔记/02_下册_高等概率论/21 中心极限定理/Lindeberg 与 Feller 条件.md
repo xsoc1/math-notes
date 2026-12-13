@@ -9,7 +9,7 @@ section: "21.1"
 source_pages: "PDF 218–223"
 reference: "§21.1.4 Lindeberg-Feller 中心极限定理"
 sequence: 2100104
-focus: "一个排除大跳总能量，另一个只排除某个位置独占方差。"
+focus: "比较单项的最大方差和所有大跳的二阶矩之和。"
 aliases: ["袁书下册 · Lindeberg 与 Feller 条件"]
 ---
 
@@ -26,7 +26,7 @@ aliases: ["袁书下册 · Lindeberg 与 Feller 条件"]
 
 ## 2. 几何与概率意义
 
-一个排除大跳总能量，另一个只排除某个位置独占方差。
+Feller 条件限制单项方差占总方差的最大比例。Lindeberg 条件进一步考察超过给定阈值的部分合计贡献了多少二阶矩。
 
 ## 3. 例题与解答
 

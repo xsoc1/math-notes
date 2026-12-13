@@ -16,7 +16,7 @@ aliases: ["袁书下册 · Marcinkiewicz–Zygmund 强大数定律"]
 # Marcinkiewicz–Zygmund 强大数定律
 
 > [!note] 定理 · 20.02.04
-> 独立同律，$0<p<2$。存在常数 $a$ 使 $(S_n-na)/n^{1/p}\to0$ 几乎必然当且仅当 $E|X|^p<\infty$；$p<1$ 可任取 $a$，否则取 $EX$。
+> 设 $X_1,X_2,\ldots$ 相互独立，均与 $X$ 同分布。记 $S_n=\sum_{k=1}^n X_k$，取 $0<p<2$。存在常数 $a$ 使 $(S_n-na)/n^{1/p}\to0$ 几乎必然当且仅当 $E|X|^p<\infty$；$p<1$ 可任取 $a$，否则取 $EX$。
 
 ^mz-strong
 
@@ -28,7 +28,7 @@ $$
 \sum k^{-2/p}EY_k^2\le C_p E|X|^p,
 $$
 
-故中心波动由[[Kolmogorov 收敛准则#^variance-series|级数收敛准则]]和[[Kronecker 引理#^kronecker|Kronecker 引理]]消去。 ^use-mz-strong-proof0-3
+故中心波动由[[Kolmogorov 收敛准则#^variance-series|级数收敛准则]]和 [[Kronecker 引理#^kronecker|Kronecker 引理]]消去。 ^use-mz-strong-proof0-3
 
 $p>1$ 时
 
@@ -42,7 +42,7 @@ $p=1$ 用普通强律。反向相邻项相减给 $(X_n-a)/n^{1/p}\to0$，由独�
 
 ## 2. 几何与概率意义
 
-与[[Marcinkiewicz–Zygmund 弱大数定律#^mz-weak|弱律]]不同，截尾线要逐项设置而非整行共用。 ^use-mz-strong-meaning1
+与[[Marcinkiewicz–Zygmund 弱大数定律#^mz-weak|弱律]]不同，这里对第 $k$ 项按 $k^{1/p}$ 截断，以便在同一条样本路径上比较不同的部分和。 ^use-mz-strong-meaning1
 
 ## 3. 例题与解答
 

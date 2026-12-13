@@ -34,11 +34,11 @@ $$
 U^2\mathbf1_{\{|U|>\epsilon\}}\le\epsilon^{-\delta}|U|^{2+\delta}.
 $$
 
-求和即[[Lindeberg 与 Feller 条件#^lindeberg|Lindeberg 条件]]，用[[经典阵列正态收敛准则#^array-clt|阵列正态准则]]。 $\square$ ^use-lyapunov-proof0-3
+求和即 [[Lindeberg 与 Feller 条件#^lindeberg|Lindeberg 条件]]，用[[经典阵列正态收敛准则#^array-clt|阵列正态准则]]。 $\square$ ^use-lyapunov-proof0-3
 
 ## 2. 几何与概率意义
 
-用较强的整体矩换去逐阈值检查。
+在超过阈值的区域上，可以用高于二阶的绝对矩估计二阶矩。将各项的估计相加，就能由 Lyapunov 条件推出 Lindeberg 条件。
 
 ## 3. 例题与解答
 
@@ -49,7 +49,7 @@ $$
 
 ## 4. 反例与边界
 
-仅有二阶矩也可能正态收敛；密度尾正比 $|x|^{-3}\log^{-2}|x|$ 的同律样本适用[[Lindeberg–Lévy 中心极限定理#^iid-clt|同律定理]]，但无更高矩。 ^use-lyapunov-boundary1
+仅有二阶矩也可能正态收敛；密度尾正比 $|x|^{-3}\log^{-2}|x|$ 的同分布样本适用[[Lindeberg–Lévy 中心极限定理#^iid-clt|同律定理]]，但无更高矩。 ^use-lyapunov-boundary1
 
 ---
 

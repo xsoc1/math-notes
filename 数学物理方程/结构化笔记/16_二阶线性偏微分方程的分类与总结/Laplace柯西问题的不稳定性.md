@@ -18,7 +18,7 @@ focus: "为什么每个频率唯一却仍然失稳"
 
 ### 1.1　先证唯一
 
-**证明：** 对差函数取[[Fourier正弦系数#^pde-proj|Fourier 正弦系数]]，关于 $x$ 分部两次，侧边的函数值与正弦因子分别消去端点项。因此 $b_k''-k^2b_k=0$，且 $b_k(0)=b_k'(0)=0$。各系数为零，用[[Fejér核与Fourier唯一性#^pde-fejer|Fejér 核与 Fourier 唯一性]]知差恒零。 ^use-ill-step1
+**证明：** 对差函数取 [[Fourier正弦系数#^pde-proj|Fourier 正弦系数]]，关于 $x$ 分部两次，侧边的函数值与正弦因子分别消去端点项。因此 $b_k''-k^2b_k=0$，且 $b_k(0)=b_k'(0)=0$。各系数为零，用 [[Fejér核与Fourier唯一性#^pde-fejer|Fejér 核与 Fourier 唯一性]]知差恒零。 ^use-ill-step1
 
 ### 1.2　构造小数据与大输出
 
@@ -28,11 +28,11 @@ $$
 \|u_k(\cdot,Y)\|_2=\sqrt{\pi/2}\,k^{-m-1}\sinh(kY)\longrightarrow\infty.
 $$
 
-这直接否定[[Hadamard适定性#^pde-had|Hadamard 适定性]]所需的连续依赖。 $\square$ ^use-ill-step4
+这直接否定 [[Hadamard适定性#^pde-had|Hadamard 适定性]]所需的连续依赖。 $\square$ ^use-ill-step4
 
 ## 2. 几何意义
 
-底边上看不清的细微高频误差，向上延拓后被指数放大。
+底边上很小的高频误差经过调和延拓后，可能在固定高度处被任意放大。这说明即使解唯一，它对初始数据的依赖仍可能不连续。
 
 ## 3. 例题与解答
 

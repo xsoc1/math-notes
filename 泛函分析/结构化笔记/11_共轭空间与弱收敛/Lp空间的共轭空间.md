@@ -32,7 +32,7 @@ $$
 \left\|1_{\cup_jE_j}-\sum_{j=1}^N1_{E_j}\right\|_p^p=\mu\left(\bigcup_{j>N}E_j\right)\to0.
 $$
 
-由线性和连续性，$\nu$ 可列可加。对有限分拆取 $|\alpha_j|=1$ 使 $\alpha_j\nu(E_j)=|\nu(E_j)|$。由于 $\|\sum_j\alpha_j1_{E_j}\|_p\le1$，得 $\sum_j|\nu(E_j)|\le\|F\|$。另有 $\nu\ll\mu$，由[[用Hilbert空间证明Radon–Nikodym定理#^fa-08-06|Radon–Nikodym 定理]]得密度 $g\in L^1$。
+由线性和连续性，$\nu$ 可列可加。对有限分拆取 $|\alpha_j|=1$ 使 $\alpha_j\nu(E_j)=|\nu(E_j)|$。由于 $\|\sum_j\alpha_j1_{E_j}\|_p\le1$，得 $\sum_j|\nu(E_j)|\le\|F\|$。另有 $\nu\ll\mu$，由 [[用Hilbert空间证明Radon–Nikodym定理#^fa-08-06|Radon–Nikodym 定理]]得密度 $g\in L^1$。 ^proof
 
 由线性，表示式在简单函数上成立。任一有界可测函数都能以简单函数一致逼近，这既给出 $L^p$ 收敛，又使对 $g$ 的积分误差不超过一致误差乘以 $\|g\|_1$，故表示式推广到有界可测函数。
 
@@ -52,7 +52,7 @@ $$
 
 ## 2. 几何意义
 
-先测量集合的质量，再由输入的单位球反推出密度允许的尖锐程度。
+先由泛函在示性函数上的取值确定测度，再利用泛函在单位球上的有界性检验密度的可积阶数。
 
 ## 3. 例题与解答
 
@@ -66,7 +66,7 @@ $$
 **对应习题**　[[泛函分析讲义上册习题册#2.5.16|2.5.16]]
 
 > [!abstract] 哪些笔记用到了本条
-> [[序列空间的对偶|序列空间的对偶]] · [[自反空间|自反空间]] · [[Fourier系数的Cesàro判据|Fourier系数的Cesàro判据]] · [[卷积算子的共轭|卷积算子的共轭]]
+> [[序列空间的对偶#^proof|序列空间的对偶]] · [[自反空间#^example|自反空间]] · [[Fourier系数的Cesàro判据#^proof|Fourier系数的Cesàro判据]] · [[卷积算子的共轭#^proof-uniqueness|卷积算子的共轭]]
 
 ---
 

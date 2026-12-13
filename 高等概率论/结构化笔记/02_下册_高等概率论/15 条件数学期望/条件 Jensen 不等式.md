@@ -32,7 +32,7 @@ aliases: ["袁书下册 · 条件 Jensen 不等式"]
 
 ## 2. 几何与概率意义
 
-把[[高等概率论/结构化笔记/01_上册_测度论基础/09 Lebesgue空间与一致可积性/Jensen 不等式#^jens|Jensen 的支撑线]]放到每一层信息上。 ^use-cond-jensen-meaning1
+凸函数位于每条支撑直线上方。取条件期望时，仿射函数可以与条件期望交换，因而仍可用 [[高等概率论/结构化笔记/01_上册_测度论基础/09 Lebesgue空间与一致可积性/Jensen 不等式#^jens|Jensen 不等式中的支撑线方法]]估计凸函数。 ^use-cond-jensen-meaning1
 
 ## 3. 例题与解答
 

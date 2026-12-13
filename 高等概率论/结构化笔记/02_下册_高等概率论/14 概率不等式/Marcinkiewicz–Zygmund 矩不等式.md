@@ -16,7 +16,7 @@ aliases: ["袁书下册 · Marcinkiewicz–Zygmund 矩不等式"]
 # Marcinkiewicz–Zygmund 矩不等式
 
 > [!note] 定理 · 14.03.02
-> 独立中心化 $X_i\in L^p$、$p\ge1$ 时，
+> 设 $p\ge1$，$X_1,\ldots,X_n\in L^p$ 相互独立且均值为零。下式中双边估计的常数只依赖于 $p$：
 >
 > $$
 > E|\sum X_i|^p\asymp_p E(\sum X_i^2)^{p/2}.

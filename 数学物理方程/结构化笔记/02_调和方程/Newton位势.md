@@ -18,11 +18,11 @@ focus: "叠加点源时如何处理积分奇性"
 
 在半径 $\varepsilon$ 内，奇性积分至多为 $\|f\|_\infty\int_0^\varepsilon r\,dr$，远处核有界且只需积分紧支集。对任意[[紧支测试函数空间#^pde-test|光滑紧支测试函数]] $\eta$，把 $V$ 与 $-\Delta\eta$ 配对；两变量各在固定紧集内，上述界保证绝对可积，可交换积分。 ^use-newton-step1
 
-先对 $x$ 用[[负Laplace算子的基本解#^pde-fund|负 Laplace 算子的基本解]]，内层就是 $\eta(y)$，故 $\int V(-\Delta\eta)=\int f\eta$，即分布意义下解[[Poisson方程#^pde-poisson|Poisson 方程]]。若 $f$ 光滑紧支，换元把导数移给 $f$ 即得经典解。 ^use-newton-step2
+先对 $x$ 用[[负Laplace算子的基本解#^pde-fund|负 Laplace 算子的基本解]]，内层就是 $\eta(y)$，故 $\int V(-\Delta\eta)=\int f\eta$，即分布意义下解 [[Poisson方程#^pde-poisson|Poisson 方程]]。若 $f$ 光滑紧支，换元把导数移给 $f$ 即得经典解。 ^use-newton-step2
 
 ## 2. 几何意义
 
-每个小体积按自身密度和到观察点的距离贡献势，近处权重大，但总贡献有限。
+把密度分布看成许多小体积元上的源。每个体积元对观察点的贡献与其质量成正比，与它到观察点的距离成反比。
 
 ## 3. 例题与解答
 

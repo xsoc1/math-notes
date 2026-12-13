@@ -17,11 +17,11 @@ focus: "可数基把所需的连续坐标缩到可数个。"
 
 ## 1. 证明
 
-**证明：** 由[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/第二可数推出 Lindelöf 性#^top-secondlind|第二可数推出 Lindelöf 性]]、[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/正则 Lindelöf 空间正规#^top-reglind|正则 Lindelöf 空间的正规性]]得正规。把可数基记为 $B_i$。对每对 $\overline B_i\subseteq B_j$，用[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/Urysohn 引理与连续分离#^top-ury|Urysohn 引理与连续分离]]取连续函数在前者为一、在 $B_j$ 外为零。给 $x\in U$ 开，先取 $x\in B_j\subseteq U$，再由[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/正则空间与点的邻域缩小#^top-regular|正则性]]缩小后取 $x\in B_i$ 且 $\overline B_i\subseteq B_j$。于是这可数族满足[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/连续函数族给出的立方体嵌入#^top-cube|立方体嵌入定理]]；添零坐标后用[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/可数积的加权度量#^top-prodmetric|可数积的加权度量]]，将积距离经嵌入拉回即得相容度量。空空间直接成立。 $\square$ ^use-top-urymet-arg
+**证明：** 由[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/第二可数推出 Lindelöf 性#^top-secondlind|第二可数推出 Lindelöf 性]]、[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/正则 Lindelöf 空间正规#^top-reglind|正则 Lindelöf 空间的正规性]]得正规。把可数基记为 $B_i$。对每对 $\overline B_i\subseteq B_j$，用 [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/Urysohn 引理与连续分离#^top-ury|Urysohn 引理与连续分离]]取连续函数在前者为一、在 $B_j$ 外为零。给 $x\in U$ 开，先取 $x\in B_j\subseteq U$，再由[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/正则空间与点的邻域缩小#^top-regular|正则性]]缩小后取 $x\in B_i$ 且 $\overline B_i\subseteq B_j$。于是这可数族满足[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/连续函数族给出的立方体嵌入#^top-cube|立方体嵌入定理]]；添零坐标后用[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/可数积的加权度量#^top-prodmetric|可数积的加权度量]]，将积距离经嵌入拉回即得相容度量。空空间直接成立。 $\square$ ^use-top-urymet-arg
 
 ## 2. 几何与结构意义
 
-可数基把所需的连续坐标缩到可数个。
+利用可数基选出可数多个连续函数，使它们足以分离点与闭集。这样，每个点就能用一列实数作为坐标。
 
 ## 3. 例题
 

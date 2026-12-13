@@ -16,7 +16,7 @@ aliases: ["袁书下册 · Etemadi 最大不等式"]
 # Etemadi 最大不等式
 
 > [!note] 定理 · 14.04.01
-> 独立步长，$S_k$ 为部分和。对 $t>0$，
+> 设 $X_1,\ldots,X_n$ 相互独立，记 $S_k=\sum_{j=1}^k X_j$。对任意 $t>0$，有
 >
 > $$
 > P(\max_{k\le n}|S_k|\ge3t)\le3\max_{k\le n}P(|S_k|\ge t).

@@ -22,7 +22,7 @@ aliases: ["袁书下册 · 无穷小阵列的 Poisson 收敛准则"]
 
 ## 1. 证明
 
-**证明：** 由[[复合 Poisson 分布#^compound|Poisson 指数]]写 ^use-poisson-test-proof0-1
+**证明：** 由 [[复合 Poisson 分布#^compound|Poisson 指数]]写 ^use-poisson-test-proof0-1
 
 $$
 \lambda(e^{it}-1)=it\lambda/2+(\lambda/2)g_t(1),
@@ -34,7 +34,7 @@ $$
 
 ## 2. 几何与概率意义
 
-除了跳的位置和频率，还要核对中心，防止多出常数。
+记录每一项在原点之外的分布，就能描述不同大小的跳跃。另行记录中心，才能保留求和后累积的位置偏移。
 
 ## 3. 例题与解答
 

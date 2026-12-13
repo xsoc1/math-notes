@@ -16,7 +16,7 @@ aliases: ["袁书下册 · Lindeberg–Feller 中心极限定理"]
 # Lindeberg–Feller 中心极限定理
 
 > [!note] 定理 · 21.01.05
-> 独立中心化序列 $X_j$，$B_n^2=\sum_{j\le n}EX_j^2>0$。以 $X_j/B_n$ 成行，[[Lindeberg 与 Feller 条件#^lindeberg|Lindeberg 条件]]等价于 Feller 条件和 $S_n/B_n\Rightarrow N(0,1)$ 同时成立。
+> 设随机变量 $X_j$ 相互独立，均值为零且平方可积。记 $S_n=\sum_{j\le n}X_j$，$B_n^2=\sum_{j\le n}EX_j^2>0$。以 $X_j/B_n$ 成行，[[Lindeberg 与 Feller 条件#^lindeberg|Lindeberg 条件]]等价于 Feller 条件和 $S_n/B_n\Rightarrow N(0,1)$ 同时成立。
 
 ^feller-clt
 

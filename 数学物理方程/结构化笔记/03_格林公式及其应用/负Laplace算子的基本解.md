@@ -18,11 +18,11 @@ focus: "常数为什么由小球通量决定"
 
 由[[径向Laplace公式#^pde-rad|径向 Laplace 公式]]，原点外调和要求 $r^{n-1}N'$ 为常数。要求外向负通量 $-\sigma_n r^{n-1}N'=1$，再积分便得到所给函数。它在原点附近可积，因为径向积分只需积 $r$ 或 $r|\log r|$。 ^use-fund-step1
 
-取外球包住 $\phi$ 的支集，挖去半径 $\varepsilon$ 的内球。用[[Green第二公式#^pde-greentwo|Green 第二公式]]得 $\int N(-\Delta\phi)=\int_{\rm inner}(\phi\partial_\nu N-N\partial_\nu\phi)$，左端暂在球壳上。内法线指向原点，第一项是小球面平均，趋于 $\phi(0)$；第二项绝对值至多 $C\varepsilon^{n-1}|N(\varepsilon)|\to0$。让孔缩小即得所需等式。 ^use-fund-step2
+取外球包住 $\phi$ 的支集，挖去半径 $\varepsilon$ 的内球。用 [[Green第二公式#^pde-greentwo|Green 第二公式]]得 $\int N(-\Delta\phi)=\int_{\rm inner}(\phi\partial_\nu N-N\partial_\nu\phi)$，左端暂在球壳上。内法线指向原点，第一项是小球面平均，趋于 $\phi(0)$；第二项绝对值至多 $C\varepsilon^{n-1}|N(\varepsilon)|\to0$。让孔缩小即得所需等式。 ^use-fund-step2
 
 ## 2. 几何意义
 
-每个包住原点的同心球面截获同一份总量，面积增大时通量密度反比减小。
+以原点为中心改变球的半径，基本解的总通量保持不变。球面面积随半径的增长恰好抵消法向导数的衰减。
 
 ## 3. 例题与解答
 

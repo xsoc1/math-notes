@@ -20,13 +20,13 @@ focus: "为什么零频不能直接相除"
 
 ## 1. 为什么零频不能直接相除
 
-**证明：** 由[[Fourier变换#^pde-fourier|Fourier 变换]]，$\widehat{\Delta u}=-|\xi|^2\widehat u$，所以每个频率满足 $\widehat u_{tt}+\omega^2\widehat u=\widehat f$。非零频率取两个齐次解恢复初值，再加上[[受迫振型与共振#^pde-osc|受迫响应]]。零频率直接积两次，得 $\widehat\varphi(0)+t\widehat\psi(0)+\int_0^t(t-s)\widehat f(0,s)ds$，与连续极限相同。 ^use-wavefourier-step1
+**证明：** 由 [[Fourier变换#^pde-fourier|Fourier 变换]]，$\widehat{\Delta u}=-|\xi|^2\widehat u$，所以每个频率满足 $\widehat u_{tt}+\omega^2\widehat u=\widehat f$。非零频率取两个齐次解恢复初值，再加上[[受迫振型与共振#^pde-osc|受迫响应]]。零频率直接积两次，得 $\widehat\varphi(0)+t\widehat\psi(0)+\int_0^t(t-s)\widehat f(0,s)ds$，与连续极限相同。 ^use-wavefourier-step1
 
 在固定有限时间区间，$|S_\omega(t)|\le t$，所需时空求导仅引入有界时间因子及频率的多项式增长，数据的[[Schwartz空间#^pde-schwartz|快速衰减]]给出[[高等概率论/结构化笔记/01_上册_测度论基础/07 Lebesgue积分与数学期望/积分号下取极限与求导#^param|积分号下求导所需的可积控制]]。故可逆变换并逐项核验方程与两项初值。 $\square$ ^use-wavefourier-step2
 
 ## 2. 几何意义
 
-空间中不同波长的振动在频率坐标中分离为一列连续编号的独立振子。
+对空间变量作 Fourier 变换，不同频率的分量就分别满足关于时间的常微分方程。每个频率上的外力只影响相应的振动方程。
 
 ## 3. 例题与解答
 

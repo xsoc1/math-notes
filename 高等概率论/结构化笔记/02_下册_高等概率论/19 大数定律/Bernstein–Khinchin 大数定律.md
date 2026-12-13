@@ -40,11 +40,11 @@ $$
 2(\sum_{h<n}c_h)\sum_{i\le n}a_i^2,
 $$
 
-再用[[Markov 大数定律#^markov-law|Markov 大数律]]。 $\square$ ^use-bernstein-law-proof0-3
+再用 [[Markov 大数定律#^markov-law|Markov 大数律]]。 $\square$ ^use-bernstein-law-proof0-3
 
 ## 2. 几何与概率意义
 
-把协方差矩阵按与主对角线的距离分层，同一层描述同一时间间隔的依赖。
+部分和的方差等于协方差矩阵全部元素之和。按两个指标的距离分组，就能分别估计相邻项与相距较远的项对方差的贡献。
 
 ## 3. 例题与解答
 

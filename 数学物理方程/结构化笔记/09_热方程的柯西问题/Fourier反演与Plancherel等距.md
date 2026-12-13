@@ -16,7 +16,7 @@ focus: "怎样把积分公式延伸到平方可积函数"
 
 ## 1. 怎样把积分公式延伸到平方可积函数
 
-**证明：** 在逆积分中先乘 $e^{-\varepsilon|\xi|^2}$。由 $f$ 可积且高斯可积，可交换积分；由[[Gauss热核#^pde-hk|Gauss 热核]]的高斯计算，所得恰为 $\kappa=1$ 的 $K_\varepsilon*f$。按[[全空间热方程的Poisson公式#^pde-hkrep|全空间热方程的 Poisson 公式]]它趋于 $f$；另一方面 $\widehat f$ 由[[Fourier变换#^pde-fourier|Fourier 变换]]的估计可积，[[高等概率论/结构化笔记/01_上册_测度论基础/07 Lebesgue积分与数学期望/控制收敛定理#^dct|支配收敛]]去掉高斯，得到反演。反向同理。 ^use-planch-step1
+**证明：** 在逆积分中先乘 $e^{-\varepsilon|\xi|^2}$。由 $f$ 可积且高斯可积，可交换积分；由 [[Gauss热核#^pde-hk|Gauss 热核]]的高斯计算，所得恰为 $\kappa=1$ 的 $K_\varepsilon*f$。按[[全空间热方程的Poisson公式#^pde-hkrep|全空间热方程的 Poisson 公式]]它趋于 $f$；另一方面 $\widehat f$ 由 [[Fourier变换#^pde-fourier|Fourier 变换]]的估计可积，[[高等概率论/结构化笔记/01_上册_测度论基础/07 Lebesgue积分与数学期望/控制收敛定理#^dct|支配收敛]]去掉高斯，得到反演。反向同理。 ^use-planch-step1
 
 把 $\widehat f$ 的定义代入左内积，因 $f,\widehat g$ 可积可换序，内层是 $\overline{\mathcal F^{-1}\widehat g(x)}=\overline{g(x)}$。取 $g=f$ 得保范。
 
@@ -24,7 +24,7 @@ focus: "怎样把积分公式延伸到平方可积函数"
 
 ## 2. 几何意义
 
-把能量从位置坐标改用连续频率坐标表示，总量不变。
+在归一化约定下，函数及其 Fourier 变换有相同的平方积分。两者分别从位置和频率描述同一份能量。
 
 ## 3. 例题与解答
 

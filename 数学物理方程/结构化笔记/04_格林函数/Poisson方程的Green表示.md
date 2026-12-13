@@ -10,7 +10,7 @@ focus: "源项与边值怎样分别进入答案"
 # 04.07　Poisson 方程的 Green 表示
 
 > [!important] 定理 04.07
-> 在光滑有界域上设 $u\in C^2(\overline\Omega)$ 满足 $-\Delta u=f$、边值 $g$。若[[DirichletGreen函数#^pde-green|Dirichlet Green 函数]] $G$ 在边界附近一阶连续到边界，则
+> 在光滑有界域上设 $u\in C^2(\overline\Omega)$ 满足 $-\Delta u=f$、边值 $g$。若 [[DirichletGreen函数#^pde-green|Dirichlet Green 函数]] $G$ 在边界附近一阶连续到边界，则
 >
 > $$
 > \begin{aligned}u(x)&=\int_\Omega G(y,x)f(y)\,dy\\&\quad-\int_{\partial\Omega}g(y)\partial_{\nu_y}G(y,x)\,dS_y.\end{aligned}
@@ -20,13 +20,13 @@ focus: "源项与边值怎样分别进入答案"
 
 ## 1. 源项与边值怎样分别进入答案
 
-**证明：** 在去掉 $B_\varepsilon(x)$ 的区域，对 $u,G$ 用[[Green第二公式#^pde-greentwo|Green 第二公式]]。体积项 $u\Delta G-G\Delta u=Gf$；外边界由[[Green函数的零边值#^pde-gzero|Green 函数的零边值]]只余 $g\partial_\nu G$。 ^use-grepr-step1
+**证明：** 在去掉 $B_\varepsilon(x)$ 的区域，对 $u,G$ 用 [[Green第二公式#^pde-greentwo|Green 第二公式]]。体积项 $u\Delta G-G\Delta u=Gf$；外边界由 [[Green函数的零边值#^pde-gzero|Green 函数的零边值]]只余 $g\partial_\nu G$。 ^use-grepr-step1
 
 内球面上 $\int u\partial_\nu G\to u(x)$，因为基本解给球面平均，校正项导数有界；$\int G\partial_\nu u\to0$，因为按[[Green函数的极点奇性#^pde-pole|奇性估计]]，核的大小乘面积趋零。$f$ 有界且 $G$ 局部可积，故体积分也有极限。移项即得。 $\square$ ^use-grepr-step2
 
 ## 2. 几何意义
 
-体积分叠加内部各点的源，边界积分叠加周围的给定高度。
+体积分表示区域内各处源项的贡献，边界积分表示给定边界值的贡献。两部分相加就得到观察点处的解。
 
 ## 3. 例题与解答
 

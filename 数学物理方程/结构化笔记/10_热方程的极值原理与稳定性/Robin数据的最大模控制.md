@@ -18,11 +18,11 @@ focus: "边界误差为什么要除以系数"
 
 **证明：** 令 $v=\pm w-M-\varepsilon t$。由[[抛物弱极值原理#^pde-hmax|抛物弱极值原理]]的严格扰动论证，正最大不可能在空间内部，也不可能在初面或左端。若在右端，左侧差商给 $v_x(L,t)\ge0$，从而 $v_x+hv>0$。 ^use-rhstab-step1
 
-但[[Robin问题#^pde-robin|Robin 边界条件]]给 $v_x+hv\le d-hM-h\varepsilon t\le0$，矛盾。两种符号分别成立，再令 $\varepsilon\downarrow0$。 $\square$ ^use-rhstab-step2
+但 [[Robin问题#^pde-robin|Robin 边界条件]]给 $v_x+hv\le d-hM-h\varepsilon t\le0$，矛盾。两种符号分别成立，再令 $\varepsilon\downarrow0$。 $\square$ ^use-rhstab-step2
 
 ## 2. 几何意义
 
-右边界把高度与向外斜率相加。若端点比容许高度还高，两项无法互相抵消。
+右端的 Robin 条件同时限制函数值和外法向导数。正系数使得正的边界最大值与向外的非负导数不能相互抵消。
 
 ## 3. 例题与解答
 

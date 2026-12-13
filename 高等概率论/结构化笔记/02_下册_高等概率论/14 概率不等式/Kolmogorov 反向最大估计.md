@@ -9,14 +9,14 @@ section: "14.4"
 source_pages: "PDF 56–59"
 reference: "§14.4.3 Kolmogorov 最大不等式"
 sequence: 1400404
-focus: "与正向估计相反，较高的留存率迫使总方差不能太大。"
+focus: "用部分和始终未越界的概率估计总方差的上界。"
 aliases: ["袁书下册 · Kolmogorov 反向最大估计"]
 ---
 
 # Kolmogorov 反向最大估计
 
 > [!note] 定理 · 14.04.04
-> 设 $t>0$，独立中心化 $|X_k|\le c$，记 $q=P(\max_{k\le n}|S_k|\ge t)<1$。则 $\sum EX_k^2\le(t+c)^2/(1-q)$。
+> 设 $X_1,\ldots,X_n$ 相互独立，且对每个 $k$ 都有 $EX_k=0$ 和 $|X_k|\le c$。记 $S_k=\sum_{j=1}^k X_j$。给定 $t>0$，设 $q=P(\max_{k\le n}|S_k|\ge t)<1$。则 $\sum EX_k^2\le(t+c)^2/(1-q)$。
 
 ^reverse-max
 
@@ -26,7 +26,7 @@ aliases: ["袁书下册 · Kolmogorov 反向最大估计"]
 
 ## 2. 几何与概率意义
 
-与[[Kolmogorov 最大不等式#^kolmogorov-max|正向估计]]相反，较高的留存率迫使总方差不能太大。 ^use-reverse-max-meaning1
+与[[Kolmogorov 最大不等式#^kolmogorov-max|正向估计]]相反，这里用所有部分和都留在区间 $(-t,t)$ 内的概率给出总方差的上界。 ^use-reverse-max-meaning1
 
 ## 3. 例题与解答
 

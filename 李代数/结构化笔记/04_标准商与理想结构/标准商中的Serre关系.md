@@ -14,7 +14,7 @@ source_chapter: "§13.4 · 命题 13.4"
 
 # 标准商中的 Serre 关系
 
-> [!important] 定理
+> [!important] 定理 · 条目 13.05
 > 设 $A$ 为[[广义Cartan矩阵#^la-gcm|广义 Cartan 矩阵]]。对 $i\ne j$，在 $\mathfrak{g}(A)$ 中有
 > $$
 > (\operatorname{ad} e_i)^{1-a_{ij}}e_j=(\operatorname{ad} f_i)^{1-a_{ij}}f_j=0.
@@ -26,17 +26,17 @@ source_chapter: "§13.4 · 命题 13.4"
 
 ## 1. 证明
 
-设 $u_m=(\operatorname{ad} e_i)^me_j$，$a=a_{ij}$。由[[括号使权相加#^la-sum|权相加规则]]，$[h_i,u_m]=(2m+a)u_m$。由[[Jacobi恒等式的导子形式#^la-jac|Jacobi 恒等式的导子形式]]，
+**证明：** 设 $u_m=(\operatorname{ad} e_i)^me_j$，$a=a_{ij}$。由[[括号使权相加#^la-sum|权相加规则]]，$[h_i,u_m]=(2m+a)u_m$。由 [[Jacobi恒等式的导子形式#^la-jac|Jacobi 恒等式的导子形式]]，
 $$
 [f_i,u_{m+1}]=-(2m+a)u_m+[e_i,[f_i,u_m]].
 $$
 从 $[f_i,e_j]=0$ 归纳得 $[f_i,u_m]=-m(a+m-1)u_{m-1}$（$m\ge1$）。
 
-令 $N=1-a$，系数为零。其余 $f_k$ 与 $e_i$ 交换，仅 $k=j$ 还要检查 $-(\operatorname{ad} e_i)^Nh_j$。若 $N\ge2$，第一次得到 $e_i$ 的倍数，第二次为零；若 $N=1$，由[[广义Cartan矩阵#^la-gcm|广义 Cartan 矩阵]]，$a_{ji}=0$。于是[[正负部的降权与升权检测#^la-detect|升降权检测引理]]给出 $u_N=0$。由[[Chevalley对合#^la-omega|Chevalley 对合]]得负部关系。 $\square$
+令 $N=1-a$，系数为零。其余 $f_k$ 与 $e_i$ 交换，仅 $k=j$ 还要检查 $-(\operatorname{ad} e_i)^Nh_j$。若 $N\ge2$，第一次得到 $e_i$ 的倍数，第二次为零；若 $N=1$，由[[广义Cartan矩阵#^la-gcm|广义 Cartan 矩阵]]，$a_{ji}=0$。于是[[正负部的降权与升权检测#^la-detect|升降权检测引理]]给出 $u_N=0$。由 [[Chevalley对合#^la-omega|Chevalley 对合]]得负部关系。 $\square$ ^proof
 
 ## 2. 几何意义
 
-沿简单根 $\alpha_i$ 移动，矩阵元给出从 $e_j$ 出发必须停止的位置。
+固定 $i\ne j$，从 $e_j$ 出发反复施加 $\operatorname{ad}e_i$，每次都使权增加 $\alpha_i$。Serre 关系给出经过多少次作用后结果必为零。
 
 ## 3. 例子
 

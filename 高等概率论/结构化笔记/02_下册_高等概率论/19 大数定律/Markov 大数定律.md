@@ -28,7 +28,7 @@ aliases: ["袁书下册 · Markov 大数定律"]
 
 ## 1. 证明
 
-**证明：** 由[[Chebyshev 方差不等式#^chebyshev|Chebyshev 不等式]]，超过任意固定 $\epsilon>0$ 的概率不超过该比值除以 $\epsilon^2$。这里没有使用独立性。 ^use-markov-law-proof0-1
+**证明：** 由 [[Chebyshev 方差不等式#^chebyshev|Chebyshev 不等式]]，超过任意固定 $\epsilon>0$ 的概率不超过该比值除以 $\epsilon^2$。这里没有使用独立性。 ^use-markov-law-proof0-1
 
 把 $X_i-EX_i$ 看作向量，方差可按[[协方差与不相关#^covariance|协方差]]展开为 ^use-markov-law-proof0-2
 
@@ -40,7 +40,7 @@ $$
 
 ## 2. 几何与概率意义
 
-各项即使不正交，只要向量和的长度比归一化尺度增长得慢，平均后的波动仍然会消失。
+即使不同项的协方差不为零，只要部分和的方差与 $n^2$ 之比趋于零，样本平均与其期望之间的差仍依概率趋于零。
 
 ## 3. 例题与解答
 

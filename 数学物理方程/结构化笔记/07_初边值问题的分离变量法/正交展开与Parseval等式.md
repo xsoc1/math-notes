@@ -18,11 +18,11 @@ focus: "怎样由有限项误差推出全部能量"
 
 **证明：** 令 $S_N=\sum_{j\le N}\langle f,e_j\rangle e_j$，则 $f-S_N$ 与前 $N$ 项正交。由勾股恒等式得 $\|f-S_N\|^2=\|f\|^2-\sum_{j\le N}|\langle f,e_j\rangle|^2$，先得到 [[泛函分析/结构化笔记/06_Hilbert空间与正交方法/Bessel不等式#^fa-06-14|Bessel 不等式]]。 ^use-parseval-bessel
 
-完备指有限线性组合稠密。任给 $\varepsilon$ 选这样的 $q$ 使 $\|f-q\|<\varepsilon$，对包含全部所用项的 $N$，由最佳逼近得 $\|f-S_N\|\le\|f-q\|$，令 $N$ 增大即得等式。对正弦系，[[高等概率论/结构化笔记/01_上册_测度论基础/11 局部紧空间上的测度与Riesz表示/紧支撑连续函数的稠密性#^ccd|连续紧支函数在平方可积空间稠密]]，奇延拓后由[[Fejér核与Fourier唯一性#^pde-fejer|Fejér 核与 Fourier 唯一性]]一致逼近，限制回来即证完备。 $\square$ ^use-parseval-step2
+完备指有限线性组合稠密。任给 $\varepsilon$ 选这样的 $q$ 使 $\|f-q\|<\varepsilon$，对包含全部所用项的 $N$，由最佳逼近得 $\|f-S_N\|\le\|f-q\|$，令 $N$ 增大即得等式。对正弦系，[[高等概率论/结构化笔记/01_上册_测度论基础/11 局部紧空间上的测度与Riesz表示/紧支撑连续函数的稠密性#^ccd|连续紧支函数在平方可积空间稠密]]，奇延拓后由 [[Fejér核与Fourier唯一性#^pde-fejer|Fejér 核与 Fourier 唯一性]]一致逼近，限制回来即证完备。 $\square$ ^use-parseval-step2
 
 ## 2. 几何意义
 
-分解成正交坐标后，长度平方正好分摊给各方向。
+正交性使有限部分和的范数平方等于各项范数平方之和。正交系的完备性进一步保证余项的范数趋于零。
 
 ## 3. 例题与解答
 

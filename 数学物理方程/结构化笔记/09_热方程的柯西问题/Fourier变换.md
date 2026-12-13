@@ -16,13 +16,13 @@ focus: "空间求导怎样化成频率乘法"
 
 ## 1. 空间求导怎样化成频率乘法
 
-绝对值估计给 $|\widehat f|\le c_n\|f\|_1$。若 $f$ 属于[[Schwartz空间#^pde-schwartz|Schwartz 空间]]，固定其他坐标，对 $x_j$ 分部积分，边界项因快速衰减消失，指数求导产生 $-i\xi_j$，再计移项负号得 $\widehat{\partial_j f}=i\xi_j\widehat f$。再做一次并相加，$\widehat{\Delta f}=-|\xi|^2\widehat f$。 ^use-fourier-step1
+绝对值估计给 $|\widehat f|\le c_n\|f\|_1$。若 $f$ 属于 [[Schwartz空间#^pde-schwartz|Schwartz 空间]]，固定其他坐标，对 $x_j$ 分部积分，边界项因快速衰减消失，指数求导产生 $-i\xi_j$，再计移项负号得 $\widehat{\partial_j f}=i\xi_j\widehat f$。再做一次并相加，$\widehat{\Delta f}=-|\xi|^2\widehat f$。 ^use-fourier-step1
 
 对 $\xi$ 求导则把 $-ix$ 乘到 $f$ 上。各阶多项式乘导数仍可积，故变换也快速衰减。
 
 ## 2. 几何意义
 
-一个频率坐标记录函数与该频率平面波的重合程度。
+Fourier 变换用连续的频率参数描述各个振荡分量。空间微分则对应于在频率一侧乘以相应的频率因子。
 
 ## 3. 例题与解答
 

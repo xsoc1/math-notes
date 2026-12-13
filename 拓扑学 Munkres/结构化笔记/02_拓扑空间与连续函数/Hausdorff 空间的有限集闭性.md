@@ -17,11 +17,11 @@ focus: "排除有限多个点只花有限次交。"
 
 ## 1. 证明
 
-**证明：** 固定 $x$，每个 $y\ne x$ 由[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/Hausdorff 分离公理#^top-haus|Hausdorff 性]]有避开 $x$ 的开邻域，故单点补开。再用[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/闭集的交与有限并#^top-closedops|闭集的运算法则]]取有限并。 $\square$ ^use-top-finclosed-arg
+**证明：** 固定 $x$，每个 $y\ne x$ 由 [[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/Hausdorff 分离公理#^top-haus|Hausdorff 性]]有避开 $x$ 的开邻域，故单点补开。再用[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/闭集的交与有限并#^top-closedops|闭集的运算法则]]取有限并。 $\square$ ^use-top-finclosed-arg
 
 ## 2. 几何与结构意义
 
-排除有限多个点只花有限次交。
+对每个需要排除的点各选一个邻域。只需排除有限多个点时，这些邻域的交仍是邻域。
 
 ## 3. 例题
 

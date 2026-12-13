@@ -14,7 +14,7 @@ source_chapter: "§12.7"
 
 # 留数余循环与 Jacobi 恒等式
 
-> [!important] 定理
+> [!important] 定理 · 条目 12.09
 > 对 $\mathfrak{sl}_2$ 值 Laurent 多项式定义
 > $$
 > \psi(X,Y)=\operatorname{Res}_{z=0}\operatorname{tr}(X'Y)\,dz,
@@ -27,15 +27,15 @@ source_chapter: "§12.7"
 
 ## 1. 证明
 
-由迹的循环性，$\psi(X,Y)+\psi(Y,X)$ 为 $\operatorname{tr}(XY)$ 的导数的留数，故为零（求导后 $z^{-1}$ 的系数只能来自常数项）。在单项式 $Xz^m,Yz^k$ 上正好得到[[回路代数与仿射扩张#^la-loop|回路括号]]的中心系数。
+**证明：** 由迹的循环性，$\psi(X,Y)+\psi(Y,X)$ 为 $\operatorname{tr}(XY)$ 的导数的留数，故为零（求导后 $z^{-1}$ 的系数只能来自常数项）。在单项式 $Xz^m,Yz^k$ 上正好得到[[回路代数与仿射扩张#^la-loop|回路括号]]的中心系数。
 
-先看三个回路项。普通部分用[[交换子给出李括号#^la-comm|交换子括号]]，由[[标量二余循环与中心扩张#^la-cocdef|二余循环条件]]可知，须检验的中心部分为 $\psi(X,[Y,Z])$ 的循环和。由 $\operatorname{tr}(X[Y,Z])=\operatorname{tr}([X,Y]Z)$，循环和等于 $\operatorname{tr}(X[Y,Z])$ 的导数的留数，仍为零。
+先看三个回路项。普通部分用[[交换子给出李括号#^la-comm|交换子括号]]，由[[标量二余循环与中心扩张#^la-cocdef|二余循环条件]]可知，须检验的中心部分为 $\psi(X,[Y,Z])$ 的循环和。由 $\operatorname{tr}(X[Y,Z])=\operatorname{tr}([X,Y]Z)$，循环和等于 $\operatorname{tr}(X[Y,Z])$ 的导数的留数，仍为零。 ^proof
 
-次数算子是[[李代数的导子与内导子#^la-der|导子]]，在通常部分因次数相加，在中心项因 $(m+k)\delta_{m+k,0}=0$。这给出含一个 $d$ 的 Jacobi 式；两个 $d$ 的两项反号，含 $c$ 时各项为零。 $\square$
+次数算子是[[李代数的导子与内导子#^la-der|导子]]，在通常部分因次数相加，在中心项因 $(m+k)\delta_{m+k,0}=0$。这给出含一个 $d$ 的 Jacobi 式；两个 $d$ 的两项反号，含 $c$ 时各项为零。 $\square$ ^proof-via-der
 
 ## 2. 几何意义
 
-留数只读指数负一。求导把指数降一，恰好让互为相反数的两层产生配对。
+扩张括号的非中心部分已经满足 Jacobi 恒等式。因此只需把三个循环项的中心分量相加，验证由留数给出的和为零。
 
 ## 3. 例子
 

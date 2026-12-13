@@ -24,11 +24,11 @@ aliases: ["袁书下册 · Borel–Cantelli 第二引理"]
 
 **证明：** 固定 $m$，令 $N=\sum_{k=m}^n\mathbf1_{A_k}$。由[[事件族的相互独立#^events|两两独立]]交叉协方差为零，故 $\operatorname{Var}N\le EN$。 ^use-bc-two-proof0-1
 
-当 $EN>0$ 时用[[Chebyshev 方差不等式#^chebyshev|Chebyshev 不等式]]得 $P(N=0)\le1/EN\to0$。每个尾并均有概率一，再取可列交。 $\square$ ^use-bc-two-proof0-2
+当 $EN>0$ 时用 [[Chebyshev 方差不等式#^chebyshev|Chebyshev 不等式]]得 $P(N=0)\le1/EN\to0$。每个尾并均有概率一，再取可列交。 $\square$ ^use-bc-two-proof0-2
 
 ## 2. 几何与概率意义
 
-次数的标准差小于等于平均次数的平方根，长期完全落空越来越难。
+若前 $n$ 项中事件发生的次数为 $N_n$，两两独立给出 $\operatorname{Var}(N_n)\le EN_n$。因此期望次数越大，标准差占期望的比例越小。
 
 ## 3. 例题与解答
 

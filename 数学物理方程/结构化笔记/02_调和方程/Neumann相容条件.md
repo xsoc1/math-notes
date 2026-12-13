@@ -10,7 +10,7 @@ focus: "源项和通量为何不能独立指定"
 # 02.11　Neumann 相容条件
 
 > [!important] 定理 02.11
-> 在有界光滑域上若[[Neumann问题#^pde-neu|Neumann 问题]]有 $C^2(\overline\Omega)$ 解，则 $\int_\Omega f+\int_{\partial\Omega}g=0$。
+> 在有界光滑域上若 [[Neumann问题#^pde-neu|Neumann 问题]]有 $C^2(\overline\Omega)$ 解，则 $\int_\Omega f+\int_{\partial\Omega}g=0$。
 
 ^pde-compat
 
@@ -26,7 +26,7 @@ $$
 
 ## 2. 几何意义
 
-内部净产生量必须由边界带走；源项的符号取决于方程写成负 Laplace 还是正 Laplace。
+把方程在区域内积分后，体内的源项积分必须与边界上的总通量相符。这是由方程和边界条件共同决定的必要条件。
 
 ## 3. 例题与解答
 

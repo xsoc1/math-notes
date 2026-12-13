@@ -14,7 +14,7 @@ source_chapter: "§B.3"
 
 # Hamilton 方程与观测量的时间导数
 
-> [!important] 定理
+> [!important] 定理 · 条目 B.09
 > 若 $\dot x=H_p,\dot p=-H_x$，则沿此轨道有 $df/dt=\partial_t f+\{f,H\}$。按讲义约定，轨道速度场是 $-X_H$。
 
 ^la-evolution
@@ -23,11 +23,11 @@ source_chapter: "§B.3"
 
 ## 1. 证明
 
-对光滑函数 $f(t,x,p)$ 用链式法则，得 $\partial_t f+f_xH_p-f_pH_x$。按[[平面上的Poisson括号#^la-poisson|Poisson 括号的定义]]，后两项是 $\{f,H\}=-X_H(f)$。 $\square$
+**证明：** 对光滑函数 $f(t,x,p)$ 用链式法则，得 $\partial_t f+f_xH_p-f_pH_x$。按 [[平面上的Poisson括号#^la-poisson|Poisson 括号的定义]]，后两项是 $\{f,H\}=-X_H(f)$。 $\square$
 
 ## 2. 几何意义
 
-流沿等能线运动需要能量不显含时间。对固定的 $H$，交换括号的输入顺序会反转流向。
+对不显含时间的 $H$，由 $\{H,H\}=0$ 可知轨道始终留在同一个能量水平集上。交换 Poisson 括号的输入次序会使速度反向。
 
 ## 3. 例子
 

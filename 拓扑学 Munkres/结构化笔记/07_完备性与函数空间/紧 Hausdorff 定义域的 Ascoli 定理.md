@@ -23,7 +23,7 @@ focus: "等度连续性把有限个采样点的控制扩展到全域。"
 
 ### 1.2 点态闭包中的函数仍连续
 
-反向令 $K_x=\overline{\{f(x):f\in\mathcal F\}}$，由[[拓扑学 Munkres/结构化笔记/05_乘积紧性/Tychonoff 任意乘积紧性定理#^top-tych|Tychonoff 任意乘积紧性定理]]，$\prod_xK_x$ 紧。取族在其中的点态闭包 $H$，由[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/紧空间的闭子集紧#^top-closedcompact|紧空间的闭子集定理]]它紧。每个 $x$ 给定半精度的等度邻域 $V$，对固定 $y\in V$，约束 $d(h(y),h(x))\le\varepsilon/2$ 在积中闭，故所有 $h\in H$ 都满足。于是 $H$ 等度且由连续函数组成。 ^use-top-ascoli-arg-2
+反向令 $K_x=\overline{\{f(x):f\in\mathcal F\}}$，由 [[拓扑学 Munkres/结构化笔记/05_乘积紧性/Tychonoff 任意乘积紧性定理#^top-tych|Tychonoff 任意乘积紧性定理]]，$\prod_xK_x$ 紧。取族在其中的点态闭包 $H$，由[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/紧空间的闭子集紧#^top-closedcompact|紧空间的闭子集定理]]它紧。每个 $x$ 给定半精度的等度邻域 $V$，对固定 $y\in V$，约束 $d(h(y),h(x))\le\varepsilon/2$ 在积中闭，故所有 $h\in H$ 都满足。于是 $H$ 等度且由连续函数组成。 ^use-top-ascoli-arg-2
 
 ### 1.3 点态紧性提升到一致紧性
 
@@ -31,7 +31,7 @@ focus: "等度连续性把有限个采样点的控制扩展到全域。"
 
 ## 2. 几何与结构意义
 
-等度连续性把有限个采样点的控制扩展到全域。
+利用等度连续性控制每个采样点附近的误差，再由紧性选出有限多个这样的邻域，就能从有限个点上的估计得到一致估计。
 
 ## 3. 例题
 

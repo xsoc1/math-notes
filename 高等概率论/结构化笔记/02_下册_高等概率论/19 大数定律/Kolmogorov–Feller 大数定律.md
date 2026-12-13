@@ -16,7 +16,7 @@ aliases: ["袁书下册 · Kolmogorov–Feller 大数定律"]
 # Kolmogorov–Feller 大数定律
 
 > [!note] 定理 · 19.03.05
-> 独立同律时，$S_n/n-E[X;|X|<n]\to0$ 依概率的充要条件是 $nP(|X|\ge n)\to0$。
+> 设 $X_1,X_2,\ldots$ 相互独立，均与 $X$ 同分布，记 $S_n=\sum_{k=1}^n X_k$。则 $S_n/n-E[X;|X|<n]\to0$ 依概率的充要条件是 $nP(|X|\ge n)\to0$。
 
 ^kolmogorov-feller
 

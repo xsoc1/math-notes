@@ -16,10 +16,10 @@ aliases: ["袁书下册 · 截尾 Chebyshev 不等式"]
 # 截尾 Chebyshev 不等式
 
 > [!note] 定理 · 14.01.04
-> 独立 $X_i$ 取[[删尾与缩尾#^truncate|删尾]]$Y_i$，阈值 $c_i>0$。记 $D=\sum_i(X_i-EY_i)$。则对每个 $t>0$，
+> 设 $X_1,\ldots,X_n$ 相互独立，阈值 $c_i>0$。令 $Y_i=X_i\mathbf1_{\{|X_i|<c_i\}}$ 为[[删尾与缩尾#^truncate|删尾]]后的变量，记 $D=\sum_{i=1}^n(X_i-EY_i)$。则对每个 $t>0$，
 >
 > $$
-> P(|D|\ge t)\le\sum_i P(|X_i|\ge c_i)+t^{-2}\sum_i\operatorname{Var}Y_i.
+> P(|D|\ge t)\le\sum_{i=1}^n P(|X_i|\ge c_i)+t^{-2}\sum_{i=1}^n\operatorname{Var}Y_i.
 > $$
 
 ^tail-bound
@@ -30,14 +30,14 @@ aliases: ["袁书下册 · 截尾 Chebyshev 不等式"]
 
 ## 2. 几何与概率意义
 
-先估计至少有一项超过截断水平的概率。若各项均未超过该水平，原和就等于截断和，此时只需估计截断和偏离其均值的概率。
+只要有一项满足 $|X_i|\ge c_i$，就把这次结果计入尾事件。若每个 $|X_i|<c_i$，原和就等于删尾和，此时 $D$ 正是删尾和相对其均值的偏差。
 
 ## 3. 例题与解答
 
 > [!example] 讲解例题（自拟）
-> 非负独立变量满足 $P(X_i\ge u)\le u^{-1}$，取 $c_i=n\log n$，触尾总概率如何？
+> 非负独立变量满足 $P(X_i\ge u)\le u^{-1}$，对 $n\ge2$ 取 $c_i=n\log n$，触尾总概率如何？
 
-**解：** 至多 $1/\log n$。
+**解：** 由并集界，触尾概率至多为 $n/(n\log n)=1/\log n$。
 
 ## 4. 反例与边界
 

@@ -16,7 +16,7 @@ aliases: ["袁书下册 · 无穷小阵列的 Poisson 收敛准则"]
 # 无穷小阵列的 Poisson 收敛准则
 
 > [!note] 定理 · 23.04.04
-> 设 $S_n=\sum_k X_{nk}$，$c_n$ 为实常数。按[[无穷小阵列的中心收敛准则#^central-test|中心收敛准则]]记号，$S_n-c_n\Rightarrow\operatorname{Pois}(\lambda)$ 当且仅当 $G_n\Rightarrow(\lambda/2)\delta_1$ 且 $\gamma_n\to\lambda/2$。
+> 设阵列 $(X_{nk})$ 行内相互独立且满足无穷小条件，$S_n=\sum_k X_{nk}$，$c_n$ 为实常数，$\lambda\ge0$。取 $a_{nk}=E[X_{nk};|X_{nk}|\le1]$、$Y_{nk}=X_{nk}-a_{nk}$，按[[无穷小阵列的中心收敛准则#^central-test|中心收敛准则]]记 $G_n,\gamma_n$，其中 $h(y)=y/(1+y^2)$。则 $S_n-c_n\Rightarrow\operatorname{Pois}(\lambda)$ 当且仅当 $G_n\Rightarrow(\lambda/2)\delta_1$ 且 $\gamma_n\to\lambda/2$。
 
 ^poisson-test
 
@@ -28,9 +28,9 @@ $$
 \lambda(e^{it}-1)=it\lambda/2+(\lambda/2)g_t(1),
 $$
 
-用典范参数唯一性即可。
+故由中心收敛准则与典范参数唯一性即得充要性。
 
-等价地总权趋 $\lambda/2$ 且任何一的邻域外总权趋零。 $\square$
+其中测度条件等价于总权趋于 $\lambda/2$ 且对点 $1$ 的任意邻域，邻域外总权趋零。漂移条件还须单独核对。 $\square$
 
 ## 2. 几何与概率意义
 
@@ -41,11 +41,11 @@ $$
 > [!example] 讲解例题（自拟）
 > 独立指标成功率 $p_{nk}$，最大值趋零、和趋 $\lambda$，不平移时呢？
 
-**解：** $a=p$；失败项的权为 $O(p^2)$，成功项的权为 $p/2+O(p^2)$，漂移 $p+(1-p)h(-p)+ph(1-p)=p/2+O(p^2)$，求和即可。
+**解：** $a=p$；失败项的权为 $O(p^2)$，成功项的权为 $p/2+O(p^2)$，漂移 $p+(1-p)h(-p)+ph(1-p)=p/2+O(p^2)$，其中 $p=p_{nk}$。因 $\sum_k p_{nk}^2\le(\max_k p_{nk})\sum_k p_{nk}\to0$ 且成功时 $Y_{nk}=1-p_{nk}$ 一致趋于 $1$，两条件均成立，故 $S_n\Rightarrow\operatorname{Pois}(\lambda)$。
 
 ## 4. 反例与边界
 
-把指标各减去其均值时，方差结构不变，极限却平移了 $-\lambda$。
+把指标各减去其均值时，方差结构不变，极限却平移了 $-\lambda$。原书定理 23.33（PDF 303）对未平移的行和直接检验原变量的两侧尾概率、截断方差与截断均值；这里检验的是中心化后形成的典范参数。
 
 ---
 

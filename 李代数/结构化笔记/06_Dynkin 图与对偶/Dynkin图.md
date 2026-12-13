@@ -15,7 +15,7 @@ source_chapter: "§17.5"
 # Dynkin 图
 
 > [!note] 定义 · 条目 17.01
-> 给[[广义Cartan矩阵#^la-gcm|广义 Cartan 矩阵]]的每个指标一个顶点。令 $a=-a_{ij},b=-a_{ji}$。若 $ab=0$ 则不连；若 $1\le ab\le4$ 则画 $\max(a,b)$ 条边，$a>1$ 时箭头指向 $i$，$b>1$ 时指向 $j$；若 $ab>4$，画粗边，按顶点次序标 $(a,b)$。
+> 给[[广义Cartan矩阵#^la-gcm|广义 Cartan 矩阵]]的每个指标一个顶点。对每对不同的指标 $i,j$，令 $a=-a_{ij}$，$b=-a_{ji}$。若 $ab=0$ 则不连；若 $1\le ab\le4$ 则画 $\max(a,b)$ 条边，$a>1$ 时箭头指向 $i$，$b>1$ 时指向 $j$；若 $ab>4$，画粗边，按顶点次序标 $(a,b)$。
 
 ^la-diagram
 

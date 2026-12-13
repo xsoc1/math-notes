@@ -22,13 +22,25 @@ aliases: ["袁书下册 · 条件 Jensen 不等式"]
 > \varphi(E_{\mathcal G}X)\le E_{\mathcal G}\varphi(X),
 > $$
 >
-> 右端可为正无穷。
+> 其中 $E_{\mathcal G}X=E(X\mid\mathcal G)$，不等式几乎处处成立，右端可为正无穷。
 
 ^cond-jensen
 
 ## 1. 证明
 
-**证明：** 在各有理点取支撑直线。凸函数在内紧区间斜率有界，故这些直线的上确界等于原函数。逐条用[[条件期望的塔式与保序性#^tower|保序与线性]]，去掉可列个例外集再取上确界。一条仿射下界保证负部可积。 $\square$ ^use-cond-jensen-proof0-1
+**证明：** 在每个有理点 $q$ 取支撑直线 $\ell_q$。当 $q\to x$ 时，支撑线斜率受 $x$ 邻域两侧的割线斜率控制，故 $\ell_q(x)-\varphi(q)\to0$。由连续性及 $\ell_q\le\varphi$ 得 $\varphi(x)=\sup_{q\in\mathbb Q}\ell_q(x)$。
+
+固定 $\ell=\ell_0$，则 $\varphi(X)^-\le\ell(X)^-$ 可积。对每个 $q$，有 $0\le(\ell_q(X)-\ell(X))^+\le\varphi(X)-\ell(X)$。对后两个非负变量先在 $k$ 处截断，应用条件期望的[[条件期望的塔式与保序性#^tower|保序与线性]]，再按非负条件期望的定义令 $k\to\infty$，得到 ^use-cond-jensen-proof0-1
+
+$$
+\begin{aligned}
+E_{\mathcal G}\varphi(X)-\ell(E_{\mathcal G}X)
+&\ge E_{\mathcal G}\big[(\ell_q(X)-\ell(X))^+\big]\\
+&\ge \ell_q(E_{\mathcal G}X)-\ell(E_{\mathcal G}X).
+\end{aligned}
+$$
+
+加回有限的 $\ell(E_{\mathcal G}X)$，在同一个满测集上对可数个 $q$ 取上确界即得。 $\square$
 
 ## 2. 几何与概率意义
 
@@ -39,7 +51,7 @@ aliases: ["袁书下册 · 条件 Jensen 不等式"]
 > [!example] 讲解例题（自拟）
 > 条件平均会增大二阶矩吗？
 
-**解：** 取平方后积分，得到收缩。
+**解：** 不会。取 $\varphi(x)=x^2$，再积分得 $E[(E_{\mathcal G}X)^2]\le E[X^2]$。
 
 ## 4. 反例与边界
 

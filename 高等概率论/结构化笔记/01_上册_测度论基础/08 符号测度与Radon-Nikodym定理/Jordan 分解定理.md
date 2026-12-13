@@ -27,9 +27,9 @@ aliases: ["袁书上册 · Jordan 分解定理"]
 
 ## 3. 例题
 
-> [!example] $\nu=3\delta_a-2\delta_b$，$a\ne b$ 时两部为何？
+> [!example] 在实直线的 Borel 空间上，$\nu=3\delta_a-2\delta_b$，$a\ne b$ 时两部为何？
 
-**解：** 分别是 $3\delta_a,2\delta_b$。
+**解：** $3\delta_a$ 与 $2\delta_b$ 分别集中在不交的可测集 $\{a\}$ 与 $\{b\}$ 上，故 $\nu^+=3\delta_a$，$\nu^-=2\delta_b$。
 
 ## 4. 反例与边界
 

@@ -10,7 +10,7 @@ focus: "怎样从正的函数值推出严格斜率"
 # 05.02　球面上的 Hopf 边界点引理
 
 > [!important] 引理 05.02
-> $u$ 在球内调和且连续到边界，$p$ 是球面点，对每个内点 $x$ 都有 $u(x)>u(p)$。对与内法线夹角锐的单位向量 $e$，若单侧方向导数存在，则 $D_eu(p)>0$。最大值情形反号。
+> $u$ 在球内调和且连续到边界，$p$ 是球面点，对每个内点 $x$ 都有 $u(x)>u(p)$。记 $\nu(p)$ 为单位外法向。对满足 $e\cdot\nu(p)<0$ 的单位向量 $e$（包括 $-\nu(p)$），若单侧方向导数存在，则 $D_eu(p)>0$。最大值情形反号。
 
 ^pde-hopf
 
@@ -18,13 +18,13 @@ focus: "怎样从正的函数值推出严格斜率"
 
 ### 1.1　构造能计算斜率的下界
 
-**证明：** 平移球心至零。在 $R/2\le r\le R$ 上取 $v=e^{-\lambda r^2}-e^{-\lambda R^2}$，它在外面为零，内部为正。由[[径向Laplace公式#^pde-rad|径向 Laplace 公式]]， ^use-hopf-step1
+**证明：** 平移球心至零。在 $R/2\le r\le R$ 上取 $v=e^{-\lambda r^2}-e^{-\lambda R^2}$，它在外球面为零，在 $R/2\le r<R$ 时为正。由[[径向Laplace公式#^pde-rad|径向 Laplace 公式]]， ^use-hopf-step1
 
 $$
 \Delta v=(4\lambda^2r^2-2n\lambda)e^{-\lambda r^2}>0\quad(\lambda>2n/R^2).
 $$
 
-内球面紧，$u-u(p)$ 在其上有正最小值 $m$。取 $\varepsilon=m/\max_{r=R/2}v$。则 $w=u-u(p)-\varepsilon v$ 在两面均非负。若内部有负最小值，应有 $\Delta w\ge0$，这与 $\Delta w=-\varepsilon\Delta v<0$ 矛盾。
+内球面紧，$u-u(p)$ 在其上有正最小值 $m$。取 $\varepsilon=m/\max_{r=R/2}v$。内球面上 $\varepsilon v\le m$，外球面上由连续性有 $u\ge u(p)$，故 $w=u-u(p)-\varepsilon v$ 在两面均非负。若内部有负最小值，应有 $\Delta w\ge0$，这与 $\Delta w=-\varepsilon\Delta v<0$ 矛盾。
 
 ### 1.2　在接触点除以步长
 
@@ -43,7 +43,7 @@ $e\cdot p<0$，故 $|p+he|^2=R^2+2hp\cdot e+h^2<R^2$ 对充分小的 $h>0$ 成�
 
 ## 4. 反例与条件辨析
 
-若允许切向，例中沿第二轴导数为零；严格正号确实需要锐角。
+若 $n\ge2$，例中切线 $p+he_2$ 在 $h\ne0$ 时位于球外。即使将 $u=1-x_1$ 延拓到全空间，沿 $e_2$ 的导数也为零，切向没有严格正号。
 
 > [!abstract] 在哪里用到 · 1
 > [[一般区域的边界强极值原理#^use-domainhopf-step1|一般区域的边界强极值原理 · 证明]]

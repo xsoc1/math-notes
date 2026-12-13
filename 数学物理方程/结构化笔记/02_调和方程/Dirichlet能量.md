@@ -10,13 +10,13 @@ focus: "为什么能量前要除以二"
 # 02.12　Dirichlet 能量
 
 > [!info] 定义 02.12
-> 对有界域上的实函数 $v\in C^1(\overline\Omega)$，令 $E(v)=\frac12\int_\Omega|\nabla v|^2$。有连续源项 $f$ 时取 $J(v)=E(v)-\int_\Omega fv$。
+> 对有界域上的实函数 $v\in C^1(\overline\Omega)$，令 $E(v)=\frac12\int_\Omega|\nabla v|^2$。有源项 $f\in C(\overline\Omega)$ 时取 $J(v)=E(v)-\int_\Omega fv$。
 
 ^pde-energy
 
 ## 1. 为什么能量前要除以二
 
-固定边界值时试探方向 $\varphi$ 在边界为零。把[[梯度与方向导数#^pde-grad|梯度]]的各个分量分别平方展开，得 ^use-energy-step1
+固定边界值时取 $\varphi\in C^1(\overline\Omega)$ 且 $\varphi|_{\partial\Omega}=0$。由于 $v$ 与 $\varphi$ 都有界，以下展开只需 $f\in L^1(\Omega)$。把[[梯度与方向导数#^pde-grad|梯度]]的各个分量分别平方展开，得 ^use-energy-step1
 
 $$
 J(v+t\varphi)-J(v)=t\int_\Omega(\nabla v\cdot\nabla\varphi-f\varphi)+t^2E(\varphi).

@@ -39,5 +39,9 @@ aliases: ["袁书上册 · Tonelli 定理"]
 
 [[乘积空间上的测度与积分#^section-10-3|§10.3 Tonelli 定理和 Fubini 定理]] · 袁德美、王学军《测度论基础与高等概率论》上册，PDF 259–263。
 
-> [!info] 在哪些地方用到 · 4
+> [!info]- 在哪些地方用到 · 7
 > [[线性变换的体积公式#证明与推导|线性变换的体积公式]] · [[Fubini 定理#证明与推导|Fubini 定理]] · [[Radon 乘积的 Fubini 定理#证明与推导|Radon 乘积的 Fubini 定理]] · [[Portmanteau 定理#证明与推导|Portmanteau 定理]]
+>
+> 泛函分析：[[泛函分析/结构化笔记/11_共轭空间与弱收敛/Young卷积估计#^use-young-tonelli|Young 估计：交换非负积分]] · [[泛函分析/结构化笔记/11_共轭空间与弱收敛/测度的Cauchy变换#^use-cauchy-kernel|Cauchy 核的局部可积性]]
+>
+> 数学物理方程：[[数学物理方程/结构化笔记/17_广义解与广义函数解/磨光核的逼近定理#^use-approx-step2|磨光逼近：积分误差估计]]

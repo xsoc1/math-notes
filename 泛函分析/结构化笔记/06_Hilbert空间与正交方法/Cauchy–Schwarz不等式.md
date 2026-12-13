@@ -51,6 +51,8 @@ $$
 
 > [!abstract]- 哪些笔记用到了本条
 > [[内积|内积]] · [[内积的联合连续性|内积的联合连续性]] · [[Poincaré不等式|Poincaré不等式]] · [[圆盘面积空间的正交基|圆盘面积空间的正交基]] · [[投影的变分刻画|投影的变分刻画]] · [[三次样条的存在唯一性|三次样条的存在唯一性]] · [[Hilbert空间的Riesz表示|Hilbert空间的Riesz表示]] · [[半双线性型的算子表示|半双线性型的算子表示]] · [[Poisson方程的弱解|Poisson方程的弱解]] · [[用Hilbert空间证明Radon–Nikodym定理|用Hilbert空间证明Radon–Nikodym定理]] · [[Lax–Milgram定理|Lax–Milgram定理]] · [[边界点的支撑定理|边界点的支撑定理]] · [[平方可积核的伴随|平方可积核的伴随]]
+>
+> 数学物理方程：[[数学物理方程/结构化笔记/01_绪论/梯度与方向导数#^use-gradient-equality|最大方向导数与取等方向]] · [[数学物理方程/结构化笔记/05_强极值原理与第二边值问题的唯一性/零平均Poincaré–Wirtinger不等式#^use-poincare-segment|零平均 Poincaré 不等式的线段估计]] · [[数学物理方程/结构化笔记/05_强极值原理与第二边值问题的唯一性/零边值Poincaré不等式#^use-poincare-slice|零边界 Poincaré 不等式的切片估计]] · [[数学物理方程/结构化笔记/16_二阶线性偏微分方程的分类与总结/变系数波方程的能量估计#^use-waveest-step3|变系数波方程的能量估计]] · [[数学物理方程/结构化笔记/17_广义解与广义函数解/一阶Sobolev空间#^use-sobolev-components|一阶 Sobolev 空间：弱导数等式取极限]]
 
 ---
 

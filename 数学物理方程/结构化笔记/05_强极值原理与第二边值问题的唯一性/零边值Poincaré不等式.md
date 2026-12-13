@@ -16,7 +16,7 @@ focus: "为什么只看梯度也能约束高度"
 
 ## 1. 为什么只看梯度也能约束高度
 
-**证明：** 先取光滑紧支函数并零延拓到条带。固定 $x'=(x_2,\ldots,x_n)$，从左端积分，用 Cauchy–Schwarz 得
+**证明：** 先取光滑紧支函数并零延拓到条带。固定 $x'=(x_2,\ldots,x_n)$，从左端积分，用 [[泛函分析/结构化笔记/06_Hilbert空间与正交方法/Cauchy–Schwarz不等式#^fa-06-04|Cauchy–Schwarz]] 得 ^use-poincare-slice
 
 $$
 |v(x_1,x')|^2\le x_1\int_0^{x_1}|\partial_1v(s,x')|^2ds\le d\int_0^d|\partial_1v|^2ds.

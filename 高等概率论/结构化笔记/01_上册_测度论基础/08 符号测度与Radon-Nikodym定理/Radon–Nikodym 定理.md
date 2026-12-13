@@ -23,7 +23,7 @@ aliases: ["袁书上册 · Radon–Nikodym 定理"]
 
 余量 $\rho=\nu-f\mu\ge0$。若 $\rho(\Omega)>0$，选 $c>0$ 使 $(\rho-c\mu)(\Omega)>0$，由[[Hahn 分解定理#^hahn|Hahn 分解定理]]有正片 $P$ 取严格正值。因 $\rho\ll\mu$，$\mu(P)>0$，加 $c1_P$ 改进 $f$，矛盾。
 
-一般用[[σ 有限性#^sf|σ 有限性]]对 $\mu,|\nu|$ 的有限分片交叉细分，再对[[Jordan 分解定理#^jordan|Jordan 分解定理]]两部逐片构造并相减。逐片比较两个密度，在其严格大小集上用[[零积分判据#^zero|零积分判据]]得相等 a.e.。 $\square$
+一般用[[σ 有限性#^sf|σ 有限性]]对 $\mu,|\nu|$ 的有限分片交叉细分，再对[[Jordan 分解定理#^jordan|Jordan 分解定理]]所得的正、负两部分逐片用[[泛函分析/结构化笔记/08_Riesz表示与变分问题/用Hilbert空间证明Radon–Nikodym定理#^fa-08-06|有限正测度情形]]构造密度并相减。逐片比较两个密度，在其严格大小集上用[[零积分判据#^zero|零积分判据]]得相等 a.e.。 $\square$ ^use-rn-pieces
 
 ## 几何直观
 

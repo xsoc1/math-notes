@@ -16,11 +16,11 @@ focus: "怎样把积分公式延伸到平方可积函数"
 
 ## 1. 怎样把积分公式延伸到平方可积函数
 
-**证明：** 在逆积分中先乘 $e^{-\varepsilon|\xi|^2}$。由 $f$ 可积且高斯可积，可交换积分；由[[Gauss热核#^pde-hk|Gauss 热核]]的高斯计算，所得恰为 $\kappa=1$ 的 $K_\varepsilon*f$。按[[全空间热方程的Poisson公式#^pde-hkrep|全空间热方程的 Poisson 公式]]它趋于 $f$；另一方面 $\widehat f$ 由[[Fourier变换#^pde-fourier|Fourier 变换]]的估计可积，支配收敛去掉高斯，得到反演。反向同理。 ^use-planch-step1
+**证明：** 在逆积分中先乘 $e^{-\varepsilon|\xi|^2}$。由 $f$ 可积且高斯可积，可交换积分；由[[Gauss热核#^pde-hk|Gauss 热核]]的高斯计算，所得恰为 $\kappa=1$ 的 $K_\varepsilon*f$。按[[全空间热方程的Poisson公式#^pde-hkrep|全空间热方程的 Poisson 公式]]它趋于 $f$；另一方面 $\widehat f$ 由[[Fourier变换#^pde-fourier|Fourier 变换]]的估计可积，[[高等概率论/结构化笔记/01_上册_测度论基础/07 Lebesgue积分与数学期望/控制收敛定理#^dct|支配收敛]]去掉高斯，得到反演。反向同理。 ^use-planch-step1
 
 把 $\widehat f$ 的定义代入左内积，因 $f,\widehat g$ 可积可换序，内层是 $\overline{\mathcal F^{-1}\widehat g(x)}=\overline{g(x)}$。取 $g=f$ 得保范。
 
-对一般 $L^2$ 函数，用[[磨光核的逼近定理#^pde-approx|截断与卷积]]选光滑紧支列 $f_j\to f$。保范使 $\widehat f_j$ 为基本列；两种选法的差也按同一范数趋零，故极限良定义。逆变换同理，在稠密子空间上互逆，取极限即得全空间互逆。 $\square$ ^use-planch-step3
+对一般 $L^2$ 函数，用[[磨光核的逼近定理#^pde-approx|截断与卷积]]选光滑紧支列 $f_j\to f$。保范使 $\widehat f_j$ 为基本列；两种选法的差也按同一范数趋零，故极限良定义，这正是[[泛函分析/结构化笔记/09_Baire纲与基本定理/有界线性延拓定理#^fa-09-11|有界线性延拓]]的构造。逆变换同理，在稠密子空间上互逆，取极限即得全空间互逆。 $\square$ ^use-planch-step3
 
 ## 2. 几何意义
 

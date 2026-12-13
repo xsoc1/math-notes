@@ -16,7 +16,7 @@ focus: "一阶能量怎样变成完整范数"
 
 ## 1. 一阶能量怎样变成完整范数
 
-若 $u_j$ 是基本列，函数本身与各偏导分别在 $L^2$ 中收敛到 $u,v_i$。给定 $\eta\in C_c^\infty$，用 Cauchy–Schwarz 得 $|\int (u_j-u)\eta_i|\le\|u_j-u\|_2\|\eta_i\|_2\to0$。对另一边同理，在弱导数等式中取极限得到 $\partial_i u=v_i$。所以极限仍在空间中且按所给范数收敛。
+若 $u_j$ 是基本列，由[[泛函分析/结构化笔记/04_赋范空间与Banach空间/Lp空间的完备性#^fa-04-09|平方可积空间的完备性]]，函数本身与各偏导分别在 $L^2$ 中收敛到 $u,v_i$。给定 $\eta\in C_c^\infty$，用 [[泛函分析/结构化笔记/06_Hilbert空间与正交方法/Cauchy–Schwarz不等式#^fa-06-04|Cauchy–Schwarz]] 得 $|\int (u_j-u)\eta_i|\le\|u_j-u\|_2\|\eta_i\|_2\to0$。对另一边同理，在弱导数等式中取极限得到 $\partial_i u=v_i$。所以极限仍在空间中且按所给范数收敛。 ^use-sobolev-components
 
 ## 2. 几何意义
 

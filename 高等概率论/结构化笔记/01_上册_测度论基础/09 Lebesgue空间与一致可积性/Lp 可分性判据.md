@@ -33,7 +33,7 @@ aliases: ["袁书上册 · Lp 可分性判据"]
 
 ## 反例与边界
 
-$L^\infty[0,1]$ 中 $\mathbf{1}_{[0,t]}$ 两两距一，故不可分。
+$L^\infty[0,1]$ 中 $\mathbf{1}_{[0,t]}$ 两两距一，由[[泛函分析/结构化笔记/03_紧性与函数族/可分空间#^use-separated-balls|互不相交小球的论证]]知该空间不可分。 ^use-linfty-separated
 
 ---
 

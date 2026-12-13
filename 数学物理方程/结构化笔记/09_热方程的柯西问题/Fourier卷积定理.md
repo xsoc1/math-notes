@@ -16,7 +16,7 @@ focus: "对称归一化多出哪个常数"
 
 ## 1. 对称归一化多出哪个常数
 
-**证明：** 先将[[卷积#^pde-conv|卷积]]中的两因子取绝对值，按 $x,y$ 积分。固定 $y$ 作 $z=x-y$，二重积分等于 $\|f\|_1\|g\|_1$，所以可积且允许交换次序。按[[Fourier变换#^pde-fourier|Fourier 变换]]， ^use-product-step1
+**证明：** 先将[[卷积#^pde-conv|卷积]]中的两因子取绝对值，按 $x,y$ 积分。固定 $y$ 作 $z=x-y$，二重积分等于 $\|f\|_1\|g\|_1$，所以可积且由 [[高等概率论/结构化笔记/01_上册_测度论基础/10 乘积空间上的测度与积分/Fubini 定理#^fub|Fubini 定理]]可交换次序。按[[Fourier变换#^pde-fourier|Fourier 变换]]， ^use-product-step1
 
 $$
 \widehat{f*g}(\xi)=c_n\int f(z)e^{-iz\cdot\xi}dz\int g(y)e^{-iy\cdot\xi}dy.

@@ -4,7 +4,7 @@
 
 ## 目录结构
 
-从课程总览选择专题，再进入单元或章节。泛函分析、高等概率论、数学物理方程和李代数各有两条阅读路线，在课程 Base 里也能按同名视图切换：
+从课程总览选择专题，再进入单元或章节。拓扑学、泛函分析、高等概率论、数学物理方程和李代数各有两条阅读路线，在课程 Base 里也能按同名视图切换：
 
 - **结构化笔记**：按定义或定理查阅。点击证明中的引用可直达依据，再从使用处返回。
 - **讲义**：按单元、课次或整篇顺读。作业、测验、习题集和教材原件另存。
@@ -39,7 +39,7 @@ path:"/结构化笔记/" -tag:#navigation [note_type:/^(定义|definition|定理
 
 | 目录 | 阅读入口 | 内容 | Markdown / Base |
 | --- | --- | --- | --- |
-| 拓扑学 Munkres | [打开拓扑学 Munkres](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E6%8B%93%E6%89%91%E5%AD%A6%E6%80%BB%E8%A7%88.md) | Munkres 第 1–8 章，按三个专题导读；各章入口见下方章节表。 | 47 / 2 |
+| 拓扑学 Munkres | [打开拓扑学 Munkres](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E6%8B%93%E6%89%91%E5%AD%A6%E6%80%BB%E8%A7%88.md) | 第 1–8 章：78 篇定义、130 篇结论，原讲义按章保留。 | 266 / 3 |
 | 实变函数 | [打开实变函数](%E5%AE%9E%E5%8F%98%E5%87%BD%E6%95%B0/%E8%AE%B2%E4%B9%89/%E5%AE%9E%E5%8F%98%E5%87%BD%E6%95%B0%E7%AE%80%E6%98%8E%E6%95%99%E7%A8%8B%E9%87%8D%E7%82%B9%E4%B8%8E%E6%95%B0%E5%AD%A6%E6%80%9D%E6%83%B3.md) | 实变函数概念、证明方法与学习脉络。 | 1 / 0 |
 | 高等概率论 | [打开高等概率论](%E9%AB%98%E7%AD%89%E6%A6%82%E7%8E%87%E8%AE%BA/%E9%AB%98%E7%AD%89%E6%A6%82%E7%8E%87%E8%AE%BA%E6%80%BB%E8%A7%88.md) | [上册结构化笔记](高等概率论/结构化笔记/01_上册_测度论基础/上册总览.md)：4 个主题、12 章、123 篇定义、159 篇定理；另有上下册习题与 7 篇学业辅导材料，含[从正交到独立](高等概率论/讲义/从正交到独立_Hilbert空间中的概率论.md)。 | 310 / 2 |
 | 泛函分析 | [打开泛函分析](%E6%B3%9B%E5%87%BD%E5%88%86%E6%9E%90/%E6%B3%9B%E5%87%BD%E5%88%86%E6%9E%90%E5%AD%A6%E4%B9%A0%E6%80%BB%E8%A7%88.md) | 按章进入 12 个专题，再查 206 篇定义和定理。附原书习题与作业副本。 | 269 / 23 |
@@ -137,17 +137,19 @@ path:"/结构化笔记/" -tag:#navigation [note_type:/^(定义|definition|定理
 
 ## 拓扑学（Munkres, *Topology*, 2nd Edition）
 
-| 章节 | 内容 | 笔记数 |
-|---|---|---|
-| [Chapter 1](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2001%20-%20Set%20Theory%20and%20Logic/Chapter_01_Overview.md) | Set Theory and Logic（集合论与逻辑） | 1 |
-| [Chapter 2](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2002%20-%20Topological%20Spaces%20and%20Continuous%20Functions/Chapter_02_Overview.md) | Topological Spaces and Continuous Functions（拓扑空间与连续函数） | 12 |
-| [Chapter 3](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2003%20-%20Connectedness%20and%20Compactness/Chapter_03_Overview.md) | Connectedness and Compactness（连通性与紧致性） | 8 |
-| [Chapter 4](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2004%20-%20Countability%20and%20Separation%20Axioms/Chapter_04_Overview.md) | Countability and Separation Axioms（可数性与分离性公理） | 8 |
-| [Chapter 5](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2005%20-%20The%20Tychonoff%20Theorem/Chapter_05_Overview.md) | The Tychonoff Theorem（Tychonoff 定理） | 2 |
-| [Chapter 6](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2006%20-%20Metrization%20Theorems%20and%20Paracompactness/Chapter_06_Overview.md) | Metrization Theorems and Paracompactness（度量化定理与仿紧性） | 4 |
-| [Chapter 7](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2007%20-%20Complete%20Metric%20Spaces%20and%20Function%20Spaces/Chapter_07_Overview.md) | Complete Metric Spaces and Function Spaces（完备度量空间与函数空间） | 5 |
-| [Chapter 8](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2008%20-%20Baire%20Spaces%20and%20Dimension%20Theory/Chapter_08_Overview.md) | Baire Spaces and Dimension Theory（Baire 空间与维数论） | 3 |
-| 合计 | 含课程总览 1 篇 | 44 md + 2 base |
+按现有讲义分篇，节号沿用本库编排。第 7–8 章收录 §43–46、§48、§50。查证时从下表右列进入章导读，连读和原有习题从左列进入。例：调和函数取得最大值的点集为什么是全域？沿强极值原理中的「连通性迫使其为全域」可跳到拓扑学的开闭集判据，再从使用处返回。
+
+| 原讲义 | 内容 | 讲义及章总览 | 分篇导读 |
+|---|---|---:|---:|
+| [Chapter 1](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2001%20-%20Set%20Theory%20and%20Logic/Chapter_01_Overview.md) | Set Theory and Logic（集合论与逻辑） | 1 | [22 条](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E7%BB%93%E6%9E%84%E5%8C%96%E7%AC%94%E8%AE%B0/01_%E9%9B%86%E5%90%88%E8%AE%BA%E4%B8%8E%E9%80%BB%E8%BE%91/%E6%8B%93%E6%89%91%E5%AD%A6%E7%AC%AC1%E7%AB%A0%20%C2%B7%20%E9%9B%86%E5%90%88%E8%AE%BA%E4%B8%8E%E9%80%BB%E8%BE%91%E5%AF%BC%E8%AF%BB.md) |
+| [Chapter 2](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2002%20-%20Topological%20Spaces%20and%20Continuous%20Functions/Chapter_02_Overview.md) | Topological Spaces and Continuous Functions（拓扑空间与连续函数） | 12 | [73 条](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E7%BB%93%E6%9E%84%E5%8C%96%E7%AC%94%E8%AE%B0/02_%E6%8B%93%E6%89%91%E7%A9%BA%E9%97%B4%E4%B8%8E%E8%BF%9E%E7%BB%AD%E5%87%BD%E6%95%B0/%E6%8B%93%E6%89%91%E5%AD%A6%E7%AC%AC2%E7%AB%A0%20%C2%B7%20%E6%8B%93%E6%89%91%E7%A9%BA%E9%97%B4%E4%B8%8E%E8%BF%9E%E7%BB%AD%E5%87%BD%E6%95%B0%E5%AF%BC%E8%AF%BB.md) |
+| [Chapter 3](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2003%20-%20Connectedness%20and%20Compactness/Chapter_03_Overview.md) | Connectedness and Compactness（连通性与紧致性） | 8 | [43 条](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E7%BB%93%E6%9E%84%E5%8C%96%E7%AC%94%E8%AE%B0/03_%E8%BF%9E%E9%80%9A%E6%80%A7%E4%B8%8E%E7%B4%A7%E8%87%B4%E6%80%A7/%E6%8B%93%E6%89%91%E5%AD%A6%E7%AC%AC3%E7%AB%A0%20%C2%B7%20%E8%BF%9E%E9%80%9A%E6%80%A7%E4%B8%8E%E7%B4%A7%E8%87%B4%E6%80%A7%E5%AF%BC%E8%AF%BB.md) |
+| [Chapter 4](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2004%20-%20Countability%20and%20Separation%20Axioms/Chapter_04_Overview.md) | Countability and Separation Axioms（可数性与分离性公理） | 8 | [35 条](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E7%BB%93%E6%9E%84%E5%8C%96%E7%AC%94%E8%AE%B0/04_%E5%8F%AF%E6%95%B0%E6%80%A7%E4%B8%8E%E5%88%86%E7%A6%BB%E5%85%AC%E7%90%86/%E6%8B%93%E6%89%91%E5%AD%A6%E7%AC%AC4%E7%AB%A0%20%C2%B7%20%E5%8F%AF%E6%95%B0%E6%80%A7%E4%B8%8E%E5%88%86%E7%A6%BB%E5%85%AC%E7%90%86%E5%AF%BC%E8%AF%BB.md) |
+| [Chapter 5](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2005%20-%20The%20Tychonoff%20Theorem/Chapter_05_Overview.md) | The Tychonoff Theorem（Tychonoff 定理） | 2 | [3 条](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E7%BB%93%E6%9E%84%E5%8C%96%E7%AC%94%E8%AE%B0/05_%E4%B9%98%E7%A7%AF%E7%B4%A7%E6%80%A7/%E6%8B%93%E6%89%91%E5%AD%A6%E7%AC%AC5%E7%AB%A0%20%C2%B7%20%E4%B9%98%E7%A7%AF%E7%B4%A7%E6%80%A7%E5%AF%BC%E8%AF%BB.md) |
+| [Chapter 6](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2006%20-%20Metrization%20Theorems%20and%20Paracompactness/Chapter_06_Overview.md) | Metrization Theorems and Paracompactness（度量化定理与仿紧性） | 4 | [12 条](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E7%BB%93%E6%9E%84%E5%8C%96%E7%AC%94%E8%AE%B0/06_%E5%BA%A6%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BB%BF%E7%B4%A7%E6%80%A7/%E6%8B%93%E6%89%91%E5%AD%A6%E7%AC%AC6%E7%AB%A0%20%C2%B7%20%E5%BA%A6%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BB%BF%E7%B4%A7%E6%80%A7%E5%AF%BC%E8%AF%BB.md) |
+| [Chapter 7](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2007%20-%20Complete%20Metric%20Spaces%20and%20Function%20Spaces/Chapter_07_Overview.md) | Complete Metric Spaces and Function Spaces（完备度量空间与函数空间） | 5 | [11 条](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E7%BB%93%E6%9E%84%E5%8C%96%E7%AC%94%E8%AE%B0/07_%E5%AE%8C%E5%A4%87%E6%80%A7%E4%B8%8E%E5%87%BD%E6%95%B0%E7%A9%BA%E9%97%B4/%E6%8B%93%E6%89%91%E5%AD%A6%E7%AC%AC7%E7%AB%A0%20%C2%B7%20%E5%AE%8C%E5%A4%87%E6%80%A7%E4%B8%8E%E5%87%BD%E6%95%B0%E7%A9%BA%E9%97%B4%E5%AF%BC%E8%AF%BB.md) |
+| [Chapter 8](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E8%AE%B2%E4%B9%89/Chapter%2008%20-%20Baire%20Spaces%20and%20Dimension%20Theory/Chapter_08_Overview.md) | Baire Spaces and Dimension Theory（Baire 空间与维数论） | 3 | [9 条](%E6%8B%93%E6%89%91%E5%AD%A6%20Munkres/%E7%BB%93%E6%9E%84%E5%8C%96%E7%AC%94%E8%AE%B0/08_%E7%BA%B2%E4%B8%8E%E8%A6%86%E7%9B%96%E7%BB%B4%E6%95%B0/%E6%8B%93%E6%89%91%E5%AD%A6%E7%AC%AC8%E7%AB%A0%20%C2%B7%20%E7%BA%B2%E4%B8%8E%E8%A6%86%E7%9B%96%E7%BB%B4%E6%95%B0%E5%AF%BC%E8%AF%BB.md) |
+| 合计 | 另有课程总览、两套专题与分篇章导读，合计 266 篇 Markdown、3 个 Base | 43 | 208 条 |
 
 ## SL 谱理论
 

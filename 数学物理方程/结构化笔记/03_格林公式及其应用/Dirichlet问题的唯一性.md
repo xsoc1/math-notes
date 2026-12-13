@@ -31,7 +31,7 @@ focus: "为什么只需研究零数据"
 
 ## 4. 反例与条件辨析
 
-边界上取有跳跃的阶跃数据，则连续到闭盘的函数不可能满足它。至多一个不保证至少一个。
+边界上取有跳跃的阶跃数据，则[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/连续映射的复合、限制与局部性#^top-rules|连续到闭盘的函数]]不可能满足它。至多一个不保证至少一个。 ^use-top-rules
 
 > [!abstract] 在哪里用到 · 3
 > [[DirichletGreen函数#^use-green-step2|Dirichlet Green 函数 · 推导]] · [[三维球的Poisson公式#^use-bp-step5|三维球的 Poisson 公式 · 证明 1.2]] · [[圆盘的Poisson公式#^use-disk-step4|圆盘的 Poisson 公式 · 证明]]

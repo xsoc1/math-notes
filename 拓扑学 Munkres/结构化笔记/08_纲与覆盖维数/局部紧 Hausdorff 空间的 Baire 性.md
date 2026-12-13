@@ -1,0 +1,38 @@
+---
+title: "局部紧 Hausdorff 空间的 Baire 性"
+tags: [math/topology, munkres/structured/ch08]
+note_type: 定理
+chapter: 8
+section: 48
+sequence: 805
+focus: "这里用紧性代替缩小半径，不必选择距离。"
+---
+
+# 08.05　局部紧 Hausdorff 空间的 Baire 性
+
+> [!important] 定理 08.05
+> 每个局部紧 Hausdorff 空间是 Baire 空间。
+
+^top-bairelc
+
+## 1. 证明
+
+**证明：** 给稠密开集 $G_n$ 与非空开集 $U_0$。用[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/局部紧空间与紧邻域#^top-loccomp|局部紧空间与紧邻域]]在 $U_{n-1}\cap G_n$ 内逐次选非空开集 $U_n$，使 $K_n=\overline{U_n}$ 紧且仍含于该交。$K_n$ 是紧空间 $K_1$ 中递减的非空闭集，由[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/紧性与闭集有限交性质#^top-fip|闭集有限交判据]]有公共点。它就在 $U_0\cap\bigcap_n G_n$ 中。 $\square$ ^use-top-bairelc-arg
+
+## 2. 几何与结构意义
+
+这里用紧性代替缩小半径，不必选择距离。
+
+## 3. 例题
+
+> [!example] 讲解题 · 不可度量化的紧空间也能有 Baire 性吗？
+
+**解：** 不可数个闭区间的积紧 Hausdorff，由此仍是 Baire 空间，即使不可度量化。
+
+## 4. 反例与边界
+
+若删去 Hausdorff 条件，可数无限集的有限补拓扑紧：任取非空开覆盖成员后只剩有限点；但逐个去掉单点的稠密开集交为空。
+
+---
+
+[[拓扑学 Munkres/结构化笔记/08_纲与覆盖维数/拓扑学第8章 · 纲与覆盖维数导读#^idx-bairelc|第 8 章 · 返回本条]] · [[拓扑学 Munkres/讲义/Chapter 08 - Baire Spaces and Dimension Theory/Baire_Spaces#48.2 Baire 纲定理|原讲义 · §48]]

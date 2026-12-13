@@ -30,7 +30,7 @@ focus: "怎样逐层选球并保证极限落在每个开集里"
 
 ### 1.2　球心列的极限同时满足所有条件
 
-对 $m\ge n$ 有 $x_m\in F_n$，故 $d(x_m,x_n)\le r_n<2^{-n}$。于是 $(x_n)$ 是[[基本列#^fa-01-05|基本列]]，由完备性存在 $x_n\to x\in X$。固定 $n$，尾部全在闭集 $F_n$ 中，故 $x\in F_n\subset G_n$，且 $x\in F_1\subset U$。这正是选择闭球而不只选开球的理由。
+对 $m\ge n$ 有 $x_m\in F_n$，故 $d(x_m,x_n)\le r_n<2^{-n}$。于是 $(x_n)$ 是[[基本列#^fa-01-05|基本列]]，由完备性存在 $x_n\to x\in X$。固定 $n$，[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/第一可数空间的序列闭包判据#^top-seqcl|尾部全在闭集]] $F_n$ 中，故 $x\in F_n\subset G_n$，且 $x\in F_1\subset U$。这正是选择闭球而不只选开球的理由。 ^use-top-seqcl
 
 若 $U$ 是疏集 $E_n$ 的可数并，取 $G_n=X\setminus\overline E_n$，上述交集与 $U$ 必相交，矛盾。反之，若稠密开集的交不稠密，某个非空开集便包含于可数个闭疏集 $X\setminus G_n$ 的并中，与第二种说法矛盾。 $\square$
 

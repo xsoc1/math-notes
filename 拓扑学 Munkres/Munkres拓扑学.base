@@ -1,0 +1,79 @@
+filters:
+  and:
+  - file.ext == "md"
+properties:
+  file.name:
+    displayName: 条目
+  file.folder:
+    displayName: 所在章
+  chapter:
+    displayName: 章
+  section:
+    displayName: 节
+  note_type:
+    displayName: 类型
+  focus:
+    displayName: 要点
+  sequence:
+    displayName: 顺序
+views:
+- type: table
+  name: 结构化笔记
+  filters:
+    and:
+    - file.inFolder("拓扑学 Munkres/结构化笔记")
+    - '!file.hasTag("navigation")'
+    - (note_type == "定义" || note_type == "定理")
+  order:
+  - chapter
+  - section
+  - file.name
+  - note_type
+  - focus
+  sort:
+  - property: sequence
+    direction: ASC
+- type: table
+  name: 定义
+  filters:
+    and:
+    - file.inFolder("拓扑学 Munkres/结构化笔记")
+    - '!file.hasTag("navigation")'
+    - note_type == "定义"
+  order:
+  - chapter
+  - section
+  - file.name
+  - note_type
+  - focus
+  sort:
+  - property: sequence
+    direction: ASC
+- type: table
+  name: 定理
+  filters:
+    and:
+    - file.inFolder("拓扑学 Munkres/结构化笔记")
+    - '!file.hasTag("navigation")'
+    - note_type == "定理"
+  order:
+  - chapter
+  - section
+  - file.name
+  - note_type
+  - focus
+  sort:
+  - property: sequence
+    direction: ASC
+- type: table
+  name: 讲义
+  filters:
+    and:
+    - file.inFolder("拓扑学 Munkres/讲义")
+    - '!file.hasTag("navigation")'
+  order:
+  - file.name
+  - file.folder
+  sort:
+  - property: file.path
+    direction: ASC

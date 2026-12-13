@@ -40,7 +40,7 @@ $$
 
 ### 1.2　从定义域的有限网构造函数的有限网
 
-反过来，按等度连续性对 $\varepsilon/3$ 选取共同的 $\delta$。由紧性取 $K$ 的有限 $\delta$-网 $t_1,\ldots,t_N$。考虑取值映射
+反过来，按等度连续性对 $\varepsilon/3$ 选取共同的 $\delta$。由[[拓扑学 Munkres/结构化笔记/07_完备性与函数空间/紧度量空间的完备性与全有界性判据#^top-totcompact|紧性]]取 $K$ 的有限 $\delta$-网 $t_1,\ldots,t_N$。考虑取值映射 ^use-top-totcompact
 
 $$
 P(f)=(f(t_1),\ldots,f(t_N)).

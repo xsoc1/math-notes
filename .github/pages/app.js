@@ -1,9 +1,9 @@
 import {normalize,note_url,anchor_key} from "./common.js";
 import {local_graph,full_graph} from "./graph.js";
 import {tracks,subjects,title,entry_title,reading_list} from "./reading.js?catalog=3";
-import {link_previews} from "./peek.js?collections=1";
+import {link_previews} from "./peek.js?save=1";
 import {reading_history} from "./recent.js";
-import {favorites,statements} from "./favorites.js";
+import {favorites,statements} from "./favorites.js?save=1";
 
 const $=id=>document.getElementById(id);
 const icons={
@@ -221,7 +221,7 @@ document.addEventListener("focusin",warm_link);
 // Each visit has its own position, including repeated visits to the same URL.
 history.scrollRestoration="manual";
 const positions=new Map();
-let visit,journal,bookmarks,serial=0;
+let visit,journal,serial=0;
 function position()
 {
 	const pos={top:scroll.scrollTop};
@@ -283,35 +283,29 @@ function jump(node)
 	node.classList.remove("flash");
 	requestAnimationFrame(()=>node.classList.add("flash"));
 }
-// Embeds and hover cards resolve the same block IDs and heading ranges.
-async function fragment(id,section,peek=false)
+async function note_body(id)
 {
-	const tmp=el("template"),box=document.createDocumentFragment();
+	const tmp=el("template");
 	tmp.innerHTML=await content(id);
-	const root=tmp.content;
-	if(!section)
+	return tmp.content;
+}
+// Generate the same anchors as the article before cutting out the visible excerpt.
+async function preview_content(note,section)
+{
+	const root=await note_body(note.id);
+	const entries=[...statements(root,note)];
+	const start=section?target(root,section):entries.find(entry=>entry.primary)?.node;
+	if(!section && !start)
 	{
-		if(!peek) return root;
-		const statement=notes[id].kind && root.querySelector("blockquote.call");
-		if(statement) box.append(statement);
-		else
-		{
-			if(root.firstElementChild?.matches("h1")) root.firstElementChild.remove();
-			box.append(root);
-		}
-		return box;
+		if(root.firstElementChild?.matches("h1")) root.firstElementChild.remove();
+		return {part:root,entries};
 	}
-	let start=target(root,section);
-	// Some lecture bookmarks are assigned when the article is opened, not at build time.
-	if(!start && peek)
-	{
-		for(const {at,host} of statements(root,notes[id]))
-		{
-			if(at!==section) continue;
-			start=host.matches(".call-title")?host.parentElement:host;
-			break;
-		}
-	}
+	const selected=start && entries.findLast(entry=>entry.node.contains(start));
+	return {part:fragment(start,true),entries,selected};
+}
+function fragment(start,peek=false)
+{
+	const box=document.createDocumentFragment();
 	if(!start) return box;
 	let end=start.nextElementSibling;
 	box.append(start);
@@ -334,7 +328,8 @@ async function fragment(id,section,peek=false)
 }
 async function preview(a)
 {
-	const part=await fragment(Number(a.dataset.doc),a.dataset.section);
+	const root=await note_body(Number(a.dataset.doc)),section=a.dataset.section;
+	const part=section?fragment(target(root,section)):root;
 	if(!part.childNodes.length) return;
 	const box=el("div","","preview");
 	box.append(part);
@@ -781,7 +776,8 @@ async function route(restore=false)
 	catch(e) {console.error(e);notify("加载失败，请刷新页面重试");}
 }
 const modal=$("modal"),query=$("query"),results=$("results");
-const dismiss_preview=link_previews({linked_note,fragment,math_ready,pretty,icon});
+const bookmarks=favorites({by_path,el,icon,label:n=>pretty(entry_title(n)),notify,math_ready});
+const dismiss_preview=link_previews({linked_note,preview_content,bookmarks,math_ready,pretty,icon});
 let full,indexing,search_timer,highlight=0,shown=0;
 function paint(text,word)
 {
@@ -905,7 +901,7 @@ async function start()
 	({courses,groups,extras}=reading_list(notes));
 	directory();
 	journal=reading_history({by_path,position,el,icon,link,label:n=>pretty(entry_title(n))});
-	bookmarks=favorites({by_path,el,icon,label:n=>pretty(entry_title(n)),notify,math_ready});
+	$("show-favorites").disabled=false;
 	addEventListener("hashchange",()=>route(true));
 	await route();
 }

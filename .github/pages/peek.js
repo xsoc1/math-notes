@@ -63,7 +63,7 @@ function excerpt(part,href)
 	}
 }
 
-export function link_previews({linked_note,fragment,math_ready,pretty,icon})
+export function link_previews({linked_note,preview_content,bookmarks,math_ready,pretty,icon})
 {
 	const card=$("peek"),body=$("peek-body"),open=$("peek-open");
 	const course=document.createTextNode("");
@@ -85,6 +85,7 @@ export function link_previews({linked_note,fragment,math_ready,pretty,icon})
 		link.removeAttribute("aria-details");
 		active=null;
 		card.hidden=true;
+		$("peek-save").hidden=true;
 		body.removeAttribute("aria-busy");
 		body.replaceChildren();
 	}
@@ -113,10 +114,11 @@ export function link_previews({linked_note,fragment,math_ready,pretty,icon})
 		place(card,link,y);
 		try
 		{
-			const part=await fragment(note.id,section,true);
+			const {part,entries,selected}=await preview_content(note,section);
 			if(active!==job) return;
 			excerpt(part,link.hash);
 			if(!part.textContent.trim()) throw Error("Empty preview");
+			bookmarks.preview(note,part,entries,selected);
 			for(const label of part.querySelectorAll(".call-title")) label.insertAdjacentHTML("afterbegin",icon("gem"));
 			const fields=[...part.querySelectorAll(".formula")].filter(f=>!f.firstElementChild);
 			body.replaceChildren(part);
@@ -130,7 +132,11 @@ export function link_previews({linked_note,fragment,math_ready,pretty,icon})
 		}
 		catch
 		{
-			if(active===job) body.textContent="预览未能加载，请点标题查看原文。";
+			if(active===job)
+			{
+				$("peek-save").hidden=true;
+				body.textContent="预览未能加载，请点标题查看原文。";
+			}
 		}
 		finally
 		{

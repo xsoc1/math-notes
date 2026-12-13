@@ -45,14 +45,15 @@ export function* statements(paper,n)
 			used.add(at);
 			node.dataset.block=at;
 		}
-		yield {host:box?title:node,at,text,primary:title===main};
+		yield {node,host:box?title:node,at,text,primary:title===main};
 	}
 }
 
 export function favorites({by_path,el,icon,label,notify,math_ready})
 {
 	const panel=$("favorites"),list=$("saved-items"),filter=$("filter-favorites"),whole=$("favorite-note");
-	let storage,items=[],current;
+	const peek=$("peek-save"),targets=new WeakMap();
+	let storage,items=[];
 	try {storage=localStorage;} catch {}
 	function read()
 	{
@@ -64,21 +65,43 @@ export function favorites({by_path,el,icon,label,notify,math_ready})
 		try {data=JSON.parse(raw);} catch {}
 		items=Array.isArray(data)?data.filter(x=>typeof x?.p==="string" && typeof x.at==="string" && typeof x.text==="string"):[];
 	}
+	function update(button)
+	{
+		const item=targets.get(button);
+		if(!item) return;
+		const {p,at,text,primary}=item;
+		const saved=items.some(x=>x.p===p && x.at===at);
+		const kind=primary?by_path.get(p).kind:text.match(/^(定义|定理|引理|推论|命题)/)?.[1];
+		const scope=at?kind || "条目":"整篇";
+		button.setAttribute("aria-pressed",saved);
+		button.title=(saved?"取消收藏":"收藏")+(at?"："+text:"整篇笔记");
+		button.setAttribute("aria-label",button.title);
+		if(button===whole || button===peek) button.querySelector("span").textContent=saved?"已收藏":"收藏"+scope;
+	}
 	function sync()
 	{
-		if(!current) return;
-		const saved=new Set(items.filter(item=>item.p===current.p).map(item=>item.at));
-		function mark(button,at,description)
+		for(const button of document.querySelectorAll("#favorite-note,#peek-save,.save-item")) update(button);
+	}
+	function bind(button,n,entry)
+	{
+		const item=entry?{p:n.p,at:entry.at,text:entry.text,primary:entry.primary}:{p:n.p,at:"",text:label(n)};
+		targets.set(button,item);
+		button.onclick=e=>
 		{
-			const on=saved.has(at);
-			button.setAttribute("aria-pressed",on);
-			button.title=(on?"取消收藏":"收藏")+description;
-			button.setAttribute("aria-label",button.title);
-		}
-		mark(whole,"","整篇笔记");
-		whole.querySelector("span").textContent=saved.has("")?"已收藏":"收藏整篇";
-		for(const button of $("paper").querySelectorAll(".save-item"))
-			mark(button,button.dataset.at,"："+button.dataset.label);
+			e.stopPropagation();
+			change(item);
+		};
+		update(button);
+	}
+	function inline(n,entry)
+	{
+		const button=el("button","","save-item");
+		button.innerHTML=icon("bookmark");
+		button.dataset.at=entry.at;
+		button.dataset.label=entry.text;
+		bind(button,n,entry);
+		entry.host.classList.add("save-target");
+		entry.host.append(button);
 	}
 	function change(item,remove=false)
 	{
@@ -93,29 +116,23 @@ export function favorites({by_path,el,icon,label,notify,math_ready})
 		}
 		catch {storage=null;}
 		sync();
-		if(!panel.open) notify(!storage?"浏览器无法保存更改，仅本页有效":index>=0?"已取消收藏":item.at?"已收藏此条目":"已收藏整篇笔记");
+		if(panel.open) render();
+		else notify(!storage?"浏览器无法保存更改，仅本页有效":index>=0?"已取消收藏":item.at?"已收藏此条目":"已收藏整篇笔记");
 	}
 	function mount(n,paper,cached)
 	{
-		current=n;
-		whole.disabled=false;
-		whole.onclick=()=>change({p:n.p,at:"",text:label(n)});
-		if(!cached) for(const {host,at,text,primary} of statements(paper,n))
-		{
-			const button=el("button","","save-item");
-			button.innerHTML=icon("bookmark");
-			button.dataset.at=at;
-			button.dataset.label=text;
-			button.onclick=e=>
-			{
-				e.stopPropagation();
-				change({p:n.p,at,text,primary});
-			};
-			host.classList.add("save-target");
-			host.append(button);
-		}
 		read();
-		sync();
+		whole.disabled=false;
+		bind(whole,n);
+		if(cached) paper.querySelectorAll(".save-item").forEach(update);
+		else for(const entry of statements(paper,n)) inline(n,entry);
+	}
+	function preview(n,part,entries,selected)
+	{
+		bind(peek,n,selected);
+		peek.hidden=false;
+		for(const entry of entries)
+			if(entry!==selected && part.contains(entry.host)) inline(n,entry);
 	}
 	function search()
 	{
@@ -171,7 +188,6 @@ export function favorites({by_path,el,icon,label,notify,math_ready})
 			{
 				const next=row.nextElementSibling || row.previousElementSibling;
 				change(item,true);
-				render();
 				const target=next && [...list.children].find(r=>!r.hidden && r.dataset.match===next.dataset.match);
 				(target?.lastElementChild || $("close-favorites")).focus({preventScroll:true});
 			};
@@ -185,7 +201,7 @@ export function favorites({by_path,el,icon,label,notify,math_ready})
 		search();
 		formulas(math);
 	}
-	$("show-favorites").disabled=false;
+	read();
 	$("show-favorites").onclick=()=>
 	{
 		read();
@@ -204,5 +220,5 @@ export function favorites({by_path,el,icon,label,notify,math_ready})
 		sync();
 		if(panel.open) render();
 	});
-	return {mount};
+	return {mount,preview};
 }

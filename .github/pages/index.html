@@ -10,9 +10,9 @@
 	<link rel="modulepreload" href="./common.js">
 	<link rel="modulepreload" href="./graph.js">
 	<link rel="modulepreload" href="./reading.js?catalog=3">
-	<link rel="modulepreload" href="./peek.js?collections=1">
+	<link rel="modulepreload" href="./peek.js?save=1">
 	<link rel="modulepreload" href="./recent.js">
-	<link rel="modulepreload" href="./favorites.js">
+	<link rel="modulepreload" href="./favorites.js?save=1">
 	<link rel="stylesheet" href="./style.css?v=__REV__">
 	<link rel="stylesheet" href="./formulas.css?v=__REV__">
 	<script>
@@ -123,9 +123,12 @@
 	</dialog>
 	<section id="peek" aria-labelledby="peek-title" hidden>
 		<div class="peek-head">
-			<div id="peek-course" data-icon="book"></div>
+			<div class="peek-tools">
+				<div id="peek-course" data-icon="book"></div>
+				<button type="button" id="peek-save" data-icon="bookmark" hidden><span></span></button>
+				<button type="button" id="peek-close" aria-label="关闭预览" data-icon="x"></button>
+			</div>
 			<a id="peek-open"><span id="peek-title"></span><span data-icon="external"></span></a>
-			<button type="button" id="peek-close" aria-label="关闭预览" data-icon="x"></button>
 		</div>
 		<div id="peek-body" tabindex="0"></div>
 	</section>

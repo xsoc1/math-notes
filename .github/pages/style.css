@@ -191,7 +191,7 @@ small{color:var(--muted);flex:none;font-size:12px}
 #viewport{flex:1;min-width:0;min-height:0;position:relative;container-type:inline-size}
 #map{position:absolute;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #map:active{cursor:grabbing}
-#zoom,#selection,#stats,#matches,#comparison,#course,#courses,#compare,#depth,select,.locate label,dialog,#toast{background:var(--bg);color:var(--text);border:1px solid var(--border);box-shadow:0 2px 12px #25356510;border-radius:10px}
+#zoom,#selection,#stats,#matches,#comparison,#routes,#course,#courses,#compare,#paths,#depth,select,.locate label,dialog,#toast{background:var(--bg);color:var(--text);border:1px solid var(--border);box-shadow:0 2px 12px #25356510;border-radius:10px}
 #zoom,#selection,#stats{position:absolute;bottom:22px}
 #zoom{right:22px;padding:5px}
 #zoom button{height:36px;width:36px}
@@ -202,13 +202,13 @@ small{color:var(--muted);flex:none;font-size:12px}
 #selection button{position:absolute;right:2px;top:2px}
 #empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
 #picker,.locate{position:relative;min-width:0}
-select,.locate label,#course,#compare,#depth{height:42px;padding:0 14px;width:auto}
+select,.locate label,#course,#compare,#paths,#depth{height:42px;padding:0 14px;width:auto}
 #course{min-width:134px;width:100%;max-width:20vw;justify-content:space-between}
 #course span,#selection small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #course .arrow{width:15px;transform:rotate(90deg)}
 #course[aria-expanded=true] .arrow{transform:rotate(-90deg)}
-#graph :is(#compare,#course):hover,#graph #course[aria-expanded=true]{border-color:var(--wire);color:var(--accent)}
-#graph #compare[aria-pressed=true]{background:var(--active);border-color:var(--active);color:var(--accent)}
+#graph :is(#compare,#paths,#course):hover,#graph #course[aria-expanded=true]{border-color:var(--wire);color:var(--accent)}
+#graph :is(#compare,#paths)[aria-pressed=true]{background:var(--active);border-color:var(--active);color:var(--accent)}
 #depth{display:flex;align-items:center;gap:2px;padding:0 5px 0 13px}
 #depth label{margin-right:4px;color:var(--muted);font-size:13px}
 #depth button{width:29px;height:30px}
@@ -235,7 +235,27 @@ select,.locate label,#course,#compare,#depth{height:42px;padding:0 14px;width:au
 input{outline:none!important;min-width:0}
 #matches{right:0;min-width:270px;max-width:80vw;max-height:46vh;padding:8px}
 #matches button{width:100%;justify-content:flex-start;padding:6px 9px;height:auto;text-align:left}
-#comparison{display:flex;flex-direction:column;width:clamp(310px,26vw,390px);margin:14px 0 22px 22px;overflow:hidden}
+#comparison,#routes{display:flex;flex-direction:column;width:clamp(310px,26vw,390px);margin:14px 0 22px 22px;overflow:hidden}
+#routes>.row{padding:6px 10px 6px 16px;flex:none}
+#restart-path{margin-left:auto;width:auto;padding:0 8px;font-size:13px}
+#ends{padding:0 12px;display:grid;gap:5px}
+#ends button{width:100%;height:38px;padding:0 8px;border:1px solid var(--border);color:var(--ink);justify-content:start;min-width:0}
+#ends :is(strong,small){font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ends small{margin-left:auto;color:var(--muted);flex:none;max-width:40%}
+#ends span{font-size:12px;border-radius:50%;line-height:21px;width:21px;flex:none;background:var(--active);color:var(--accent)}
+#ends [aria-pressed=true]{border-color:var(--accent)}
+#ends [aria-pressed=true] span{background:var(--accent);color:var(--bg)}
+#path-status{padding:10px 16px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--border)}
+#path-list{overflow:auto;overscroll-behavior:contain;padding:0 8px;color:var(--muted);font-size:13px}
+#path-list>div{padding:0 10px 10px;margin:6px 0;line-height:1.85;border-radius:7px;overflow-wrap:anywhere}
+#path-list>div:has([aria-pressed=true]){background:var(--active)}
+#path-list button{width:100%;justify-content:space-between;color:var(--accent);font-weight:600;height:36px}
+#path-list button small{font-weight:500;font-size:12px}
+#path-list button:hover{background:none;text-decoration:underline}
+#path-list a{color:var(--ink)}
+#path-list a:hover,#path-list a[aria-details]{color:var(--accent);text-decoration:underline}
+#routes #path-pages{justify-content:space-between;border-top:1px solid var(--border);font-size:13px}
+#path-pages button{width:auto;padding:0 8px;color:var(--accent)}
 #comparison .row{gap:14px;padding:0 9px 0 16px;border-bottom:1px solid var(--border)}
 #comparison .row button:not(#close-compare){height:48px;width:auto;background:none;gap:6px;font-weight:600;position:relative}
 #comparison .row span{font-size:12px;font-weight:500}
@@ -264,46 +284,58 @@ input{outline:none!important;min-width:0}
 	#selection{bottom:14px;left:12px;transform:none;width:calc(100% - 85px);max-width:none;padding:9px 30px 9px 10px}
 	#selection a{font-size:14px}
 }
-@media(max-width:860px){
-	.toolbar{display:grid;grid-template-columns:auto auto 1fr 1fr;gap:7px;margin:12px 12px 0;font-size:13px}
-	#mode{grid-column:1/3}
-	#picker{grid-column:3/5}
+@media(max-width:980px){
+	.toolbar{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);gap:7px;margin:12px 12px 0;font-size:13px}
+	#mode,#picker{width:calc(50% - 4px);grid-column:1/-1;grid-row:1}
+	#picker{justify-self:end}
 	#course{min-width:0;max-width:none}
 	#courses{right:0}
-	.locate{grid-column:3/5;width:100%}
+	.locate{width:100%;grid-column:auto/-1}
+	#depth[hidden]+.locate{grid-column:3/-1}
 	.locate input{width:100%}
 	#matches{max-width:calc(100vw - 24px)}
 }
 @media(max-width:720px){
 	#scene{flex-direction:column-reverse}
+	#routes{width:auto;max-height:47%;margin:0 12px 12px;flex:none}
+	#routes:has(#path-list:not(:empty)){height:47%}
+	#routes>.row{padding:2px 8px 2px 12px}
+	#ends{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 8px}
+	#ends button{height:34px;padding:0 5px;gap:4px;font-size:13px}
+	#ends small{display:none}
+	#path-status{padding:5px 12px;font-size:12px}
+	#path-list>div{margin:3px 0;line-height:1.55;padding-bottom:6px}
+	#path-list button{height:28px}
 	#comparison{width:auto;height:min(34%,295px);margin:0 12px 12px}
 	#comparison .row button:not(#close-compare){height:40px}
 	#comparison-info{padding:6px 16px 0;font-size:12px}
 	#pairs button{padding:5px 7px}
 }
 @media(max-width:540px){
-	.toolbar{grid-template-columns:auto auto minmax(0,1fr)}
-	#mode,#picker{width:calc(50% - 4px);grid-column:1/-1;grid-row:1}
-	#picker{justify-self:end}
-	.locate{grid-column:3}
-	#compare,.locate label{padding:0 10px;gap:6px}
+	#compare,#paths,.locate label{padding:0 8px;gap:6px}
+	#compare .i,#paths .i{display:none}
 	#depth{padding:0 3px 0 8px;gap:0}
 	#depth label{margin-right:0}
 	#depth input{width:20px}
 }
-@media(max-width:380px){
-	#compare .i,.locate .i{display:none}
+@media(max-width:420px){
+	#depth label,.locate .i{display:none}
+	#depth{padding:0 2px}
 	.toolbar{gap:5px}
 }
 @media(max-height:500px) and (orientation:landscape){
 	.toolbar{display:flex;margin:6px 9px 0;gap:5px}
-	.toolbar :is(#mode,#course,#compare,#depth,label){padding:0 6px;height:36px;font-size:12px}
+	.toolbar :is(#mode,#course,#compare,#paths,#depth,label){padding:0 6px;height:36px;font-size:12px}
 	#picker,#mode{min-width:0;width:22%}
 	#courses{left:-70px;right:auto;top:40px}
 	.locate{width:auto;flex:1}
-	#compare .i,.locate .i{display:none}
+	#compare .i,#paths .i,.locate .i{display:none}
 	#scene{flex-direction:row}
-	#comparison{width:42%;height:auto;margin:8px}
+	#comparison,#graph #routes{width:42%;height:auto;max-height:none;margin:8px}
+	#ends{grid-template-columns:repeat(2,minmax(0,1fr))}
+	#ends small{display:none}
+	#routes>.row,#routes #path-pages,#path-status{padding-block:2px}
+	#path-list button{height:28px}
 	#selection{bottom:6px;padding-block:4px}
 }
 dialog{margin:11vh auto auto;width:min(660px,94vw);padding:0;box-shadow:0 20px 75px #13112e30}

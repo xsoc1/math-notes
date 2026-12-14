@@ -1,5 +1,6 @@
 import {note_url,normalize} from "./common.js";
 import {course_key,title as course_title} from "./reading.js?catalog=3";
+import {path_panel} from "./routes.js?v=1";
 
 const $=id=>document.getElementById(id);
 const tone=n=>n.kind==="定义"?"blue":n.kind?"gold":"other";
@@ -174,7 +175,7 @@ function graph_canvas(select,previews)
 {
 	const canvas=$("map"),ctx=canvas.getContext("2d");
 	let width,height,zoom,ox,oy,hover,frame,center,rings,names,columns;
-	let ordered=[],edges=[],labels=[];
+	let ordered=[],edges=[],labels=[],pins=[],path,picking;
 	function redraw()
 	{
 		if(!frame) frame=requestAnimationFrame(draw);
@@ -189,7 +190,18 @@ function graph_canvas(select,previews)
 		zoom=1;
 		const space=Math.max(60,height-100);
 		ox=width/2;oy=space/2+6;
-		if(center)
+		if(path)
+		{
+			const step=Math.min(86,Math.max(1,height-80)/(ordered.length-1));
+			ox=width<580?32:width*.38;
+			oy=height/2-6;
+			ordered.forEach((p,i)=>
+			{
+				p.u=0;
+				p.v=step*(i-(ordered.length-1)/2);
+			});
+		}
+		else if(center)
 		{
 			const count=Math.max(1,rings.length-1);
 			const ry=Math.max(20,space/2-38),rx=Math.min(Math.max(ry*1.65,ox*.7),Math.max(30,ox-68));
@@ -240,7 +252,7 @@ function graph_canvas(select,previews)
 		for(const p of ordered)
 		{
 			p.sx=ox+p.u*zoom;p.sy=oy+p.v*zoom;
-			p.active=!hover || p===hover || p===center;
+			p.active=path || !hover || p===hover || p===center || pins.includes(p);
 			p.r=(2+Math.min(5,Math.sqrt(p.near.size)*.75))*radius;
 		}
 		const accent=color("accent"),focus=hover||center;
@@ -253,7 +265,7 @@ function graph_canvas(select,previews)
 				if(active) a.active=b.active=true;
 				ctx.moveTo(a.sx,a.sy);ctx.lineTo(b.sx,b.sy);
 			}
-			ctx.strokeStyle=active?accent:color("wire");
+			ctx.strokeStyle=active || path?accent:color("wire");
 			ctx.globalAlpha=active?.86:hover?.16:ordered.length<150?.92:.63;
 			ctx.lineWidth=active?1.6:ordered.length<150?1.2:.85;ctx.stroke();
 		}
@@ -261,9 +273,10 @@ function graph_canvas(select,previews)
 		for(const p of visible)
 		{
 			ctx.globalAlpha=p.active?1:.28;
-			ctx.fillStyle=p===focus || p===center?accent:colors[tone(p.n)];
+			const marked=p===focus || p===center || pins.includes(p);
+			ctx.fillStyle=marked?accent:colors[tone(p.n)];
 			ctx.beginPath();ctx.arc(p.sx,p.sy,p.r,0,Math.PI*2);ctx.fill();
-			if(p===focus || p===center)
+			if(marked)
 			{
 				ctx.globalAlpha=.22;ctx.beginPath();ctx.arc(p.sx,p.sy,p.r+7,0,Math.PI*2);ctx.fill();
 			}
@@ -272,6 +285,33 @@ function graph_canvas(select,previews)
 		ctx.lineJoin="round";ctx.lineWidth=4;
 		ctx.strokeStyle=color("panel");ctx.fillStyle=color("ink");ctx.textAlign="center";
 		labels=[];
+		if(path)
+		{
+			const narrow=width<580;
+			for(const p of visible)
+			{
+				const x=p.sx+19,y=p.sy+(narrow?-2:5);
+				if(p!==hover && labels.some(b=>Math.abs(b.y-y)<(narrow?40:23))) continue;
+				const index=ordered.indexOf(p);
+				const role=index===0?"起点":index===ordered.length-1?"终点":String(index);
+				const subject=role+" · "+course_title(p.key);
+				ctx.font="13px system-ui, sans-serif";
+				ctx.textAlign=narrow?"left":"right";
+				ctx.fillStyle=color("muted");
+				ctx.fillText(subject,narrow?x:p.sx-20,narrow?y+18:y);
+				ctx.font="600 15px system-ui, sans-serif";
+				ctx.textAlign="left";
+				ctx.fillStyle=p===hover?accent:color("ink");
+				const room=Math.max(60,width-x-(width<=600 && y>height-86?142:68)),title=p.n.title;
+				let len=title.length;
+				while(len>1 && ctx.measureText(title.slice(0,len)).width>room-14) len--;
+				const text=len===title.length?title:title.slice(0,len)+"…";
+				const w=ctx.measureText(text).width;
+				ctx.fillText(text,x,y);
+				labels.push({p,x:x+w/2,y,w});
+			}
+			return;
+		}
 		if(columns)
 		{
 			ctx.font="600 14px system-ui, sans-serif";
@@ -284,7 +324,7 @@ function graph_canvas(select,previews)
 			ctx.fillStyle=color("ink");
 		}
 		ctx.font=(width<550?"12":"13")+"px system-ui, sans-serif";
-		if(hover) visible.sort((a,b)=>Number(b===hover)-Number(a===hover));
+		if(hover || pins.length) visible.sort((a,b)=>Number(b===hover)-Number(a===hover)||Number(pins.includes(b))-Number(pins.includes(a)));
 		for(const p of visible)
 		{
 			if(!p.active) continue;
@@ -366,11 +406,15 @@ function graph_canvas(select,previews)
 		else select(p);
 	});
 	const [plus,minus,reset]=$("zoom").children;
-	plus.onclick=()=>scale(1.4);minus.onclick=()=>scale(1/1.4);reset.onclick=()=>select(null);
+	plus.onclick=()=>scale(1.4);minus.onclick=()=>scale(1/1.4);reset.onclick=()=>path || picking?resize():select(null);
 	new ResizeObserver(resize).observe(canvas);
-	function display(nodes,links,{layers,duplicates,split})
+	function display(nodes,links,{layers,duplicates,split,path:route,pins:marked})
 	{
+		const keep=picking && marked && ordered===nodes;
 		ordered=nodes;edges=links;rings=layers;names=duplicates;
+		path=route;
+		picking=Boolean(marked);
+		pins=marked || (path?[nodes[0],nodes.at(-1)]:[]);
 		columns=null;
 		if(split)
 		{
@@ -385,7 +429,8 @@ function graph_canvas(select,previews)
 		}
 		center=rings?.[0][0];
 		highlight(null);
-		resize();
+		if(keep) redraw();
+		else resize();
 	}
 	return {redraw,display,highlight};
 }
@@ -396,8 +441,17 @@ export function full_graph(notes,layouts,link,icon,previews)
 	const find=$("find"),matches=$("matches"),selection=$("selection");
 	const panel=$("comparison"),pairs=$("pairs"),levels=$("levels");
 	const [less,more]=$("depth").querySelectorAll("button");
-	const map=graph_canvas(select,previews);
-	let scope,chosen,depth=1,tab="cross",overview;
+	const map=graph_canvas(p=>routes.active?routes.choose(p):select(p),previews);
+	const routes=path_panel(map,link,previews);
+	let scope,chosen,depth=1,tab="cross",overview,entry;
+	$("paths").disabled=false;
+	$("paths").onclick=()=>
+	{
+		const start=chosen,open=!routes.active;
+		compare(false);
+		if(open) routes.open(scope,start);
+	};
+	$("close-path").onclick=()=>$("paths").click();
 	function select(p)
 	{
 		previews.dismiss();
@@ -465,6 +519,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 
 	function compare(active)
 	{
+		if(routes.active) routes.close();
 		panel.hidden=!active;
 		$("compare").setAttribute("aria-pressed",active);
 		if(active)
@@ -532,6 +587,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 		if(e.key!=="Escape" || e.defaultPrevented) return;
 		if(!picker.hidden) {menu(false);course.focus();}
 		else if(!matches.hidden) matches.hidden=true;
+		else if(routes.active) compare(false);
 		else if(chosen) select(null);
 		else if(!panel.hidden) compare(false);
 	});
@@ -546,7 +602,12 @@ export function full_graph(notes,layouts,link,icon,previews)
 		scope=network(notes,layouts[mode.value],selected);
 		levels.max=Math.max(1,scope.points.size-1);
 		levels.value=depth=Math.min(depth,Number(levels.max));
-		compare(!panel.hidden);
+		if(routes.active)
+		{
+			select(null);
+			routes.refresh(scope);
+		}
+		else compare(!panel.hidden);
 	}
 	options.onchange=update;
 	$("clear-courses").onclick=()=>
@@ -582,21 +643,36 @@ export function full_graph(notes,layouts,link,icon,previews)
 		if(!q) return;
 		const hits=overview.filter(p=>p.n.name.includes(q)||normalize(p.n.aliases).includes(q));
 		hits.sort((a,b)=>a.n.title.length-b.n.title.length);
-		for(const p of hits.slice(0,10))
+		const seen=new Set(),duplicates=new Set();
+		for(const p of hits)
+		{
+			const key=p.key+"/"+p.n.name;
+			if(seen.has(key)) duplicates.add(key);
+			seen.add(key);
+		}
+		for(const p of hits.slice(0,routes.active?hits.length:10))
 		{
 			const row=document.createElement("button");
 			row.dataset.preview=note_url(p.n.p);
-			row.textContent=p.n.title+" · "+course_title(p.key);
-			row.onclick=()=>{find.value=p.n.title;select(p);};
+			row.textContent=p.n.title+" · "+course_title(p.key)+(duplicates.has(p.key+"/"+p.n.name)?" · "+p.n.p.split("/").at(-2):"");
+			row.title=p.n.p;
+			row.onclick=()=>
+			{
+				if(routes.active) routes.choose(p,true);
+				else {find.value=p.n.title;select(p);}
+			};
 			matches.append(row);
 		}
 		if(!hits.length) matches.textContent="当前范围内没有匹配的节点";
 	}
 	find.oninput=find.onfocus=locate;
 	find.onkeydown=e=>{if(e.key==="Enter" && !e.isComposing) matches.firstElementChild?.click();};
-	return {redraw:map.redraw,open(n)
+	return {redraw:map.redraw,open(n,key)
 	{
 		menu(false);
+		if(routes.active && entry===key) return map.redraw();
+		if(routes.active) routes.close();
+		entry=key;
 		panel.hidden=true;
 		tab="cross";
 		mode.value=n&&!n.kind?"all":"core";

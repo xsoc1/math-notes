@@ -8,9 +8,9 @@
 	<link rel="icon" href="./logo.svg">
 	<link id="library" rel="preload" as="fetch" href="./library.json?v=__REV__" crossorigin>
 	<link rel="modulepreload" href="./common.js">
-	<link rel="modulepreload" href="./graph.js?hold=1">
+	<link rel="modulepreload" href="./graph.js?paths=1">
 	<link rel="modulepreload" href="./reading.js?catalog=3">
-	<link rel="modulepreload" href="./peek.js?toggle=1">
+	<link rel="modulepreload" href="./peek.js?paths=1">
 	<link rel="modulepreload" href="./recent.js">
 	<link rel="modulepreload" href="./favorites.js?save=1">
 	<link rel="stylesheet" href="./style.css?v=__REV__">
@@ -88,6 +88,7 @@
 				</div>
 			</div>
 			<button id="compare" data-icon="compare" aria-pressed="false" aria-controls="comparison">跨课对照</button>
+			<button id="paths" data-icon="path" aria-pressed="false" aria-controls="routes" disabled>查通路</button>
 			<div id="depth" title="选中节点后，沿引用向外展开的层数">
 				<label for="levels">深度</label>
 				<button data-icon="minus" aria-label="减少一层"></button>
@@ -97,6 +98,24 @@
 			<div class="locate"><label data-icon="search"><input id="find" placeholder="定位节点…" autocomplete="off" aria-label="定位节点"></label><div id="matches" hidden></div></div>
 		</div>
 		<div id="scene">
+			<aside id="routes" hidden aria-label="两点通路">
+				<div class="row">
+					<b>两点通路</b>
+					<button id="restart-path">重选</button>
+					<button id="close-path" data-icon="x" aria-label="退出通路查询"></button>
+				</div>
+				<div id="ends">
+					<button id="path-start"><span>起</span><strong></strong><small></small></button>
+					<button id="path-end"><span>终</span><strong></strong><small></small></button>
+				</div>
+				<div id="path-status" role="status"></div>
+				<div id="path-list"></div>
+				<div class="row" id="path-pages" hidden>
+					<button id="path-prev">上一页</button>
+					<span></span>
+					<button id="path-next">下一页</button>
+				</div>
+			</aside>
 			<aside id="comparison" hidden aria-label="跨课对照">
 				<div class="row">
 					<button id="cross">跨课引用 <span></span></button>

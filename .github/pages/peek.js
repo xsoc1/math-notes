@@ -6,7 +6,7 @@ function place(card,{link,y,point,touch})
 	const edge=12;
 	// Leave the preview switch reachable unless a modal already covers the header.
 	const top=edge+(card.closest("dialog")?0:document.querySelector("header").offsetHeight);
-	const panel=link.closest(".collection,#comparison")?.getBoundingClientRect();
+	const panel=link.closest(".collection,#comparison,#routes")?.getBoundingClientRect();
 	const space=panel && innerWidth-panel.right-(touch?16:9)-edge,beside=space>=320;
 	// On narrow screens leave no intervening row to trigger while moving into the card.
 	const gap=touch?16:panel && !beside?0:9;
@@ -141,7 +141,7 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 		active=job;
 		job.title=link.getAttribute("title");
 		link.removeAttribute("title");
-		const shelf=link.closest(".shelf,#pairs,#matches");
+		const shelf=link.closest(".shelf,#pairs,#matches,#routes");
 		if(shelf) watch.observe(shelf,{childList:true,subtree:true,attributeFilter:["hidden"]});
 		const section=new URLSearchParams(hash.split("?")[1]).get("at");
 		(link.closest("dialog") || document.body).append(card);
@@ -208,7 +208,7 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 	function source(target)
 	{
 		const link=target.closest('a[href^="#note/"],[data-preview]');
-		if(link?.closest("#reader,#results,#selection,.shelf,#pairs,#matches")) return link;
+		if(link?.closest("#reader,#results,#selection,.shelf,#pairs,#matches,#routes")) return link;
 	}
 	function enter(e)
 	{

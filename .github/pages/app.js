@@ -1,12 +1,13 @@
 import {normalize,note_url,anchor_key} from "./common.js";
-import {local_graph,full_graph} from "./graph.js?hold=1";
+import {local_graph,full_graph} from "./graph.js?paths=1";
 import {tracks,subjects,title,entry_title,reading_list} from "./reading.js?catalog=3";
-import {link_previews} from "./peek.js?toggle=1";
+import {link_previews} from "./peek.js?paths=1";
 import {reading_history} from "./recent.js";
 import {favorites,statements} from "./favorites.js?save=1";
 
 const $=id=>document.getElementById(id);
 const icons={
+	path:"M6 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm12 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM9 5h8a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 0 0 7h8",
 	compare:"M16 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm6 0a7 7 0 1 1-14 0 7 7 0 1 1 14 0Z",
 	book:"M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20",
 	graph:"M14 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM8 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM22 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM6 15l4-7m3-1 4 6m-9 5 8-1",
@@ -743,7 +744,7 @@ async function route(restore=false)
 			const data=graph?null:await load_json("graph.json");
 			if(id!==route_id) return;
 			if(!graph) graph=full_graph(notes,data,link,icon,previews);
-			graph.open(by_path.get(decodeURIComponent(location.hash.slice(7))));
+			graph.open(by_path.get(decodeURIComponent(location.hash.slice(7))),key);
 			return;
 		}
 		const catalog=!location.hash || location.hash==="#home" || location.hash.startsWith("#course/");

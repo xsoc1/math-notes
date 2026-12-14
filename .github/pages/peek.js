@@ -1,20 +1,20 @@
 const $=id=>document.getElementById(id);
 
-function place(card,link,y)
+function place(card,{link,y,point})
 {
-	const rect=[...link.getClientRects()].find(r=>r.top<=y && y<=r.bottom) || link.getBoundingClientRect();
+	const rect=point || [...link.getClientRects()].find(r=>r.top<=y && y<=r.bottom) || link.getBoundingClientRect();
 	const edge=12;
-	const panel=link.closest(".collection")?.getBoundingClientRect();
+	const panel=link.closest(".collection,#comparison")?.getBoundingClientRect();
 	const space=panel && innerWidth-panel.right-9-edge,beside=space>=320;
 	// On narrow screens leave no intervening row to trigger while moving into the card.
 	const gap=panel && !beside?0:9;
 	card.style.maxWidth=beside?space+"px":"";
 	const width=card.offsetWidth;
 	const above=rect.top-gap-edge,below=innerHeight-rect.bottom-gap-edge;
-	let left=rect.left-22,room=innerHeight-2*edge;
+	let left=point?Math.max(link.getBoundingClientRect().left+edge,point.left-width+90):rect.left-22,room=innerHeight-2*edge;
 	card.style.top=card.style.bottom="auto";
 	const sidebar=link.closest("#tree") && rect.right+gap+width+edge<=innerWidth;
-	const outline=link.closest("#toc") && rect.left-gap>=width+edge;
+	const outline=link.closest("#toc,#matches") && rect.left-gap>=width+edge;
 	if(beside || sidebar || outline)
 	{
 		left=beside?panel.right+gap:sidebar?rect.right+gap:rect.left-gap-width;
@@ -68,20 +68,24 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 	const card=$("peek"),body=$("peek-body"),open=$("peek-open");
 	const course=document.createTextNode("");
 	$("peek-course").append(course);
-	let active,leave;
+	let active,pending,timer;
 	const watch=new MutationObserver(()=>
 	{
 		if(active && (!active.link.isConnected || active.link.closest("[hidden]"))) dismiss();
 	});
 
+	function stay()
+	{
+		clearTimeout(timer);
+		pending=null;
+	}
 	function dismiss()
 	{
+		stay();
 		if(!active) return;
-		clearTimeout(active.timer);
-		clearTimeout(leave);
 		watch.disconnect();
 		const {link,title}=active;
-		if(title) link.title=title;
+		if(title) link.setAttribute("title",title);
 		link.removeAttribute("aria-details");
 		active=null;
 		card.hidden=true;
@@ -89,34 +93,35 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 		body.removeAttribute("aria-busy");
 		body.replaceChildren();
 	}
-	function schedule_close(e)
+	function schedule_close()
 	{
-		if(!active || card.contains(e.relatedTarget) || active.link.contains(e.relatedTarget)) return;
-		if(card.hidden) dismiss();
-		else
-		{
-			clearTimeout(leave);
-			leave=setTimeout(dismiss,active.link.closest(".shelf")?280:180);
-		}
+		stay();
+		if(active) timer=setTimeout(dismiss,active.graph || active.link.closest(".shelf")?280:180);
 	}
 	async function show(job)
 	{
-		const {link,note,y}=job;
-		if(!link.isConnected || link.closest("[hidden]")) return dismiss();
-		const section=new URLSearchParams(link.hash.split("?")[1]).get("at");
+		dismiss();
+		const {link,note,hash}=job;
+		if(!link.isConnected || link.closest("[hidden]")) return;
+		active=job;
+		job.title=link.getAttribute("title");
+		link.removeAttribute("title");
+		const shelf=link.closest(".shelf,#pairs,#matches");
+		if(shelf) watch.observe(shelf,{childList:true,subtree:true,attributeFilter:["hidden"]});
+		const section=new URLSearchParams(hash.split("?")[1]).get("at");
 		(link.closest("dialog") || document.body).append(card);
 		course.data=note.course;
 		$("peek-title").textContent=pretty(note.title);
-		open.href=link.hash;
+		open.href=hash;
 		link.setAttribute("aria-details","peek");
 		card.hidden=false;
 		body.setAttribute("aria-busy","true");
-		place(card,link,y);
+		place(card,job);
 		try
 		{
 			const {part,entries,selected}=await preview_content(note,section);
 			if(active!==job) return;
-			excerpt(part,link.hash);
+			excerpt(part,hash);
 			if(!part.textContent.trim()) throw Error("Empty preview");
 			bookmarks.preview(note,part,entries,selected);
 			for(const label of part.querySelectorAll(".call-title")) label.insertAdjacentHTML("afterbegin",icon("gem"));
@@ -147,26 +152,39 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 			}
 		}
 	}
+	function request(link,hash,y,point)
+	{
+		const same=job=>job?.link===link && job.hash===hash;
+		if(same(active)) return stay();
+		if(same(pending)) return;
+		const note=linked_note(hash);
+		if(!note) return;
+		const graph=Boolean(point || link.dataset.preview);
+		// Crossing another point on the way to the bookmark must not replace the card.
+		if(graph && active?.graph) stay();
+		else dismiss();
+		const job=pending={link,note,hash,y,point,graph};
+		timer=setTimeout(()=>show(job),240);
+	}
 	function enter(e)
 	{
 		if(e.pointerType==="touch" || e.buttons) return;
-		if(card.contains(e.target)) return clearTimeout(leave);
-		const link=e.target.closest('a[href^="#note/"]');
-		if(!(link instanceof HTMLAnchorElement) || !link.closest("#reader,#results,#selection,.shelf")) return;
+		if(card.contains(e.target)) return stay();
+		const link=e.target.closest('a[href^="#note/"],[data-preview]');
+		if(!link?.closest("#reader,#results,#selection,.shelf,#pairs,#matches")) return;
 		if(e.type==="focusin" && !link.matches(":focus-visible")) return;
-		if(link===active?.link) return clearTimeout(leave);
-		dismiss();
-		const note=linked_note(link.hash);
-		if(!note) return;
-		const job=active={link,note,y:e.clientY,title:link.title};
-		const shelf=link.closest(".shelf");
-		if(shelf) watch.observe(shelf,{childList:true,subtree:true,attributeFilter:["hidden"]});
-		link.removeAttribute("title");
-		job.timer=setTimeout(()=>show(job),240);
+		request(link,link.dataset.preview || link.getAttribute("href"),e.clientY);
 	}
 	function exit(e)
 	{
-		if(active && (active.link.contains(e.target) || card.contains(e.target))) schedule_close(e);
+		const link=(pending || active)?.link;
+		if(!link || card.contains(e.relatedTarget) || link.contains(e.relatedTarget)) return;
+		if(link.contains(e.target) || card.contains(e.target)) schedule_close();
+	}
+	function point(canvas,hash,rect)
+	{
+		if(hash) request(canvas,hash,rect.y,rect);
+		else if((pending || active)?.link===canvas) schedule_close();
 	}
 	document.addEventListener("pointerover",enter);
 	document.addEventListener("pointerout",exit);
@@ -175,20 +193,25 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 	document.addEventListener("scroll",e=>
 	{
 		// Tab can scroll a newly focused link into view before the delay expires.
-		if(active && (!card.hidden || active.y!==undefined) && e.target.contains(active.link)) dismiss();
+		const job=pending || active;
+		if(job && (active || job.y!==undefined) && e.target.contains(job.link)) dismiss();
 	},true);
 	document.addEventListener("pointerdown",e=>{if(!card.contains(e.target)) dismiss();});
 	document.addEventListener("keydown",e=>
 	{
-		if(e.key==="Escape" && active)
+		if(e.key==="Escape" && (active || pending))
 		{
-			e.preventDefault();
+			if(active) e.preventDefault();
 			dismiss();
 		}
-	});
+	},true);
 	window.addEventListener("resize",dismiss);
 	window.addEventListener("blur",dismiss);
-	document.addEventListener("close",e=>{if(active && e.target.contains(active.link)) dismiss();},true);
+	document.addEventListener("close",e=>
+	{
+		const job=pending || active;
+		if(job && e.target.contains(job.link)) dismiss();
+	},true);
 	card.onclick=e=>
 	{
 		const panel=card.closest("dialog"),a=e.target.closest("a");
@@ -202,5 +225,5 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 		else panel.close();
 	};
 	$("peek-close").onclick=dismiss;
-	return dismiss;
+	return {dismiss,point};
 }

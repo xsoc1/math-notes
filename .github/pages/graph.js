@@ -47,8 +47,8 @@ export function local_graph(n,notes,box)
 	for(const [id,[x,y]] of [...points].reverse())
 	{
 		const node=notes[id],center=id===n.id;
-		const a=svg("a",{href:center?$("expand").hash:note_url(node.p),class:center?"center":tone(node),opacity:dim(id)?.53:1});
-		a.append(svg("title",{},node.title));
+		const hash=note_url(node.p);
+		const a=svg("a",{href:center?$("expand").hash:hash,"data-preview":hash,"aria-label":node.title,class:center?"center":tone(node),opacity:dim(id)?.53:1});
 		if(center) a.append(svg("circle",{cx:x,cy:y,r:16,opacity:.17}));
 		a.append(svg("circle",{cx:x,cy:y,r:center?10:dim(id)?3.3:5+Math.min(2,node.links.length/9)}));
 		if(center||ids.indexOf(id)>=0&&ids.indexOf(id)<4)
@@ -129,7 +129,7 @@ function gestures(canvas,pan,scale,hit,hover,click)
 		canvas.setPointerCapture(e.pointerId);
 		const point=location(e);
 		fingers.set(e.pointerId,point);
-		tap=fingers.size===1?point:null;
+		tap=fingers.size===1?{...point,target:hit(point)}:null;
 		hover(null);
 	};
 	canvas.onpointermove=e=>
@@ -137,7 +137,7 @@ function gestures(canvas,pan,scale,hit,hover,click)
 		const a=fingers.get(e.pointerId),b=location(e);
 		if(!a)
 		{
-			if(!fingers.size && e.pointerType!=="touch") hover(hit(b));
+			if(!fingers.size && !e.buttons && e.pointerType!=="touch") hover(hit(b),e);
 			return;
 		}
 		fingers.set(e.pointerId,b);
@@ -159,16 +159,16 @@ function gestures(canvas,pan,scale,hit,hover,click)
 	{
 		if(!fingers.delete(e.pointerId)) return;
 		const end=location(e);
-		if(tap && distance(tap,end)<5) click(hit(end));
+		if(tap && distance(tap,end)<5) click(tap.target);
 		tap=null;
 	};
 }
 
-function graph_canvas(select)
+function graph_canvas(select,previews)
 {
 	const canvas=$("map"),ctx=canvas.getContext("2d");
 	let width,height,zoom,ox,oy,hover,frame,center,rings,names,columns;
-	let ordered=[],edges=[];
+	let ordered=[],edges=[],labels=[];
 	function redraw()
 	{
 		if(!frame) frame=requestAnimationFrame(draw);
@@ -265,7 +265,7 @@ function graph_canvas(select)
 		ctx.globalAlpha=1;
 		ctx.lineJoin="round";ctx.lineWidth=4;
 		ctx.strokeStyle=color("panel");ctx.fillStyle=color("ink");ctx.textAlign="center";
-		const occupied=[];
+		labels=[];
 		if(columns)
 		{
 			ctx.font="600 14px system-ui, sans-serif";
@@ -282,25 +282,28 @@ function graph_canvas(select)
 		for(const p of visible)
 		{
 			if(!p.active) continue;
-			if(!hover && !columns && ordered.length>25 && occupied.length>width*height/34000*radius) break;
+			if(!hover && !columns && ordered.length>25 && labels.length>width*height/34000*radius) break;
 			const title=p.n.title;
 			if(columns)
 			{
 				const left=p.u<0,x=p.sx+(left?-14:14),y=p.sy+4;
-				if(occupied.some(b=>b.left===left && Math.abs(b.y-y)<16)) continue;
-				occupied.push({left,y});
+				if(labels.some(b=>b.left===left && Math.abs(b.y-y)<16)) continue;
 				ctx.textAlign=left?"right":"left";
 				const room=(left?x:width-x)-7;
 				let len=title.length;
 				while(len && ctx.measureText(title.slice(0,len)).width>room) len--;
-				if(len) ctx.fillText(len===title.length?title:title.slice(0,len-1)+"…",x,y);
+				if(!len) continue;
+				const text=len===title.length?title:title.slice(0,len-1)+"…";
+				const w=ctx.measureText(text).width;
+				labels.push({p,left,x:x+(left?-w:w)/2,y,w});
+				ctx.fillText(text,x,y);
 				continue;
 			}
 			const text=title.length>20?title.slice(0,19)+"…":title;
 			const w=ctx.measureText(text).width+8;
 			const x=Math.max(w/2,Math.min(width-w/2,p.sx)),y=p.sy+p.r+17;
-			if(occupied.some(b=>Math.abs(b.x-x)<(w+b.w)/2 && Math.abs(b.y-y)<(names?40:22))) continue;
-			occupied.push({x,y,w});
+			if(labels.some(b=>Math.abs(b.x-x)<(w+b.w)/2 && Math.abs(b.y-y)<(names?40:22))) continue;
+			labels.push({p,x,y,w});
 			ctx.strokeText(text,x,y);ctx.fillText(text,x,y);
 			if(names)
 			{
@@ -312,6 +315,8 @@ function graph_canvas(select)
 	}
 	function scale(k,x=width/2,y=height/2)
 	{
+		previews.dismiss();
+		highlight(null);
 		const next=Math.max(.35,Math.min(24,k*zoom));
 		ox=x-(x-ox)*next/zoom;oy=y-(y-oy)*next/zoom;zoom=next;
 		redraw();
@@ -324,14 +329,25 @@ function graph_canvas(select)
 			const dist=Math.hypot(p.sx-x,p.sy-y);
 			if(dist<Math.max(p.r+4,10) && dist<d) {best=p;d=dist;}
 		}
-		return best;
+		return best || labels.find(b=>Math.abs(b.x-x)<=b.w/2 && y>=b.y-13 && y<=b.y+(names?22:4))?.p;
 	}
 	function highlight(p)
 	{
 		if(p===hover) return;
 		hover=p;canvas.style.cursor=p?"pointer":"grab";redraw();
 	}
-	gestures(canvas,(dx,dy)=>{ox+=dx;oy+=dy;redraw();},scale,hit,highlight,p=>
+	function hover_node(p,event)
+	{
+		if(p===hover) return;
+		highlight(p);
+		if(!event) return;
+		if(!p) return previews.point(canvas,null);
+		const y=canvas.getBoundingClientRect().top+p.sy;
+		const label=columns?0:names?40:22;
+		const rect=new DOMRect(event.clientX,y-p.r-3,0,p.r*2+6+label);
+		previews.point(canvas,note_url(p.n.p),rect);
+	}
+	gestures(canvas,(dx,dy)=>{ox+=dx;oy+=dy;redraw();},scale,hit,hover_node,p=>
 	{
 		if(p && p===center) window.location.hash=note_url(p.n.p);
 		else select(p);
@@ -361,16 +377,17 @@ function graph_canvas(select)
 	return {redraw,display,highlight};
 }
 
-export function full_graph(notes,layouts,link,icon)
+export function full_graph(notes,layouts,link,icon,previews)
 {
 	const mode=$("mode"),course=$("course"),picker=$("courses"),options=$("options");
 	const find=$("find"),matches=$("matches"),selection=$("selection");
 	const panel=$("comparison"),pairs=$("pairs"),levels=$("levels");
 	const [less,more]=$("depth").querySelectorAll("button");
-	const map=graph_canvas(select);
+	const map=graph_canvas(select,previews);
 	let scope,chosen,depth=1,tab="cross",overview;
 	function select(p)
 	{
+		previews.dismiss();
 		chosen=p;
 		selection.hidden=!p;
 		let nodes=scope.ordered,edges=scope.edges,rings,names;
@@ -454,6 +471,7 @@ export function full_graph(notes,layouts,link,icon)
 					const row=document.createElement("button"),title=document.createElement("span"),subject=document.createElement("small");
 					row.className=tone(p.n);
 					row.dataset.id=p.id;
+					row.dataset.preview=note_url(p.n.p);
 					row.title=p.n.p;
 					const duplicate=tab==="same" && group.some(q=>q!==p && q.key===p.key);
 					title.textContent=p.n.title+(duplicate?" · "+p.n.p.split("/").at(-2):"");
@@ -494,11 +512,11 @@ export function full_graph(notes,layouts,link,icon)
 	document.addEventListener("pointerdown",e=>
 	{
 		if(!picker.hidden && !e.target.closest("#picker")) menu(false);
-		if(!matches.hidden && !e.target.closest(".locate")) matches.hidden=true;
+		if(!matches.hidden && !e.target.closest(".locate,#peek")) matches.hidden=true;
 	});
 	$("graph").addEventListener("keydown",e=>
 	{
-		if(e.key!=="Escape") return;
+		if(e.key!=="Escape" || e.defaultPrevented) return;
 		if(!picker.hidden) {menu(false);course.focus();}
 		else if(!matches.hidden) matches.hidden=true;
 		else if(chosen) select(null);
@@ -554,6 +572,7 @@ export function full_graph(notes,layouts,link,icon)
 		for(const p of hits.slice(0,10))
 		{
 			const row=document.createElement("button");
+			row.dataset.preview=note_url(p.n.p);
 			row.textContent=p.n.title+" · "+course_title(p.key);
 			row.onclick=()=>{find.value=p.n.title;select(p);};
 			matches.append(row);

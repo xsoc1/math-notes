@@ -1,7 +1,7 @@
 import {normalize,note_url,anchor_key} from "./common.js";
-import {local_graph,full_graph} from "./graph.js?layers=1";
+import {local_graph,full_graph} from "./graph.js?peek=1";
 import {tracks,subjects,title,entry_title,reading_list} from "./reading.js?catalog=3";
-import {link_previews} from "./peek.js?save=1";
+import {link_previews} from "./peek.js?graph=1";
 import {reading_history} from "./recent.js";
 import {favorites,statements} from "./favorites.js?save=1";
 
@@ -720,7 +720,7 @@ function show_catalog(saved)
 async function route(restore=false)
 {
 	const id=++route_id;
-	dismiss_preview();
+	previews.dismiss();
 	release();
 	save_position();
 	const previous=history.state?.reading;
@@ -742,7 +742,7 @@ async function route(restore=false)
 			document.title="关系图谱 · 数学笔记";
 			const data=graph?null:await load_json("graph.json");
 			if(id!==route_id) return;
-			if(!graph) graph=full_graph(notes,data,link,icon);
+			if(!graph) graph=full_graph(notes,data,link,icon,previews);
 			graph.open(by_path.get(decodeURIComponent(location.hash.slice(7))));
 			return;
 		}
@@ -778,7 +778,7 @@ async function route(restore=false)
 }
 const modal=$("modal"),query=$("query"),results=$("results");
 const bookmarks=favorites({by_path,el,icon,label:n=>pretty(entry_title(n)),notify,math_ready});
-const dismiss_preview=link_previews({linked_note,preview_content,bookmarks,math_ready,pretty,icon});
+const previews=link_previews({linked_note,preview_content,bookmarks,math_ready,pretty,icon});
 let full,indexing,search_timer,highlight=0,shown=0;
 function paint(text,word)
 {
@@ -790,7 +790,7 @@ function paint(text,word)
 }
 function search()
 {
-	if(modal.open) dismiss_preview();
+	if(modal.open) previews.dismiss();
 	const terms=normalize(query.value).trim().split(" ").filter(Boolean);
 	const hits=[];
 	if(terms.length)
@@ -851,7 +851,7 @@ function open_search()
 	if(!notes) return;
 	$("recent").close();
 	$("favorites").close();
-	dismiss_preview();
+	previews.dismiss();
 	modal.showModal();query.select();query.focus();
 	if(!full && !indexing)
 	{

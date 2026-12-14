@@ -1,13 +1,25 @@
 const $=id=>document.getElementById(id);
 
-function place(card,{link,y,point})
+function place(card,{link,y,point,touch})
 {
 	const rect=point || [...link.getClientRects()].find(r=>r.top<=y && y<=r.bottom) || link.getBoundingClientRect();
 	const edge=12;
 	const panel=link.closest(".collection,#comparison")?.getBoundingClientRect();
-	const space=panel && innerWidth-panel.right-9-edge,beside=space>=320;
+	const space=panel && innerWidth-panel.right-(touch?16:9)-edge,beside=space>=320;
 	// On narrow screens leave no intervening row to trigger while moving into the card.
-	const gap=panel && !beside?0:9;
+	const gap=touch?16:panel && !beside?0:9;
+	// In landscape, leave enough height to read and scroll a displayed equation.
+	const bounds=panel || rect;
+	const leftSpace=bounds.left-gap-edge,rightSpace=innerWidth-bounds.right-gap-edge;
+	if(touch && innerHeight<500 && Math.max(leftSpace,rightSpace)>=300)
+	{
+		card.style.maxWidth=Math.max(leftSpace,rightSpace)+"px";
+		card.style.left=(rightSpace>=leftSpace?bounds.right+gap:bounds.left-gap-card.offsetWidth)+"px";
+		card.style.top=edge+"px";
+		card.style.bottom="auto";
+		card.style.setProperty("--room",(innerHeight-2*edge)+"px");
+		return;
+	}
 	card.style.maxWidth=beside?space+"px":"";
 	const width=card.offsetWidth;
 	const above=rect.top-gap-edge,below=innerHeight-rect.bottom-gap-edge;
@@ -23,7 +35,7 @@ function place(card,{link,y,point})
 		card.style[upper?"top":"bottom"]=inset+"px";
 		room=innerHeight-inset-edge;
 	}
-	else if(below>=Math.min(370,innerHeight*.55) || below>=above)
+	else if(below>=above || (!touch && below>=Math.min(370,innerHeight*.55)))
 	{
 		card.style.top=rect.bottom+gap+"px";
 		room=below;
@@ -68,7 +80,7 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 	const card=$("peek"),body=$("peek-body"),open=$("peek-open");
 	const course=document.createTextNode("");
 	$("peek-course").append(course);
-	let active,pending,timer;
+	let active,pending,timer,blocked;
 	const watch=new MutationObserver(()=>
 	{
 		if(active && (!active.link.isConnected || active.link.closest("[hidden]"))) dismiss();
@@ -114,6 +126,9 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 		$("peek-title").textContent=pretty(note.title);
 		open.href=hash;
 		link.setAttribute("aria-details","peek");
+		card.classList.toggle("held",Boolean(job.touch));
+		// Until the first finger lifts, the map must receive both fingers of a pinch.
+		card.classList.toggle("holding-map",Boolean(job.touch && job.point));
 		card.hidden=false;
 		body.setAttribute("aria-busy","true");
 		place(card,job);
@@ -154,6 +169,7 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 	}
 	function request(link,hash,y,point)
 	{
+		if(pending?.touch || active?.touch) return;
 		const same=job=>job?.link===link && job.hash===hash;
 		if(same(active)) return stay();
 		if(same(pending)) return;
@@ -166,26 +182,86 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 		const job=pending={link,note,hash,y,point,graph};
 		timer=setTimeout(()=>show(job),240);
 	}
+	function source(target)
+	{
+		const link=target.closest('a[href^="#note/"],[data-preview]');
+		if(link?.closest("#reader,#results,#selection,.shelf,#pairs,#matches")) return link;
+	}
 	function enter(e)
 	{
 		if(e.pointerType==="touch" || e.buttons) return;
 		if(card.contains(e.target)) return stay();
-		const link=e.target.closest('a[href^="#note/"],[data-preview]');
-		if(!link?.closest("#reader,#results,#selection,.shelf,#pairs,#matches")) return;
+		const link=source(e.target);
+		if(!link) return;
 		if(e.type==="focusin" && !link.matches(":focus-visible")) return;
 		request(link,link.dataset.preview || link.getAttribute("href"),e.clientY);
 	}
 	function exit(e)
 	{
+		if(e.pointerType==="touch" || (pending || active)?.touch) return;
 		const link=(pending || active)?.link;
 		if(!link || card.contains(e.relatedTarget) || link.contains(e.relatedTarget)) return;
 		if(link.contains(e.target) || card.contains(e.target)) schedule_close();
 	}
 	function point(canvas,hash,rect)
 	{
+		if((pending || active)?.touch) return;
 		if(hash) request(canvas,hash,rect.y,rect);
 		else if((pending || active)?.link===canvas) schedule_close();
 	}
+	// Only a completed hold consumes the tap. Scrolling and multi-touch stay native.
+	function hold(e,link,hash,point,consume)
+	{
+		if(!e.isPrimary) return;
+		const note=linked_note(hash);
+		if(!note) return;
+		const job=pending={link,note,hash,point,x:e.clientX,y:e.clientY,touch:true,pointer:e.pointerId};
+		timer=setTimeout(()=>
+		{
+			consume?.();
+			blocked=link;
+			show(job);
+		},460);
+	}
+	document.addEventListener("pointerdown",e=>
+	{
+		blocked=null;
+		if(e.isPrimary && card.contains(e.target)) return;
+		dismiss();
+		if(e.pointerType!=="touch") return;
+		const link=source(e.target);
+		if(link) hold(e,link,link.dataset.preview || link.getAttribute("href"));
+	},true);
+	document.addEventListener("pointermove",e=>
+	{
+		const job=pending || active;
+		if(job?.pointer===e.pointerId && Math.hypot(e.clientX-job.x,e.clientY-job.y)>=(job.point?5:9)) dismiss();
+	},true);
+	document.addEventListener("pointerup",e=>
+	{
+		if(pending?.pointer===e.pointerId) stay();
+		if(active?.pointer===e.pointerId)
+		{
+			active.pointer=null;
+			card.classList.remove("holding-map");
+		}
+	},true);
+	document.addEventListener("pointercancel",e=>
+	{
+		if((pending || active)?.pointer===e.pointerId) dismiss();
+	},true);
+	document.addEventListener("contextmenu",e=>
+	{
+		const job=pending || active;
+		if(job?.touch && job.link.contains(e.target)) e.preventDefault();
+	});
+	document.addEventListener("click",e=>
+	{
+		if(!blocked?.contains(e.target) || !e.detail) return;
+		blocked=null;
+		e.preventDefault();
+		e.stopPropagation();
+	},true);
 	document.addEventListener("pointerover",enter);
 	document.addEventListener("pointerout",exit);
 	document.addEventListener("focusin",enter);
@@ -196,7 +272,6 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 		const job=pending || active;
 		if(job && (active || job.y!==undefined) && e.target.contains(job.link)) dismiss();
 	},true);
-	document.addEventListener("pointerdown",e=>{if(!card.contains(e.target)) dismiss();});
 	document.addEventListener("keydown",e=>
 	{
 		if(e.key==="Escape" && (active || pending))
@@ -225,5 +300,5 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 		else panel.close();
 	};
 	$("peek-close").onclick=dismiss;
-	return {dismiss,point};
+	return {dismiss,point,hold};
 }

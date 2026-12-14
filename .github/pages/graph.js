@@ -108,7 +108,7 @@ export function neighborhood(center,depth)
 	return rings;
 }
 
-function gestures(canvas,pan,scale,hit,hover,click)
+function gestures(canvas,pan,scale,hit,hover,hold,click)
 {
 	const fingers=new Map();
 	let tap;
@@ -130,6 +130,11 @@ function gestures(canvas,pan,scale,hit,hover,click)
 		const point=location(e);
 		fingers.set(e.pointerId,point);
 		tap=fingers.size===1?{...point,target:hit(point)}:null;
+		if(e.pointerType==="touch" && tap?.target)
+		{
+			const press=tap;
+			hold(press.target,e,()=>{press.held=true;});
+		}
 		hover(null);
 	};
 	canvas.onpointermove=e=>
@@ -140,8 +145,9 @@ function gestures(canvas,pan,scale,hit,hover,click)
 			if(!fingers.size && !e.buttons && e.pointerType!=="touch") hover(hit(b),e);
 			return;
 		}
-		fingers.set(e.pointerId,b);
 		if(tap && distance(tap,b)>=5) tap=null;
+		if(tap && e.pointerType==="touch") return;
+		fingers.set(e.pointerId,b);
 		if(fingers.size===1) pan(b.x-a.x,b.y-a.y);
 		if(fingers.size!==2) return;
 		// Anchor the world point under the old midpoint to the new midpoint.
@@ -159,7 +165,7 @@ function gestures(canvas,pan,scale,hit,hover,click)
 	{
 		if(!fingers.delete(e.pointerId)) return;
 		const end=location(e);
-		if(tap && distance(tap,end)<5) click(tap.target);
+		if(tap && !tap.held && distance(tap,end)<5) click(tap.target);
 		tap=null;
 	};
 }
@@ -336,18 +342,25 @@ function graph_canvas(select,previews)
 		if(p===hover) return;
 		hover=p;canvas.style.cursor=p?"pointer":"grab";redraw();
 	}
+	function anchor(p,event)
+	{
+		const y=canvas.getBoundingClientRect().top+p.sy;
+		const label=columns?0:names?40:22;
+		return new DOMRect(event.clientX,y-p.r-3,0,p.r*2+6+label);
+	}
 	function hover_node(p,event)
 	{
 		if(p===hover) return;
 		highlight(p);
 		if(!event) return;
 		if(!p) return previews.point(canvas,null);
-		const y=canvas.getBoundingClientRect().top+p.sy;
-		const label=columns?0:names?40:22;
-		const rect=new DOMRect(event.clientX,y-p.r-3,0,p.r*2+6+label);
-		previews.point(canvas,note_url(p.n.p),rect);
+		previews.point(canvas,note_url(p.n.p),anchor(p,event));
 	}
-	gestures(canvas,(dx,dy)=>{ox+=dx;oy+=dy;redraw();},scale,hit,hover_node,p=>
+	function hold_node(p,event,consume)
+	{
+		previews.hold(event,canvas,note_url(p.n.p),anchor(p,event),consume);
+	}
+	gestures(canvas,(dx,dy)=>{ox+=dx;oy+=dy;redraw();},scale,hit,hover_node,hold_node,p=>
 	{
 		if(p && p===center) window.location.hash=note_url(p.n.p);
 		else select(p);

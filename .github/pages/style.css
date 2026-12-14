@@ -361,6 +361,17 @@ mark{color:var(--accent);background:var(--active)}
 #peek-body[aria-busy]{max-height:62px;overflow:hidden}
 #peek-body[aria-busy]::before{content:"正在载入预览…";color:var(--muted);font-size:14px}
 #peek-body[aria-busy]>*{visibility:hidden}
+@media(any-pointer:coarse){
+	:is(#reader,#results,#selection,.shelf) a[href^="#note/"],[data-preview],#map{
+		-webkit-touch-callout:none;-webkit-user-select:none;user-select:none
+	}
+}
+#peek.holding-map{pointer-events:none}
+#peek.held{max-height:min(480px,var(--room))}
+#peek.held :is(#peek-close,#peek-save,.save-item){min-width:40px;height:40px}
+#peek.held .save-target{padding-right:39px}
+#peek.held #peek-open{min-height:32px}
+#peek.held .peek-head{padding-block:5px 10px}
 @media(min-width:901px){
 	.collapsed #sidebar{display:none}
 	.collapsed #reader{grid-template-columns:minmax(0,1fr) var(--rail)}

@@ -392,7 +392,7 @@ function amend(n)
 	{
 		let num="";
 		if(h.firstChild?.nodeType===3)
-			h.firstChild.data=pretty(h.firstChild.data.replace(/^([A-Z]*\d+(?:\.\d+)+)\s+/,(_,v)=>{num=v;return "";}));
+			h.firstChild.data=pretty(h.firstChild.data.replace(/^([A-Z]*\d+(?:\.\d+)+[a-z]?)\s+/,(_,v)=>{num=v;return "";}));
 		const meta=el("div","","meta");
 		meta.append(el("span",n.kind,n.kind==="定义"?"blue":"gold"),num);
 		h.before(meta);

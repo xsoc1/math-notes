@@ -1,5 +1,5 @@
 import {normalize,note_url,anchor_key} from "./common.js";
-import {local_graph,full_graph} from "./graph.js";
+import {local_graph,full_graph} from "./graph.js?layers=1";
 import {tracks,subjects,title,entry_title,reading_list} from "./reading.js?catalog=3";
 import {link_previews} from "./peek.js?save=1";
 import {reading_history} from "./recent.js";
@@ -7,6 +7,7 @@ import {favorites,statements} from "./favorites.js?save=1";
 
 const $=id=>document.getElementById(id);
 const icons={
+	compare:"M16 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm6 0a7 7 0 1 1-14 0 7 7 0 1 1 14 0Z",
 	book:"M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20",
 	graph:"M14 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM8 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM22 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM6 15l4-7m3-1 4 6m-9 5 8-1",
 	search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6",

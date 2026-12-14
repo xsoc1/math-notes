@@ -3,31 +3,33 @@ title: "仿紧 Hausdorff 空间的单位分解"
 tags: [math/topology, munkres/structured/ch06]
 note_type: 定理
 chapter: 6
-section: 40
-sequence: 612
-focus: "先确保每点有人负责，再按原覆盖的编号归并。"
+section: 41
+sequence: 618
+focus: "两次收缩分别保证支集从属和分母处处为正。"
 ---
 
-# 06.12　仿紧 Hausdorff 空间的单位分解
+# 06.18　仿紧 Hausdorff 空间的单位分解
 
-> [!important] 定理 06.12
+> [!important] 定理 06.18
 > 仿紧 Hausdorff 空间的每个开覆盖都有从属于它的单位分解（原书 §41 定理 41.7）。
 
 ^top-parapart
 
 ## 1. 证明
 
-### 1.1 安排支集
+### 1.1 两次收缩为支集留出余地
 
-**证明：** 对开覆盖 $(U_i)$ 用[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/仿紧 Hausdorff 空间正规#^top-paranormal|仿紧 Hausdorff 空间正规]]两次，先得局部有限开覆盖 $(V_j)$，$\overline V_j\subseteq U_{i(j)}$，再得局部有限开覆盖 $(W_k)$，$\overline W_k\subseteq V_{j(k)}$。按 $j(k)=j$ 合并 $\overline W_k$ 得 $F_j\subseteq V_j$（无相应项时取空集）。$F_j$ 的闭性由[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/局部有限族与闭包交换#^top-lf|局部有限族的闭包公式]]得到。用[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/正规性的闭邻域缩小判据#^top-shrink|邻域缩小判据]]取开集 $O_j$ 使 $F_j\subseteq O_j\subseteq\overline O_j\subseteq V_j$，再用 [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/Urysohn 引理与连续分离#^top-ury|Urysohn 引理与连续分离]]取连续 $g_j:X\to[0,1]$ 在 $F_j$ 为一，在 $O_j$ 外为零。 ^use-top-parapart-arg
+**证明：** 对给定加标开覆盖 $(U_\alpha)$ 用[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/仿紧 Hausdorff 空间的加标收缩引理#^top-parashrink|引理 41.6]]得到局部有限开覆盖 $(V_\alpha)$，再对 $(V_\alpha)$ 用同一引理得到 $(W_\alpha)$。于是 $\overline{W_\alpha}\subseteq V_\alpha\subseteq\overline{V_\alpha}\subseteq U_\alpha$，三族使用同一指标集。 ^use-top-parapart-shrink
 
-### 1.2 按原指标归一化
+由[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/仿紧 Hausdorff 空间正规#^top-paranormal|仿紧 Hausdorff 空间正规]]，对不交闭集 $X\setminus V_\alpha$ 和 $\overline{W_\alpha}$ 用 [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/Urysohn 引理与连续分离#^top-ury|Urysohn 引理]]，取连续 $\psi_\alpha:X\to[0,1]$ 在前者为零，在后者为一。于是 $\operatorname{supp}\psi_\alpha\subseteq\overline{V_\alpha}\subseteq U_\alpha$，支集族由[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/局部有限族的闭包引理#^top-lfclosure|引理 39.1]]按指标局部有限。 ^use-top-parapart-arg
 
-因 $\operatorname{supp}g_j\subseteq\overline O_j\subseteq V_j$，$g=\sum_j g_j$ 局部为有限和，故连续。各 $F_j$ 覆盖 $X$，故 $g\ge1$。令 $\phi_i=(\sum_{i(j)=i}g_j)/g$，空和为零。则各 $\phi_i$ 连续非负且总和为一。由局部有限性，$\bigcup_{i(j)=i}\operatorname{supp}g_j$ 是闭集，包含 $\operatorname{supp}\phi_i$ 且包含于 $U_i$。每点有邻域仅遇有限个 $V_j$，所以也只遇这些 $j$ 对应的有限多个原指标的支集。 $\square$
+### 1.2 归一化
+
+令 $\Psi(x)=\sum_\alpha\psi_\alpha(x)$。每点附近只有有限项不恒为零，故 $\Psi$ 连续。又 $(W_\alpha)$ 覆盖全空间，所以每点处至少一项等于一，即 $\Psi\ge1$。于是 $\phi_\alpha=\psi_\alpha/\Psi$ 连续，取值于 $[0,1]$，总和为一，且非零集和支集均与对应的 $\psi_\alpha$ 相同。这就满足[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/从属于开覆盖的单位分解#^top-partition|单位分解的全部条件]]。$\square$ ^use-top-parapart-normalize
 
 ## 2. 几何与结构意义
 
-先在局部有限的加细上构造权函数，再把属于同一个原覆盖成员的函数相加，就得到按原覆盖编号的单位分解。
+第一层开集的闭包为支集划定边界。第二层开集仍覆盖全空间，因此每点至少有一个未归一化的权函数取值为一。
 
 ## 3. 例题
 
@@ -39,6 +41,9 @@ focus: "先确保每点有人负责，再按原覆盖的编号归并。"
 
 开集上的正函数在边界处补零可能产生跳跃。例如在 $(0,\infty)$ 上取常数一，补零后在零处不连续。改取 $x/(1+x)$，补零后虽连续，支集却为 $[0,\infty)$，仍不包含于原开集。可见零延拓连续并不保证支集从属。
 
+> [!info] 在哪些地方用到 · 1
+> 本课程：[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/局部有限族上的连续正函数控制#^use-top-smallpositive-cover|局部有限族上的连续正函数控制 · 证明]]
+
 ---
 
-[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/拓扑学第6章 · 度量化与仿紧性导读#^idx-parapart|第 6 章 · 返回本条]] · [[拓扑学 Munkres/讲义/Chapter 06 - Metrization Theorems and Paracompactness/Partitions_of_Unity#40.2 存在性定理|原讲义 · §40]]
+[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/拓扑学第6章 · 度量化与仿紧性导读#^idx-parapart|第 6 章 · 返回本条]] · [[拓扑学 Munkres/讲义/Chapter 06 - Metrization Theorems and Paracompactness/Partitions_of_Unity#41.7 连续权函数的构造|原讲义 · §41]]

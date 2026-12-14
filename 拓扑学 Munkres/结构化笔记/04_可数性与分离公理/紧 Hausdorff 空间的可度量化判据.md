@@ -33,6 +33,9 @@ focus: "在紧 Hausdorff 空间中，第二可数性与可度量化等价。"
 
 不可数多个两点离散空间的积紧 Hausdorff，但在零点连第一可数性都没有。
 
+> [!info] 在哪些地方用到 · 1
+> 本课程：[[拓扑学 Munkres/结构化笔记/08_纲与覆盖维数/紧流形的统一欧氏嵌入维数#^use-top-manlowembed-6|紧流形的统一欧氏嵌入维数 · 证明]]
+
 ---
 
 [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/拓扑学第4章 · 可数性与分离公理导读#^idx-compactmet|第 4 章 · 返回本条]] · [[拓扑学 Munkres/讲义/Chapter 04 - Countability and Separation Axioms/The_Urysohn_Metrization_Theorem#34.4 推论|原讲义 · §34]]

@@ -6,6 +6,8 @@ properties:
     displayName: 条目
   file.folder:
     displayName: 所在章
+  title:
+    displayName: 原书节次与主题
   chapter:
     displayName: 章
   section:
@@ -73,7 +75,22 @@ views:
     - '!file.hasTag("navigation")'
   order:
   - file.name
+  - title
   - file.folder
   sort:
-  - property: file.path
+  - property: file.folder
+    direction: ASC
+  - property: title
+    direction: ASC
+- type: table
+  name: 附加习题
+  filters:
+    and:
+    - file.inFolder("拓扑学 Munkres/配套习题")
+    - file.hasTag("exercise-book")
+  order:
+  - chapter
+  - file.name
+  sort:
+  - property: chapter
     direction: ASC

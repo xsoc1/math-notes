@@ -33,8 +33,8 @@ focus: "对包含在某个覆盖成员中的每个基元素，只选取一个相
 
 不可数离散空间的[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/单点紧化与无穷远邻域#^top-one|单点紧化]]紧故 Lindelöf，却有不可数多个开单点，不能有可数基。 ^use-top-secondlind-limit
 
-> [!info] 在哪些地方用到 · 4
-> 本课程：[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/度量空间的三种可数性等价#^use-top-metcount-arg|度量空间的三种可数性等价 · 证明]] · [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/正则 Lindelöf 空间正规#^use-top-reglind-example|正则 Lindelöf 空间正规 · 算例]] · [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/Sorgenfrey 直线正规而平方不正规#^use-top-sorg-arg|Sorgenfrey 直线正规而平方不正规 · 证明]] · [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/Urysohn 度量化定理#^use-top-urymet-arg|Urysohn 度量化定理 · 证明]]
+> [!info]- 在哪些地方用到 · 5
+> 本课程：[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/度量空间的三种可数性等价#^use-top-metcount-arg|度量空间的三种可数性等价 · 证明]] · [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/正则 Lindelöf 空间正规#^use-top-reglind-example|正则 Lindelöf 空间正规 · 算例]] · [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/Sorgenfrey 直线正规而平方不正规#^use-top-sorg-arg|Sorgenfrey 直线正规而平方不正规 · 证明]] · [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/Urysohn 度量化定理#^use-top-urymet-arg|Urysohn 度量化定理 · 证明]] · [[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/正则 Lindelöf 空间仿紧#^use-top-lindpara-countable|正则 Lindelöf 空间仿紧 · 算例]]
 
 ---
 

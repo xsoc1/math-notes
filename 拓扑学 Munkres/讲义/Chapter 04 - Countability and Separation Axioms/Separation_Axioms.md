@@ -11,6 +11,8 @@ aliases:
 
 # §31 The Separation Axioms
 
+[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/拓扑学第4章 · 可数性与分离公理导读#§31　分离公理|分篇查阅 · §31 分离公理]]
+
 > [!abstract] 核心问题
 > 如何用开集分离点和闭集？从 T₀ 到 T₄ 的逐级加强条件如何刻画空间的"几何良好性"？
 
@@ -19,13 +21,13 @@ aliases:
 > 在一般拓扑空间中，仅靠开集公理无法保证"点可以分离"。例如平庸拓扑中，任何两个不同点共享完全相同的开邻域——这在几何上不可接受。分离性公理是一系列逐步加强的"可区分性"条件：
 >
 > - **T₀**：拓扑的最弱要求——至少能区分任意两个点（有一个开集含其一不含其二）。
-> - **T₁**：单点集是闭集——"点可以被孤立"。等价于有限集是闭集。
+> - **T₁**：单点集是闭集，可以用开集排除一个指定点。等价于有限集是闭集。
 > - **T₂ (Hausdorff)**：任意两点可被不交开集分离——这是"几何良好"空间的最低标准。Hausdorff 空间中序列极限唯一。
 > - **T₃ (正则)**：点与不含该点的闭集可分离——"点和闭集是两个层次的对象"。
-> - **T₃½ (完全正则)**：点和闭集可被**连续函数**分离——Urysohn 引理的直接推论。
+> - **T₃½ (完全正则)**：点和不含它的闭集可被**连续函数**分离。Urysohn 引理保证正规空间有此性质。
 > - **T₄ (正规)**：任意两个不交闭集可分离——最强的分离性，紧 Hausdorff 和度量空间均为正规。
 >
-> **关键记忆**：Munkres 使用 T₁+T₃=正则、T₁+T₄=正规的约定。分离性层级：正规 ⇒ 完全正则 ⇒ 正则 ⇒ Hausdorff ⇒ T₁ ⇒ T₀，各蕴含均不可逆。
+> **关键记忆**：本讲的正则、完全正则与正规均要求单点闭。分离性层级：正规 ⇒ 完全正则 ⇒ 正则 ⇒ Hausdorff ⇒ T₁ ⇒ T₀，各蕴含均不可逆。
 
 ## 31.1 分离性公理的定义
 
@@ -35,7 +37,7 @@ aliases:
 > [!note] **定义 31.2（T₁ / Fréchet）**
 > 空间 $X$ 称为 **T₁**，若对任意 $x \neq y$，存在开集 $U$ 使 $x \in U$ 但 $y \notin U$。
 
->[!important] **定理 31.1（T₁ 的等价刻画）**
+>[!important] **T₁ 的等价刻画**
 > $X$ 是 T₁ 空间 $\iff$ $X$ 的每个单点集是闭集。
 
 **证明**：（⇒）设 $X$ 是 T₁。对 $x \in X$，任取 $y \neq x$，存在开集 $U_y \ni y$ 不含 $x$。则 $X \setminus \{x\} = \bigcup_{y \neq x} U_y$ 是开集，故 $\{x\}$ 是闭集。
@@ -53,37 +55,42 @@ aliases:
 > 空间 $X$ 称为 **正则的 (regular)**，若 $X$ 是 T₁，且对任意闭集 $B$ 和点 $x \notin B$，存在不相交的开集分别包含 $x$ 和 $B$。
 
 > [!note] **定义 31.5（T₃½ / 完全正则 Completely Regular）**
-> 空间 $X$ 称为 **完全正则的 (completely regular)**，若 $X$ 是 T₁，且对任意闭集 $B$ 和点 $x \notin B$，存在连续函数 $f: X \to [0,1]$ 使 $f(x)=0$，$f(B)=\{1\}$。
+> 空间 $X$ 称为 **完全正则的 (completely regular)**，若 $X$ 是 T₁，且对任意闭集 $B$ 和点 $x \notin B$，存在连续函数 $f: X \to [0,1]$ 使 $f(x)=0$，$f|_B\equiv1$。
 
 > [!note] **定义 31.6（T₄ / 正规 Normal）**
 > 空间 $X$ 称为 **正规的 (normal)**，若 $X$ 是 T₁，且任意两个不相交的闭集可被不相交的开集分离。
 
->[!important] **注意**：Munkres 约定 regular = T₁ + T₃，normal = T₁ + T₄。有些教材定义不同，需区分。
+>[!important] **注意**：有些教材不把单点闭纳入正则、正规的定义。下述蕴含链使用本讲约定。
 
 ## 31.2 蕴含关系
 
-> [!note] **定理 31.2（分离性公理的层级）**
-> $$\text{T}_4 + \text{T}_1 \Rightarrow \text{T}_{3\frac{1}{2}} \Rightarrow \text{T}_3 \Rightarrow \text{T}_2 \Rightarrow \text{T}_1 \Rightarrow \text{T}_0$$
+> [!note] **分离性公理的层级**
+> $T_4\Rightarrow T_{3\frac12}\Rightarrow T_3\Rightarrow T_2\Rightarrow T_1\Rightarrow T_0$
 > 以上蕴含均不可逆。
 
 >[!example] **反例一览**
 > - T₀ 非 T₁：Sierpiński 空间 $\{0,1\}$，开集 $\{\varnothing, \{0\}, \{0,1\}\}$。
 > - T₁ 非 T₂：无限集上的有限补拓扑。
 > - T₂ 非 T₃：$\mathbb{R}_K$ 拓扑（$K=\{1/n: n \in \mathbb{N}^+\}$，基为 $(a,b)$ 和 $(a,b)\setminus K$）— Hausdorff 但非正则。
-> - T₃ 非 T₃½：Tychonoff 旋轮板（较复杂，见 §33 习题）。
 > - T₃½ 非 T₄：$\mathbb{R}_\ell^2$（Sorgenfrey 平面）— 完全正则但非正规。
+
+**为什么 $\mathbb R_K$ 不正则？** $K$ 的补开，且 $0\notin K$。若开集 $G,H$ 分别含零和 $K$，有 $(-r,r)\setminus K\subseteq G$。取 $1/n<r$，在 $1/n$ 处，$H$ 必含普通开区间。它与 $(-r,r)$ 的交含无理数，故 $G,H$ 相交。另一方面它由[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/下限拓扑与 K 拓扑不可比#^top-lowcompare|引理 13.4]]知比通常拓扑细，仍可分离任意两点。 ^use-lecture-31-k
+
+**引理 31.1。** 在单点闭的约定下，正则性等价于对 $x\in U$（$U$ 开）可选开集 $V$ 使 $x\in V\subseteq\overline V\subseteq U$。把点换成任意闭集就得到正规性判据。正向分离给定对象和 $X\setminus U$，反向以 $V$ 及 $X\setminus\overline V$ 作两侧邻域。见[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/正则空间与点的邻域缩小#^top-regular|正则性的点态判据]]与[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/正规性的闭邻域缩小判据#^top-shrink|正规性的闭集判据]]。 ^use-lecture-31-shrink
 
 ## 31.3 遗传性与乘性
 
-> [!note] **定理 31.3（子空间）**
+> [!note] **定理 31.2 的子空间部分及其推广**
 > - T₀, T₁, T₂, T₃, T₃½ 对子空间遗传。
-> - T₄ **不一定**遗传给子空间（$\mathbb{R}_\ell^2$ 有正规子空间吗？反例：Tychonoff 板）。
+> - T₄ **不一定**遗传给子空间，见下节良序空间的乘积。
 
-> [!note] **定理 31.4（乘积）**
+> [!note] **定理 31.2 的乘积部分及其推广**
 > - T₀, T₁, T₂, T₃, T₃½ 对任意积遗传。
 > - T₄ **不一定**对积遗传：$\mathbb{R}_\ell$ 是正规的，但 $\mathbb{R}_\ell^2$ 非正规。
 
 **证明**（T₂ 的任意积）：设 $X = \prod X_\alpha$，$x \neq y \in X$。存在 $\alpha$ 使 $x_\alpha \neq y_\alpha$。由 $X_\alpha$ Hausdorff，存在不交开集 $U_\alpha \ni x_\alpha$，$V_\alpha \ni y_\alpha$。则 $\pi_\alpha^{-1}(U_\alpha)$ 和 $\pi_\alpha^{-1}(V_\alpha)$ 是 $X$ 中分离 $x,y$ 的不交开集。$\square$
+
+正则性的积证明要利用乘积基本邻域只限制有限个坐标：把这些坐标上的开邻域分别缩小到闭包仍在原邻域内，再取积。完整论证见[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/从可辨性到完全正则性的子空间遗传#^top-sepsub|子空间遗传]]与[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/从可辨性到完全正则性的积遗传#^top-sepprod|积遗传]]；其中完全正则部分对应原书 §33 定理 33.2。 ^use-lecture-31-inherit
 
 ## 31.4 习题解析
 

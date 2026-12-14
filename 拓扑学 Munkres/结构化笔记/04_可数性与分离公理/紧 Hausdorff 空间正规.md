@@ -33,8 +33,8 @@ focus: "连续做两次有限选择，将点对分离提升到集合对。"
 
 平凡两点空间紧却不满足 $T_1$，不能删去分离条件。
 
-> [!info]- 在哪些地方用到 · 6
-> 本课程：[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/局部紧空间与紧邻域#^use-top-loccomp-arg|局部紧空间与紧邻域 · 推导]] · [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/正规性对闭子空间的遗传#^use-top-normclosed-limit|正规性对闭子空间的遗传 · 边界]] · [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/紧 Hausdorff 空间的可度量化判据#^use-top-compactmet-arg|紧 Hausdorff 空间的可度量化判据 · 证明]] · [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/紧流形的有限维欧氏嵌入#^use-top-manembed-arg|紧流形的有限维欧氏嵌入 · 证明]] · [[拓扑学 Munkres/结构化笔记/07_完备性与函数空间/紧开拓扑与紧集上一致控制#^use-top-co-arg|紧开拓扑与紧集上一致控制 · 推导]]
+> [!info]- 在哪些地方用到 · 10
+> 本课程：[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/局部紧空间与紧邻域#^use-top-loccomp-arg|局部紧空间与紧邻域 · 推导]] · [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/正规性对闭子空间的遗传#^use-top-normclosed-limit|正规性对闭子空间的遗传 · 边界]] · [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/紧 Hausdorff 空间的可度量化判据#^use-top-compactmet-arg|紧 Hausdorff 空间的可度量化判据 · 证明]] · [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/紧流形的有限维欧氏嵌入#^use-top-manembed-arg|紧流形的有限维欧氏嵌入 · 证明]] · [[拓扑学 Munkres/结构化笔记/07_完备性与函数空间/紧开拓扑与紧集上一致控制#^use-top-co-arg|紧开拓扑与紧集上一致控制 · 推导]] · [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/两个正规良序空间的非正规乘积#^use-top-ordinalprod-meaning|两个正规良序空间的非正规乘积 · 说明]] · [[拓扑学 Munkres/结构化笔记/05_乘积紧性/紧化的存在与完全正则性#^use-top-compactifiable-necessity|紧化的存在与完全正则性 · 证明]] · [[拓扑学 Munkres/结构化笔记/05_乘积紧性/紧 Hausdorff 值映射的延拓#^use-top-compacttarget-embed|紧 Hausdorff 值映射的延拓 · 证明]] · [[拓扑学 Munkres/结构化笔记/07_完备性与函数空间/紧开拓扑的指数律#^use-top-exp-arg-2|紧开拓扑的指数律 · 证明]]
 > 高等概率论：[[高等概率论/结构化笔记/01_上册_测度论基础/11 局部紧空间上的测度与Riesz表示/紧集上连续函数的局部延拓#^use-top-comnormal|紧集上连续函数的局部延拓：在紧闭包上作延拓]]
 
 ---

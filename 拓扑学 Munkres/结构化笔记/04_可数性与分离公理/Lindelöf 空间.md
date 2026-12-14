@@ -33,6 +33,9 @@ focus: "允许按编号逐批覆盖全空间。"
 
 不可数离散空间的单点覆盖无可数子覆盖。
 
+> [!info] 在哪些地方用到 · 1
+> 本课程：[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/正则 Lindelöf 空间仿紧#^use-top-lindpara-michael|正则 Lindelöf 空间仿紧 · 证明]]
+
 ---
 
 [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/拓扑学第4章 · 可数性与分离公理导读#^idx-lind|第 4 章 · 返回本条]] · [[拓扑学 Munkres/讲义/Chapter 04 - Countability and Separation Axioms/Countability_Axioms#30.1 定义|原讲义 · §30]]

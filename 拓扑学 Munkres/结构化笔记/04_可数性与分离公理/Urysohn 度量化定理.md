@@ -27,7 +27,7 @@ focus: "可数基把所需的连续坐标缩到可数个。"
 
 > [!example] 讲解题 · 第二可数流形为什么可以度量化？
 
-**解：** 第二可数流形局部紧 Hausdorff，由[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/局部紧空间与紧邻域#^top-loccomp|局部紧空间与紧邻域]]得正则，故可度量化。 ^use-top-urymet-example
+**解：** 第二可数流形局部紧 Hausdorff，由[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/局部紧性的紧闭包邻域判据#^top-localsmall|紧闭包邻域判据]]得正则，故可度量化。 ^use-top-urymet-example
 
 ## 4. 反例与边界
 

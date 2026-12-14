@@ -11,6 +11,8 @@ aliases:
 
 # §26 Compact Spaces
 
+[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/拓扑学第3章 · 连通性与紧致性导读#§26　紧空间|分篇查阅 · §26 紧空间]]
+
 > [!abstract] 核心问题
 > 紧致性如何推广"有界闭区间"的有限覆盖性质？它为何是拓扑学中最重要的不变性质之一？
 
@@ -25,7 +27,7 @@ aliases:
 > - **有限交性质**：具有有限交性质的闭集族有非空交（对偶形式，在 Tychonoff 定理证明中关键）
 > - **序列语言**（仅度量空间）：每个序列有收敛子列（列紧性）
 >
-> **紧性的"魔术"**：紧空间上的连续函数自动有界且达到最值；紧空间到 Hausdorff 空间的连续双射自动是同胚；紧空间的闭子集紧；紧空间的连续像是紧的。简言之，紧性把"无限"问题转化为"有限"问题。
+> **紧性的"魔术"**：非空紧空间上的连续实函数自动有界且达到最值；紧空间到 Hausdorff 空间的连续双射自动是同胚；紧空间的闭子集紧；紧空间的连续像是紧的。简言之，紧性把"无限"问题转化为"有限"问题。
 
 ## 26.1 开覆盖与紧致性
 
@@ -43,7 +45,9 @@ aliases:
 > - $\mathbb{R}$ 不是紧的：$\{(-n, n)\}_{n \in \mathbb{N}}$ 是开覆盖但无有限子覆盖。
 > - $(0,1]$ 不是紧的：$\{(\frac{1}{n}, 1]\}_{n \in \mathbb{N}}$ 无有限子覆盖。
 > - 任意有限空间是紧的。
-> - 有限补拓扑下任意空间是紧的（每个开集已覆盖了除有限个点外的全空间）。
+> - 有限补拓扑下任意空间是紧的（先取一项非空开集，至多只漏有限个点；空空间直接成立）。
+
+**引理 26.1 的用法。** 检验 $Y\subseteq X$ 紧，可直接取 $X$ 中开集覆盖 $Y$，不必覆盖 $X$：与 $Y$ 相交便得相对开覆盖，反过来相对开集都能这样写。见[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/紧子空间的环境开覆盖判据#^top-ambcover|环境开覆盖判据]]。 ^use-lecture-26-cover
 
 ## 26.2 紧致性的基本性质
 
@@ -57,38 +61,40 @@ aliases:
 
 **证明**：设 $Y \subseteq X$ 紧，$X$ Hausdorff。往证 $X \setminus Y$ 开。取 $x \in X \setminus Y$。对每个 $y \in Y$，由 Hausdorff 性质，存在不交开集 $U_y \ni x$ 和 $V_y \ni y$。$\{V_y \cap Y\}_{y \in Y}$ 是 $Y$ 的开覆盖。由 $Y$ 紧，有有限子覆盖 $\{V_{y_1}, \ldots, V_{y_n}\}$。令 $U = \bigcap_{i=1}^n U_{y_i}$，$V = \bigcup_{i=1}^n V_{y_i}$。则 $U$ 是 $x$ 的开邻域，$U \cap Y = \varnothing$（因 $U \cap V = \varnothing$ 且 $Y \subseteq V$）。故 $x$ 是 $X \setminus Y$ 的内点。$\square$
 
+上面的 $U,V$ 实际上还给出了[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/Hausdorff 空间中的紧集闭#^top-compactclosed|引理 26.4]]：在 Hausdorff 空间中，一个外点和一个紧集有不交开邻域。这比“外点有邻域避开紧集”更强，§29 要用它使整个闭包也避开紧集。 ^use-lecture-26-separate
+
 > [!note] **定理 26.5（连续像紧）** ^thm-26-5
 > 紧空间的连续像是紧的。
 
 **证明**：设 $f: X \to Y$ 连续，$X$ 紧。设 $\{V_\alpha\}$ 是 $f(X)$ 的开覆盖。则 $\{f^{-1}(V_\alpha)\}$ 是 $X$ 的开覆盖。由 $X$ 紧，有有限子覆盖 $f^{-1}(V_{\alpha_1}), \ldots, f^{-1}(V_{\alpha_n})$。则 $V_{\alpha_1}, \ldots, V_{\alpha_n}$ 覆盖 $f(X)$。$\square$
 
->[!important] **推论 26.6**：紧空间到 Hausdorff 空间的连续双射是同胚。
+>[!important] **定理 26.6**：紧空间到 Hausdorff 空间的连续双射是同胚。
 >
 > **证明**：只需证逆映射连续。设 $F \subseteq X$ 闭。因 $X$ 紧，$F$ 紧（定理 26.2）。因 $f$ 连续，$f(F)$ 紧（定理 26.5）。因 $Y$ Hausdorff，$f(F)$ 闭（定理 26.3）。故 $(f^{-1})^{-1}(F) = f(F)$ 闭，$f^{-1}$ 连续。$\square$
 
 ## 26.3 积空间的紧致性
 
-> [!note] **定理 26.6（管引理 / Tube Lemma）** ^thm-26-7
-> 设 $X$ 紧，$Y$ 任意，$x_0 \in X$。若 $N \subseteq X \times Y$ 是开集且包含 $\{x_0\} \times Y$，则存在 $x_0$ 的开邻域 $W \subseteq X$ 使得 $W \times Y \subseteq N$。
+> [!note] **引理 26.8（管引理 / Tube Lemma）** ^thm-26-7
+> 设 $X$ 为任意空间，$Y$ 紧，$x_0\in X$。若开集 $N\subseteq X\times Y$ 含 $\{x_0\}\times Y$，则存在 $x_0$ 的开邻域 $W$ 使 $W\times Y\subseteq N$。
 
-**证明**：对每个 $(x_0, y) \in \{x_0\} \times Y$，因 $N$ 开，存在基开集 $U_y \times V_y$ 满足 $(x_0, y) \in U_y \times V_y \subseteq N$。$\{U_y\}_{y \in Y}$ 覆盖 $\{x_0\} \times Y$ 在 $X$ 中的投影……实际上 $\{x_0\} \times Y$ 同胚于 $Y$，但我们需要 $U_y$ 覆盖 $x_0$ 在 $X$ 中的邻域。由 $\{x_0\} \times Y$ 的紧性（同胚于 $Y$，但 $Y$ 不一定紧——这里需要用另一种方式），在管引理的标准证明中实际上假设 $Y$ 紧。
+**证明：** 对每个 $y\in Y$，取开矩形 $(x_0,y)\in U_y\times V_y\subseteq N$。在 $Y$ 中取有限子覆盖 $V_{y_1},\ldots,V_{y_n}$，令 $W=\bigcap_i U_{y_i}$。对任意 $(x,y)\in W\times Y$，选 $i$ 使 $y\in V_{y_i}$，则 $x\in U_{y_i}$，故 $(x,y)\in N$。若 $Y$ 为空就取 $W=X$。 $\square$
 
-**标准证明**（需 $Y$ 也紧）：覆盖 $\{x_0\} \times Y$ 的每个点 $(x_0, y)$ 有一个基开邻域 $U_y \times V_y \subseteq N$。$\{V_y\}$ 是 $Y$ 的开覆盖。由 $Y$ 紧，有有限子覆盖 $V_{y_1}, \ldots, V_{y_n}$。取 $W = \bigcap_{i=1}^n U_{y_i}$，则 $W \times Y \subseteq N$。$\square$
+需要紧的是纤维方向的 $Y$。例如在 $[-1,1]\times\mathbb R$ 中，$|xy|<1$ 给出的开集含整条零纤维，但任一零邻域都含非零 $x$，于是 $(x,1/x)$ 不在开集内。见[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/管引理与紧纤维#^top-tube|管引理与紧纤维]]。 ^use-lecture-26-tube
 
-> [!note] **定理 26.6（有限积紧）** ^thm-26-6
+> [!note] **定理 26.7（有限积紧）** ^thm-26-6
 > 紧空间的有限积是紧的。
 
 **证明**（两个空间的积）：
-设 $X, Y$ 紧。设 $\mathcal{A}$ 是 $X \times Y$ 的开覆盖。对每个 $x \in X$，$\{x\} \times Y$ 同胚于 $Y$，故紧。取 $\mathcal{A}$ 的有限子族覆盖 $\{x\} \times Y$，并设其并为 $N_x$。由管引理，存在开集 $W_x \ni x$ 使得 $W_x \times Y \subseteq N_x$。$\{W_x\}_{x \in X}$ 是 $X$ 的开覆盖，由 $X$ 紧，有有限子覆盖 $W_{x_1}, \ldots, W_{x_m}$。则每个 $W_{x_i} \times Y$ 被 $\mathcal{A}$ 的有限子族覆盖，合起来是 $X \times Y$ 的有限子覆盖。$\square$
+设 $X, Y$ 紧。设 $\mathcal{A}$ 是 $X \times Y$ 的开覆盖。对每个 $x \in X$，$\{x\} \times Y$ 同胚于 $Y$，故紧。取 $\mathcal{A}$ 的有限子族覆盖 $\{x\} \times Y$，并设其并为 $N_x$。由管引理，存在开集 $W_x \ni x$ 使得 $W_x \times Y \subseteq N_x$。$\{W_x\}_{x \in X}$ 是 $X$ 的开覆盖，由 $X$ 紧，有有限子覆盖 $W_{x_1}, \ldots, W_{x_m}$。则每个 $W_{x_i} \times Y$ 被 $\mathcal{A}$ 的有限子族覆盖，合起来是 $X \times Y$ 的有限子覆盖。对因子数归纳即得有限积的结论。$\square$
 
 ## 26.4 有限交性质
 
-> [!note] **定理 26.8（有限交性质 / Finite Intersection Property）**
+> [!note] **定理 26.9（有限交性质 / Finite Intersection Property）**
 > $X$ 紧 $\iff$ 对 $X$ 的任意具有**有限交性质**的闭集族 $\mathcal{C}$（即 $\mathcal{C}$ 中任意有限子族的交非空），有 $\bigcap_{C \in \mathcal{C}} C \neq \varnothing$。
 
 **证明**：
 - ($\Rightarrow$)：若 $\bigcap \mathcal{C} = \varnothing$，则 $\{X \setminus C \mid C \in \mathcal{C}\}$ 是 $X$ 的开覆盖。由紧性，有有限子覆盖，即存在 $C_1, \ldots, C_n$ 使得 $\bigcup(X \setminus C_i) = X$，故 $\bigcap C_i = \varnothing$，与有限交性质矛盾。
-- ($\Leftarrow$)：逆否命题类似论证。$\square$
+- ($\Leftarrow$)：若开覆盖无有限子覆盖，各成员的补就组成具有有限交性质的闭集族，而总交为空，矛盾。$\square$
 
 ## 26.5 习题解析
 

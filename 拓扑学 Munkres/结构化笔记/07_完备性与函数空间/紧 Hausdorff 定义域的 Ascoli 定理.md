@@ -3,14 +3,14 @@ title: "紧 Hausdorff 定义域的 Ascoli 定理"
 tags: [math/topology, munkres/structured/ch07]
 note_type: 定理
 chapter: 7
-section: 46
-sequence: 710
+section: 47
+sequence: 741
 focus: "等度连续性把有限个采样点的控制扩展到全域。"
 ---
 
-# 07.10　紧 Hausdorff 定义域的 Ascoli 定理
+# 07.41　紧 Hausdorff 定义域的 Ascoli 定理
 
-> [!important] 定理 07.10
+> [!important] 定理 07.41 · 原书定理 47.1 的紧 Hausdorff 特例，第 224–226 页
 > 若 $X$ 紧 Hausdorff，$(Y,d)$ 为度量空间，$\mathcal F\subseteq C(X,Y)$，则 $\mathcal F$ 在紧开拓扑下有紧闭包，当且仅当它等度连续且每个点值集 $\{f(x):f\in\mathcal F\}$ 在 $Y$ 中有紧闭包。这是原书 §47 定理 47.1 在紧 Hausdorff 定义域上的情形。
 
 ^top-ascoli
@@ -31,7 +31,7 @@ focus: "等度连续性把有限个采样点的控制扩展到全域。"
 
 ## 2. 几何与结构意义
 
-利用等度连续性控制每个采样点附近的误差，再由紧性选出有限多个这样的邻域，就能从有限个点上的估计得到一致估计。对任意定义域，充分性仍成立：在每个紧子集上分别选有限子覆盖，就能从点态控制得到紧开拓扑所需的控制。因此 $H$ 在紧开拓扑下仍紧，而此拓扑包含 Hausdorff 的点态拓扑，故 $H$ 仍闭。反向若 $X$ 局部紧 Hausdorff，在每点取紧邻域 $K$，限制映射 $C(X,Y)\to C(K,Y)$ 对紧开拓扑连续，因为 $K$ 中的紧集在 $X$ 中也紧。将紧闭包中的函数限制到 $K$，所得函数族在一致拓扑下紧，因而在 $K$ 的内部仍可用上述有限网论证。
+利用等度连续性控制每个采样点附近的误差，再由紧性选出有限多个这样的邻域，就能从有限个点上的估计得到一致估计。若 $X$ 不紧，不能再用有限多个采样点控制整个定义域。[[拓扑学 Munkres/结构化笔记/07_完备性与函数空间/紧收敛拓扑下的一般 Ascoli 定理#^top-genascoli|一般 Ascoli 定理]]改为分别在每个紧集上选取样点，并在反向证明中选取紧邻域。 ^use-top-ascoli-genascoli
 
 ## 3. 例题
 
@@ -48,4 +48,4 @@ $\mathbb R$ 值常函数 $f_n=n$ 等度连续，在非空定义域的每一点�
 
 ---
 
-[[拓扑学 Munkres/结构化笔记/07_完备性与函数空间/拓扑学第7章 · 完备性与函数空间导读#^idx-ascoli|第 7 章 · 返回本条]] · [[拓扑学 Munkres/讲义/Chapter 07 - Complete Metric Spaces and Function Spaces/Ascolis_Theorem#46.1 等度连续性|原讲义 · §46]]
+[[拓扑学 Munkres/结构化笔记/07_完备性与函数空间/拓扑学第7章 · 完备性与函数空间导读#^idx-ascoli|第 7 章 · 返回本条]] · [[拓扑学 Munkres/讲义/Chapter 07 - Complete Metric Spaces and Function Spaces/Ascolis_Theorem#47.2 紧 Hausdorff 特例|原讲义 · §47]]

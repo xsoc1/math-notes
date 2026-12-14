@@ -33,8 +33,8 @@ focus: "每个外点只需被其中一项检测出来。"
 
 在闭序区间 $[0,\omega_1]$ 中，给定末点的任意邻域列 $(V_n)$，逐项取尾段 $(\alpha_n,\omega_1]\subseteq V_n$。由[[拓扑学 Munkres/结构化笔记/01_集合论与逻辑/第一不可数序数的有界性#^top-omega|可数序数集的有界性]]知 $\alpha=\sup_n\alpha_n<\omega_1$，故 $\alpha+1$ 仍小于 $\omega_1$ 且属于所有 $V_n$。所以闭单点集 $\{\omega_1\}$ 不是 $G_\delta$ 集，因而不是零集。 ^use-top-zero-limit
 
-> [!info] 在哪些地方用到 · 1
-> 本课程：[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/Nagata–Smirnov 度量化定理#^use-top-nagata-arg-2|Nagata–Smirnov 度量化定理 · 证明]]
+> [!info] 在哪些地方用到 · 2
+> 本课程：[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/Nagata–Smirnov 度量化定理#^use-top-nagata-arg-2|Nagata–Smirnov 度量化定理 · 证明]] · [[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/可数局部有限基推出正规性与闭集的 Gδ 表示#^use-top-basenormal-zero|可数局部有限基推出正规性与闭集的 Gδ 表示 · 算例]]
 
 ---
 

@@ -33,8 +33,8 @@ focus: "有限维时一个大方箱就能提供紧的外壳。"
 
 无限离散度量空间本身闭且有界，却没有有限的单点子覆盖。
 
-> [!info] 在哪些地方用到 · 3
-> 本课程：[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/紧集上连续实函数取得极值#^use-top-extreme-arg|紧集上连续实函数取得极值 · 证明]] · [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/拓扑流形与坐标卡#^use-top-manifold-arg|拓扑流形与坐标卡 · 推导]] · [[拓扑学 Munkres/结构化笔记/07_完备性与函数空间/区间上的 Arzelà–Ascoli 子列判据#^use-top-arzela-arg|区间上的 Arzelà–Ascoli 子列判据 · 证明]]
+> [!info]- 在哪些地方用到 · 10
+> 本课程：[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/紧集上连续实函数取得极值#^use-top-extreme-arg|紧集上连续实函数取得极值 · 证明]] · [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/拓扑流形与坐标卡#^use-top-manifold-arg|拓扑流形与坐标卡 · 推导]] · [[拓扑学 Munkres/结构化笔记/07_完备性与函数空间/区间上的 Arzelà–Ascoli 子列判据#^use-top-arzela-arg|区间上的 Arzelà–Ascoli 子列判据 · 证明]] · [[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/局部紧性的开闭子空间遗传#^use-top-locinherit-example|局部紧性的开闭子空间遗传 · 算例]] · [[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/Smirnov 局部度量化定理#^use-top-smirnov-origins|Smirnov 局部度量化定理 · 边界]] · [[拓扑学 Munkres/结构化笔记/07_完备性与函数空间/欧氏空间的两种完备度量#^use-top-eucomplete-hb|欧氏空间的两种完备度量 · 证明]] · [[拓扑学 Munkres/结构化笔记/07_完备性与函数空间/欧氏值函数族的经典 Ascoli 定理#^use-top-classic-pointbound|欧氏值函数族的经典 Ascoli 定理 · 证明]] · [[拓扑学 Munkres/结构化笔记/07_完备性与函数空间/全体映射的紧收敛拓扑#^use-top-compactconv-hb|全体映射的紧收敛拓扑 · 算例]] · [[拓扑学 Munkres/结构化笔记/07_完备性与函数空间/紧收敛拓扑下的一般 Ascoli 定理#^use-top-genascoli-tight-cf|紧收敛拓扑下的一般 Ascoli 定理 · 算例]] · [[拓扑学 Munkres/结构化笔记/08_纲与覆盖维数/紧流形的覆盖维数上界#^use-top-dimman-6|紧流形的覆盖维数上界 · 证明]]
 
 ---
 

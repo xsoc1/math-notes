@@ -3,14 +3,14 @@ title: "仿紧 Hausdorff 空间正规"
 tags: [math/topology, munkres/structured/ch06]
 note_type: 定理
 chapter: 6
-section: 39
-sequence: 608
+section: 41
+sequence: 611
 focus: "局部有限性让逐项闭包控制对整个并仍有效。"
 ---
 
-# 06.08　仿紧 Hausdorff 空间正规
+# 06.11　仿紧 Hausdorff 空间正规
 
-> [!important] 定理 06.08
+> [!important] 定理 06.11
 > 仿紧 Hausdorff 空间正规（原书 §41 定理 41.1）。此外，每个开覆盖都有局部有限的开覆盖加细，使每个新成员的闭包也落在相应的原成员中。
 
 ^top-paranormal
@@ -19,7 +19,7 @@ focus: "局部有限性让逐项闭包控制对整个并仍有效。"
 
 ### 1.1 点与闭集分离
 
-**证明：** 先固定 $x\notin F$，$F$ 闭。由 Hausdorff 性给每个 $y\in F$ 选与 $x$ 的某开邻域不交的开邻域 $U_y$，于是 $x\notin\overline{U_y}$。添 $X\setminus F$ 后作局部有限开加细。令 $V$ 为加细中与 $F$ 相交的成员之并。每个这样的成员只能落在某个 $U_y$ 中，故其闭包避开 $x$。由[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/局部有限族与闭包交换#^top-lf|局部有限族的闭包公式]]知 $x\notin\overline V$，于是 $X\setminus\overline V$ 与 $V$ 分离 $x$ 和 $F$，故空间正则。 ^use-top-paranormal-arg
+**证明：** 先固定 $x\notin F$，$F$ 闭。由 Hausdorff 性给每个 $y\in F$ 选与 $x$ 的某开邻域不交的开邻域 $U_y$，于是 $x\notin\overline{U_y}$。添 $X\setminus F$ 后由[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/仿紧空间#^top-para|仿紧性]]取仍覆盖全空间的局部有限开加细。令 $V$ 为加细中与 $F$ 相交的成员之并。每个这样的成员只能落在某个 $U_y$ 中，故其闭包避开 $x$。由[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/局部有限族的闭包引理#^top-lfclosure|引理 39.1]]知 $x\notin\overline V$，于是 $X\setminus\overline V$ 与 $V$ 分离 $x$ 和 $F$，故空间正则。 ^use-top-paranormal-arg
 
 ### 1.2 闭包加细与闭集分离
 
@@ -39,9 +39,9 @@ focus: "局部有限性让逐项闭包控制对整个并仍有效。"
 
 不含分离条件时，两点平凡拓扑紧故仿紧，却不满足 $T_1$。
 
-> [!info] 在哪些地方用到 · 2
-> 本课程：[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/仿紧性的闭遗传与紧因子乘积#^use-top-paraprod-limit|仿紧性的闭遗传与紧因子乘积 · 边界]] · [[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/仿紧 Hausdorff 空间的单位分解#^use-top-parapart-arg|仿紧 Hausdorff 空间的单位分解 · 证明]]
+> [!info] 在哪些地方用到 · 4
+> 本课程：[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/仿紧性的闭遗传与紧因子乘积#^use-top-paraprod-limit|仿紧性的闭遗传与紧因子乘积 · 边界]] · [[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/仿紧 Hausdorff 空间的单位分解#^use-top-parapart-arg|仿紧 Hausdorff 空间的单位分解 · 证明]] · [[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/仿紧 Hausdorff 空间的加标收缩引理#^use-top-parashrink-choose|仿紧 Hausdorff 空间的加标收缩引理 · 证明]] · [[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/Smirnov 局部度量化定理#^use-top-smirnov-base|Smirnov 局部度量化定理 · 证明]]
 
 ---
 
-[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/拓扑学第6章 · 度量化与仿紧性导读#^idx-paranormal|第 6 章 · 返回本条]] · [[拓扑学 Munkres/讲义/Chapter 06 - Metrization Theorems and Paracompactness/Paracompactness#39.2 基本性质|原讲义 · §39]]
+[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/拓扑学第6章 · 度量化与仿紧性导读#^idx-paranormal|第 6 章 · 返回本条]] · [[拓扑学 Munkres/讲义/Chapter 06 - Metrization Theorems and Paracompactness/Paracompactness#41.2 正规性与闭遗传|原讲义 · §41]]

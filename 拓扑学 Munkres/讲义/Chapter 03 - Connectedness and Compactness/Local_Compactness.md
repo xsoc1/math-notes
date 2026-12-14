@@ -12,6 +12,8 @@ aliases:
 
 # §29 Local Compactness
 
+[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/拓扑学第3章 · 连通性与紧致性导读#§29　局部紧性|分篇查阅 · §29 局部紧性]]
+
 > [!abstract] 核心问题
 > 如何让空间在"局部"层面是紧的？如何通过添加一个点将局部紧 Hausdorff 空间紧化？
 
@@ -20,31 +22,33 @@ aliases:
 > [!note] **定义 29.1（局部紧 / Locally Compact）**
 > $X$ 称为 **局部紧的 (locally compact)**，若对每个 $x \in X$，存在 $X$ 的紧子集 $C$ 使得 $x \in \operatorname{Int}(C)$（即 $C$ 包含 $x$ 的一个邻域）。
 
->[!important] **等价表述（Hausdorff 空间）**：$X$ 局部紧 Hausdorff $\iff$ 对每个 $x$ 和每个开邻域 $U \ni x$，存在紧集 $C$ 满足 $x \in \operatorname{Int}(C) \subseteq C \subseteq U$。
+> [!note] 定理 29.2（第 142 页）
+> 在 Hausdorff 空间中，$x$ 有一个紧邻域，当且仅当对每个开邻域 $U\ni x$ 都能选开集 $V$ 使 $x\in V\subseteq\overline V\subseteq U$ 且 $\overline V$ 紧。
+
+**证明：** 从一个紧邻域 $K$ 出发，$K\setminus U$ 紧且不含 $x$。由[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/Hausdorff 空间中的紧集闭#^top-compactclosed|引理 26.4]]，取不交开集 $G,H$ 分别包含 $x$ 和 $K\setminus U$。取 $V=G\cap\operatorname{Int}K$，由于 $K$ 闭，$\overline V\subseteq K\setminus H\subseteq U$，且是 $K$ 的闭子集，因而紧。反向取 $U=X$ 即可。这个[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/局部紧性的紧闭包邻域判据#^top-localsmall|点态证明]]只用到 $x$ 有紧邻域。 $\square$ ^use-lecture-29-shrink
+
+**推论 29.3。** 局部紧空间的闭子空间仍局部紧，只要把原紧邻域与闭子空间相交。若环境还是 Hausdorff 空间，则开子空间也局部紧：把上述 $U$ 取为该开子空间，用 $\overline V$ 作紧邻域。见[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/局部紧性的开闭子空间遗传#^top-locinherit|开闭子空间的两种证法]]。 ^use-lecture-29-inherit
 
 > [!example] **例 29.1**
 > - $\mathbb{R}^n$ 局部紧（每个点有紧邻域：闭球）；
 > - $\mathbb{Q}$ 不局部紧（任何区间包含无理极限点，闭包不是紧的）；
 > - 任意紧空间是局部紧的；
+> - 有上确界性质的全序集取序拓扑后局部紧：用两侧的点作端点（若本身是端点，就用该点），得到包含一个开邻域的紧闭区间；
 > - $\mathbb{R}^\omega$（积拓扑）不局部紧（任何基开集 $\prod U_n$ 中只有有限个 $U_n \neq \mathbb{R}$，其闭包 $\prod \overline{U}_n$ 不是紧的——因无限积中紧需每个因子紧，但 $\overline{U}_n = \mathbb{R}$ 对几乎所有 $n$）。
 
 ## 29.2 单点紧化
 
-> [!note] **定理 29.1（单点紧化 / One-Point Compactification）** ^thm-29-1
-> 设 $X$ 是局部紧 Hausdorff 空间（非紧）。取 $\infty \notin X$，令 $Y = X \cup \{\infty\}$。定义 $Y$ 上的拓扑：
-> - $X$ 中原有的开集；
-> - 所有形如 $Y \setminus C$ 的集合，其中 $C \subseteq X$ 紧。
->
-> 则 $Y$ 是紧 Hausdorff 空间，$X$ 是 $Y$ 的子空间，且 $\overline{X} = Y$。
+> [!note] **定理 29.1（单点扩张）** ^thm-29-1
+> $X$ 是局部紧 Hausdorff 空间，当且仅当能只加一个点 $\infty$ 得到紧 Hausdorff 空间 $Y$，其中 $X$ 保持原子空间拓扑。这样的 $Y$ 在固定 $X$ 的同胚下唯一。
 
-**证明**（概要）：
-- **$Y$ 是拓扑空间**：验证任意并和有限交封闭（需要用到 $X$ 局部紧 Hausdorff 保证的不同紧集的交仍是紧的等性质）。
-- **$Y$ Hausdorff**：若 $x, y \in X$，由 $X$ Hausdorff 可分离。若 $x \in X$，需分离 $x$ 和 $\infty$：由 $X$ 局部紧，取紧集 $C$ 满足 $x \in \operatorname{Int}(C)$。则 $\operatorname{Int}(C)$ 和 $Y \setminus C$ 分离二者。
-- **$Y$ 紧**：任意开覆盖 $\mathcal{U}$ 中有一个成员包含 $\infty$，即 $Y \setminus C$（$C \subseteq X$ 紧）。其余成员覆盖 $C$，由 $C$ 紧性取有限子覆盖，加上 $Y \setminus C$ 即得 $Y$ 的有限子覆盖。
-- **$\overline{X} = Y$**：因 $X$ 非紧，$\infty$ 的任何邻域与 $X$ 相交非空（否则 $X$ 为紧集），故 $\infty \in \overline{X}$。$\square$
+**证明：** 局部紧且 Hausdorff 时，取原开集和所有 $Y\setminus K$（$K\subseteq X$ 紧）作开集。开覆盖中先选含新点的一项，余下的紧集只需有限项。用原点的紧邻域的内部与该紧邻域在 $Y$ 中的补，就能分离原点和新点。反向在 $Y$ 中分离 $x$ 与 $\infty$，新点开邻域的补给出 $x$ 的紧邻域。因含新点的开集的补恰为 $X$ 中的紧集，拓扑唯一。见[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/单点紧化与无穷远邻域#^top-one|开集公理、必要性与唯一性的完整证明]]。 $\square$ ^use-lecture-29-extension
+
+**何时称为紧化？** 还须 $X$ 在 $Y$ 中稠密。若 $X$ 已紧，新点孤立；若 $X$ 非紧，任何一个紧集都盖不住 $X$，故每个新点邻域都遇到 $X$。此时称 $Y$ 为单点紧化。
+
+**推论 29.4。** $X$ 局部紧且 Hausdorff，当且仅当它同胚于紧 Hausdorff 空间的某个开子空间。正向注意 $X$ 是新点的开补集，反向用推论 29.3。见[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/局部紧 Hausdorff 空间的开子空间刻画#^top-opencompact|开子空间刻画]]。 ^use-lecture-29-open
 
 > [!example] **例 29.2**
-> - $S^n$ 是 $\mathbb{R}^n$ 的单点紧化：$S^n \cong \mathbb{R}^n \cup \{\infty\}$（通过球极投影）。
+> - $n\ge1$ 时，$S^n$ 是 $\mathbb{R}^n$ 的单点紧化：$S^n \cong \mathbb{R}^n \cup \{\infty\}$（通过球极投影）。
 > - $\mathbb{N}$ 的单点紧化同胚于 $\{0\} \cup \{\frac{1}{n} \mid n \in \mathbb{N}^+\}$（收敛序列及其极限）。
 
 ## 29.3 习题解析

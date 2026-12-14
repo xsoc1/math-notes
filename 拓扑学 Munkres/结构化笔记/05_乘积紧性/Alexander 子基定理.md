@@ -4,13 +4,13 @@ tags: [math/topology, munkres/structured/ch05]
 note_type: 定理
 chapter: 5
 section: 37
-sequence: 502
+sequence: 503
 focus: "极大坏覆盖使有限交条件退回到一个坏因子。"
 ---
 
-# 05.02　Alexander 子基定理
+# 05.03　Alexander 子基定理
 
-> [!important] 定理 05.02
+> [!important] 定理 05.03
 > 设 $X$ 是拓扑空间，$\mathcal{S}$ 是 $X$ 的一个子基。若由 $\mathcal{S}$ 中成员构成的每个 $X$ 的覆盖都有有限子覆盖，则 $X$ 是紧的。
 
 ^top-alex

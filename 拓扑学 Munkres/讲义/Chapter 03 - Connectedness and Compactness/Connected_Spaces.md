@@ -11,6 +11,8 @@ aliases:
 
 # §23 Connected Spaces
 
+[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/拓扑学第3章 · 连通性与紧致性导读#§23　连通空间|分篇查阅 · §23 连通空间]]
+
 > [!abstract] 核心问题
 > 如何将"一个整体不可分为两块"的直觉严格化？连通性在连续映射下是否保持？
 
@@ -40,16 +42,21 @@ aliases:
 > - $A \cup B = Y$；
 > - $A \cap \overline{B} = \varnothing$ 且 $\overline{A} \cap B = \varnothing$（在 $X$ 中取闭包）。
 
-**证明**：$A, B$ 在 $Y$ 中开 $\iff A = U \cap Y$，$B = V \cap Y$，$U, V$ 在 $X$ 中开。条件等价于 $\overline{A} \cap B = \varnothing$ 在 $X$ 中成立。$\square$
+**证明：** $A,B$ 在 $Y$ 中互补，因此两者都相对开等价于两者都相对闭。由[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/相对闭包公式#^top-subcl|相对闭包公式]]，后者等价于 $Y\cap\overline A=A$ 且 $Y\cap\overline B=B$，即恰好要同时排除两种交叉相交。 $\square$ ^use-lecture-23-relative
+
+> [!note] 引理 23.2
+> 若 $X$ 被分离为 $U,V$，则任一非空连通子空间只在其中一侧。
+
+**证明：** 把两个开集截到该子空间上，若两边都非空就得到该子空间的分离。这个[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/分离中的连通子空间#^top-oneside|单侧性]]使我们能把若干连通集拼在一起。 $\square$ ^use-lecture-23-side
 
 ## 23.2 连通集的并
 
-> [!note] **引理 23.2**
+> [!note] **定理 23.3**
 > 若 $\{C_\alpha\}$ 是 $X$ 中一族连通子集，且它们的交非空：$\bigcap C_\alpha \neq \varnothing$，则 $\bigcup C_\alpha$ 连通。
 
 **证明**：设 $p \in \bigcap C_\alpha$。假设 $\bigcup C_\alpha = A \cup B$ 是一个分离。则 $p$ 必在 $A$ 或 $B$ 中，不妨设 $p \in A$。对每个 $\alpha$，$C_\alpha = (C_\alpha \cap A) \cup (C_\alpha \cap B)$，因 $C_\alpha$ 连通且 $p \in C_\alpha \cap A$，故 $C_\alpha \cap B = \varnothing$。因此 $B = \bigcup(C_\alpha \cap B) = \varnothing$，矛盾。$\square$
 
-> [!note] **引理 23.3**
+> [!note] **定理 23.4**
 > 设 $A \subseteq X$ 连通，且 $A \subseteq B \subseteq \overline{A}$，则 $B$ 连通。
 
 **证明**：设 $B = C \cup D$ 是 $B$ 的一个分离。因 $A$ 连通，$A$ 必完全包含于 $C$ 或 $D$。不妨设 $A \subseteq C$。则 $\overline{A} \subseteq \overline{C}$（在 $X$ 中）。但 $C$ 和 $D$ 构成 $B$ 的分离 $\implies \overline{C} \cap D = \varnothing$（引理 23.1 的等价条件）。由于 $D \subseteq B \subseteq \overline{A} \subseteq \overline{C}$，故 $D = \varnothing$，矛盾。$\square$
@@ -64,9 +71,13 @@ aliases:
 > [!note] **定理 23.6（有限积的连通性）**
 > 若 $X, Y$ 连通，则 $X \times Y$ 连通。
 
-**证明**：取 $(a,b) \in X \times Y$。则 $X \times \{b\} \cong X$ 和 $\{x\} \times Y \cong Y$ 均连通。令
+**证明**：若有因子为空，则乘积为空，没有分离。若 $X,Y$ 都非空，取 $(a,b) \in X \times Y$。则 $X \times \{b\} \cong X$ 和 $\{x\} \times Y \cong Y$ 均连通。令
 $$T_x = (X \times \{b\}) \cup (\{x\} \times Y)$$
-由引理 23.2（交于 $(x,b)$），$T_x$ 连通。所有 $T_x$ 交于 $X \times \{b\}$，故 $\bigcup_{x \in X} T_x = X \times Y$ 连通。$\square$
+由定理 23.3（交于 $(x,b)$），$T_x$ 连通。所有 $T_x$ 交于 $X \times \{b\}$，故 $\bigcup_{x \in X} T_x = X \times Y$ 连通。$\square$
+
+**无限积为什么要说明拓扑？** 在 $\mathbb R^\omega$ 中，前 $n$ 项任意、以后各项全零的点组成一个与 $\mathbb R^n$ 同胚的连通子空间。这些子空间都含原点，故其并由[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/有公共点的连通集之并#^top-connunion|定理 23.3]]知连通。积拓扑的[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/有限坐标柱集基#^top-cylinder|基邻域只限制有限个坐标]]，故该并稠密，由[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/连通集与闭包之间的集合#^top-conncl|定理 23.4]]知整个积连通。这里用到下一节实轴的连通性。 ^use-lecture-23-infinite
+
+换成箱拓扑，所有有界序列与所有无界序列构成分离：在任一点 $x$ 处，开箱 $\prod_n(x_n-1,x_n+1)$ 中的点与 $x$ 同为有界或同为无界。
 
 ## 23.3 习题解析
 

@@ -12,6 +12,8 @@ aliases:
 
 # §24 Connected Subspaces of the Real Line
 
+[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/拓扑学第3章 · 连通性与紧致性导读#§24　实轴与道路|分篇查阅 · §24 实轴与道路]]
+
 > [!abstract] 核心问题
 > $\mathbb{R}$ 中哪些子集是连通的？答案极其简洁：恰是区间。由此得到微积分中的介值定理。
 
@@ -25,31 +27,24 @@ aliases:
 > 1. $L$ 有最小上界性质；
 > 2. 对任意 $x < y \in L$，存在 $z$ 使得 $x < z < y$。
 
->[!important] $\mathbb{R}$ 是线性连续统，$\mathbb{R}^2$ 在字典序下也是线性连续统。
+>[!important] $\mathbb{R}$ 是线性连续统，有序单位正方形也是。整个 $\mathbb R^2$ 取字典序却不是：$\{0\}\times\mathbb R$ 有上界，但任何上界的第一坐标都为正，还可把这个坐标减半得到更小的上界。
 
 ## 24.2 主要定理
 
 > [!note] **定理 24.1（线性连续统的连通子集）** ^thm-24-1
 > 若 $L$ 是线性连续统（赋予序拓扑），则 $L$ 连通，且 $L$ 的每个区间（凸子集）连通。反之，$L$ 的连通子集必为区间。
 
-**证明**（$L$ 自身连通）：
-假设 $L = A \cup B$ 是一个分离，$A, B$ 是非空不交开集。取 $a \in A$，$b \in B$，不妨设 $a < b$。令
-$$A_0 = A \cap [a, b],\quad c = \sup A_0$$
-则 $c \in [a, b]$。
+**证明：** 假设某个凸子集有分离，取分居两侧的 $a<b$，并把分离截到 $[a,b]$，记两侧为 $A,B$，其中 $a\in A,b\in B$。令 $c=\sup A$，则 $c\in[a,b]$。若 $c\in A$，则 $c<b$。由开性有 $c<t\le b$ 使 $[c,t)\subseteq A$；序稠密性给出 $c<z<t$，与上界矛盾。若 $c\in B$，则 $c>a$，有 $a\le s<c$ 使 $(s,c]\subseteq B$，故 $s$ 已是 $A$ 的上界，也矛盾。反之，若子集漏掉两点间的 $r$，两条以 $r$ 为界的[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/序中的开射线与闭射线#^top-ray|开射线]]就把它分离。 $\square$ ^use-lecture-24-connected
 
-- 若 $c \in A$：由于 $A$ 是开集，存在区间 $(c-\varepsilon, c+\varepsilon) \subseteq A$，这与 $c = \sup A_0$ 矛盾（$c+\varepsilon/2$ 仍在 $A_0$ 中）。
-- 若 $c \in B$：由于 $B$ 是开集，存在区间 $(c-\varepsilon, c+\varepsilon) \subseteq B$。由确界定义，$A_0$ 中有元在 $(c-\varepsilon, c]$ 中，与 $B \cap A_0 = \varnothing$ 矛盾。
+> [!note] 推论 24.2
+> 实轴及其所有区间和射线都连通。
 
-故 $L$ 连通。区间的连通性类似证明（$L$ 的区间在子空间拓扑下是另一个线性连续统）。
-
-**反之**：若 $Y \subseteq L$ 连通但不是区间，则存在 $a < c < b$ 满足 $a,b \in Y$ 但 $c \notin Y$。则 $Y = (Y \cap (-\infty, c)) \cup (Y \cap (c, +\infty))$ 给出 $Y$ 的一个分离，矛盾。$\square$
-
->[!important] **推论**：$\mathbb{R}$ 的连通子集 = $\varnothing$、单点集、所有类型的区间：$(a,b), [a,b], (a,b], [a,b), (a,+\infty), [a,+\infty), (-\infty,b), (-\infty,b], \mathbb{R}$。
+实轴具有上确界性质，且任两异点间有中点，故可用[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/线性连续统的连通子集恰为区间#^top-intervalconn|定理 24.1]]。可见实轴的连通子集恰为区间（包括单点，另允许空集）。 ^use-lecture-24-real
 
 > [!note] **定理 24.3（介值定理 / Intermediate Value Theorem）** ^thm-24-3
-> 设 $f: X \to \mathbb{R}$ 连续，$X$ 连通。若 $a, b \in X$ 且 $r \in \mathbb{R}$ 满足 $f(a) < r < f(b)$，则存在 $c \in X$ 使得 $f(c) = r$。
+> 设 $X$ 连通，$Y$ 为取序拓扑的全序集，$f:X\to Y$ 连续。若 $f(a)<r<f(b)$，则某个 $c\in X$ 满足 $f(c)=r$。
 
-**证明**：$f(X)$ 是 $\mathbb{R}$ 中连通子集（定理 23.5），故为区间（定理 24.1）。$f(a), f(b) \in f(X)$，故 $[f(a), f(b)] \subseteq f(X)$，从而 $r \in f(X)$。$\square$
+**证明：** $f(X)$ 是[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/连通空间的连续像#^top-connimage|连通空间的连续像]]，若漏掉 $r$，两条开射线与像的交就给出分离。这里不要求 $Y$ 本身连通，也不用 $Y$ 有上确界性质。 $\square$ ^use-lecture-24-ivt
 
 ## 24.3 道路连通性
 
@@ -59,12 +54,15 @@ $$A_0 = A \cap [a, b],\quad c = \sup A_0$$
 > [!note] **定义 24.4（道路连通）**
 > $X$ 称为 **道路连通的 (path-connected)**，若对任意 $x, y \in X$，存在从 $x$ 到 $y$ 的道路。
 
-> [!note] **定理 24.4**
+> [!note] **命题（道路连通与连通）**
 > 道路连通 $\implies$ 连通。
 
 **证明**：假设 $X$ 不连通，存在连续满射 $g: X \to \{0,1\}$。取 $x \in g^{-1}(\{0\}), y \in g^{-1}(\{1\})$。因 $X$ 道路连通，存在道路 $f: [0,1] \to X$ 连接 $x,y$。则 $g \circ f: [0,1] \to \{0,1\}$ 连续，且 $(g \circ f)(0)=0, (g \circ f)(1)=1$。但 $[0,1]$ 连通，矛盾。$\square$
 
->[!warning] 连通 $\not\Rightarrow$ 道路连通！经典反例：拓扑学家的正弦曲线（见习题 24.4）。
+> [!example] 有序单位正方形（原书例 1、例 6）
+> 一条连接两条不同竖线的道路，由介值定理必须穿过中间每条竖线的内部。它们在序拓扑中是两两不交的非空开集，原像会给出参数区间中不可数多个两两不交的非空开集。这不可能，因为每个都含有理数。
+
+详见[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/有序单位正方形的连通性与道路分支#^top-ordersquare|有序正方形的上确界构造与道路分支]]。另一种障碍是振荡：[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/道路连通蕴含连通#^top-pathimplies|拓扑学家的正弦曲线]]在竖段附近上下振荡，不能由一条道路从竖段走进图像。 ^use-lecture-24-counter
 
 ## 24.4 习题解析
 

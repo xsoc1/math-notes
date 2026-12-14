@@ -12,6 +12,8 @@ aliases:
 
 # §19 The Product Topology (Arbitrary Products)
 
+[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/拓扑学第2章 · 拓扑空间与连续函数导读#§19　任意积与箱拓扑|分篇查阅 · §19 任意积与箱拓扑]]
+
 > [!abstract] 核心问题
 > 当我们将有限个拓扑空间的笛卡尔积推广到无穷多个（可数乃至不可数无穷多个）拓扑空间的乘积 $\prod_{\alpha \in J} X_\alpha$ 时，出现了两种看似自然的拓扑定义——**箱拓扑（Box Topology）**与**积拓扑（Product Topology）**。这两者有何本质区别？为什么现代数学最终选择表面上看似“带有有限限制”的 Tychonoff 积拓扑作为标准拓扑？
 
@@ -65,6 +67,8 @@ $$\pi_{\beta_1}^{-1}(U_{\beta_1}) \cap \pi_{\beta_2}^{-1}(U_{\beta_2}) \cap \cdo
 > 3. **（Hausdorff 性质遗传，定理 19.4）** 若每个 $X_\alpha$ 都是 Hausdorff 空间，则 $\prod X_\alpha$ 在两种拓扑下都是 Hausdorff 空间；
 > 4. **（闭包乘积公式，定理 19.5）** 若对每个 $\alpha$ 有 $A_\alpha \subseteq X_\alpha$，则在两种拓扑下均有：
 >    $$\overline{\prod_{\alpha \in J} A_\alpha} = \prod_{\alpha \in J} \overline{A_\alpha}$$
+
+**前三条如何验证？** 先在含给定点的基本箱中逐坐标取更小基元素；积拓扑只在受限的有限个坐标上这样做，见[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/因子基生成任意乘积基#^top-factor|定理 19.2]]。将环境基本箱与 $\prod A_\alpha$ 相交时，每个因子变成 $U_\alpha\cap A_\alpha$，反过来相对开集都能这样表示，见[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/任意积上的子空间相容性#^top-suball|定理 19.3]]。最后，两点若有一个坐标不同，就把该坐标中的不交开邻域沿投射拉回，见[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/任意积的 Hausdorff 性#^top-hausall|定理 19.4]]。 $\square$ ^use-lecture-19-basic
 
 **定理 19.5（闭包乘积公式）的证明**：
 - 先证 $\prod_{\alpha \in J} \overline{A_\alpha} \subseteq \overline{\prod_{\alpha \in J} A_\alpha}$：设点 $\mathbf{x} = (x_\alpha) \in \prod \overline{A_\alpha}$，即对每个 $\alpha$ 有 $x_\alpha \in \overline{A_\alpha}$。任取包含 $\mathbf{x}$ 的基元素 $U = \prod U_\alpha$（无论是积拓扑基还是箱拓扑基，每个 $U_\alpha$ 都是 $X_\alpha$ 中包含 $x_\alpha$ 的开集）。因为 $x_\alpha \in \overline{A_\alpha}$，必有 $U_\alpha \cap A_\alpha \neq \varnothing$。在每个非空交集 $U_\alpha \cap A_\alpha$ 中选取一点 $y_\alpha$，则点 $\mathbf{y} = (y_\alpha) \in \bigl(\prod U_\alpha\bigr) \cap \bigl(\prod A_\alpha\bigr)$。由定理 17.5 知 $\mathbf{x} \in \overline{\prod A_\alpha}$。

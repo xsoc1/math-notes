@@ -11,13 +11,15 @@ aliases:
 
 # §33 The Urysohn Lemma
 
+[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/拓扑学第4章 · 可数性与分离公理导读#§33　连续分离|分篇查阅 · §33 连续分离]]
+
 > [!abstract] 核心问题
 > 正规空间中，不相交的闭集能否被**连续函数**（而不仅仅是开集）分离？Urysohn 引理给出肯定回答——这是点集拓扑学中最深刻的定理之一。
 
 ## 33.1 陈述与动机
 
 > [!note] **定理 33.1（Urysohn 引理 / Urysohn Lemma）** ^theorem-33-1
-> 设 $X$ 是正规空间，$A,B$ 是 $X$ 中不相交的闭集。则存在连续函数 $f: X \to [0,1]$ 使得 $f(A) = \{0\}$，$f(B) = \{1\}$。
+> 设 $X$ 是正规空间，$A,B$ 是 $X$ 中不相交的闭集。则存在连续函数 $f: X \to [0,1]$ 使得 $f|_A\equiv0$，$f|_B\equiv1$。
 
 >[!important] 意义：Urysohn 引理将"开集分离"提升为"连续函数分离"，为度量化定理、Tietze 扩张定理、完全正则性等铺平道路。
 
@@ -27,23 +29,23 @@ aliases:
 >
 > **第一步——"分层"**：我们想在 $A$（取值 $0$）和 $B$（取值 $1$）之间插入连续过渡。二进有理数 $P=\{m/2^n\}$ 在 $[0,1]$ 中稠密，我们为每个 $p\in P$ 分配一个开集 $U_p$，满足 $p<q\Rightarrow\overline{U}_p\subseteq U_q$。这就像在 $A$ 和 $B$ 之间"层层嵌套"开集，每层对应函数的一个水平集。
 >
-> **第二步——"插入"**：正规性（定理 32.1）恰好允许我们在 $\overline{U}_p\subseteq U_q$ 之间"插入"一个新的开集 $U_r$（$p<r<q$）。这类似于 Dedekind 分割的拓扑版本。
+> **第二步——"插入"**：正规性（引理 31.1）恰好允许我们在 $\overline{U}_p\subseteq U_q$ 之间"插入"一个新的开集 $U_r$（$p<r<q$）。这类似于 Dedekind 分割的拓扑版本。
 >
 > **第三步——"读取"函数值**：定义 $f(x)=\inf\{p\mid x\in U_p\}$。直观上，$p$ 越小，$U_p$ 越"靠近" $A$；$p$ 越大，$U_p$ 越"靠近" $B$。$x$ 的函数值就是 $x$ 落在哪些"层"中的分界点。
 >
-> **为什么必须是二进有理数？** 因为归纳构造每次插入一个数时，只需为它在已有两数之间分配开集。二进有理数的树状结构恰好适合这种"二分插入"的归纳法。
+> **为什么可以选二进有理数？** 因为归纳构造每次插入一个数时，只需为它在已有两数之间分配开集。二进有理数的树状结构恰好适合这种"二分插入"的归纳法。
 
 ## 33.2 证明
 
-**证明**（Munkres 构造）：
+**证明**（用二进有理数作指标）：
 
-**第一步：二进有理数开集族。** 令 $P = \mathbb{Q} \cap [0,1]$ 为 $[0,1]$ 中的二进有理数全体（即形如 $m/2^n$ 的有理数）。我们将构造一族开集 $\{U_p\}_{p \in P}$，满足：
+**第一步：二进有理数开集族。** 令 $P = \{m/2^n:n\ge0,\ 0\le m\le 2^n,\ m,n\in\mathbb Z\}$ 为 $[0,1]$ 中的二进有理数全体（即形如 $m/2^n$ 的有理数）。我们将构造一族开集 $\{U_p\}_{p \in P}$，满足：
 $$p < q \implies \overline{U}_p \subseteq U_q, \quad A \subseteq U_0, \quad U_1 = X \setminus B$$
 
 **第二步：归纳构造。** 将 $P$ 排列为序列 $p_1, p_2, \ldots$（$P$ 可数），其中 $p_1 = 1$，$p_2 = 0$。
 - 首先定义 $U_1 = X \setminus B$（开集，$A \subseteq U_1$）。
-- 由正规性（定理 32.1），存在开集 $U_0$ 使 $A \subseteq U_0 \subseteq \overline{U}_0 \subseteq U_1$。
-- 假设对 $P_n = \{p_1, \ldots, p_n\}$ 已构造 $\{U_p\}_{p \in P_n}$，满足对 $P_n$ 中相邻的有理数 $p < q$ 有 $\overline{U}_p \subseteq U_q$。设 $p_{n+1} = r$，在 $P_n$ 中取其直接前驱 $p$ 和直接后继 $q$（$p < r < q$）。由归纳假设 $\overline{U}_p \subseteq U_q$，利用正规性（定理 32.1）插入 $U_r$ 使 $\overline{U}_p \subseteq U_r \subseteq \overline{U}_r \subseteq U_q$。
+- 由正规性（引理 31.1），存在开集 $U_0$ 使 $A \subseteq U_0 \subseteq \overline{U}_0 \subseteq U_1$。
+- 假设对 $P_n = \{p_1, \ldots, p_n\}$ 已构造 $\{U_p\}_{p \in P_n}$，满足对 $P_n$ 中相邻的有理数 $p < q$ 有 $\overline{U}_p \subseteq U_q$。设 $p_{n+1} = r$，在 $P_n$ 中取其直接前驱 $p$ 和直接后继 $q$（$p < r < q$）。由归纳假设 $\overline{U}_p \subseteq U_q$，利用正规性（引理 31.1）插入 $U_r$ 使 $\overline{U}_p \subseteq U_r \subseteq \overline{U}_r \subseteq U_q$。
 
 **第三步：定义函数。** 对每个 $x \in X$，定义
 $$f(x) = \inf\{p \in P \mid x \in U_p\}$$
@@ -51,27 +53,24 @@ $$f(x) = \inf\{p \in P \mid x \in U_p\}$$
 - $x \in A$ 时，对任意 $p \geqslant 0$，$x \in A \subseteq U_0 \subseteq U_p$（若 $p > 0$ 则 $U_0 \subseteq U_p$），故 $f(x) = 0$。
 - $x \in B = X \setminus U_1$ 时，$x$ 不属于任何 $U_p$（$p \leqslant 1$），故 $f(x) = 1$。
 
-**第四步：连续性。** 需证对任意 $(a,b) \subseteq \mathbb{R}$，$f^{-1}((a,b))$ 是开集。只需验证形如 $f^{-1}((-\infty, b))$ 和 $f^{-1}((a, \infty))$ 的集合是开集：
-- $f(x) < b \iff \exists p \in P,\ p < b$ 使 $x \in U_p \iff x \in \bigcup_{p < b} U_p$，故 $f^{-1}((-\infty, b)) = \bigcup_{p < b} U_p$ 是开集。
-- $f(x) > a \iff \exists p \in P,\ p > a$ 使 $x \notin \overline{U}_p \iff x \in \bigcup_{p > a} (X \setminus \overline{U}_p)$，故 $f^{-1}((a, \infty)) = \bigcup_{p > a} (X \setminus \overline{U}_p)$ 是开集。
-
-因此 $f$ 连续，且 $f(A)=\{0\}$，$f(B)=\{1\}$。$\square$
-
->[!tip] Urysohn 函数的构造技巧：利用可数稠密有序集的"插入"性质，结合正规性在开集族中逐次插入新的开集。这是二进有理数在拓扑构造中的经典应用。
+**第四步：连续性。** 对 $0<b\le1$，由下确界定义，$\{f<b\}=\bigcup_{p<b}U_p$。对 $0\le a<1$，有
+$$
+\{f>a\}=\bigcup_{p>a}(X\setminus\overline{U_p}).
+$$
+事实上，若 $f(x)>a$，取 $a<p<q<f(x)$，其中 $p,q\in P$，则 $x\notin U_q\supseteq\overline{U_p}$。反之，若 $x\notin\overline{U_p}$ 且 $p>a$，则所有指标不大于 $p$ 的开集都不含 $x$，故 $f(x)\ge p>a$。其余射线原像是空集或全集，故 $f$ 连续。这样便得到[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/Urysohn 引理与连续分离#^top-ury|Urysohn 引理]]所需的函数。 $\square$ ^use-lecture-33-ury
 
 ## 33.3 推论
 
-> [!note] **推论 33.2（完全正则性）**
-> 每个正规空间是完全正则的（T₃½）。
+称这样的函数将 $A,B$ [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/两个子集的连续函数分离#^top-functsep|连续分离]]。反过来，拉回 $[0,1/2)$ 与 $(1/2,1]$ 就得到不交开邻域。因此在单点闭的空间中，正规性等价于每对不交闭集都能由连续函数分离。 ^use-lecture-33-sep
 
-**证明**：对正规空间 $X$，闭集 $B$ 和 $x \notin B$。因 $X$ 是 T₁，$\{x\}$ 是闭集。$\{x\}$ 与 $B$ 不交，由 Urysohn 引理存在连续函数 $f: X \to [0,1]$ 使 $f(x)=0$，$f(B)=1$。这正是完全正则性的定义。$\square$
+**完全正则性。** 将一侧换成单点即知[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/正规空间完全正则#^top-normreg|正规空间完全正则]]。本讲 §31 用“点处为零、闭集上为一”，原书定义采用相反方向；取 $1-f$ 即可转换。 ^use-lecture-33-normal
 
-> [!note] **推论 33.3（强弱分离性的统一）**
-> 在正规空间中，"开集分离"与"连续函数分离"等价。Urysohn 引理给出了 $\Rightarrow$ 方向，反之若任意不交闭集可被连续函数分离，则它们也可被开集 $f^{-1}([0,1/2))$ 和 $f^{-1}((1/2,1])$ 分离。
+> [!note] 定理 33.2
+> 完全正则性遗传给子空间，也由任意积保持。
 
->[!example] **例 33.1（Urysohn 函数的应用）**
-> - 证明 $\mathbb{R}^n$ 中不相交闭集可被光滑函数分离（用卷积磨光 Urysohn 函数）。
-> - 正规空间上"连续函数丰富"——Urysohn 引理保证了连续函数的存在性，是分析学中"截断函数"的拓扑基础。
+**证明：** 相对闭集写为环境闭集与子空间的交，把环境中的分离函数限制下来。对积空间中的点 $x$ 和不含它的闭集 $F$，取含 $x$ 且避开 $F$ 的基本柱集。在每个受限坐标取 $[0,1]$ 值函数，在该坐标的点处为一、在相应开集外为零。各函数与投射复合再取有限乘积，便在 $x$ 为一且在 $F$ 上恒零；无受限坐标时取常数一。单点闭的验证及细节见[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/从可辨性到完全正则性的子空间遗传#^top-sepsub|子空间证明]]、[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/从可辨性到完全正则性的积遗传#^top-sepprod|乘积证明]]。 $\square$ ^use-lecture-33-product
+
+例如在度量空间中，若 $A,B$ 是不交非空闭集，可直接取 $f(x)=d(x,A)/(d(x,A)+d(x,B))$；分母处处正，并不要求两集合间有统一的正距离。
 
 ## 33.4 习题解析
 

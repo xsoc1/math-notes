@@ -7,6 +7,8 @@ aliases: ["The Urysohn Metrization Theorem", "34_The_Urysohn_Metrization_Theorem
 
 # §34 The Urysohn Metrization Theorem
 
+[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/拓扑学第4章 · 可数性与分离公理导读#§34　度量化|分篇查阅 · §34 度量化]]
+
 > [!abstract] 核心问题
 > 一个拓扑空间何时同胚于某个度量空间（即可度量化）？Urysohn 度量化定理给出最经典的条件：第二可数 + 正则 ⇒ 可度量化。
 
@@ -17,7 +19,7 @@ aliases: ["The Urysohn Metrization Theorem", "34_The_Urysohn_Metrization_Theorem
 > **证明策略的直觉**：将抽象空间"编织"进具体的可度量化空间 $[0,1]^\omega$ 中。分三步：
 > 1. 利用正则性和第二可数性，构造一族可数多个连续函数，它们能"区分"每个点和每个不含它的闭集。
 > 2. 将这些函数打包为一个映射 $F:X\to[0,1]^\omega$。由函数的"区分"性质，$F$ 是单射且是嵌入。
-> 3. $[0,1]^\omega$ 可度量化（定理 21.4），子空间保持可度量化，故 $X$ 可度量化。
+> 3. $[0,1]^\omega$ 可度量化（定理 20.5），子空间保持可度量化，故 $X$ 可度量化。
 >
 > **条件是否可以放宽？** 可以。Nagata-Smirnov 定理将"第二可数"放宽为"$\sigma$-局部有限基"，Bing 定理放宽为"$\sigma$-离散基"。但 Urysohn 定理因其条件的简洁性和证明的优美性，仍是度量化理论的起点。
 
@@ -30,43 +32,50 @@ aliases: ["The Urysohn Metrization Theorem", "34_The_Urysohn_Metrization_Theorem
 
 ## 34.2 嵌入到 $[0,1]^\omega$
 
-> [!note] **定理 34.1（嵌入定理 / Embedding Theorem）** ^theorem-34-1
-> 设 $X$ 是 T₁ 空间，$\{f_n\}_{n \in \mathbb{N}^+}$ 是一族连续函数 $f_n: X \to [0,1]$，满足：对任意闭集 $A \subseteq X$ 和 $x \notin A$，存在 $n$ 使 $f_n(x) > 0$ 而 $f_n(A) = \{0\}$。则映射
+> [!note] **定理 34.2（嵌入定理 / Embedding Theorem）** ^theorem-34-1
+> 设 $X$ 是 T₁ 空间，$\{f_n\}_{n \in \mathbb{N}^+}$ 是一族连续函数 $f_n: X \to [0,1]$，满足：对任意闭集 $A \subseteq X$ 和 $x \notin A$，存在 $n$ 使 $f_n(x) > 0$ 而 $f_n|_A\equiv0$。则映射
 > $$F(x) = (f_1(x), f_2(x), \ldots)$$
 > 是 $X$ 到 $[0,1]^\omega$ 的嵌入。
 
 **证明**：
 - **连续性**：$F$ 到每个坐标 $\pi_n \circ F = f_n$ 连续，故 $F$ 连续（积拓扑的万有性质）。
 - **单射**：若 $x \neq y$，取 $A = \{y\}$（单点集闭因为 T₁），由条件存在 $n$ 使 $f_n(x) > 0$ 而 $f_n(y) = 0$，故 $F(x) \neq F(y)$。
-- **$F: X \to F(X)$ 是开映射**：只需证 $F$ 将 $X$ 的基开集映为 $F(X)$ 中的开集。设 $U$ 开，$x \in U$。取 $A = X \setminus U$（闭集），由条件存在 $n$ 使 $f_n(x) > 0$，$f_n(A) = 0$。令
+- **$F: X \to F(X)$ 是开映射**：只需证 $F$ 将 $X$ 的基开集映为 $F(X)$ 中的开集。设 $U$ 开，$x \in U$。取 $A = X \setminus U$（闭集），由条件存在 $n$ 使 $f_n(x) > 0$，$f_n|_A\equiv0$。令
   $$V = \pi_n^{-1}((0, \infty)) \cap F(X)$$
-  则 $F(x) \in V$（因 $f_n(x) > 0$），且对任意 $y \in X$，若 $F(y) \in V$ 则 $f_n(y) > 0$，故 $y \notin A$ 即 $y \in U$。因此 $F(U)$ 在 $F(X)$ 中是开集（$F(U) = V$ 绕 $x$ 而言）。更精确地，$F(U)$ 可表示为 $F(X)$ 中开集的并。$\square$
+  则 $F(x) \in V$（因 $f_n(x) > 0$），且对任意 $y \in X$，若 $F(y) \in V$ 则 $f_n(y) > 0$，故 $y \notin A$ 即 $y \in U$。因此 $F(U)$ 在 $F(X)$ 中是开集。更精确地，$F(U)$ 可表示为 $F(X)$ 中开集的并。$\square$
 
->[!tip] 这一定理的关键在于：从连续函数族到积空间的赋值映射，在适当的"分离"条件下是嵌入。它本质上是 Tychonoff 嵌入定理的预热。
+**一般形式。** 上面的证明并未用到指标集可数，也没有用到函数值有界。对任意族实值连续函数，在单点闭的空间中，只要对每个闭集和每个集外点，都有一个函数能在该点取正值、在该闭集上取零，就得到向 $\mathbb R^J$ 的嵌入。若取值都在 $[0,1]$，便得到立方体嵌入，见[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/连续函数族给出的立方体嵌入#^top-cube|原书定理 34.2]]。 ^use-lecture-34-cube
 
 ## 34.3 Urysohn 度量化定理
 
-> [!note] **定理 34.2（Urysohn 度量化定理）** ^theorem-34-2
+> [!note] **定理 34.1（Urysohn 度量化定理）** ^theorem-34-2
 > 每个第二可数的正则空间（等价地，每个第二可数的 T₃ 空间）是可度量化的。
 
 **证明**：设 $X$ 是第二可数的正则空间。
 
-**第一步：构造可数函数族。** 由定理 32.6，第二可数 + 正则 ⇒ 正规。设 $\mathcal{B} = \{B_n\}$ 为 $X$ 的可数基。考虑所有满足 $\overline{B}_m \subseteq B_n$ 的基成员对 $(B_m, B_n)$——有可数多个这样的对。对每对 $(B_m, B_n)$ 满足 $\overline{B}_m \subseteq B_n$，由 Urysohn 引理存在连续函数 $g_{m,n}: X \to [0,1]$ 使 $g_{m,n}(\overline{B}_m) = \{0\}$，$g_{m,n}(X \setminus B_n) = \{1\}$。
+**第一步：构造可数函数族。** 由定理 32.1，$X$ 正规。设 $\{B_n\}$ 是可数基。对每一对满足 $\overline{B_m}\subseteq B_n$ 的基元素，用[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/Urysohn 引理与连续分离#^top-ury|Urysohn 引理]]取 $g_{m,n}:X\to[0,1]$，使它在 $\overline{B_m}$ 上为一、在 $X\setminus B_n$ 上为零。 ^use-lecture-34-coordinates
 
-**第二步：验证嵌入条件。** 设 $A$ 闭，$x \notin A$。则 $x \in X \setminus A$（开集）。存在基成员 $B_n$ 使 $x \in B_n \subseteq X \setminus A$。由正则性，存在基成员 $B_m$ 使 $x \in B_m \subseteq \overline{B}_m \subseteq B_n$。考虑相应的 $g_{m,n}$：$g_{m,n}(x) = 0$（因 $x \in \overline{B}_m$），而 $g_{m,n}(A) = 1$（因 $A \subseteq X \setminus B_n$）。
+**第二步：验证分离条件。** 对 $x\notin A$、$A$ 闭，先取 $x\in B_n\subseteq X\setminus A$。由[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/正则空间与点的邻域缩小#^top-regular|正则性]]取开集 $W$ 使 $x\in W\subseteq\overline W\subseteq B_n$，再取 $x\in B_m\subseteq W$。于是 $g_{m,n}(x)=1$，且 $g_{m,n}$ 在 $A$ 上为零。 ^use-lecture-34-shrink
 
-**第三步：嵌入。** 将可数多个 $g_{m,n}$ 重排为序列 $\{f_k\}$。由定理 34.1，$F(x) = (f_1(x), f_2(x), \ldots)$ 给出 $X$ 到 $[0,1]^\omega$ 的嵌入。
+**第三步：拉回度量。** 把这族函数排成序列，不足时补常零函数。由定理 34.2 得到嵌入 $F:X\to[0,1]^\omega$。将[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/可数积的加权度量#^top-prodmetric|可数积的加权度量]]沿 $F$ 拉回，得到相容度量。 ^use-lecture-34-pullback
 
-**第四步：$[0,1]^\omega$ 可度量化。** $[0,1]^\omega$ 在积拓扑下可度量化（定理 21.4）。度量子空间的子空间仍可度量化，故 $X$（同胚于 $[0,1]^\omega$ 的子空间）可度量化。$\square$
-
->[!important] Urysohn 度量化定理是"范畴论"式的证明典范：构造一族连续函数作为"坐标"，将抽象空间嵌入到具体的可度量化空间 $[0,1]^\omega$ 中。
+具体地，若所选函数按序记为 $f_n$，则相容度量为
+$$
+d(x,y)=\sup_{n\ge1}\frac{|f_n(x)-f_n(y)|}{n}.
+$$
+这里的分母控制了尾项。也可把 $1/n$ 吸收到函数里：用前有限个坐标的连续性控制前段，其余差值至多 $1/n$，因此按一致度量也连续。 $\square$ ^use-lecture-34-metric
 
 ## 34.4 推论
 
-> [!note] **推论 34.3**
+> [!note] **补充推论（紧 Hausdorff 空间）**
 > 紧 Hausdorff 空间可度量化 $\iff$ 它是第二可数的。
 
-**证明**：紧 Hausdorff $\Rightarrow$ 正规 $\Rightarrow$ 正则。第二可数 + 正则 $\Rightarrow$ 可度量化（定理 34.2）。反之，紧度量空间是第二可数的（习题 30.4）。$\square$
+**证明：** 紧 Hausdorff 空间正规，因而正则；加上第二可数性可用定理 34.1。反过来，紧度量空间是 Lindelöf 空间，由[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/度量空间的三种可数性等价#^top-metcount|度量空间的三种可数性等价]]知第二可数。 $\square$ ^use-lecture-34-compact
+
+> [!note] 定理 34.3（完全正则性）
+> $X$ 完全正则当且仅当它同胚于某个立方体 $[0,1]^J$ 的子空间。
+
+**证明：** 正向把所有连续区间值函数作为指标，用定理 34.2；反向用区间完全正则以及定理 33.2。见[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/完全正则空间的立方体刻画#^top-comregcube|完全正则空间的立方体刻画]]。这里 $J$ 可以不可数，不能由此直接推出可度量化。 $\square$ ^use-lecture-34-comreg
 
 ## 34.5 习题解析
 

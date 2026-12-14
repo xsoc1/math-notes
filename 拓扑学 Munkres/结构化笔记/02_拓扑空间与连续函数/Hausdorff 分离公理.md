@@ -33,8 +33,8 @@ focus: "两个不同的点必须各有一个开邻域，且这两个邻域不相
 
 无限集的[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/有限补与可数补拓扑#^top-cofinite|有限补拓扑]]中任何两个非空开集都相交。 ^use-top-haus-limit
 
-> [!info] 在哪些地方用到 · 4
-> 本课程：[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/Hausdorff 空间的有限集闭性#^use-top-finclosed-arg|Hausdorff 空间的有限集闭性 · 证明]] · [[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/Hausdorff 空间的序列极限唯一性#^use-top-unique-arg|Hausdorff 空间的序列极限唯一性 · 证明]] · [[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/任意积的 Hausdorff 性#^use-top-hausall-arg|任意积的 Hausdorff 性 · 证明]] · [[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/Hausdorff 空间中的紧集闭#^use-top-compactclosed-arg|Hausdorff 空间中的紧集闭 · 证明]]
+> [!info]- 在哪些地方用到 · 8
+> 本课程：[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/Hausdorff 空间的有限集闭性#^use-top-finclosed-arg|Hausdorff 空间的有限集闭性 · 证明]] · [[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/Hausdorff 空间的序列极限唯一性#^use-top-unique-arg|Hausdorff 空间的序列极限唯一性 · 证明]] · [[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/任意积的 Hausdorff 性#^use-top-hausall-arg|任意积的 Hausdorff 性 · 证明]] · [[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/Hausdorff 空间中的紧集闭#^use-top-compactclosed-arg|Hausdorff 空间中的紧集闭 · 证明]] · [[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/按连续满射的纤维取商#^use-top-qfibres-arg-2|按连续满射的纤维取商 · 证明]] · [[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/无孤立点的非空紧 Hausdorff 空间不可数#^use-top-uncsegment-arg|无孤立点的非空紧 Hausdorff 空间不可数 · 证明]] · [[拓扑学 Munkres/结构化笔记/05_乘积紧性/稠密子空间上连续延拓的唯一性#^use-top-denseext-separate|稠密子空间上连续延拓的唯一性 · 证明]] · [[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/Gδ 集与 Fσ 集#^use-top-gdelta-point|Gδ 集与 Fσ 集 · 算例]]
 
 ---
 

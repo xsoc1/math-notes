@@ -3,14 +3,14 @@ title: "Bing 度量化定理"
 tags: [math/topology, munkres/structured/ch06]
 note_type: 定理
 chapter: 6
-section: 38
-sequence: 605
+section: 40
+sequence: 609
 focus: "同一尺度的基元素可分批放到互不干扰的层中。"
 ---
 
-# 06.05　Bing 度量化定理
+# 06.09　Bing 度量化定理
 
-> [!important] 定理 06.05
+> [!important] 定理 06.09
 > 空间可度量化当且仅当正则且有 $\sigma$ 离散基，即原书 §40 习题 5 中的可数局部离散基。
 
 ^top-bing
@@ -35,4 +35,4 @@ focus: "同一尺度的基元素可分批放到互不干扰的层中。"
 
 ---
 
-[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/拓扑学第6章 · 度量化与仿紧性导读#^idx-bing|第 6 章 · 返回本条]] · [[拓扑学 Munkres/讲义/Chapter 06 - Metrization Theorems and Paracompactness/Metrization_Theorems#38.2 Nagata-Smirnov 度量化定理|原讲义 · §38]]
+[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/拓扑学第6章 · 度量化与仿紧性导读#^idx-bing|第 6 章 · 返回本条]] · [[拓扑学 Munkres/讲义/Chapter 06 - Metrization Theorems and Paracompactness/Metrization_Theorems#40.3 可数基与可数局部离散基|原讲义 · §40]]

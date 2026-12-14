@@ -33,8 +33,8 @@ focus: "单个区分坐标就足够。"
 
 反向须防某因子为空：若某个因子为空，乘积为空，无法从中推出其余因子的分离性。
 
-> [!info] 在哪些地方用到 · 1
-> 本课程：[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/正规性对闭子空间的遗传#^use-top-normclosed-limit|正规性对闭子空间的遗传 · 边界]]
+> [!info]- 在哪些地方用到 · 5
+> 本课程：[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/正规性对闭子空间的遗传#^use-top-normclosed-limit|正规性对闭子空间的遗传 · 边界]] · [[拓扑学 Munkres/结构化笔记/05_乘积紧性/紧化的存在与完全正则性#^use-top-compactifiable-cube|紧化的存在与完全正则性 · 证明]] · [[拓扑学 Munkres/结构化笔记/05_乘积紧性/有界连续实函数的共同延拓#^use-top-boundedextend-product|有界连续实函数的共同延拓 · 证明]] · [[拓扑学 Munkres/结构化笔记/07_完备性与函数空间/紧收敛拓扑下的一般 Ascoli 定理#^use-top-genascoli-hausall|紧收敛拓扑下的一般 Ascoli 定理 · 证明]] · [[拓扑学 Munkres/结构化笔记/08_纲与覆盖维数/局部紧 Hausdorff 空间的 Baire 性#^use-top-bairelc-11|局部紧 Hausdorff 空间的 Baire 性 · 算例]]
 
 ---
 

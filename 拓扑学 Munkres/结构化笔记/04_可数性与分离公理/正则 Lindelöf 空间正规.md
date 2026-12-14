@@ -34,7 +34,7 @@ focus: "给冲突排序，每步只需删掉有限个闭集。"
 仅 Lindelöf 不够，可数无限集的有限补拓扑 Lindelöf 而不能分离两单点。
 
 > [!info] 在哪些地方用到 · 3
-> 本课程：[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/Sorgenfrey 直线正规而平方不正规#^use-top-sorg-arg|Sorgenfrey 直线正规而平方不正规 · 证明]] · [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/Urysohn 度量化定理#^use-top-urymet-arg|Urysohn 度量化定理 · 证明]] · [[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/Nagata–Smirnov 度量化定理#^use-top-nagata-arg|Nagata–Smirnov 度量化定理 · 证明]]
+> 本课程：[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/Sorgenfrey 直线正规而平方不正规#^use-top-sorg-arg|Sorgenfrey 直线正规而平方不正规 · 证明]] · [[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/Urysohn 度量化定理#^use-top-urymet-arg|Urysohn 度量化定理 · 证明]] · [[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/可数局部有限基推出正规性与闭集的 Gδ 表示#^use-top-basenormal-separate|可数局部有限基推出正规性与闭集的 Gδ 表示 · 证明]]
 
 ---
 

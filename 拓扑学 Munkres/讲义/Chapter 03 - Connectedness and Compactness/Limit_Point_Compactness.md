@@ -12,6 +12,8 @@ aliases:
 
 # §28 Limit Point Compactness
 
+[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/拓扑学第3章 · 连通性与紧致性导读#§28　极限点紧性|分篇查阅 · §28 极限点紧性]]
+
 > [!abstract] 核心问题
 > 紧致性有三种常见的"变体"——极限点紧、列紧。它们之间是什么关系？在什么条件下等价？
 
@@ -26,9 +28,12 @@ aliases:
 > [!note] **定理 28.1**
 > 紧 $\implies$ 极限点紧。
 
-**证明**：已由习题 26.3 给出。$\square$
+**证明：** 若 $A\subseteq X$ 没有聚点，则 $A$ 闭，且每个 $a\in A$ 有开邻域只在 $a$ 处与 $A$ 相交。用这些邻域和 $X\setminus A$ 覆盖 $X$，由紧性选有限项，便知 $A$ 有限。见[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/紧空间必极限点紧#^top-compactlimit|紧性与极限点]]。 $\square$ ^use-lecture-28-limit
 
->[!warning] 极限点紧 $\not\Rightarrow$ 紧。反例：$\mathbb{Z}_+ \times \mathbb{Z}_+$ 赋予字典序下的序拓扑 + 额外的最小元……实际上标准反例是：$\mathbb{Z}_+$ 上满足 $U$ 闭当且仅当 $U$ 有限或包含 $1$ 的拓扑。更标准的是：序空间 $[0, \omega_1)$（最小不可数序数）是极限点紧但不紧的。
+> [!example] 原书例 1、例 2：极限点紧不推出紧
+> 让 $\mathbb N$ 离散，$Y=\{0,1\}$ 取平凡拓扑。在 $\mathbb N\times Y$ 中，每个非空子集只要含 $(n,i)$，就以 $(n,1-i)$ 为聚点，因为后者的每个邻域都含前者。但按第一坐标分片的开覆盖无有限子覆盖。
+
+若还要求 Hausdorff 性，改用[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/最小不可数良序集的极限点紧性#^top-ordinalcompact|最小不可数良序集]]：每个可数集都落在某个紧初段中，全部开初段却没有有限子覆盖。 ^use-lecture-28-ordinal
 
 > [!note] **定理 28.2（度量空间中的等价）** 
 > 对度量空间 $(X, d)$，以下等价：
@@ -36,19 +41,13 @@ aliases:
 > 2. $X$ 极限点紧；
 > 3. $X$ 列紧。
 
-**证明**（概要）：
-- (1) $\Rightarrow$ (2)：定理 28.1。
-- (2) $\Rightarrow$ (3)：设 $(x_n)$ 是 $X$ 中序列。若序列的值集有限，则存在常值子列。若无限，由 (2) 该无限集有极限点 $x$。构造收敛到 $x$ 的子列：对每个 $k$，取 $x_{n_k} \in B(x, 1/k)$ 且 $n_k > n_{k-1}$。
-- (3) $\Rightarrow$ (1)：先证列紧 + 度量空间 $\implies$ 完全有界（否则构造无 Cauchy 子列的序列）。再证列紧 + 完全有界 $\implies$ 紧（用 Lebesgue 数引理或完备性）。$\square$
+**证明：** 第一项推出第二项已证。若极限点紧，序列值域有限时有常值子列；否则取值域的聚点 $x$。度量空间满足 $T_1$，故[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/聚点邻域中的无穷多点#^top-accinf|聚点的每个邻域含无穷多个不同的值]]，可在 $B(x,1/k)$ 内依次选下标严格递增的项，得到收敛子列。 ^use-lecture-28-subsequence
+
+反过来设空间列紧。若某个正半径的球不能有限覆盖，就能逐次避开已取点的同半径开球，得到点距一致有正下界的序列，矛盾。非空时，任取开覆盖，用下文的列紧版本求得 Lebesgue 数 $\delta$，再选有限个半径 $\delta/3$ 的球覆盖。每球直径至多 $2\delta/3$，可换成原覆盖中含它的一项。空空间直接紧。见[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/度量空间的三种紧性#^top-equiv|三种紧性的等价证明]]。 $\square$ ^use-lecture-28-equivalence
 
 ## 28.2 Lebesgue 数引理
 
-> [!note] **引理 28.5（Lebesgue 数引理）**
-> 设 $\mathcal{U}$ 是紧度量空间 $X$ 的开覆盖。则存在 $\delta > 0$（称为 $\mathcal{U}$ 的 **Lebesgue 数**），使得 $X$ 的每个直径小于 $\delta$ 的子集包含于 $\mathcal{U}$ 的某个成员中。
-
-**证明**：对每个 $x \in X$，取 $U_x \in \mathcal{U}$ 包含 $x$，取 $\varepsilon_x > 0$ 使 $B(x, 2\varepsilon_x) \subseteq U_x$。$\{B(x, \varepsilon_x)\}_{x \in X}$ 是开覆盖，有有限子覆盖 $B(x_1, \varepsilon_1), \ldots, B(x_n, \varepsilon_n)$。取 $\delta = \min \varepsilon_i$。
-
-若 $A \subseteq X$ 满足 $\operatorname{diam}(A) < \delta$，取 $a \in A$，则 $a \in B(x_i, \varepsilon_i)$（对某个 $i$）。对任意 $x \in A$，$d(x, a) < \delta \leqslant \varepsilon_i$，故 $x \in B(x_i, 2\varepsilon_i) \subseteq U_{x_i}$。因此 $A \subseteq U_{x_i}$。$\square$
+**列紧版本。** 上述证明不能预先假设紧性。若非空列紧度量空间的某个开覆盖没有 Lebesgue 数，就有直径小于 $1/n$ 的集合 $A_n$ 不落在任何单个成员内。取 $x_n\in A_n$，抽出 $x_{n_k}\to x$。某覆盖成员包含 $B(x,r)$。当 $d(x_{n_k},x)<r/2$ 且 $1/n_k<r/2$ 时，三角不等式给出 $A_{n_k}\subseteq B(x,r)$，矛盾。这样证明[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/开覆盖的 Lebesgue 数引理#^top-lebesgue|引理 27.5 的列紧版本]]不依赖已知的紧性。 $\square$ ^use-lecture-28-lebesgue
 
 ## 28.3 习题解析
 

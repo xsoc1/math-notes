@@ -4,6 +4,8 @@ function place(card,{link,y,point,touch})
 {
 	const rect=point || [...link.getClientRects()].find(r=>r.top<=y && y<=r.bottom) || link.getBoundingClientRect();
 	const edge=12;
+	// Leave the preview switch reachable unless a modal already covers the header.
+	const top=edge+(card.closest("dialog")?0:document.querySelector("header").offsetHeight);
 	const panel=link.closest(".collection,#comparison")?.getBoundingClientRect();
 	const space=panel && innerWidth-panel.right-(touch?16:9)-edge,beside=space>=320;
 	// On narrow screens leave no intervening row to trigger while moving into the card.
@@ -15,15 +17,15 @@ function place(card,{link,y,point,touch})
 	{
 		card.style.maxWidth=Math.max(leftSpace,rightSpace)+"px";
 		card.style.left=(rightSpace>=leftSpace?bounds.right+gap:bounds.left-gap-card.offsetWidth)+"px";
-		card.style.top=edge+"px";
+		card.style.top=top+"px";
 		card.style.bottom="auto";
-		card.style.setProperty("--room",(innerHeight-2*edge)+"px");
+		card.style.setProperty("--room",(innerHeight-top-edge)+"px");
 		return;
 	}
 	card.style.maxWidth=beside?space+"px":"";
 	const width=card.offsetWidth;
-	const above=rect.top-gap-edge,below=innerHeight-rect.bottom-gap-edge;
-	let left=point?Math.max(link.getBoundingClientRect().left+edge,point.left-width+90):rect.left-22,room=innerHeight-2*edge;
+	const above=rect.top-gap-top,below=innerHeight-rect.bottom-gap-edge;
+	let left=point?Math.max(link.getBoundingClientRect().left+edge,point.left-width+90):rect.left-22,room;
 	card.style.top=card.style.bottom="auto";
 	const sidebar=link.closest("#tree") && rect.right+gap+width+edge<=innerWidth;
 	const outline=link.closest("#toc,#matches") && rect.left-gap>=width+edge;
@@ -31,9 +33,9 @@ function place(card,{link,y,point,touch})
 	{
 		left=beside?panel.right+gap:sidebar?rect.right+gap:rect.left-gap-width;
 		const upper=rect.top<innerHeight/2;
-		const inset=Math.max(edge,(upper?rect.top:innerHeight-rect.bottom)-18);
+		const inset=Math.max(upper?top:edge,(upper?rect.top:innerHeight-rect.bottom)-18);
 		card.style[upper?"top":"bottom"]=inset+"px";
-		room=innerHeight-inset-edge;
+		room=innerHeight-inset-(upper?edge:top);
 	}
 	else if(below>=above || (!touch && below>=Math.min(370,innerHeight*.55)))
 	{
@@ -84,6 +86,27 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 	const watch=new MutationObserver(()=>
 	{
 		if(active && (!active.link.isConnected || active.link.closest("[hidden]"))) dismiss();
+	});
+
+	const toggle=$("preview-toggle"),key="math-notes:previews:v1";
+	let enabled=true;
+	function set_enabled(value)
+	{
+		enabled=value;
+		toggle.setAttribute("aria-checked",enabled);
+		toggle.title=enabled?"关闭浮窗预览":"开启浮窗预览";
+		if(!enabled) dismiss();
+	}
+	try {enabled=localStorage.getItem(key)!=="off";} catch {}
+	set_enabled(enabled);
+	toggle.onclick=()=>
+	{
+		set_enabled(!enabled);
+		try {localStorage.setItem(key,enabled?"on":"off");} catch {}
+	};
+	window.addEventListener("storage",e=>
+	{
+		if(e.key===key || e.key===null) set_enabled(e.newValue!=="off");
 	});
 
 	function stay()
@@ -169,7 +192,7 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 	}
 	function request(link,hash,y,point)
 	{
-		if(pending?.touch || active?.touch) return;
+		if(!enabled || pending?.touch || active?.touch) return;
 		const same=job=>job?.link===link && job.hash===hash;
 		if(same(active)) return stay();
 		if(same(pending)) return;
@@ -212,7 +235,7 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 	// Only a completed hold consumes the tap. Scrolling and multi-touch stay native.
 	function hold(e,link,hash,point,consume)
 	{
-		if(!e.isPrimary) return;
+		if(!enabled || !e.isPrimary) return;
 		const note=linked_note(hash);
 		if(!note) return;
 		const job=pending={link,note,hash,point,x:e.clientX,y:e.clientY,touch:true,pointer:e.pointerId};

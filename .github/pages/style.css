@@ -22,7 +22,7 @@ button:hover,.github:hover,#pathbar>a:hover,#expand:hover{background:var(--hover
 .i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 header{height:var(--header);border-bottom:1px solid var(--border);padding:0 2.1vw;gap:16px;position:relative;z-index:5;background:var(--bg)}
 header .i{width:20px;height:20px}
-.brand{font-size:20px;letter-spacing:.045em;font-weight:700;gap:11px;width:calc(var(--side) - 2.1vw);flex:none}
+.brand{font-size:20px;letter-spacing:.045em;font-weight:700;gap:11px;width:calc(var(--side) - 2.1vw);white-space:nowrap}
 .brand img{width:37px}
 nav{height:100%;gap:32px}
 nav a[data-icon]{height:100%;position:relative;color:var(--muted);font-size:15px;font-weight:550;gap:0}
@@ -34,6 +34,15 @@ nav a.active:after{content:"";position:absolute;bottom:-1px;left:0;right:0;heigh
 #search .i{width:17px}
 :is(#show-recent,#show-favorites){width:auto;padding:0 7px;gap:7px}
 :is(#show-recent,#show-favorites) span,nav a{white-space:nowrap}
+#preview-toggle{width:auto;padding:0 6px;gap:8px;white-space:nowrap}
+#preview-toggle .track{display:flex;align-items:center;width:34px;height:20px;padding:3px;border-radius:12px;background:var(--muted)}
+#preview-toggle .track::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--bg)}
+#preview-toggle[aria-checked=true] .track{background:var(--accent)}
+#preview-toggle[aria-checked=true] .track::before{transform:translateX(14px)}
+@media(prefers-reduced-motion:no-preference){
+	#preview-toggle .track{transition:background-color .16s}
+	#preview-toggle .track::before{transition:transform .16s}
+}
 kbd{border:1px solid var(--border);border-radius:5px;background:var(--bg);font:12px "Segoe UI",sans-serif;margin-left:auto;padding:2px 6px}
 .github .i{fill:currentColor;stroke:none;width:22px;height:22px;color:var(--ink)}
 #reader,#graph{height:calc(100dvh - var(--header));position:relative}
@@ -362,7 +371,7 @@ mark{color:var(--accent);background:var(--active)}
 #peek-body[aria-busy]::before{content:"正在载入预览…";color:var(--muted);font-size:14px}
 #peek-body[aria-busy]>*{visibility:hidden}
 @media(any-pointer:coarse){
-	:is(#reader,#results,#selection,.shelf) a[href^="#note/"],[data-preview],#map{
+	:root:has(#preview-toggle[aria-checked=true]) :is(:is(#reader,#results,#selection,.shelf) a[href^="#note/"],[data-preview]),#map{
 		-webkit-touch-callout:none;-webkit-user-select:none;user-select:none
 	}
 }
@@ -404,16 +413,21 @@ mark{color:var(--accent);background:var(--active)}
 	#sheet{max-width:760px}
 	.drawer #sidebar{display:flex!important;position:absolute;inset:0 auto 0 0;width:min(84vw,320px);z-index:4}
 	.drawer #shade{display:block!important;position:absolute;inset:0;background:#171b3550;z-index:3}
-	#search{width:36px;border:none;background:none}
+	#search{width:36px;padding:0;justify-content:center;border:none;background:none}
 	#search span,kbd{display:none}
 	#search .i{width:20px}
+}
+@media(max-width:780px){
+	header{gap:6px}
+	nav .i,#preview-toggle span span{display:none}
 }
 @media(max-width:650px){
 	:root{--header:56px}
 	header{gap:6px;padding:0 10px}
 	.brand{font-size:17px;gap:6px;margin-right:6px}
 	.brand img{width:29px}
-	header .github,nav .i{display:none}
+	header .github{display:none}
+	#preview-toggle{width:44px;height:46px;flex-direction:column-reverse;gap:2px;padding:0;font-size:12px;line-height:1.2}
 	nav{gap:15px}
 	nav a[data-icon]{font-size:13px}
 	#sheet{padding:15px 20px 75px}
@@ -431,10 +445,12 @@ mark{color:var(--accent);background:var(--active)}
 	blockquote,.call{padding:12px 15px}
 	#paper mjx-container{font-size:105%!important}
 }
-@media(max-width:455px){
+@media(max-width:510px){
 	.brand img{display:none}
 	nav{gap:10px}
 	header{gap:2px;padding:0 6px}
+}
+@media(max-width:455px){
 	#crumbs:has(span:nth-of-type(3)):not(:has(span:nth-of-type(4))){flex-wrap:wrap;row-gap:0}
 	#crumbs:not(:has(span:nth-of-type(4))) .arrow:nth-of-type(2){display:none}
 	#crumbs span:nth-of-type(3):last-child{flex-basis:100%}
@@ -445,15 +461,16 @@ mark{color:var(--accent);background:var(--active)}
 @media(max-width:400px){
 	#source{display:none}
 }
-@media(max-width:385px){
+@media(max-width:430px){
 	nav a span{display:none}
 	.brand{margin-right:3px;font-size:16px}
 	nav{gap:10px}
 }
-@media(max-width:340px){
-	header button,#search,:is(#show-recent,#show-favorites){width:30px;padding:0}
-	.brand{margin-right:0;font-size:15px}
-	nav{gap:6px}
+@media(max-width:370px){
+	.brand{font-size:0;gap:0;margin-right:7px}
+	.brand img{display:block}
+	header button,#search,:is(#show-recent,#show-favorites){width:30px}
+	#preview-toggle{width:40px}
 }
 /* Course directory */
 @media(min-width:901px){

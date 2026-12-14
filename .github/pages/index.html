@@ -10,7 +10,7 @@
 	<link rel="modulepreload" href="./common.js">
 	<link rel="modulepreload" href="./graph.js?hold=1">
 	<link rel="modulepreload" href="./reading.js?catalog=3">
-	<link rel="modulepreload" href="./peek.js?hold=1">
+	<link rel="modulepreload" href="./peek.js?toggle=1">
 	<link rel="modulepreload" href="./recent.js">
 	<link rel="modulepreload" href="./favorites.js?save=1">
 	<link rel="stylesheet" href="./style.css?v=__REV__">
@@ -37,6 +37,9 @@
 		<button id="search" data-icon="search" title="搜索笔记"><span>搜索笔记或正文…</span><kbd>Ctrl K</kbd></button>
 		<button id="show-recent" data-icon="history" title="最近阅读" aria-label="最近阅读" aria-haspopup="dialog" disabled><span>最近阅读</span></button>
 		<button id="show-favorites" data-icon="bookmark" title="收藏夹" aria-label="收藏夹" aria-haspopup="dialog" disabled><span>收藏夹</span></button>
+		<button id="preview-toggle" type="button" role="switch" aria-checked="true" aria-label="浮窗预览">
+			<span>浮窗<span>预览</span></span><span class="track" aria-hidden="true"></span>
+		</button>
 		<button id="theme" title="切换明暗模式"></button>
 		<a class="github" title="GitHub 仓库" target="_blank" rel="noopener" href="https://github.com/xsoc1/math-notes" data-icon="github"></a>
 	</header>

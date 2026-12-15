@@ -27,20 +27,42 @@ test("return boxes do not create citations or erase a citation elsewhere",()=>
 	}
 });
 
-test("direction filters levels and cross-course pairs, not names or the original graph",()=>
+test("arrows lead from the cited note to its uses across levels and courses",()=>
 {
 	const refs=notes.map((n,i)=>({...n,out:n.links,in:notes.flatMap((m,j)=>m.links.includes(i)?[j]:[])}));
 	const scope=mode=>network(refs,layout,new Set(["A","B"]),mode);
 	const out=scope("out"),incoming=scope("in");
-	assert.deepEqual(ids(neighborhood(out.points.get(3),3)),[[3]]);
-	assert.deepEqual(ids(neighborhood(incoming.points.get(3),3)),[[3],[2]]);
-	assert.deepEqual(ids(neighborhood(incoming.points.get(1),2)),[[1],[0,2]]);
-	assert.deepEqual(ids(course_pairs(out,"B")),[[1,0],[2,3]]);
-	assert.deepEqual(ids(course_pairs(incoming,"B")),[[1,0]]);
-	assert.deepEqual(ids(course_pairs(incoming,"A")),[[0,1],[3,2]]);
+	// Note 2 cites 3. From 3 we can reach 2, while 2 traces back to 3.
+	assert.deepEqual(ids(neighborhood(out.points.get(3),3)),[[3],[2]]);
+	assert.deepEqual(ids(neighborhood(incoming.points.get(3),3)),[[3]]);
+	assert.deepEqual(ids(neighborhood(out.points.get(1),2)),[[1],[0,2]]);
+	assert.deepEqual(ids(neighborhood(incoming.points.get(2),2)),[[2],[1,3],[0]]);
+	assert.deepEqual(ids(course_pairs(out,"B")),[[1,0]]);
+	assert.deepEqual(ids(course_pairs(incoming,"B")),[[1,0],[2,3]]);
+	assert.deepEqual(ids(course_pairs(out,"A")),[[0,1],[3,2]]);
 	assert.equal(out.edges.length,3);
 	assert.deepEqual(ids(out.same),ids(incoming.same));
 	assert.deepEqual(ids(scope("both").cross),[[0,1],[2,3]]);
+});
+
+test("outward paths go from a basis to an application, inward paths retrace them",()=>
+{
+	// The application cites the basis both directly and through an intermediate note.
+	const chain=[
+		{course:"A",title:"basis",out:[],in:[1,2]},
+		{course:"A",title:"lemma",out:[0],in:[2]},
+		{course:"B",title:"application",out:[0,1],in:[]}
+	];
+	const paths=(direction,start,end)=>
+	{
+		const graph=network(chain,layout.slice(0,3),new Set(),direction);
+		const neighbors=chain.map((_,id)=>Array.from(graph.points.get(id).near,p=>p.id));
+		return [...simple_paths(neighbors,start,end)];
+	};
+	assert.deepEqual(paths("out",0,2),[[0,2],[0,1,2]]);
+	assert.deepEqual(paths("in",2,0),[[2,0],[2,1,0]]);
+	assert.deepEqual(paths("out",2,0),[]);
+	assert.deepEqual(paths("in",0,2),[]);
 });
 
 test("directed paths match exhaustive DFS for all four-node digraphs",()=>

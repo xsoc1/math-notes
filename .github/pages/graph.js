@@ -5,7 +5,8 @@ import {path_panel} from "./routes.js?v=2";
 const $=id=>document.getElementById(id);
 const tone=n=>n.kind==="定义"?"blue":n.kind?"gold":"other";
 const adjacent=n=>new Set([...n.links,...n.back]);
-const reachable=(n,direction)=>direction==="both"?adjacent(n):n[direction];
+// The index records citations. The graph points from a source to its uses.
+const steps=(n,direction)=>direction==="out"?n.in:direction==="in"?n.out:n.links;
 const svg=(tag,attributes,text)=>
 {
 	const node=document.createElementNS("http://www.w3.org/2000/svg",tag);
@@ -17,8 +18,8 @@ export function direction_controls(change)
 {
 	const choices=[
 		["both","无向","关联","查看所有相连的笔记","M4 8h12"],
-		["out","向外","引用","查看这篇笔记引用了谁","M4 8h12m-5-5 5 5-5 5"],
-		["in","向内","引用","查看哪些笔记引用了它","M16 8H4m5-5-5 5 5 5"]
+		["out","向外","推演","从这里出发，看哪些结论用到了它","M4 8h12m-5-5 5 5-5 5"],
+		["in","向内","溯源","回到这一步用到的定义和结论","M16 8H4m5-5-5 5 5 5"]
 	];
 	const buttons=[];
 	for(const group of document.querySelectorAll(".direction"))
@@ -62,16 +63,16 @@ export function local_graph(n,notes,box,direction)
 {
 	const include=i=>!n.kind||notes[i].kind;
 	const directed=direction!=="both";
-	const ids=[...reachable(n,direction)].filter(include);
+	const ids=[...(directed?steps(n,direction):adjacent(n))].filter(include);
 	box.parentNode.hidden=![...adjacent(n)].some(include);
 	const count=$("mini-count");
 	count.hidden=!directed||!ids.length;
 	count.href=$("expand").href;
-	count.textContent=(direction==="out"?"引用 ":"被 ")+ids.length+(direction==="out"?" 篇":" 篇引用")+" · 展开查看";
+	count.textContent=(direction==="out"?"有 "+ids.length+" 篇笔记用到它":"本篇用到 "+ids.length+" 篇笔记")+" · 展开查看";
 	if(!ids.length)
 	{
 		const type=n.kind?"结构化笔记":"笔记";
-		box.textContent=direction==="in"?"暂无其他"+type+"引用本篇":"本篇未引用其他"+type;
+		box.textContent=direction==="out"?"暂无其他"+type+"用到本篇":"本篇未引用其他"+type;
 		return;
 	}
 	const points=new Map([[n.id,[132,98]]]);
@@ -112,8 +113,8 @@ export function local_graph(n,notes,box,direction)
 			if(id===n.id) continue;
 			const [u,v]=points.get(n.id);
 			scene.append(svg("line",{x1:x,y1:y,x2:u,y2:v,class:"spoke"}));
-			if(n.out.includes(id)) scene.append(svg("polygon",{points:tip(u,v,x,y,radius(id),6)}));
-			if(n.in.includes(id)) scene.append(svg("polygon",{points:tip(x,y,u,v,radius(n.id),6)}));
+			if(steps(n,"out").includes(id)) scene.append(svg("polygon",{points:tip(u,v,x,y,radius(id),6)}));
+			if(steps(n,"in").includes(id)) scene.append(svg("polygon",{points:tip(x,y,u,v,radius(n.id),6)}));
 			continue;
 		}
 		for(const other of adjacent(notes[id]))
@@ -164,7 +165,7 @@ export function network(notes,layout,selected,direction="both")
 		if(!titles.has(name)) titles.set(name,[]);
 		titles.get(name).push(p);
 	}
-	for(const p of points.values()) for(const id of direction==="both"?p.n.links:p.n[direction])
+	for(const p of points.values()) for(const id of steps(p.n,direction))
 	{
 		const q=points.get(id);
 		if(!q || p===q || p.near.has(q)) continue;
@@ -612,8 +613,9 @@ export function full_graph(notes,layouts,link,icon,previews)
 			a.insertAdjacentHTML("beforeend",icon("external"));
 			close.title="取消选中";close.innerHTML=icon("x");close.onclick=()=>select(null);
 			const count=nodes.length-1;
-			const label=direction==="both"?count+" 个关联节点":direction==="out"?"引用 "+count+" 篇":"被 "+count+" 篇引用";
-			info.textContent=course_title(p.key)+" · "+depth+" 层内 "+label;
+			const side=direction==="out"?"向外":direction==="in"?"向内":"";
+			const label=side?side+" "+depth+" 层 · "+count+" 篇":depth+" 层内 "+count+" 个关联节点";
+			info.textContent=course_title(p.key)+" · "+label;
 			info.title=rings.slice(1).map((ring,i)=>"第 "+(i+1)+" 层："+ring.length).join("　");
 			selection.replaceChildren(close,info,a);
 			more.disabled=!rings.at(-1).some(q=>[...q.near].some(v=>!members.has(v)));
@@ -629,7 +631,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 		matches.hidden=true;
 		const directed=direction!=="both";
 		const total=edges.length+(directed?edges.filter(([a,b])=>b.near.has(a)).length:0);
-		$("count").textContent=nodes.length.toLocaleString("en-US")+" 个节点 · "+total.toLocaleString("en-US")+(directed?" 条引用":" 条连线");
+		$("count").textContent=nodes.length.toLocaleString("en-US")+" 个节点 · "+total.toLocaleString("en-US")+(directed?" 条有向边":" 条连线");
 		$("stats").querySelector("span:last-child").hidden=mode.value==="core";
 		$("empty").hidden=nodes.length>0;
 		$("zoom").hidden=!nodes.length;
@@ -669,7 +671,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 				$(key).querySelector("span").textContent=key==="cross"?cross.length:scope.same.length;
 			}
 			const name=course_title(base.value);
-			$("comparison-info").textContent=tab==="same"?"按标题分组。点一篇查看它的连接。":!directed?"互引计一次。点任一端展开连接。":direction==="out"?name+"引用的其他课程笔记":"其他课程中引用"+name+"的笔记";
+			$("comparison-info").textContent=tab==="same"?"按标题分组。点一篇查看它的连接。":!directed?"互引计一次。点任一端展开连接。":direction==="out"?"其他课程中用到"+name+"的笔记":name+"用到的其他课程笔记";
 			pairs.replaceChildren();
 			for(const group of groups)
 			{

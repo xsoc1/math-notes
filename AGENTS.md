@@ -1,5 +1,10 @@
 # AGENTS.md - 数学笔记仓库（math-notes）
 
+## 2026-12-15 · 图谱从依据指向应用
+
+- 用户希望顺着箭头看一条知识能推出什么，逆着箭头看推导它用到了什么。此约定取代下条记录的引用方向。若 B 正文用到 A，网页显示 A → B；「向外推演」从 A 找到 B，「向内溯源」从 B 找到 A。箭头按正文实际引用建立，一步推导可能还要结合其他条件。无向关联仍为默认。保留 library.json 中 out 为本篇引用、in 为引用本篇的含义，在 graph.js 统一换算全图、局部图、分层展开、跨课对照和两点通路的方向。README 更新读图例子。
+- 在 .github/pages 执行 node --check app.js、node --check graph.js、node --test graph.test.mjs、npm run build。新增直接和经引理间接到达的双向查询用例，8 项测试通过。库根用 py -3.10 "$env:TEMP/math-flow-882fba4/run.py" direct.cjs local 及同目录 gest.cjs 核对 Chrome 图谱与索引：Cartan 配对的不变延拓定理第一层向外 2 篇、向内 13 篇、无向 15 篇；局部图核对箭头位置。泛函分析向李代数 4 条，反向 0 条。Cauchy–Schwarz 不等式向外到两个简单根的夹角与面积有两条通路，交换端点向内查得到反序。核对切换、后退、长按预览收藏、双指缩放与拖动。部署后在 .github/pages/dist 用 node "$env:TEMP/math-flow-882fba4/direct.cjs" https://xsoc1.github.io/math-notes/ live 核对版本和正式站方向。
+
 ## 2026-12-15 · 阅读站按正文引用方向看图和查通路
 
 - 用户确认上线此前的图谱方案。全图、局部图、分层展开、跨课对照与两点通路共用「无向关联」（默认）、「向外引用」、「向内引用」。由引用方指向被引方，向内沿箭头逆行。切换保留选中节点或起终点；有向跨课对照可指定基准课程，同名只作对照。README 写入读法。沿用悬停与长按预览、收藏、拖动和双指缩放。未改笔记链接或本地 Obsidian 图谱。

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {network,neighborhood,course_pairs,layer_edges} from "./graph.js";
+import {network,neighborhood,course_pairs,layer_edges,path_highlighter} from "./graph.js";
 import {simple_paths,pages} from "./paths.js";
 import {citations} from "./citations.mjs";
 
@@ -64,6 +64,26 @@ test("every directed layer keeps all forward parents and drops sideways and retu
 	assert.deepEqual(links(net("out",["A"]),0,3),[[0,1],[1,3],[3,4]]);
 	assert.deepEqual(links(out,4,3),[]);
 	assert.deepEqual([...out.points.get(3).near].map(p=>p.id),[0,2,4]);
+	const trace=(scope,root,target)=>
+	{
+		const center=scope.points.get(root),edges=layer_edges(neighborhood(center,3));
+		const lit=path_highlighter(center,edges,scope.direction)(scope.points.get(target));
+		return ids(edges.filter(([a,b])=>lit.has(a)&&lit.has(b)));
+	};
+	assert.deepEqual(trace(out,0,3),[[0,1],[0,2],[1,3],[2,3]]);
+	assert.deepEqual(trace(back,4,0),[[4,3],[3,1],[3,2],[1,0],[2,0]]);
+	assert.deepEqual(trace(out,0,1),[[0,1]]);
+	assert.deepEqual(trace(net("out",["A"]),0,3),[[0,1],[1,3]]);
+});
+
+test("hover highlights the union of simple routes, excluding cycles attached by a single junction",()=>
+{
+	const edges=[[0,1],[1,2],[1,3],[2,4],[3,4],[2,3],[2,5],[5,6],[6,2],[4,7]];
+	const trace=path_highlighter(0,edges,"both");
+	assert.deepEqual(trace(4),new Set([0,1,2,3,4]));
+	assert.deepEqual(trace(5),new Set([0,1,2,3,4,5,6]));
+	assert.deepEqual(trace(1),new Set([0,1]));
+	assert.deepEqual(trace(0),new Set([0]));
 });
 
 test("outward paths go from a basis to an application, inward paths retrace them",()=>
@@ -142,6 +162,15 @@ test("cycles, ties and pagination agree with exhaustive DFS on every five-node g
 			for(const id of graph[path.at(-1)]) if(!path.includes(id)) visit([...path,id]);
 		}
 		visit([0]);
+		if(expected.length)
+		{
+			const edges=graph.flatMap((row,i)=>row.filter(j=>i<j).map(j=>[i,j]));
+			const lit=path_highlighter(0,edges,"both")(4);
+			assert.deepEqual(lit,new Set(expected.flat()));
+			const actual=edges.filter(([a,b])=>lit.has(a)&&lit.has(b));
+			const wanted=edges.filter(([a,b])=>expected.some(path=>path.includes(a)&&path.includes(b)&&Math.abs(path.indexOf(a)-path.indexOf(b))===1));
+			assert.deepEqual(actual,wanted);
+		}
 		const chunks=[...pages(simple_paths(graph,0,4),4)];
 		assert.equal(chunks.length,Math.max(1,Math.ceil(expected.length/4)));
 		chunks.forEach(({done},i)=>assert.equal(done,i===chunks.length-1));

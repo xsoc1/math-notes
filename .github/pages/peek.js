@@ -1,8 +1,8 @@
 const $=id=>document.getElementById(id);
 
-function place(card,{link,y,point,touch})
+function place(card,{link,y,point,touch,avoid})
 {
-	const rect=point || [...link.getClientRects()].find(r=>r.top<=y && y<=r.bottom) || link.getBoundingClientRect();
+	let rect=point || [...link.getClientRects()].find(r=>r.top<=y && y<=r.bottom) || link.getBoundingClientRect();
 	const edge=12;
 	// Leave the preview switch reachable unless a modal already covers the header.
 	const top=edge+(card.closest("dialog")?0:document.querySelector("header").offsetHeight);
@@ -10,16 +10,20 @@ function place(card,{link,y,point,touch})
 	const space=panel && innerWidth-panel.right-(touch?16:9)-edge,beside=space>=320;
 	// On narrow screens leave no intervening row to trigger while moving into the card.
 	const gap=touch?16:panel && !beside?0:9;
-	// In landscape, leave enough height to read and scroll a displayed equation.
-	const bounds=panel || rect;
+	// The highlighted graph branches and their labels finish painting after hover.
+	const trail=avoid?.();
+	const bounds=panel || trail || rect;
 	const leftSpace=bounds.left-gap-edge,rightSpace=innerWidth-bounds.right-gap-edge;
-	if(touch && innerHeight<500 && Math.max(leftSpace,rightSpace)>=300)
+	const vertical=trail && Math.max(trail.top-gap-top,innerHeight-trail.bottom-gap-edge)>=210;
+	if(vertical) rect=trail;
+	if((touch && innerHeight<500 || trail && !vertical) && Math.max(leftSpace,rightSpace)>=300)
 	{
+		const start=trail?Math.max(top,Math.min(rect.top-32,innerHeight-edge-400)):top;
 		card.style.maxWidth=Math.max(leftSpace,rightSpace)+"px";
 		card.style.left=(rightSpace>=leftSpace?bounds.right+gap:bounds.left-gap-card.offsetWidth)+"px";
-		card.style.top=top+"px";
+		card.style.top=start+"px";
 		card.style.bottom="auto";
-		card.style.setProperty("--room",(innerHeight-top-edge)+"px");
+		card.style.setProperty("--room",(innerHeight-start-edge)+"px");
 		return;
 	}
 	card.style.maxWidth=beside?space+"px":"";
@@ -190,7 +194,7 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 			}
 		}
 	}
-	function request(link,hash,y,point)
+	function request(link,hash,y,point,avoid)
 	{
 		if(!enabled || pending?.touch || active?.touch) return;
 		const same=job=>job?.link===link && job.hash===hash;
@@ -202,7 +206,7 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 		// Crossing another point on the way to the bookmark must not replace the card.
 		if(graph && active?.graph) stay();
 		else dismiss();
-		const job=pending={link,note,hash,y,point,graph};
+		const job=pending={link,note,hash,y,point,graph,avoid};
 		timer=setTimeout(()=>show(job),240);
 	}
 	function source(target)
@@ -226,10 +230,10 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 		if(!link || card.contains(e.relatedTarget) || link.contains(e.relatedTarget)) return;
 		if(link.contains(e.target) || card.contains(e.target)) schedule_close();
 	}
-	function point(canvas,hash,rect)
+	function point(canvas,hash,rect,avoid)
 	{
 		if((pending || active)?.touch) return;
-		if(hash) request(canvas,hash,rect.y,rect);
+		if(hash) request(canvas,hash,rect.y,rect,avoid);
 		else if((pending || active)?.link===canvas) schedule_close();
 	}
 	// Only a completed hold consumes the tap. Scrolling and multi-touch stay native.

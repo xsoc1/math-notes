@@ -226,6 +226,65 @@ export function layer_edges(rings)
 	return edges;
 }
 
+// Work only with the displayed edges. In either directed mode layer_edges
+// orders them from the center outwards, so one reverse pass finds all parents.
+export function path_highlighter(center,edges,direction)
+{
+	if(direction!=="both") return target=>
+	{
+		const nodes=new Set([target]);
+		for(let i=edges.length-1;i>=0;i--)
+		{
+			const [p,q]=edges[i];
+			if(nodes.has(q)) nodes.add(p);
+		}
+		return nodes;
+	};
+
+	// An undirected simple path can take detours inside any block on its
+	// route, but cannot enter a side block and revisit its cut vertex.
+	// Index the biconnected blocks once per view, rooted at the center.
+	const neighbors=new Map([[center,[]]]),order=new Map(),blocks=new Map(),stack=[];
+	for(const [p,q] of edges)
+	{
+		if(!neighbors.has(p)) neighbors.set(p,[]);
+		if(!neighbors.has(q)) neighbors.set(q,[]);
+		neighbors.get(p).push(q);
+		neighbors.get(q).push(p);
+	}
+	function visit(p,parent)
+	{
+		const time=order.size;
+		order.set(p,time);
+		let low=time;
+		for(const q of neighbors.get(p))
+		{
+			if(q===parent) continue;
+			if(order.has(q))
+			{
+				low=Math.min(low,order.get(q));
+				continue;
+			}
+			const start=stack.length;
+			stack.push(q);
+			const back=visit(q,p);
+			low=Math.min(low,back);
+			if(back<time) continue;
+			const block={up:p,members:stack.splice(start)};
+			for(const node of block.members) blocks.set(node,block);
+		}
+		return low;
+	}
+	visit(center);
+	return target=>
+	{
+		const nodes=new Set([center]);
+		for(let block=blocks.get(target);block;block=blocks.get(block.up))
+			for(const p of block.members) nodes.add(p);
+		return nodes;
+	};
+}
+
 // Give each branch a sector proportional to its leaf count. A shared node
 // uses its first parent for placement only; its other edges stay visible.
 function branch_angles(center,edges)
@@ -312,7 +371,7 @@ function graph_canvas(select,previews)
 {
 	const canvas=$("map"),ctx=canvas.getContext("2d");
 	let width,height,zoom,ox,oy,hover,frame,center,rings,angles,names,columns;
-	let ordered=[],edges=[],labels=[],pins=[],path,picking,direction;
+	let ordered=[],edges=[],labels=[],pins=[],path,picking,direction,trace,trail;
 	function redraw()
 	{
 		if(!frame) frame=requestAnimationFrame(draw);
@@ -344,7 +403,11 @@ function graph_canvas(select,previews)
 			const ry=Math.max(20,space/2-38),rx=Math.min(Math.max(ry*1.65,ox*.7),Math.max(30,ox-68));
 			rings.forEach((ring,level)=>ring.forEach((p,i)=>
 			{
-				const angle=angles?angles.get(p):2*Math.PI*i/ring.length-Math.PI/2;
+				let angle=angles?angles.get(p):2*Math.PI*i/ring.length-Math.PI/2;
+				// A highlighted diameter would look like two links to the center.
+				const half=ring.length/2;
+				if(trace && !angles && Number.isInteger(half) && p.near.has(ring[(i+half)%ring.length]))
+					angle+=(i<half?1:-1)*Math.PI/(3*ring.length);
 				p.u=rx*level/count*Math.cos(angle);
 				p.v=ry*level/count*Math.sin(angle);
 			}));
@@ -389,10 +452,10 @@ function graph_canvas(select,previews)
 		for(const p of ordered)
 		{
 			p.sx=ox+p.u*zoom;p.sy=oy+p.v*zoom;
-			p.active=path || !hover || p===hover || p===center || pins.includes(p);
+			p.active=trail?trail.has(p):path || !hover || p===hover || p===center || pins.includes(p);
 			p.r=(2+Math.min(5,Math.sqrt(p.near.size)*.75))*radius;
 		}
-		const accent=color("accent"),focus=hover||center,directed=direction!=="both";
+		const accent=color("accent"),ink=color("ink"),focus=hover||center,directed=direction!=="both";
 		for(const active of focus?[false,true]:[false])
 		{
 			const arrows=[];
@@ -401,12 +464,13 @@ function graph_canvas(select,previews)
 			for(const [a,b] of edges)
 			{
 				const dual=directed && !path && !rings && b.near.has(a);
-				if((a===focus||b===focus&&(!directed||dual||!!rings))!==active) continue;
+				const lit=trail?a.active&&b.active:a===focus||b===focus&&(!directed||dual||!!rings);
+				if(lit!==active) continue;
 				if(active) a.active=b.active=true;
 				ctx.moveTo(a.sx,a.sy);ctx.lineTo(b.sx,b.sy);
 				if(!directed) continue;
 				const space=Math.hypot(a.sx-b.sx,a.sy-b.sy)-a.r-b.r;
-				const size=Math.min(prominent?8:6,(space-3)/(dual?2.5:1.5));
+				const size=Math.min(trail&&active?10:prominent?8:6,(space-3)/(dual?2.5:1.5));
 				if(size<3) continue;
 				if(direction==="out"||dual) arrows.push(tip(a.sx,a.sy,b.sx,b.sy,b.r,size));
 				if(direction==="in"||dual)
@@ -418,8 +482,9 @@ function graph_canvas(select,previews)
 				}
 			}
 			ctx.strokeStyle=active || path?accent:color("wire");
-			ctx.globalAlpha=(active||path) ? .86 : hover ? .16 : ordered.length<150 ? .92 : .63;
-			ctx.lineWidth=active?1.6:ordered.length<150?1.2:.85;ctx.stroke();
+			const strong=trail && active;
+			ctx.globalAlpha=strong?1:(active||path) ? .86 : hover ? .16 : ordered.length<150 ? .92 : .63;
+			ctx.lineWidth=strong?2.5:active?1.6:ordered.length<150?1.2:.85;ctx.stroke();
 			if(!arrows.length) continue;
 			ctx.fillStyle=active||path?accent:color("muted");
 			if(!prominent) ctx.globalAlpha*=Math.min(1,zoom*.45);
@@ -433,18 +498,18 @@ function graph_canvas(select,previews)
 		const visible=ordered.filter(p=>p.sx>=-20 && p.sx<width+20 && p.sy>=-20 && p.sy<height+20);
 		for(const p of visible)
 		{
-			ctx.globalAlpha=p.active?1:.28;
+			ctx.globalAlpha=p.active ? 1 : trail ? .2 : .28;
 			const marked=p===focus || p===center || pins.includes(p);
 			ctx.fillStyle=marked?accent:colors[tone(p.n)];
 			ctx.beginPath();ctx.arc(p.sx,p.sy,p.r,0,Math.PI*2);ctx.fill();
-			if(marked)
+			if(marked || trail && p.active)
 			{
-				ctx.globalAlpha=.22;ctx.beginPath();ctx.arc(p.sx,p.sy,p.r+7,0,Math.PI*2);ctx.fill();
+				ctx.globalAlpha=.22;ctx.beginPath();ctx.arc(p.sx,p.sy,p.r+(marked?7:5),0,Math.PI*2);ctx.fill();
 			}
 		}
 		ctx.globalAlpha=1;
 		ctx.lineJoin="round";ctx.lineWidth=4;
-		ctx.strokeStyle=color("panel");ctx.fillStyle=color("ink");ctx.textAlign="center";
+		ctx.strokeStyle=color("panel");ctx.fillStyle=ink;ctx.textAlign="center";
 		labels=[];
 		if(path)
 		{
@@ -485,11 +550,12 @@ function graph_canvas(select,previews)
 			ctx.fillStyle=color("ink");
 		}
 		ctx.font=(width<550?"12":"13")+"px system-ui, sans-serif";
-		if(hover || pins.length) visible.sort((a,b)=>Number(b===hover)-Number(a===hover)||Number(pins.includes(b))-Number(pins.includes(a)));
+		if(trail) visible.sort((a,b)=>Number(b===hover)-Number(a===hover)||Number(b===center)-Number(a===center)||Number(b.active)-Number(a.active));
+		else if(hover || pins.length) visible.sort((a,b)=>Number(b===hover)-Number(a===hover)||Number(pins.includes(b))-Number(pins.includes(a)));
 		for(const p of visible)
 		{
-			if(!p.active) continue;
-			if(!hover && !columns && ordered.length>25 && labels.length>width*height/34000*radius) break;
+			if(!p.active && !trail) continue;
+			if((!hover || !p.active) && !columns && ordered.length>25 && labels.length>width*height/34000*radius) break;
 			const title=p.n.title;
 			if(columns)
 			{
@@ -513,6 +579,11 @@ function graph_canvas(select,previews)
 			const y=above?p.sy-p.r-9:p.sy+p.r+(directed&&p===center?31:17);
 			if(labels.some(b=>Math.abs(b.x-x)<(w+b.w)/2 && Math.abs(b.y-y)<(names?40:22))) continue;
 			labels.push({p,x,y,w});
+			if(trail)
+			{
+				ctx.globalAlpha=p.active?1:.26;
+				ctx.fillStyle=p===hover||p===center?accent:ink;
+			}
 			ctx.strokeText(text,x,y);ctx.fillText(text,x,y);
 			if(names)
 			{
@@ -521,6 +592,7 @@ function graph_canvas(select,previews)
 				ctx.fillStyle=color("ink");
 			}
 		}
+		ctx.globalAlpha=1;
 	}
 	function scale(k,x=width/2,y=height/2)
 	{
@@ -543,6 +615,7 @@ function graph_canvas(select,previews)
 	function highlight(p)
 	{
 		if(p===hover) return;
+		trail=trace && p && p!==center?trace(p):null;
 		hover=p;canvas.style.cursor=p?"pointer":"grab";redraw();
 	}
 	function anchor(p,event)
@@ -553,13 +626,30 @@ function graph_canvas(select,previews)
 		const label=columns?0:names?40:direction!=="both"&&p===center?36:22;
 		return new DOMRect(event.clientX,y-p.r-3,0,p.r*2+6+label);
 	}
+	function trail_bounds()
+	{
+		if(!trail) return;
+		const box=canvas.getBoundingClientRect();
+		let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+		for(const p of trail)
+		{
+			left=Math.min(left,p.sx-16);right=Math.max(right,p.sx+16);
+			top=Math.min(top,p.sy-16);bottom=Math.max(bottom,p.sy+16);
+		}
+		for(const {p,x,y,w} of labels) if(trail.has(p))
+		{
+			left=Math.min(left,x-w/2);right=Math.max(right,x+w/2);
+			top=Math.min(top,y-15);bottom=Math.max(bottom,y+5);
+		}
+		return new DOMRect(box.left+left,box.top+top,right-left,bottom-top);
+	}
 	function hover_node(p,event)
 	{
 		if(p===hover) return;
 		highlight(p);
 		if(!event) return;
 		if(!p) return previews.point(canvas,null);
-		previews.point(canvas,note_url(p.n.p),anchor(p,event));
+		previews.point(canvas,note_url(p.n.p),anchor(p,event),trail?trail_bounds:null);
 	}
 	function hold_node(p,event,consume)
 	{
@@ -573,7 +663,7 @@ function graph_canvas(select,previews)
 	const [plus,minus,reset]=$("zoom").children;
 	plus.onclick=()=>scale(1.4);minus.onclick=()=>scale(1/1.4);reset.onclick=()=>path || picking?resize():select(null);
 	new ResizeObserver(resize).observe(canvas);
-	function display(nodes,links,{layers,duplicates,split,path:route,pins:marked,direction:mode})
+	function display(nodes,links,{layers,depth,duplicates,split,path:route,pins:marked,direction:mode})
 	{
 		const keep=picking && marked && ordered===nodes;
 		ordered=nodes;edges=links;rings=layers;names=duplicates;
@@ -595,6 +685,7 @@ function graph_canvas(select,previews)
 		}
 		center=rings?.[0][0];
 		angles=center && direction!=="both"?branch_angles(center,edges):null;
+		trace=center && depth>=2?path_highlighter(center,edges,direction):null;
 		highlight(null);
 		if(keep) redraw();
 		else resize();
@@ -672,7 +763,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 		$("empty").hidden=nodes.length>0;
 		$("zoom").hidden=!nodes.length;
 		if(!nodes.length) $("empty").textContent=$("compare-picked").disabled?"再选一门课进行对照":tab==="same"?"所选课程之间没有同名笔记":direction==="both"?"所选课程之间没有直接引用":"这个方向没有跨课引用，试试切换方向";
-		map.display(nodes,edges,{layers:rings,duplicates:names,split,direction});
+		map.display(nodes,edges,{layers:rings,depth,duplicates:names,split,direction});
 	}
 	function set_depth(value)
 	{

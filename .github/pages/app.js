@@ -45,7 +45,11 @@ const link=(n,title=n.title)=>
 };
 for(const node of document.querySelectorAll("[data-icon]")) node.insertAdjacentHTML("afterbegin",icon(node.dataset.icon));
 const dark=()=>document.documentElement.dataset.theme==="dark";
-const sync_theme=()=>$("theme").innerHTML=icon(dark()?"sun":"moon");
+function sync_theme()
+{
+	$("theme").innerHTML=icon(dark()?"sun":"moon");
+	document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+}
 sync_theme();
 $("theme").onclick=()=>
 {

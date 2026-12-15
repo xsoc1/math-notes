@@ -360,8 +360,9 @@ json("library",{rev,notes});
 json("search",search);
 json("graph",{core:layout(knowledge),all:layout(notes)});
 write("index.html",fs.readFileSync("index.html","utf8").replaceAll("__REV__",rev));
-for(const asset of ["app.js","peek.js","recent.js","favorites.js","graph.js","routes.js","paths.js","common.js","reading.js","style.css","logo.svg"])
+for(const asset of ["app.js","peek.js","recent.js","favorites.js","graph.js","routes.js","paths.js","common.js","reading.js","style.css","logo.svg","site.webmanifest"])
 	fs.copyFileSync(asset,output+asset);
+fs.cpSync("icons",output+"icons",{recursive:true});
 for(const file of ["tex-chtml.js","input","output","a11y","ui","sre"])
 	fs.cpSync("node_modules/mathjax/"+file,output+"mathjax/"+file,{recursive:true});
 fs.cpSync("node_modules/@mathjax/mathjax-newcm-font/chtml",output+"mathjax-newcm/chtml",{recursive:true});

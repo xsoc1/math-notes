@@ -2,7 +2,9 @@
 :root{
 	--bg:#fff;--panel:#f8f9fc;--hover:#f0f1f7;--border:#e6e8f0;--ink:#1c2034;--text:#33384b;--muted:#697188;--wire:#b5bdd5;
 	--accent:#6251cf;--active:#ece9ff;--violet:#f5f5ff;--blue:#558ce4;--gold:#eca938;--other:#96a0ba;
-	--header:66px;--side:clamp(256px,20vw,308px);--rail:clamp(248px,21vw,320px)
+	--bar:66px;--top:0px;--bottom:0px;--header:calc(var(--bar) + var(--top));
+	--workspace:calc(100dvh - var(--header) - var(--bottom));
+	--side:clamp(256px,20vw,308px);--rail:clamp(248px,21vw,320px)
 }
 :root[data-theme=dark]{
 	color-scheme:dark;--bg:#181922;--panel:#1d1e28;--hover:#262737;--border:#313343;--ink:#eeeef9;--text:#d2d4e1;--muted:#a4a9bf;--wire:#60667f;
@@ -21,6 +23,13 @@ button:hover,.github:hover,#pathbar>a:hover,#expand:hover{background:var(--hover
 :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 header{height:var(--header);border-bottom:1px solid var(--border);padding:0 2.1vw;gap:16px;position:relative;z-index:5;background:var(--bg)}
+/* The Home Screen status bar can blur the top edge even when the safe inset is zero. */
+.apple-web-app{
+	--top:calc(env(safe-area-inset-top,0px) + 28px);
+	--bottom:env(safe-area-inset-bottom,0px)
+}
+.apple-web-app body{padding-top:var(--header)}
+.apple-web-app header{position:fixed;inset:0 0 auto;padding-top:var(--top)}
 header .i{width:20px;height:20px}
 .brand{font-size:20px;letter-spacing:.045em;font-weight:700;gap:11px;width:calc(var(--side) - 2.1vw);white-space:nowrap}
 .brand img{width:37px}
@@ -45,7 +54,7 @@ nav a.active:after{content:"";position:absolute;bottom:-1px;left:0;right:0;heigh
 }
 kbd{border:1px solid var(--border);border-radius:5px;background:var(--bg);font:12px "Segoe UI",sans-serif;margin-left:auto;padding:2px 6px}
 .github .i{fill:currentColor;stroke:none;width:22px;height:22px;color:var(--ink)}
-#reader,#graph{height:calc(100dvh - var(--header));position:relative}
+#reader,#graph{height:var(--workspace);position:relative}
 #reader{display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--rail)}
 #sidebar{background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;padding-top:16px;min-height:0}
 .row{justify-content:space-between}
@@ -218,7 +227,7 @@ select,.locate label,#course,#compare,#paths,#depth{height:42px;padding:0 14px;w
 #depth:focus-within,.locate:focus-within label{border-color:var(--accent)}
 #graph button:disabled{cursor:default;color:var(--wire);background:none}
 #courses,#matches{position:absolute;top:49px;overflow:auto;overscroll-behavior:contain}
-#courses{width:272px;max-height:calc(100dvh - var(--header) - 80px);display:flex;flex-direction:column;z-index:2}
+#courses{width:272px;max-height:calc(var(--workspace) - 80px);display:flex;flex-direction:column;z-index:2}
 #courses .row{margin:0 13px;padding:9px 0;border-bottom:1px solid var(--border)}
 #courses .row:last-child{border:0;border-top:1px solid var(--border);padding:12px 0}
 #courses button{width:auto;font-size:13px}
@@ -454,7 +463,7 @@ mark{color:var(--accent);background:var(--active)}
 	nav .i,#preview-toggle span span{display:none}
 }
 @media(max-width:650px){
-	:root{--header:56px}
+	:root{--bar:56px}
 	header{gap:6px;padding:0 10px}
 	.brand{font-size:17px;gap:6px;margin-right:6px}
 	.brand img{width:29px}

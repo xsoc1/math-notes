@@ -1,5 +1,11 @@
 # AGENTS.md - 数学笔记仓库（math-notes）
 
+## 2026-12-15 · iPad 主屏幕阅读与站点图标
+
+- 用户反馈从 iPad Safari 主屏幕书签全屏阅读时顶栏上缘模糊，要求适配、设计图标并上线。原页面普通顶栏没有模糊样式，截图中模糊区域在状态栏下方。保留浏览器默认视口边界，Apple 独立窗口（navigator.standalone）启用不透明固定顶栏，在系统顶部安全区之外预留 28px，将站名、搜索和按钮下移；阅读区、图谱、选课列表按同一顶栏和底部安全区计算可用高度。普通标签页保留 66px / 56px 顶栏，主题色跟随站内明暗设置。
+- 新图标用紫底白色书页、函数曲线和金色节点。以 .github/pages/logo.svg 为母版，导出 32px 标签页图标、167/180px 不透明直角 Apple 主屏幕图标和 192/512px 应用图标。site.webmanifest 的启动地址、范围、资源均相对部署目录，build.mjs 复制到站点。README 增加 iPad 入口。
+- 在 .github/pages 执行 node --check app.js、node --check build.mjs、npm run build。库根用 py -3.10 "$env:TEMP/math-ipad-c4cf79a/run.py" ipad.cjs local webkit，另跑 touch.cjs local（Node 需 Playwright、sharp；PLAYWRIGHT_BROWSERS_PATH 指向该临时目录的 platform，icon.cjs 用于导出 PNG）。Windows WebKit 26.5 模拟独立窗口与普通标签页，查看李代数第二讲第 2 节的明暗版式，检验横竖屏、搜索、目录、图谱查通路及图标解码。Chrome 模拟安全区 0/0、24/20、32/20px，验证正文长按收藏、轻点、后退、图谱拖动与双指缩放。系统状态栏由 iPadOS 绘制，实际模糊范围待设备复看。发布以 main 的 Pages 工作流、线上版本和图标资源为准。
+
 ## 2026-12-14 · 拓扑学补编与图谱的网页联验
 
 - 用 656c662 构建 1,694 篇笔记，13,212 个锚点引用均有目标。按阅读站的 reading_list 展开，拓扑学两种顺读路线分别 306 篇与 41 篇，§41 先读仿紧性再读单位分解。对照 Obsidian 结构化图谱的全体节点和有向引用。用本机临时目录 topo-paths-1381a15 中的 run.py 运行 check.cjs local 和 topoweb.cjs local；实查两点通路、公式浮窗、返回原查询、章图与附加习题。仅选拓扑学时，从 Peano 曲线到一般 Ascoli 定理可经「紧空间的连续像」走两步。

@@ -8,6 +8,7 @@ import footnote from "markdown-it-footnote";
 import {parse} from "yaml";
 import {forceSimulation,forceManyBody,forceLink,forceX,forceY,forceCollide} from "d3-force";
 import {note_url,anchor_key} from "./common.js";
+import {citations} from "./citations.mjs";
 
 const output = "dist/", root = "https://github.com/xsoc1/math-notes/blob/main/";
 const escape = s => md.utils.escapeHtml(String(s));
@@ -310,6 +311,9 @@ async function render_note(file)
 	const data=file.data;
 	file.anchors=new Set([...html.matchAll(/data-(?:block|heading|alt)="([^"]+)"/g)].map(m=>m[1].toLowerCase()));
 	data.links=[...file.edges];
+	const urls=citations(html);
+	data.out=data.links.filter(id=>urls.has(note_url(notes[id].p)));
+	data.in=[];
 	if(!data.seq)
 	{
 		const number=html.match(/<h1[^>]*>(?:[A-Z]{0,3})?(\d{1,3})[.．](\d{1,3})(?:[.．](\d{1,3}))?/);
@@ -344,6 +348,7 @@ await MathJax.init({
 });
 const search=[];
 for(const n of notes) search.push(await render_note(files.get(n.p)));
+for(const n of notes) for(const id of n.out) notes[id].in.push(n.id);
 const styles=MathJax.startup.adaptor.textContent(MathJax.chtmlStylesheet());
 write("formulas.css",styles.replaceAll("@mathjax/mathjax-newcm-font/","./mathjax-newcm/"));
 console.log({equations:equations.size});

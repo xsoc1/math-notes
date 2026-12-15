@@ -1,5 +1,11 @@
 # AGENTS.md - 数学笔记仓库（math-notes）
 
+## 2026-12-15 · 阅读站按正文引用方向看图和查通路
+
+- 用户确认上线此前的图谱方案。全图、局部图、分层展开、跨课对照与两点通路共用「无向关联」（默认）、「向外引用」、「向内引用」。由引用方指向被引方，向内沿箭头逆行。切换保留选中节点或起终点；有向跨课对照可指定基准课程，同名只作对照。README 写入读法。沿用悬停与长按预览、收藏、拖动和双指缩放。未改笔记链接或本地 Obsidian 图谱。
+- .github/pages/citations.mjs 按渲染后的引用位置排除下条记录所列的四类回链框，在 library.json 另存 out 与 in，原 links 保留。按课程与图谱范围过滤后，再按方向逐层展开或查询不重复节点的通路。paths.js 在反图上从终点估距，分页顺序不变。调整同圈位置，避免两个相对节点的连线穿过中心遮住箭头。修复课程名较长时平板方向按钮溢出、窄屏横放时对照列表高度不足。
+- 在 .github/pages 运行 node --check app.js、node --check graph.js、node --check routes.js、node --test graph.test.mjs 和 npm run build。用深搜对照 4,096 种四节点有向图与 1,024 种五节点无向图。库根 py -3.10 "$env:TEMP/math-direct-e5904fb/full.py" 独立核对 1,319 篇结构化笔记的 3,404 条正文引用（3,302 对单向、51 对互引），跨课 126 条。用 py -3.10 "$env:TEMP/math-direct-e5904fb/run.py" direct.cjs local 及同目录的 old.cjs、fit.cjs、dual.cjs、gest.cjs 实查 Chrome：Cartan 配对的不变延拓定理一层无向 15、向外 13、向内 2；李代数向泛函分析 4 条、反向 0 条；从两个简单根的夹角与面积到 Cauchy–Schwarz 不等式有向外通路两条。检查返回、切换、互引双箭头、公式预览与收藏、横竖屏和模拟触控。发布核对 main 的 Pages 工作流，再在 .github/pages/dist 用 node "$env:TEMP/math-direct-e5904fb/direct.cjs" https://xsoc1.github.io/math-notes/ live 核对线上版本和操作。
+
 ## 2026-12-15 · 李代数同步与网页图谱方向方案
 
 - 用户要求同步李代数更新，并为图谱的向外、向内和原有无向功能拟方案。维护前本地与 origin/main 同在 4282a3e，第十四讲、8 篇分篇、作业和 README 数量均已提交。此次同步第九讲引理 9.2 第一项现有的 $Cv\lt 0$ 写法。Obsidian MathJax 4.1.3 将该式的小于号排为 U+003C，无解析错误。CLI 的 vault=数学 unresolved total 为 0；李代数课程 Base 的结构化笔记、讲义、第十四讲推导要点分别为 162、15、8 篇，README 不需改动。按工作方法构建，在库根用 py -3.10 "$env:TEMP/math-lie-4282a3e/run.py" sync.cjs local 核对第九、十四讲及互引，在线检查从 .github/pages/dist 用 node 调用同一脚本并传站点根地址和 online。

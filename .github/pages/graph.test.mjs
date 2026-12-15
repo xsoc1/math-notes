@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {network,neighborhood} from "./graph.js";
+import {network,neighborhood,course_pairs} from "./graph.js";
 import {simple_paths,pages} from "./paths.js";
+import {citations} from "./citations.mjs";
 
 // 0 and 1 cite each other. The only shortcut from 0 to 3 runs through course C.
 const notes=[
@@ -14,6 +15,58 @@ const notes=[
 ];
 const layout=notes.map((_,i)=>[i,0,0]);
 const ids=groups=>groups.map(group=>group.map(p=>p.id));
+
+test("return boxes do not create citations or erase a citation elsewhere",()=>
+{
+	const link=id=>'<a href="#note/'+id+'?at=%5Euse-x">proof</a>';
+	const box=(name,body)=>'<blockquote class="call"><div class="call-title">'+name+'</div>'+body+'</blockquote>';
+	for(const title of ["在哪些地方用到","哪些笔记用到了本条","在哪里用到 · 4","使用处 · 高等概率论下册"])
+	{
+		const html=box("例题 "+link(1),link(2))+box(title,link(2)+box("证明",link(3))+link(4))+link(5);
+		assert.deepEqual([...citations(html)],["#note/1","#note/2","#note/5"]);
+	}
+});
+
+test("direction filters levels and cross-course pairs, not names or the original graph",()=>
+{
+	const refs=notes.map((n,i)=>({...n,out:n.links,in:notes.flatMap((m,j)=>m.links.includes(i)?[j]:[])}));
+	const scope=mode=>network(refs,layout,new Set(["A","B"]),mode);
+	const out=scope("out"),incoming=scope("in");
+	assert.deepEqual(ids(neighborhood(out.points.get(3),3)),[[3]]);
+	assert.deepEqual(ids(neighborhood(incoming.points.get(3),3)),[[3],[2]]);
+	assert.deepEqual(ids(neighborhood(incoming.points.get(1),2)),[[1],[0,2]]);
+	assert.deepEqual(ids(course_pairs(out,"B")),[[1,0],[2,3]]);
+	assert.deepEqual(ids(course_pairs(incoming,"B")),[[1,0]]);
+	assert.deepEqual(ids(course_pairs(incoming,"A")),[[0,1],[3,2]]);
+	assert.equal(out.edges.length,3);
+	assert.deepEqual(ids(out.same),ids(incoming.same));
+	assert.deepEqual(ids(scope("both").cross),[[0,1],[2,3]]);
+});
+
+test("directed paths match exhaustive DFS for all four-node digraphs",()=>
+{
+	for(let mask=0;mask<4096;mask++)
+	{
+		const graph=[[],[],[],[]],expected=[];
+		let bit=1;
+		for(let i=0;i<4;i++) for(let j=0;j<4;j++) if(i!==j)
+		{
+			if(mask&bit) graph[i].push(j);
+			bit*=2;
+		}
+		function visit(path)
+		{
+			if(path.at(-1)===3) return expected.push(path);
+			for(const next of graph[path.at(-1)]) if(!path.includes(next)) visit([...path,next]);
+		}
+		visit([0]);
+		const chunks=[...pages(simple_paths(graph,0,3),2)];
+		const actual=chunks.flatMap(chunk=>chunk.rows);
+		assert.ok(actual.every((row,i)=>!i || actual[i-1].length<=row.length));
+		assert.deepEqual(actual.sort(),expected.sort());
+		assert.equal(chunks.length,Math.max(1,Math.ceil(expected.length/2)));
+	}
+});
 
 test("paths use the filtered undirected graph, include detours and never count a shared title",()=>
 {

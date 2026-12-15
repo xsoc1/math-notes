@@ -21,7 +21,8 @@ export function path_panel(map,link,previews)
 		previews.dismiss();
 		page=index;
 		const offset=index*results[0].length;
-		status.textContent=complete?total?"共 "+total+" 条通路 · 按步数排序":"当前范围内两点不连通。可扩大课程范围再试。":"按步数从少到多 · 每条通路不重复经过节点";
+		const empty=scope.direction==="both"?"当前范围内两点不连通。可扩大课程范围再试。":"这个方向没有通路。试试反向或无向关联。";
+		status.textContent=complete?total?"共 "+total+" 条通路 · 按步数排序":empty:"按步数从少到多 · 每条通路不重复经过节点";
 		list.replaceChildren();
 		pages.hidden=results.length===1 && complete;
 		prev.disabled=!index;
@@ -38,7 +39,7 @@ export function path_panel(map,link,previews)
 			row.append(button);
 			for(const [j,p] of nodes.entries())
 			{
-				if(j) row.append(" → ");
+				if(j) row.append(scope.direction==="in"?" ← ":scope.direction==="out"?" → ":" — ");
 				const a=link(p.n);
 				row.append(a);
 			}
@@ -46,7 +47,7 @@ export function path_panel(map,link,previews)
 			{
 				previews.dismiss();
 				for(const b of list.querySelectorAll("button")) b.setAttribute("aria-pressed",b===button);
-				map.display(nodes,nodes.slice(1).map((p,j)=>[nodes[j],p]),{path:true});
+				map.display(nodes,nodes.slice(1).map((p,j)=>[nodes[j],p]),{path:true,direction:scope.direction});
 			};
 			list.append(row);
 		}
@@ -65,7 +66,7 @@ export function path_panel(map,link,previews)
 	{
 		const neighbors=[];
 		for(const p of scope.ordered) neighbors[p.id]=Array.from(p.near,q=>q.id);
-		const task=worker=new Worker(new URL("./paths.js?v=1",import.meta.url),{type:"module"});
+		const task=worker=new Worker(new URL("./paths.js?v=2",import.meta.url),{type:"module"});
 		task.onmessage=({data})=>
 		{
 			if(worker!==task) return;
@@ -102,7 +103,7 @@ export function path_panel(map,link,previews)
 			button.querySelector("small").textContent=p?course_title(p.key):"";
 			button.title=p?"更换"+label+"："+p.n.p:"选择"+label;
 		}
-		map.display(scope.ordered,scope.edges,{pins:points.filter(Boolean)});
+		map.display(scope.ordered,scope.edges,{pins:points.filter(Boolean),direction:scope.direction});
 		if(missing!==-1)
 		{
 			status.textContent=scope.ordered.length<2?"请扩大范围，至少需要两个节点。":"点图中节点或用上方搜索框选择"+(missing?"终点":"起点")+"。";

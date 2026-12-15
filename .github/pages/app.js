@@ -1,5 +1,5 @@
 import {normalize,note_url,anchor_key} from "./common.js";
-import {local_graph,full_graph} from "./graph.js?paths=1";
+import {local_graph,full_graph,direction_controls} from "./graph.js?direction=1";
 import {tracks,subjects,title,entry_title,reading_list} from "./reading.js?catalog=3";
 import {link_previews} from "./peek.js?paths=1";
 import {reading_history} from "./recent.js";
@@ -434,6 +434,7 @@ function page_turns(n)
 		pager.append(item);
 	}
 }
+let direction="both";
 function surroundings(n)
 {
 	$("read").href=note_url(n.p);
@@ -445,7 +446,7 @@ function surroundings(n)
 		$("crumbs").append(el("span",s));
 	}
 	$("expand").href=$("focus-graph").href="#graph/"+encodeURIComponent(n.p);
-	local_graph(n,notes,$("mini"));
+	local_graph(n,notes,$("mini"),direction);
 	page_turns(n);
 	const foot=$("backlinks");
 	foot.replaceChildren();
@@ -748,7 +749,7 @@ async function route(restore=false)
 			const data=graph?null:await load_json("graph.json");
 			if(id!==route_id) return;
 			if(!graph) graph=full_graph(notes,data,link,icon,previews);
-			graph.open(by_path.get(decodeURIComponent(location.hash.slice(7))),key);
+			graph.open(by_path.get(decodeURIComponent(location.hash.slice(7))),key,direction);
 			return;
 		}
 		const catalog=!location.hash || location.hash==="#home" || location.hash.startsWith("#course/");
@@ -904,6 +905,13 @@ async function start()
 		by_path.set(n.p,n);
 	}
 	for(const n of notes) for(const id of n.links) notes[id].back.push(n.id);
+	direction_controls(value=>
+	{
+		direction=value;
+		previews.dismiss();
+		if(current) local_graph(current,notes,$("mini"),direction);
+		if(!$("graph").hidden) graph?.set_direction(direction);
+	});
 	({courses,groups,extras}=reading_list(notes));
 	directory();
 	journal=reading_history({by_path,position,el,icon,link,label:n=>pretty(entry_title(n))});

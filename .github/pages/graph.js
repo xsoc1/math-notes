@@ -1,10 +1,11 @@
 import {note_url,normalize} from "./common.js";
 import {course_key,title as course_title} from "./reading.js?catalog=3";
-import {path_panel} from "./routes.js?v=1";
+import {path_panel} from "./routes.js?v=2";
 
 const $=id=>document.getElementById(id);
 const tone=n=>n.kind==="定义"?"blue":n.kind?"gold":"other";
 const adjacent=n=>new Set([...n.links,...n.back]);
+const reachable=(n,direction)=>direction==="both"?adjacent(n):n[direction];
 const svg=(tag,attributes,text)=>
 {
 	const node=document.createElementNS("http://www.w3.org/2000/svg",tag);
@@ -12,16 +13,82 @@ const svg=(tag,attributes,text)=>
 	if(text) node.textContent=text;
 	return node;
 };
-export function local_graph(n,notes,box)
+export function direction_controls(change)
 {
-	const ids=[...adjacent(n)].filter(i=>!n.kind||notes[i].kind);
-	box.parentNode.hidden=!ids.length;
-	if(!ids.length) return;
+	const choices=[
+		["both","无向","关联","查看所有相连的笔记","M4 8h12"],
+		["out","向外","引用","查看这篇笔记引用了谁","M4 8h12m-5-5 5 5-5 5"],
+		["in","向内","引用","查看哪些笔记引用了它","M16 8H4m5-5-5 5 5 5"]
+	];
+	const buttons=[];
+	for(const group of document.querySelectorAll(".direction"))
+	{
+		for(const [key,label,suffix,hint,d] of choices)
+		{
+			const button=document.createElement("button"),tail=document.createElement("span");
+			button.dataset.direction=key;
+			button.title=hint;
+			button.setAttribute("aria-label",label+suffix);
+			button.setAttribute("aria-pressed",key==="both");
+			const line=svg("svg",{viewBox:"0 0 20 16","aria-hidden":"true"});
+			line.append(svg("path",{d}));
+			if(key!=="in") line.append(svg("circle",{cx:3,cy:8,r:2}));
+			if(key!=="out") line.append(svg("circle",{cx:17,cy:8,r:2}));
+			tail.textContent=suffix;
+			button.append(line,label,tail);
+			button.onclick=()=>
+			{
+				if(button.getAttribute("aria-pressed")==="true") return;
+				for(const item of buttons) item.setAttribute("aria-pressed",item.dataset.direction===key);
+				change(key);
+			};
+			group.append(button);
+			buttons.push(button);
+		}
+	}
+}
+
+// Leave the tip just outside the target circle, in screen coordinates.
+function tip(x,y,u,v,r,size)
+{
+	const len=Math.hypot(u-x,v-y);
+	const dx=(u-x)/len,dy=(v-y)/len;
+	u-=dx*(r+2);v-=dy*(r+2);
+	const a=u-dx*size,b=v-dy*size,w=size*.48;
+	return [u,v,a-dy*w,b+dx*w,a+dy*w,b-dx*w];
+}
+
+export function local_graph(n,notes,box,direction)
+{
+	const include=i=>!n.kind||notes[i].kind;
+	const directed=direction!=="both";
+	const ids=[...reachable(n,direction)].filter(include);
+	box.parentNode.hidden=![...adjacent(n)].some(include);
+	const count=$("mini-count");
+	count.hidden=!directed||!ids.length;
+	count.href=$("expand").href;
+	count.textContent=(direction==="out"?"引用 ":"被 ")+ids.length+(direction==="out"?" 篇":" 篇引用")+" · 展开查看";
+	if(!ids.length)
+	{
+		const type=n.kind?"结构化笔记":"笔记";
+		box.textContent=direction==="in"?"暂无其他"+type+"引用本篇":"本篇未引用其他"+type;
+		return;
+	}
 	const points=new Map([[n.id,[132,98]]]);
 	const positions=[[65,49],[189,36],[212,136],[65,148],[118,23],[40,102],[171,172],[233,72],[153,49],[102,165],[185,105],[84,79]];
+	if(directed)
+	{
+		const size=Math.min(ids.length,16);
+		positions.length=0;
+		for(let i=0;i<size;i++)
+		{
+			const angle=2*Math.PI*i/size-Math.PI/2;
+			positions.push([132+94*Math.cos(angle),98+68*Math.sin(angle)]);
+		}
+	}
 	ids.slice(0,positions.length).forEach((id,i)=>points.set(id,positions[i]));
 	const shell=[[14,34],[42,20],[15,78],[19,143],[39,185],[77,190],[99,4],[178,5],[236,24],[258,51],[257,120],[235,176],[202,193],[139,187]];
-	for(const [x,y] of shell)
+	if(!directed) for(const [x,y] of shell)
 	{
 		const near=[...points.keys()].filter(i=>i!==n.id&&ids.includes(i)).sort((a,b)=>
 		{
@@ -35,8 +102,20 @@ export function local_graph(n,notes,box)
 	}
 	const scene=svg("svg",{viewBox:"0 0 264 204"});
 	const dim=id=>id!==n.id&&!ids.includes(id);
+	const radius=id=>id===n.id?10:dim(id)?3.3:5+Math.min(2,notes[id].links.length/9);
+	const size=points.size-1;
+	const labels=directed && size>4?[1,3,5,7].map(i=>Math.round(i*size/8)):[0,1,2,3];
 	for(const [id,[x,y]] of points)
 	{
+		if(directed)
+		{
+			if(id===n.id) continue;
+			const [u,v]=points.get(n.id);
+			scene.append(svg("line",{x1:x,y1:y,x2:u,y2:v,class:"spoke"}));
+			if(n.out.includes(id)) scene.append(svg("polygon",{points:tip(u,v,x,y,radius(id),6)}));
+			if(n.in.includes(id)) scene.append(svg("polygon",{points:tip(x,y,u,v,radius(n.id),6)}));
+			continue;
+		}
 		for(const other of adjacent(notes[id]))
 		{
 			if(other>=id||!points.has(other)) continue;
@@ -51,12 +130,20 @@ export function local_graph(n,notes,box)
 		const hash=note_url(node.p);
 		const a=svg("a",{href:center?$("expand").hash:hash,"data-preview":hash,"aria-label":node.title,class:center?"center":tone(node),opacity:dim(id)?.53:1});
 		if(center) a.append(svg("circle",{cx:x,cy:y,r:16,opacity:.17}));
-		a.append(svg("circle",{cx:x,cy:y,r:center?10:dim(id)?3.3:5+Math.min(2,node.links.length/9)}));
-		if(center||ids.indexOf(id)>=0&&ids.indexOf(id)<4)
+		a.append(svg("circle",{cx:x,cy:y,r:radius(id)}));
+		const index=ids.indexOf(id);
+		if(center||labels.includes(index))
 		{
 			const max=center?13:7;
 			const title=node.title.length>max?node.title.slice(0,max-1)+"…":node.title;
-			a.append(svg("text",{x,y:y+(center?26:19)},title));
+			let tx=x,ty=y+(center?26:19);
+			if(directed)
+			{
+				tx=Math.min(219,Math.max(x,45));
+				ty=center?y+36:y<98?y-12:y+19;
+				if(!center && size>4) ty=y<98?24:184;
+			}
+			a.append(svg("text",{x:tx,y:ty},title));
 		}
 		scene.append(a);
 	}
@@ -64,7 +151,7 @@ export function local_graph(n,notes,box)
 }
 
 // Filter first: a path must not pass through a hidden course or a hidden note.
-export function network(notes,layout,selected)
+export function network(notes,layout,selected,direction="both")
 {
 	const points=new Map(),edges=[],cross=[],titles=new Map();
 	for(const [id,x,y] of layout)
@@ -77,18 +164,31 @@ export function network(notes,layout,selected)
 		if(!titles.has(name)) titles.set(name,[]);
 		titles.get(name).push(p);
 	}
-	for(const p of points.values()) for(const id of p.n.links)
+	for(const p of points.values()) for(const id of direction==="both"?p.n.links:p.n[direction])
 	{
 		const q=points.get(id);
 		if(!q || p===q || p.near.has(q)) continue;
 		p.near.add(q);
-		q.near.add(p);
+		if(direction==="both") q.near.add(p);
+		else if(q.near.has(p)) continue;
 		edges.push([p,q]);
 		if(p.key!==q.key) cross.push([p,q]);
 	}
 	const same=[...titles.values()].filter(group=>group.some(p=>p.key!==group[0].key));
 	const ordered=[...points.values()].sort((a,b)=>b.near.size-a.near.size);
-	return {points,ordered,edges,cross,same};
+	return {points,ordered,edges,cross,same,direction};
+}
+
+export function course_pairs(scope,base)
+{
+	if(scope.direction==="both") return scope.cross;
+	const pairs=[];
+	for(const [a,b] of scope.cross)
+	{
+		if(a.key===base && a.near.has(b)) pairs.push([a,b]);
+		if(b.key===base && b.near.has(a)) pairs.push([b,a]);
+	}
+	return pairs;
 }
 
 export function neighborhood(center,depth)
@@ -175,7 +275,7 @@ function graph_canvas(select,previews)
 {
 	const canvas=$("map"),ctx=canvas.getContext("2d");
 	let width,height,zoom,ox,oy,hover,frame,center,rings,names,columns;
-	let ordered=[],edges=[],labels=[],pins=[],path,picking;
+	let ordered=[],edges=[],labels=[],pins=[],path,picking,direction;
 	function redraw()
 	{
 		if(!frame) frame=requestAnimationFrame(draw);
@@ -207,7 +307,14 @@ function graph_canvas(select,previews)
 			const ry=Math.max(20,space/2-38),rx=Math.min(Math.max(ry*1.65,ox*.7),Math.max(30,ox-68));
 			rings.forEach((ring,level)=>ring.forEach((p,i)=>
 			{
-				const angle=2*Math.PI*i/ring.length-Math.PI/2;
+				// Stagger directed rings so an edge between opposite neighbors
+				// does not run straight through the center and mask its arrows.
+				let angle=2*Math.PI*i/ring.length-Math.PI/2;
+				if(direction!=="both" && level)
+				{
+					angle+=(level-1)*2.4;
+					if(ring.length%2===0) angle+=(i<ring.length/2?1:-1)*Math.PI/(3*ring.length);
+				}
 				p.u=rx*level/count*Math.cos(angle);
 				p.v=ry*level/count*Math.sin(angle);
 			}));
@@ -255,19 +362,37 @@ function graph_canvas(select,previews)
 			p.active=path || !hover || p===hover || p===center || pins.includes(p);
 			p.r=(2+Math.min(5,Math.sqrt(p.near.size)*.75))*radius;
 		}
-		const accent=color("accent"),focus=hover||center;
+		const accent=color("accent"),focus=hover||center,directed=direction!=="both";
 		for(const active of focus?[false,true]:[false])
 		{
+			const arrows=[];
+			const prominent=active||path||ordered.length<150;
 			ctx.beginPath();
 			for(const [a,b] of edges)
 			{
-				if((a===focus||b===focus)!==active) continue;
+				if((a===focus||b===focus&&(!directed||b.near.has(a)))!==active) continue;
 				if(active) a.active=b.active=true;
 				ctx.moveTo(a.sx,a.sy);ctx.lineTo(b.sx,b.sy);
+				if(!directed) continue;
+				const dual=!path && b.near.has(a);
+				const space=Math.hypot(a.sx-b.sx,a.sy-b.sy)-a.r-b.r;
+				const size=Math.min(prominent?8:6,(space-3)/(dual?2.5:1.5));
+				if(size<3) continue;
+				if(direction==="out"||dual) arrows.push(tip(a.sx,a.sy,b.sx,b.sy,b.r,size));
+				if(direction==="in"||dual) arrows.push(tip(b.sx,b.sy,a.sx,a.sy,a.r,size));
 			}
 			ctx.strokeStyle=active || path?accent:color("wire");
-			ctx.globalAlpha=active?.86:hover?.16:ordered.length<150?.92:.63;
+			ctx.globalAlpha=(active||path) ? .86 : hover ? .16 : ordered.length<150 ? .92 : .63;
 			ctx.lineWidth=active?1.6:ordered.length<150?1.2:.85;ctx.stroke();
+			if(!arrows.length) continue;
+			ctx.fillStyle=active||path?accent:color("muted");
+			if(!prominent) ctx.globalAlpha*=Math.min(1,zoom*.45);
+			ctx.beginPath();
+			for(const [x,y,u,v,s,t] of arrows)
+			{
+				ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.lineTo(s,t);ctx.closePath();
+			}
+			ctx.fill();
 		}
 		const visible=ordered.filter(p=>p.sx>=-20 && p.sx<width+20 && p.sy>=-20 && p.sy<height+20);
 		for(const p of visible)
@@ -347,7 +472,9 @@ function graph_canvas(select,previews)
 			}
 			const text=title.length>20?title.slice(0,19)+"…":title;
 			const w=ctx.measureText(text).width+8;
-			const x=Math.max(w/2,Math.min(width-w/2,p.sx)),y=p.sy+p.r+17;
+			const above=directed && center && p.sy<center.sy-15 && p.sy>p.r+26;
+			const x=Math.max(w/2,Math.min(width-w/2,p.sx));
+			const y=above?p.sy-p.r-9:p.sy+p.r+(directed&&p===center?31:17);
 			if(labels.some(b=>Math.abs(b.x-x)<(w+b.w)/2 && Math.abs(b.y-y)<(names?40:22))) continue;
 			labels.push({p,x,y,w});
 			ctx.strokeText(text,x,y);ctx.fillText(text,x,y);
@@ -384,8 +511,10 @@ function graph_canvas(select,previews)
 	}
 	function anchor(p,event)
 	{
-		const y=canvas.getBoundingClientRect().top+p.sy;
-		const label=columns?0:names?40:22;
+		const top=canvas.getBoundingClientRect().top,y=top+p.sy;
+		const above=labels.find(b=>b.p===p && b.y<p.sy-5);
+		if(above) return new DOMRect(event.clientX,top+above.y-15,0,p.sy-above.y+p.r+18);
+		const label=columns?0:names?40:direction!=="both"&&p===center?36:22;
 		return new DOMRect(event.clientX,y-p.r-3,0,p.r*2+6+label);
 	}
 	function hover_node(p,event)
@@ -408,11 +537,12 @@ function graph_canvas(select,previews)
 	const [plus,minus,reset]=$("zoom").children;
 	plus.onclick=()=>scale(1.4);minus.onclick=()=>scale(1/1.4);reset.onclick=()=>path || picking?resize():select(null);
 	new ResizeObserver(resize).observe(canvas);
-	function display(nodes,links,{layers,duplicates,split,path:route,pins:marked})
+	function display(nodes,links,{layers,duplicates,split,path:route,pins:marked,direction:mode})
 	{
 		const keep=picking && marked && ordered===nodes;
 		ordered=nodes;edges=links;rings=layers;names=duplicates;
 		path=route;
+		direction=mode;
 		picking=Boolean(marked);
 		pins=marked || (path?[nodes[0],nodes.at(-1)]:[]);
 		columns=null;
@@ -440,10 +570,11 @@ export function full_graph(notes,layouts,link,icon,previews)
 	const mode=$("mode"),course=$("course"),picker=$("courses"),options=$("options");
 	const find=$("find"),matches=$("matches"),selection=$("selection");
 	const panel=$("comparison"),pairs=$("pairs"),levels=$("levels");
+	const base=$("base-course");
 	const [less,more]=$("depth").querySelectorAll("button");
 	const map=graph_canvas(p=>routes.active?routes.choose(p):select(p),previews);
 	const routes=path_panel(map,link,previews);
-	let scope,chosen,depth=1,tab="cross",overview,entry;
+	let scope,chosen,depth=1,tab="cross",overview,entry,direction,groups;
 	$("paths").disabled=false;
 	$("paths").onclick=()=>
 	{
@@ -465,10 +596,10 @@ export function full_graph(notes,layouts,link,icon,previews)
 				row.classList.toggle("here",Boolean(p && Number(row.dataset.id)===p.id));
 			if(!p)
 			{
-				const members=new Set(scope[tab].flat());
+				const members=new Set(groups.flat());
 				nodes=nodes.filter(q=>members.has(q));
 				if(tab==="same") names=scope.same;
-				edges=names?edges.filter(([a,b])=>members.has(a)&&members.has(b)):scope.cross;
+				edges=names?edges.filter(([a,b])=>members.has(a)&&members.has(b)):groups;
 			}
 		}
 		if(p)
@@ -480,7 +611,9 @@ export function full_graph(notes,layouts,link,icon,previews)
 			const close=document.createElement("button"),info=document.createElement("small"),a=link(p.n);
 			a.insertAdjacentHTML("beforeend",icon("external"));
 			close.title="取消选中";close.innerHTML=icon("x");close.onclick=()=>select(null);
-			info.textContent=course_title(p.key)+" · "+depth+" 层内 "+(nodes.length-1)+" 个关联节点";
+			const count=nodes.length-1;
+			const label=direction==="both"?count+" 个关联节点":direction==="out"?"引用 "+count+" 篇":"被 "+count+" 篇引用";
+			info.textContent=course_title(p.key)+" · "+depth+" 层内 "+label;
 			info.title=rings.slice(1).map((ring,i)=>"第 "+(i+1)+" 层："+ring.length).join("　");
 			selection.replaceChildren(close,info,a);
 			more.disabled=!rings.at(-1).some(q=>[...q.near].some(v=>!members.has(v)));
@@ -494,12 +627,14 @@ export function full_graph(notes,layouts,link,icon,previews)
 		}
 		less.disabled=depth===1;
 		matches.hidden=true;
-		$("count").textContent=nodes.length.toLocaleString("en-US")+" 个节点 · "+edges.length.toLocaleString("en-US")+" 条连线";
+		const directed=direction!=="both";
+		const total=edges.length+(directed?edges.filter(([a,b])=>b.near.has(a)).length:0);
+		$("count").textContent=nodes.length.toLocaleString("en-US")+" 个节点 · "+total.toLocaleString("en-US")+(directed?" 条引用":" 条连线");
 		$("stats").querySelector("span:last-child").hidden=mode.value==="core";
 		$("empty").hidden=nodes.length>0;
 		$("zoom").hidden=!nodes.length;
-		if(!nodes.length) $("empty").textContent=$("compare-picked").disabled?"再选一门课进行对照":tab==="cross"?"所选课程之间没有直接引用":"所选课程之间没有同名笔记";
-		map.display(nodes,edges,{layers:rings,duplicates:names,split});
+		if(!nodes.length) $("empty").textContent=$("compare-picked").disabled?"再选一门课进行对照":tab==="same"?"所选课程之间没有同名笔记":direction==="both"?"所选课程之间没有直接引用":"这个方向没有跨课引用，试试切换方向";
+		map.display(nodes,edges,{layers:rings,duplicates:names,split,direction});
 	}
 	function set_depth(value)
 	{
@@ -524,16 +659,22 @@ export function full_graph(notes,layouts,link,icon,previews)
 		$("compare").setAttribute("aria-pressed",active);
 		if(active)
 		{
+			const cross=course_pairs(scope,base.value);
+			const directed=direction!=="both" && tab==="cross";
+			groups=tab==="same"?scope.same:cross;
+			$("base-row").hidden=!directed;
 			for(const key of ["cross","same"])
 			{
 				$(key).setAttribute("aria-pressed",key===tab);
-				$(key).querySelector("span").textContent=scope[key].length;
+				$(key).querySelector("span").textContent=key==="cross"?cross.length:scope.same.length;
 			}
-			$("comparison-info").textContent=tab==="cross"?"互引计一次。点任一端展开连接。":"按标题分组。点一篇查看它的连接。";
+			const name=course_title(base.value);
+			$("comparison-info").textContent=tab==="same"?"按标题分组。点一篇查看它的连接。":!directed?"互引计一次。点任一端展开连接。":direction==="out"?name+"引用的其他课程笔记":"其他课程中引用"+name+"的笔记";
 			pairs.replaceChildren();
-			for(const group of scope[tab])
+			for(const group of groups)
 			{
 				const box=document.createElement("div");
+				if(directed) box.dataset.flow=group[1].near.has(group[0])?"↕":direction==="out"?"↓":"↑";
 				for(const p of group)
 				{
 					const row=document.createElement("button"),title=document.createElement("span"),subject=document.createElement("small");
@@ -558,6 +699,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 	}
 	$("cross").onclick=()=>{tab="cross";compare(true);};
 	$("same").onclick=()=>{tab="same";compare(true);};
+	base.onchange=()=>compare(true);
 	$("close-compare").onclick=()=>compare(false);
 	function menu(open)
 	{
@@ -591,15 +733,20 @@ export function full_graph(notes,layouts,link,icon,previews)
 		else if(chosen) select(null);
 		else if(!panel.hidden) compare(false);
 	});
-	function update()
+	function update(keep=false)
 	{
+		const focus=keep?chosen?.id:null;
 		const selected=new Set([...options.querySelectorAll(":checked")].map(box=>box.value));
 		const labels=[...selected].map(course_title);
 		course.querySelector("span").textContent=!labels.length?"全部课程":labels.length<3?labels.join(" · "):"已选 "+labels.length+" 门";
 		course.title=labels.join("、")||"选择课程，可多选";
 		$("compare-picked").disabled=selected.size===1;
 		$("compare-picked").textContent=selected.size===1?"再选一门课":"跨课对照";
-		scope=network(notes,layouts[mode.value],selected);
+		const previous=base.value;
+		const keys=selected.size?[...selected]:Array.from(options.querySelectorAll("input"),box=>box.value);
+		base.replaceChildren(...keys.map(key=>new Option(course_title(key),key)));
+		if(keys.includes(previous)) base.value=previous;
+		scope=network(notes,layouts[mode.value],selected,direction);
 		levels.max=Math.max(1,scope.points.size-1);
 		levels.value=depth=Math.min(depth,Number(levels.max));
 		if(routes.active)
@@ -607,9 +754,13 @@ export function full_graph(notes,layouts,link,icon,previews)
 			select(null);
 			routes.refresh(scope);
 		}
-		else compare(!panel.hidden);
+		else
+		{
+			compare(!panel.hidden);
+			if(scope.points.has(focus)) select(scope.points.get(focus));
+		}
 	}
-	options.onchange=update;
+	options.onchange=()=>update();
 	$("clear-courses").onclick=()=>
 	{
 		for(const box of options.querySelectorAll("input")) box.checked=false;
@@ -641,7 +792,8 @@ export function full_graph(notes,layouts,link,icon,previews)
 		matches.hidden=!q;
 		matches.replaceChildren();
 		if(!q) return;
-		const hits=overview.filter(p=>p.n.name.includes(q)||normalize(p.n.aliases).includes(q));
+		const compact=q.replace(/\s/g,"");
+		const hits=overview.filter(p=>p.n.name.replace(/\s/g,"").includes(compact)||normalize(p.n.aliases).includes(q));
 		hits.sort((a,b)=>a.n.title.length-b.n.title.length);
 		const seen=new Set(),duplicates=new Set();
 		for(const p of hits)
@@ -667,16 +819,31 @@ export function full_graph(notes,layouts,link,icon,previews)
 	}
 	find.oninput=find.onfocus=locate;
 	find.onkeydown=e=>{if(e.key==="Enter" && !e.isComposing) matches.firstElementChild?.click();};
-	return {redraw:map.redraw,open(n,key)
+	function set_direction(value)
+	{
+		if(direction===value) return;
+		direction=value;
+		update(true);
+	}
+	return {redraw:map.redraw,set_direction,open(n,key,value)
 	{
 		menu(false);
-		if(routes.active && entry===key) return map.redraw();
+		if(entry===key)
+		{
+			set_direction(value);
+			return map.redraw();
+		}
 		if(routes.active) routes.close();
 		entry=key;
+		direction=value;
 		panel.hidden=true;
 		tab="cross";
 		mode.value=n&&!n.kind?"all":"core";
 		courses();
-		if(n) select(scope.points.get(n.id));
+		if(n)
+		{
+			base.value=course_key(n);
+			select(scope.points.get(n.id));
+		}
 	}};
 }

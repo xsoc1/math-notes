@@ -16,7 +16,7 @@
 	<link rel="manifest" href="./site.webmanifest">
 	<link id="library" rel="preload" as="fetch" href="./library.json?v=__REV__" crossorigin>
 	<link rel="modulepreload" href="./common.js">
-	<link rel="modulepreload" href="./graph.js?paths=1">
+	<link rel="modulepreload" href="./graph.js?direction=1">
 	<link rel="modulepreload" href="./reading.js?catalog=3">
 	<link rel="modulepreload" href="./peek.js?paths=1">
 	<link rel="modulepreload" href="./recent.js">
@@ -78,7 +78,9 @@
 		<aside id="rail">
 			<div id="near">
 				<div class="row"><b data-icon="graph">局部关系图</b><a id="expand" data-icon="expand" title="展开关系图谱"></a></div>
+				<div class="direction" role="group" aria-label="局部图引用方向"></div>
 				<div id="mini"></div>
+				<a id="mini-count" hidden></a>
 				<div class="legend"><span>当前</span><span>定义</span><span>结论</span></div>
 			</div>
 			<div id="outline"><b data-icon="list">本页目录</b><div id="toc"></div></div>
@@ -96,9 +98,10 @@
 					<div class="row"><button id="done">完成</button><button id="compare-picked">跨课对照</button></div>
 				</div>
 			</div>
+			<div class="direction" role="group" aria-label="图谱引用方向"></div>
 			<button id="compare" data-icon="compare" aria-pressed="false" aria-controls="comparison">跨课对照</button>
 			<button id="paths" data-icon="path" aria-pressed="false" aria-controls="routes" disabled>查通路</button>
-			<div id="depth" title="选中节点后，沿引用向外展开的层数">
+			<div id="depth" title="选中节点后，按当前方向展开的层数">
 				<label for="levels">深度</label>
 				<button data-icon="minus" aria-label="减少一层"></button>
 				<input id="levels" aria-label="连接深度" type="number" min="1" step="1" value="1" inputmode="numeric">
@@ -131,6 +134,7 @@
 					<button id="same">同名笔记 <span></span></button>
 					<button id="close-compare" data-icon="x" aria-label="关闭对照"></button>
 				</div>
+				<label id="base-row" hidden>基准课程<select id="base-course"></select></label>
 				<div id="comparison-info"></div>
 				<div id="pairs"></div>
 			</aside>

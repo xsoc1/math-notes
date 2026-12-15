@@ -179,6 +179,11 @@ small{color:var(--muted);flex:none;font-size:12px}
 #mini,#graph{background-color:var(--panel);background-image:radial-gradient(var(--border) 1.15px,transparent 1.15px);background-size:15px 15px}
 #mini svg{width:100%;display:block}
 #mini line{stroke:var(--wire);stroke-width:1.3}
+#mini .spoke{stroke:var(--accent);opacity:.55}
+#mini polygon{fill:var(--accent)}
+#mini:not(:has(svg)){padding:20px 6px;color:var(--muted);font-size:13px;text-align:center}
+#mini-count{display:block;margin-bottom:8px;text-align:center;font-size:12px;color:var(--accent)}
+#mini-count:hover{text-decoration:underline}
 #mini .center{fill:var(--accent)}
 #mini .gold{fill:var(--gold)}
 #mini .blue{fill:var(--blue)}
@@ -201,6 +206,16 @@ small{color:var(--muted);flex:none;font-size:12px}
 #incoming{width:auto;color:var(--text);font-weight:600}
 #graph{display:flex;flex-direction:column}
 .toolbar{margin:18px 22px 0;gap:10px;position:relative;z-index:2}
+.direction{display:flex;align-items:stretch;background:var(--hover);border-radius:10px;padding:3px;gap:2px;flex:none;height:42px}
+.direction button{flex:1 0 auto;height:auto;width:auto;gap:0;padding:0 10px;font-size:13px;white-space:nowrap}
+.direction svg{width:18px;fill:currentColor;margin-right:5px}
+.direction path{stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.direction [aria-pressed=true]{color:var(--accent);font-weight:600;background:var(--bg);box-shadow:0 1px 4px #15163c21}
+#near .direction{margin-top:10px;height:35px}
+#near .direction span{display:none}
+#near .direction button{padding:0 4px}
+#near .direction svg{width:15px;margin-right:3px}
+#graph .toolbar .locate label{min-width:0}
 #scene{display:flex;flex:1;min-height:0}
 #viewport{flex:1;min-width:0;min-height:0;position:relative;container-type:inline-size}
 #map{position:absolute;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
@@ -277,8 +292,13 @@ input{outline:none!important;min-width:0}
 #comparison button[aria-pressed=true]:after{content:"";height:2px;position:absolute;bottom:-1px;left:0;right:0;background:currentColor}
 #close-compare{margin-left:auto}
 #comparison-info{padding:12px 16px 6px;color:var(--muted);font-size:13px}
+#base-row{padding:10px 16px 0;color:var(--muted);font-size:13px}
+#base-course{flex:1;min-width:0;padding:0 8px;height:34px;border-radius:7px;box-shadow:none;color:var(--ink)}
+#base-row:not([hidden])+#comparison-info{padding-top:6px}
 #pairs{overflow:auto;overscroll-behavior:contain;padding:0 10px 9px}
 #pairs>div{padding:7px 0;position:relative}
+#pairs [data-flow]{padding-left:21px}
+#pairs [data-flow]:before{content:attr(data-flow);position:absolute;top:50%;left:3px;transform:translateY(-50%);color:var(--accent);font-size:18px}
 #pairs>div+div{border-top:1px solid var(--border)}
 #pairs button{height:auto;width:100%;padding:6px 8px;text-align:left;font-size:13.5px;line-height:1.5;color:var(--ink);justify-content:flex-start}
 #pairs button:before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:var(--other)}
@@ -298,12 +318,21 @@ input{outline:none!important;min-width:0}
 	#selection{bottom:14px;left:12px;transform:none;width:calc(100% - 85px);max-width:none;padding:9px 30px 9px 10px}
 	#selection a{font-size:14px}
 }
+@media(min-width:981px) and (max-width:1280px){
+	.toolbar{gap:7px;margin:14px 14px 0}
+	.toolbar :is(#mode,#course,#compare,#paths,.locate label){padding-inline:10px}
+	#course{min-width:110px;max-width:15vw}
+	.direction button{padding-inline:7px}
+	.direction span{display:none}
+	.locate input{width:12vw}
+}
 @media(max-width:980px){
-	.toolbar{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);gap:7px;margin:12px 12px 0;font-size:13px}
-	#mode,#picker{width:calc(50% - 4px);grid-column:1/-1;grid-row:1}
-	#picker{justify-self:end}
+	.toolbar{display:grid;grid-template-columns:auto auto minmax(140px,1fr) minmax(300px,1.5fr);gap:7px;margin:12px 12px 0;font-size:13px}
+	#mode{grid-column:1/3;grid-row:1}
+	#picker{grid-column:3;grid-row:1;min-width:0}
+	.toolbar .direction{grid-column:4;grid-row:1}
 	#course{min-width:0;max-width:none}
-	#courses{right:0}
+	#courses{left:0}
 	.locate{width:100%;grid-column:auto/-1}
 	#depth[hidden]+.locate{grid-column:3/-1}
 	.locate input{width:100%}
@@ -320,12 +349,32 @@ input{outline:none!important;min-width:0}
 	#path-status{padding:5px 12px;font-size:12px}
 	#path-list>div{margin:3px 0;line-height:1.55;padding-bottom:6px}
 	#path-list button{height:28px}
-	#comparison{width:auto;height:min(34%,295px);margin:0 12px 12px}
+	#comparison{width:auto;height:min(42%,295px);margin:0 12px 12px}
+	#base-row{padding:5px 14px 0}
+	#base-course{height:30px}
 	#comparison .row button:not(#close-compare){height:40px}
 	#comparison-info{padding:6px 16px 0;font-size:12px}
 	#pairs button{padding:5px 7px}
 }
+@media(max-width:720px) and (min-width:641px){
+	.toolbar{grid-template-columns:auto auto minmax(140px,1fr) minmax(218px,1.3fr)}
+	.toolbar .direction button{padding-inline:4px}
+	.toolbar .direction span{display:none}
+}
+@media(max-width:640px){
+	.toolbar{grid-template-columns:auto auto minmax(0,1fr)}
+	#mode,#picker{width:calc(50% - 4px);grid-column:1/-1;grid-row:1}
+	#picker{justify-self:end}
+	#courses{left:auto;right:0}
+	.toolbar .direction{grid-row:2;grid-column:1/-1;margin-right:145px}
+	.toolbar .direction button{padding:0 4px}
+	.toolbar:has(#depth[hidden]) .direction{margin-right:0}
+	#depth{grid-row:2;grid-column:1/-1;justify-self:end}
+	.toolbar :is(#mode,#course,#depth,.direction,#compare,#paths,.locate label){height:37px}
+}
 @media(max-width:540px){
+	.toolbar .direction span{display:none}
+	.toolbar .direction{margin-right:120px}
 	#compare,#paths,.locate label{padding:0 8px;gap:6px}
 	#compare .i,#paths .i{display:none}
 	#depth{padding:0 3px 0 8px;gap:0}
@@ -334,23 +383,46 @@ input{outline:none!important;min-width:0}
 }
 @media(max-width:420px){
 	#depth label,.locate .i{display:none}
+	.toolbar .direction{margin-right:91px}
 	#depth{padding:0 2px}
 	.toolbar{gap:5px}
 }
+@media(max-height:620px) and (max-width:720px){
+	#base-row:not([hidden])+#comparison-info{display:none}
+}
 @media(max-height:500px) and (orientation:landscape){
 	.toolbar{display:flex;margin:6px 9px 0;gap:5px}
+	.toolbar .direction{height:36px;margin-right:0}
+	.toolbar .direction button{padding:0 7px;font-size:12px}
+	.toolbar .direction :is(span,svg){display:none}
+	.toolbar #depth label{display:none}
 	.toolbar :is(#mode,#course,#compare,#paths,#depth,label){padding:0 6px;height:36px;font-size:12px}
-	#picker,#mode{min-width:0;width:22%}
+	#picker,#mode{min-width:0;width:18%}
 	#courses{left:-70px;right:auto;top:40px}
 	.locate{width:auto;flex:1}
 	#compare .i,#paths .i,.locate .i{display:none}
 	#scene{flex-direction:row}
 	#comparison,#graph #routes{width:42%;height:auto;max-height:none;margin:8px}
+	#base-row{padding:4px 12px}
+	#base-course{height:30px}
+	#base-row:not([hidden])+#comparison-info{display:none}
 	#ends{grid-template-columns:repeat(2,minmax(0,1fr))}
 	#ends small{display:none}
 	#routes>.row,#routes #path-pages,#path-status{padding-block:2px}
 	#path-list button{height:28px}
 	#selection{bottom:6px;padding-block:4px}
+}
+@media(max-height:500px) and (orientation:landscape) and (max-width:720px){
+	.toolbar{display:grid;grid-template-columns:auto auto minmax(106px,1fr) minmax(142px,1.3fr)}
+	#mode,#picker{width:100%;grid-row:1}
+	#mode{grid-column:1/3}
+	#picker{grid-column:3}
+	.toolbar .direction{grid-column:4;grid-row:1}
+	#depth{grid-column:3;grid-row:2;justify-self:stretch;justify-content:space-between}
+	.toolbar .locate{width:100%}
+	.toolbar :is(#mode,#course,#depth,.direction,#compare,#paths,.locate label){height:32px}
+	#courses,#matches{top:35px}
+	#pairs button{padding-block:3px}
 }
 dialog{margin:11vh auto auto;width:min(660px,94vw);padding:0;box-shadow:0 20px 75px #13112e30}
 dialog::backdrop{background:#171b354f;backdrop-filter:blur(3px)}

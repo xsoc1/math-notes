@@ -4,6 +4,12 @@
 // exploring its siblings, even when there are exponentially many shortest paths.
 export function* simple_paths(neighbors,start,end)
 {
+	// Search backwards from the target, even for a one-way edge.
+	const reverse=Array.from({length:neighbors.length},()=>[]);
+	neighbors.forEach((row,v)=>
+	{
+		for(const w of row) reverse[w].push(v);
+	});
 	const buckets=[[{id:start,depth:0}]];
 	const dist=new Int32Array(neighbors.length),queue=new Int32Array(neighbors.length);
 	for(let length=0;length<buckets.length;length++)
@@ -27,7 +33,7 @@ export function* simple_paths(neighbors,start,end)
 			for(let i=0;i<tail;i++)
 			{
 				const v=queue[i];
-				for(const w of neighbors[v]) if(dist[w]===-1)
+				for(const w of reverse[v]) if(dist[w]===-1)
 				{
 					dist[w]=dist[v]+1;
 					queue[tail++]=w;

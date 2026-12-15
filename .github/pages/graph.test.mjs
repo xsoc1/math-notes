@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {network,neighborhood,course_pairs} from "./graph.js";
+import {network,neighborhood,course_pairs,layer_edges} from "./graph.js";
 import {simple_paths,pages} from "./paths.js";
 import {citations} from "./citations.mjs";
 
@@ -43,6 +43,27 @@ test("arrows lead from the cited note to its uses across levels and courses",()=
 	assert.equal(out.edges.length,3);
 	assert.deepEqual(ids(out.same),ids(incoming.same));
 	assert.deepEqual(ids(scope("both").cross),[[0,1],[2,3]]);
+});
+
+test("every directed layer keeps all forward parents and drops sideways and return edges",()=>
+{
+	// Diamond 0 -> {1,2} -> 3 -> 4, with a lateral edge, reciprocal pairs
+	// and a return over two levels. The full graph must still keep them all.
+	const uses=[[1,2],[0,2,3],[3],[0,2,4],[]];
+	const refs=uses.map((row,id)=>({
+		course:id===2?"B":"A",title:String(id),in:row,
+		out:uses.flatMap((targets,i)=>targets.includes(id)?[i]:[])
+	}));
+	const net=(direction,courses=[])=>network(refs,layout.slice(0,5),new Set(courses),direction);
+	const out=net("out"),back=net("in");
+	const links=(scope,id,depth)=>ids(layer_edges(neighborhood(scope.points.get(id),depth)));
+	assert.deepEqual(links(out,0,1),[[0,1],[0,2]]);
+	assert.deepEqual(links(out,0,2),[[0,1],[0,2],[1,3],[2,3]]);
+	assert.deepEqual(links(out,0,3),[[0,1],[0,2],[1,3],[2,3],[3,4]]);
+	assert.deepEqual(links(back,4,3),[[4,3],[3,1],[3,2],[1,0],[2,0]]);
+	assert.deepEqual(links(net("out",["A"]),0,3),[[0,1],[1,3],[3,4]]);
+	assert.deepEqual(links(out,4,3),[]);
+	assert.deepEqual([...out.points.get(3).near].map(p=>p.id),[0,2,4]);
 });
 
 test("outward paths go from a basis to an application, inward paths retrace them",()=>

@@ -113,8 +113,8 @@ export function local_graph(n,notes,box,direction)
 			if(id===n.id) continue;
 			const [u,v]=points.get(n.id);
 			scene.append(svg("line",{x1:x,y1:y,x2:u,y2:v,class:"spoke"}));
-			if(steps(n,"out").includes(id)) scene.append(svg("polygon",{points:tip(u,v,x,y,radius(id),6)}));
-			if(steps(n,"in").includes(id)) scene.append(svg("polygon",{points:tip(x,y,u,v,radius(n.id),6)}));
+			const arrow=direction==="out"?tip(u,v,x,y,radius(id),6):tip(x,y,u,v,radius(n.id),6);
+			scene.append(svg("polygon",{points:arrow}));
 			continue;
 		}
 		for(const other of adjacent(notes[id]))
@@ -210,6 +210,42 @@ export function neighborhood(center,depth)
 	return rings;
 }
 
+// Order pairs by traversal, even when following the arrows backwards.
+// Keep every parent in the preceding ring, not just the first to reach a note.
+export function layer_edges(rings)
+{
+	const edges=[];
+	for(let i=1;i<rings.length;i++)
+	{
+		const next=new Set(rings[i]);
+		for(const p of rings[i-1]) for(const q of p.near)
+		{
+			if(next.has(q)) edges.push([p,q]);
+		}
+	}
+	return edges;
+}
+
+// Give each branch a sector proportional to its leaf count. A shared node
+// uses its first parent for placement only; its other edges stay visible.
+function branch_angles(center,edges)
+{
+	const parent=new Map(),leaves=new Map(),angles=new Map([[center,0]]);
+	for(const [p,q] of edges) if(!parent.has(q)) parent.set(q,p);
+	for(const [q,p] of [...parent].reverse())
+		leaves.set(p,(leaves.get(p)||0)+(leaves.get(q)||1));
+	const step=2*Math.PI/(leaves.get(center)||1);
+	const start=new Map([[center,-Math.PI/2-step/2]]);
+	for(const [q,p] of parent)
+	{
+		const left=start.get(p),span=step*(leaves.get(q)||1);
+		angles.set(q,left+span/2);
+		start.set(q,left);
+		start.set(p,left+span);
+	}
+	return angles;
+}
+
 function gestures(canvas,pan,scale,hit,hover,hold,click)
 {
 	const fingers=new Map();
@@ -275,7 +311,7 @@ function gestures(canvas,pan,scale,hit,hover,hold,click)
 function graph_canvas(select,previews)
 {
 	const canvas=$("map"),ctx=canvas.getContext("2d");
-	let width,height,zoom,ox,oy,hover,frame,center,rings,names,columns;
+	let width,height,zoom,ox,oy,hover,frame,center,rings,angles,names,columns;
 	let ordered=[],edges=[],labels=[],pins=[],path,picking,direction;
 	function redraw()
 	{
@@ -308,14 +344,7 @@ function graph_canvas(select,previews)
 			const ry=Math.max(20,space/2-38),rx=Math.min(Math.max(ry*1.65,ox*.7),Math.max(30,ox-68));
 			rings.forEach((ring,level)=>ring.forEach((p,i)=>
 			{
-				// Stagger directed rings so an edge between opposite neighbors
-				// does not run straight through the center and mask its arrows.
-				let angle=2*Math.PI*i/ring.length-Math.PI/2;
-				if(direction!=="both" && level)
-				{
-					angle+=(level-1)*2.4;
-					if(ring.length%2===0) angle+=(i<ring.length/2?1:-1)*Math.PI/(3*ring.length);
-				}
+				const angle=angles?angles.get(p):2*Math.PI*i/ring.length-Math.PI/2;
 				p.u=rx*level/count*Math.cos(angle);
 				p.v=ry*level/count*Math.sin(angle);
 			}));
@@ -367,20 +396,26 @@ function graph_canvas(select,previews)
 		for(const active of focus?[false,true]:[false])
 		{
 			const arrows=[];
-			const prominent=active||path||ordered.length<150;
+			const prominent=active||path||rings||ordered.length<150;
 			ctx.beginPath();
 			for(const [a,b] of edges)
 			{
-				if((a===focus||b===focus&&(!directed||b.near.has(a)))!==active) continue;
+				const dual=directed && !path && !rings && b.near.has(a);
+				if((a===focus||b===focus&&(!directed||dual||!!rings))!==active) continue;
 				if(active) a.active=b.active=true;
 				ctx.moveTo(a.sx,a.sy);ctx.lineTo(b.sx,b.sy);
 				if(!directed) continue;
-				const dual=!path && b.near.has(a);
 				const space=Math.hypot(a.sx-b.sx,a.sy-b.sy)-a.r-b.r;
 				const size=Math.min(prominent?8:6,(space-3)/(dual?2.5:1.5));
 				if(size<3) continue;
 				if(direction==="out"||dual) arrows.push(tip(a.sx,a.sy,b.sx,b.sy,b.r,size));
-				if(direction==="in"||dual) arrows.push(tip(b.sx,b.sy,a.sx,a.sy,a.r,size));
+				if(direction==="in"||dual)
+				{
+					// Inward branches converge on the same dot. Leave space
+					// between their arrowheads and the label at the junction.
+					const gap=rings?Math.max(0,space-size-4)*.35:0;
+					arrows.push(tip(b.sx,b.sy,a.sx,a.sy,a.r+gap,size));
+				}
 			}
 			ctx.strokeStyle=active || path?accent:color("wire");
 			ctx.globalAlpha=(active||path) ? .86 : hover ? .16 : ordered.length<150 ? .92 : .63;
@@ -559,6 +594,7 @@ function graph_canvas(select,previews)
 			if(sides.size===2) columns=[...sides.values()];
 		}
 		center=rings?.[0][0];
+		angles=center && direction!=="both"?branch_angles(center,edges):null;
 		highlight(null);
 		if(keep) redraw();
 		else resize();
@@ -608,7 +644,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 			rings=neighborhood(p,depth);
 			nodes=rings.flat();
 			const members=new Set(nodes);
-			edges=edges.filter(([a,b])=>members.has(a)&&members.has(b));
+			edges=direction==="both"?edges.filter(([a,b])=>members.has(a)&&members.has(b)):layer_edges(rings);
 			const close=document.createElement("button"),info=document.createElement("small"),a=link(p.n);
 			a.insertAdjacentHTML("beforeend",icon("external"));
 			close.title="取消选中";close.innerHTML=icon("x");close.onclick=()=>select(null);
@@ -630,7 +666,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 		less.disabled=depth===1;
 		matches.hidden=true;
 		const directed=direction!=="both";
-		const total=edges.length+(directed?edges.filter(([a,b])=>b.near.has(a)).length:0);
+		const total=edges.length+(directed && !rings?edges.filter(([a,b])=>b.near.has(a)).length:0);
 		$("count").textContent=nodes.length.toLocaleString("en-US")+" 个节点 · "+total.toLocaleString("en-US")+(directed?" 条有向边":" 条连线");
 		$("stats").querySelector("span:last-child").hidden=mode.value==="core";
 		$("empty").hidden=nodes.length>0;

@@ -23,13 +23,18 @@ button:hover,.github:hover,#pathbar>a:hover,#expand:hover{background:var(--hover
 :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 header{height:var(--header);border-bottom:1px solid var(--border);padding:0 2.1vw;gap:16px;position:relative;z-index:5;background:var(--bg)}
-/* The Home Screen status bar can blur the top edge even when the safe inset is zero. */
 .apple-web-app{
-	--top:calc(env(safe-area-inset-top,0px) + 28px);
+	--top:env(safe-area-inset-top,0px);
 	--bottom:env(safe-area-inset-bottom,0px)
 }
 .apple-web-app body{padding-top:var(--header)}
 .apple-web-app header{position:fixed;inset:0 0 auto;padding-top:var(--top)}
+@media(min-width:651px){
+	/* Lower the controls within the bar, without adding a spacer to the viewport. */
+	.apple-web-app header{padding-top:calc(var(--top) + 8px)}
+	.apple-web-app .brand{font-size:19px}
+	.apple-web-app .brand img{width:32px}
+}
 header .i{width:20px;height:20px}
 .brand{font-size:20px;letter-spacing:.045em;font-weight:700;gap:11px;width:calc(var(--side) - 2.1vw);white-space:nowrap}
 .brand img{width:37px}
@@ -425,6 +430,16 @@ mark{color:var(--accent);background:var(--active)}
 @media(min-width:901px){
 	.collapsed #sidebar{display:none}
 	.collapsed #reader{grid-template-columns:minmax(0,1fr) var(--rail)}
+	.apple-web-app header{padding-left:0}
+	.apple-web-app .brand{flex:none;width:var(--side);padding-left:24px}
+	.apple-web-app body:not(.collapsed,.graph-mode) header::before{
+		content:"";position:absolute;inset:0 auto -1px 0;z-index:-1;
+		box-sizing:border-box;width:var(--side);background:var(--panel);border-right:1px solid var(--border)
+	}
+	.apple-web-app nav{margin-left:12px;gap:24px}
+	.apple-web-app #search{margin-left:8px;height:34px;flex:1;min-width:0}
+	.apple-web-app #search span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+	.apple-web-app #search kbd{display:none}
 }
 @media(max-width:1190px){
 	header{gap:12px}
@@ -443,6 +458,9 @@ mark{color:var(--accent);background:var(--active)}
 	header{gap:8px}
 	nav{gap:16px}
 	#search{width:215px}
+	.apple-web-app nav{gap:16px;margin-left:8px}
+	.apple-web-app #search{margin-left:0}
+	.apple-web-app #preview-toggle span span{display:none}
 }
 @media(max-width:900px){
 	.brand{width:auto;margin-right:12px}

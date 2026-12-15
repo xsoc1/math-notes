@@ -39,3 +39,5 @@ $A=(2)$ 且 $\varepsilon_1=1$ 时，$(h_1\mid h_1)=2$，补空间为零。
 
 > [!info] 在哪些地方用到
 > [[整体非退化与余根空间的根基#1. 证明|整体非退化与余根空间的根基]] · [[Cartan配对的Gram矩阵#^la-gram|Cartan 配对的 Gram 矩阵]]
+>
+> [[Cartan同构与对偶双线性型#^use-nu-form|求简单根的代表]] · [[Cartan配对的不变延拓定理#^la-extend|Cartan 配对的不变延拓定理]]

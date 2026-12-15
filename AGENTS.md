@@ -1,5 +1,10 @@
 # AGENTS.md - 数学笔记仓库（math-notes）
 
+## 2026-12-15 · GitHub 首页按课程选读
+
+- 用户要求重写仓库 README，变更历史不放在首页。根 README 以阅读站、图谱与跨主题索引为入口，按站内顺序列出五门有结构化笔记和讲义的课程、六门其他课程讲义。课程名指向库内资料，篇数或全文直达在线目录或单篇。示例从调和函数的内部强极值原理到连通空间的开闭集判据，再回到使用处。去掉按日期的修订、同步、验收、学习进度和设备记录。历史可从本文件和 Git 查阅，旧 README 见 448f32f。课程正文及子目录说明不在此次范围内。
+- 用阅读站 reading.js 的 reading_list 和 dist/library.json 比对课程与篇数。Chrome 预览时将课程与主题合栏，避免窄屏挤压篇数。库根在 Node 可加载 Playwright 的环境用 node "$env:TEMP/math-readme-448f32f/reader.cjs" 核对线上首页的 16 个阅读入口，打开 14 个目录和 2 篇单篇，实点示例两端的陈述与证明。Obsidian CLI 的 vault=数学 unresolved total 为 0，eval 核对根 README 的 17 个库内目标均可解析。发布后用同目录的 github.cjs live 及 reader.cjs 加提交短号检查 GitHub 首页与网页仓库说明。
+
 ## 2026-12-15 · iPad 主屏幕分栏顶栏
 
 - 用户反馈上一版顶栏的额外留白突兀，选用分栏方案试用。取消下条记录中的固定 28px 留白，独立窗口保留系统安全区和不透明固定顶栏。平板在 66px 栏内调整控件位置；宽度至少 901px 且左侧目录展开时，站名区沿用目录的宽度、背景和分隔线。收起目录、进入图谱或换为窄屏时改为通栏。普通标签页不变。README 更新主屏幕使用说明。
@@ -205,7 +210,7 @@
 
 ## 目录结构
 
-- [README 的笔记登记](README.md#笔记登记)集中维护公开目录、课程入口及数量。具体文件与章节顺序从课程总览查阅。
+- [README 的课程目录](README.md#课程目录)面向读者。按阅读站的课程和阅读路线登记当前内容，篇数以 .github/pages/reading.js 的 reading_list 为准，单篇直达全文。各章顺序和配套资料见课程总览。
 - [[跨主题阅读索引|跨主题阅读索引]]记录共享概念、证明方法和应用。修改跨主题参照时核对双方正文及标题锚点，并在两篇笔记保留对称的导航入口。
 - 复验用 Obsidian CLI 的 `vault=数学 unresolved verbose` 与 `eval` 中的 `app.metadataCache.getFirstLinkpathDest`、标题缓存及反向链接。课程阅读副本按其子项目来源同步。
 
@@ -327,7 +332,7 @@ aliases:
 - 超链接网络保持双向（被链接的笔记应含有返回链接）
 - 每次新增内容后更新对应章节的 `.base` 文件
 - 如笔记间存在逻辑依赖，在章节总览中更新 Mermaid 依赖图
-- 新增或调整笔记后同步更新 README 登记表
+- 新增或调整笔记后核对 README 的课程目录、篇数和使用说明，按实际变化更新。变更历史、同步批次、进度和验收记录写在 AGENTS.md，勿追加到 README。
 - **每次变更后必须同步更新本 AGENTS.md**，在变更日志中追加条目并简述工作内容
 
 ## 工作方法
@@ -336,7 +341,8 @@ aliases:
 - 本地仓库根目录为 `F:\Obsidian Storage\数学`，分支 `master` 跟踪远端 `main`
 - 如实登记笔记情况到 README，不编造文件数量和内容
 - 链接维护先用 Obsidian CLI 的 `unresolved` 结果定位失效目标，再逐项核对实际文件；只清理确认不存在或仅作占位的链接，保留习题与理论章节之间有用途的重复回链
-- 修改笔记或维护文件后，更新 AGENTS.md 与 README，提交并推送至 `xsoc1/math-notes`
+- 修改笔记或维护文件后，更新 AGENTS.md，按上述原则维护 README，提交并推送至 `xsoc1/math-notes`
+- 阅读站在 `.github/pages` 用 Node.js 24 执行 `npm ci --ignore-scripts`（安装依赖）、`npm run build`。笔记从 Git HEAD 读取。用 `python -m http.server 8080 --bind 127.0.0.1 --directory dist` 预览，根 README 对应 `#note/README`。发布核对 main 的 Pages 工作流与线上 library.json 版本。
 - 不将 Obsidian 配置（`.obsidian`、`.trash`）纳入版本控制
 
 ## 数学物理方程双轨编写约定

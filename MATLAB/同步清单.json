@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-17",
   "source": "F:\\MATLAB course",
   "target": "F:\\Obsidian Storage\\数学\\MATLAB",
-  "materials": 88,
-  "lectures": 40,
+  "materials": 90,
+  "lectures": 42,
   "files": {
     "课程讲义/01_MATLAB软件入门.md": {
       "source_sha256": "dc5f9f4b8f2f625dfc3655d015c3230fde02f505ba8ccd100d0446ce4e6d4c9c",
@@ -171,6 +171,20 @@
       "copy_sha256": "f2ab4272f442b43bcd46dde8a39ef61eee9e3a00e3883f620115e8ebbffff0cb",
       "source_bytes": 5435,
       "copy_bytes": 5751,
+      "mode": "obsidian_navigation"
+    },
+    "课程讲义/16_MATLAB其他常用功能与前沿应用选讲.md": {
+      "source_sha256": "92db7608db7d6b1a663fd143fe8be16ebbcbe471f0d4d99cc6a1ed18e66def13",
+      "copy_sha256": "11a59a0351a61b2be355be999031a811125dd7d1814de844eb933c670d2b53a9",
+      "source_bytes": 8845,
+      "copy_bytes": 9146,
+      "mode": "obsidian_navigation"
+    },
+    "课程讲义/17_期末复习与样题.md": {
+      "source_sha256": "1c2224589055e737ca94340ba37e68828401a8f7fe6821c1f1f2038513de87ca",
+      "copy_sha256": "46020ca285c8cf5bc5341b3fc2c87b563cee9b23b0d768f3fd81a893fd674da5",
+      "source_bytes": 12688,
+      "copy_bytes": 13139,
       "mode": "obsidian_navigation"
     },
     "课程讲义/工具_实时脚本mlx.md": {
@@ -516,6 +530,13 @@
       "copy_bytes": 756905,
       "mode": "byte_identical"
     },
+    "课程资料/原始课件/第十七课 期末复习与样题(1).pdf": {
+      "source_sha256": "369b836cf96e781ea6254833323f40d07c85106f0cd18b52548ef79811d97ed9",
+      "copy_sha256": "369b836cf96e781ea6254833323f40d07c85106f0cd18b52548ef79811d97ed9",
+      "source_bytes": 1027317,
+      "copy_bytes": 1027317,
+      "mode": "byte_identical"
+    },
     "课程资料/原始课件/第十三周练习(1).pdf": {
       "source_sha256": "f987597d7ac2bab47759fd7e0b840abf545c45fb2a3243f96e6e9ddefe285de9",
       "copy_sha256": "f987597d7ac2bab47759fd7e0b840abf545c45fb2a3243f96e6e9ddefe285de9",
@@ -556,6 +577,13 @@
       "copy_sha256": "37f99ede22d1d7c3e04f403a6bd18c876e08b93f8234330b0ce66512dfd98e6d",
       "source_bytes": 3172684,
       "copy_bytes": 3172684,
+      "mode": "byte_identical"
+    },
+    "课程资料/原始课件/第十六课 MATLAB其他常用功能与前沿应用选讲(1).pdf": {
+      "source_sha256": "998050f6f61b87f3c987dccf7ae9ada896e123da645809bb97eb30433090b4ab",
+      "copy_sha256": "998050f6f61b87f3c987dccf7ae9ada896e123da645809bb97eb30433090b4ab",
+      "source_bytes": 5478753,
+      "copy_bytes": 5478753,
       "mode": "byte_identical"
     },
     "课程资料/原始课件/第十周参考作业(1).pdf": {
@@ -903,13 +931,13 @@
     }
   },
   "generated": {
-    "README.md": "a8f67e08104ed24a4fd4d69650abf13c0c5029f0c249bfacb7f462e175d43113",
+    "README.md": "44dc208a5e1996c9ad941e45d640ffef5ad4fb69c4ad1931a86ce6463d764f95",
     "MATLAB课程笔记.base": "f23dbf49dffcbf7e4c8b312df7eb998e6ab6ff8023cf1c0d76957c225fb745f0"
   },
   "links": {
-    "local_targets_checked": 161,
-    "wikilinks": 113,
-    "file_links": 48
+    "local_targets_checked": 172,
+    "wikilinks": 118,
+    "file_links": 54
   },
   "stale_copies_retained": [],
   "progress_policy": "No learner or course state files are copied or changed."

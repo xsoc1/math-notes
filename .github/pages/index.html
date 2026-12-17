@@ -16,7 +16,8 @@
 	<link rel="manifest" href="./site.webmanifest">
 	<link id="library" rel="preload" as="fetch" href="./library.json?v=__REV__" crossorigin>
 	<link rel="modulepreload" href="./common.js">
-	<link rel="modulepreload" href="./graph.js?frame=1">
+	<link rel="modulepreload" href="./graph.js?motion=1">
+	<link rel="modulepreload" href="./atlas.js?motion=1">
 	<link rel="modulepreload" href="./reading.js?catalog=3">
 	<link rel="modulepreload" href="./peek.js?trace=1">
 	<link rel="modulepreload" href="./recent.js">
@@ -121,6 +122,10 @@
 					<button id="path-end"><span>终</span><strong></strong><small></small></button>
 				</div>
 				<div id="path-status" role="status"></div>
+				<div id="path-tools" hidden>
+					<button id="compare-paths" aria-pressed="false">通路对照</button>
+					<select id="path-size" aria-label="按步数对照本页通路"></select>
+				</div>
 				<div id="path-list"></div>
 				<div class="row" id="path-pages" hidden>
 					<button id="path-prev">上一页</button>

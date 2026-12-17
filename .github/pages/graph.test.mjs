@@ -3,6 +3,7 @@ import test from "node:test";
 import {begin_frame,network,neighborhood,course_pairs,layer_edges,path_highlighter} from "./graph.js";
 import {simple_paths,pages} from "./paths.js";
 import {citations} from "./citations.mjs";
+import {arrange_bundle,label_position,route_bundle} from "./atlas.js";
 
 // 0 and 1 cite each other. The only shortcut from 0 to 3 runs through course C.
 const notes=[
@@ -38,6 +39,53 @@ test("a restored graph clears the full bitmap without reallocating it on directi
 	assert.deepEqual(ctx.canvas,{width:1126,height:754});
 	assert.deepEqual(cleared,[0,0,1126,754]);
 	assert.deepEqual(scale,[1126/901,754/603]);
+});
+
+test("comparison merges shared notes and retains exactly the selected routes and edges",()=>
+{
+	const rows=[[0,1,3,5],[0,1,4,5],[0,2,4,5],[0,5]];
+	const nodes=notes.map((n,id)=>({n,id}));
+	const bundle=route_bundle(rows.map(row=>row.map(id=>nodes[id])));
+	assert.deepEqual(ids(bundle.paths),rows);
+	assert.deepEqual(ids(bundle.layers),[[0],[1,2],[3,4],[5]]);
+	assert.equal(bundle.nodes.length,6);
+	assert.equal(bundle.paths[1][2],bundle.paths[2][2]);
+	assert.deepEqual(ids(bundle.edges).sort(),[[0,1],[0,2],[0,5],[1,3],[1,4],[2,4],[3,5],[4,5]]);
+	for(const [w,h] of [[980,720],[410,840]]) for(const mode of ["both","in","out"])
+	{
+		arrange_bundle(bundle,w,h,mode);
+		const axis=bundle.vertical?"v":"u";
+		assert(bundle.edges.every(([a,b])=>mode==="in"?a[axis]>b[axis]:a[axis]<b[axis]));
+	}
+	assert(nodes.every(p=>!("level" in p)));
+});
+
+test("comparison preserves traversal order for conflicting ranks without inventing shortcuts",()=>
+{
+	const nodes=notes.map((n,id)=>({n,id}));
+	for(const rows of [
+		[[0,1,2,5],[0,2,1,5]],
+		[[0,1,2,5],[0,2,3,4,5]],
+		[[0,1,2,3,5],[0,3,2,5],[0,5]]
+	])
+	{
+		const bundle=route_bundle(rows.map(row=>row.map(id=>nodes[id])));
+		assert.deepEqual(ids(bundle.paths),rows);
+		assert(bundle.edges.every(([a,b])=>a.level<b.level));
+		assert.equal(bundle.layers.at(-1).length,1);
+		assert.equal(bundle.layers.at(-1)[0].id,5);
+		assert.deepEqual(new Set(ids(bundle.edges).map(e=>e.join())),
+			new Set(rows.flatMap(row=>row.slice(1).map((p,i)=>[row[i],p].join()))));
+	}
+});
+
+test("a caption avoids a nearby arrow and the graph controls",()=>
+{
+	const p={sx:100,sy:100,r:4};
+	const screen={width:200,height:200,reserved:[{left:30,right:170,top:113,bottom:147}]};
+	const label=label_position(p,54,true,screen,[],[{x:100,y:80,r:4}],true);
+	assert.equal(label.y,104);
+	assert(label.x+27<100 || label.x-27>100);
 });
 
 test("return boxes do not create citations or erase a citation elsewhere",()=>

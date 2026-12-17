@@ -217,7 +217,8 @@ small{color:var(--muted);flex:none;font-size:12px}
 #near .direction svg{width:15px;margin-right:3px}
 #graph .toolbar .locate label{min-width:0}
 #scene{display:flex;flex:1;min-height:0}
-#viewport{flex:1;min-width:0;min-height:0;position:relative;container-type:inline-size}
+#viewport{flex:1;min-width:0;min-height:0;position:relative;container-type:inline-size;overflow:hidden}
+#viewport .gesture-layer{position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none;will-change:transform}
 #map{position:absolute;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #map:active{cursor:grabbing}
 #zoom,#selection,#stats,#matches,#comparison,#routes,#course,#courses,#compare,#paths,#depth,select,.locate label,dialog,#toast{background:var(--bg);color:var(--text);border:1px solid var(--border);box-shadow:0 2px 12px #25356510;border-radius:10px}
@@ -275,6 +276,9 @@ input{outline:none!important;min-width:0}
 #ends [aria-pressed=true]{border-color:var(--accent)}
 #ends [aria-pressed=true] span{background:var(--accent);color:var(--bg)}
 #path-status{padding:10px 16px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--border)}
+#path-tools{display:flex;gap:6px;margin:7px 8px 0;flex:none}
+#compare-paths,#path-size{flex:1;width:auto;min-width:0;height:35px;font-size:13px;padding:0 6px;color:var(--accent);border:1px solid var(--border);box-shadow:none}
+#compare-paths[aria-pressed=true]{background:var(--active);border-color:var(--active);font-weight:600}
 #path-list{overflow:auto;overscroll-behavior:contain;padding:0 8px;color:var(--muted);font-size:13px}
 #path-list>div{padding:0 10px 10px;margin:6px 0;line-height:1.85;border-radius:7px;overflow-wrap:anywhere}
 #path-list>div:has([aria-pressed=true]){background:var(--active)}
@@ -347,6 +351,8 @@ input{outline:none!important;min-width:0}
 	#ends button{height:34px;padding:0 5px;gap:4px;font-size:13px}
 	#ends small{display:none}
 	#path-status{padding:5px 12px;font-size:12px}
+	#path-tools{margin-top:4px}
+	#compare-paths,#path-size{height:31px}
 	#path-list>div{margin:3px 0;line-height:1.55;padding-bottom:6px}
 	#path-list button{height:28px}
 	#comparison{width:auto;height:min(42%,295px);margin:0 12px 12px}
@@ -409,6 +415,8 @@ input{outline:none!important;min-width:0}
 	#ends{grid-template-columns:repeat(2,minmax(0,1fr))}
 	#ends small{display:none}
 	#routes>.row,#routes #path-pages,#path-status{padding-block:2px}
+	#path-tools{margin-top:2px}
+	#compare-paths,#path-size{height:28px;font-size:12px;padding:0 3px}
 	#path-list button{height:28px}
 	#selection{bottom:6px;padding-block:4px}
 }
@@ -423,6 +431,10 @@ input{outline:none!important;min-width:0}
 	.toolbar :is(#mode,#course,#depth,.direction,#compare,#paths,.locate label){height:32px}
 	#courses,#matches{top:35px}
 	#pairs button{padding-block:3px}
+}
+@media(max-height:710px){
+	#routes{overflow:auto}
+	#path-list:not(:empty){min-height:82px}
 }
 dialog{margin:11vh auto auto;width:min(660px,94vw);padding:0;box-shadow:0 20px 75px #13112e30}
 dialog::backdrop{background:#171b354f;backdrop-filter:blur(3px)}

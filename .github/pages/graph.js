@@ -1,6 +1,7 @@
 import {note_url,normalize} from "./common.js";
 import {course_key,title as course_title} from "./reading.js?catalog=3";
-import {path_panel} from "./routes.js?v=2";
+import {path_panel} from "./routes.js?motion=1";
+import {arrange_bundle,draw_bundle,label_position,motion_tile,outside} from "./atlas.js?motion=1";
 
 const $=id=>document.getElementById(id);
 const tone=n=>n.kind==="定义"?"blue":n.kind?"gold":"other";
@@ -159,7 +160,7 @@ export function network(notes,layout,selected,direction="both")
 	{
 		const n=notes[id],key=course_key(n);
 		if(selected.size && !selected.has(key)) continue;
-		const p={id,x,y,n,key,near:new Set()};
+		const p={id,x,y,n,key,tone:tone(n),near:new Set()};
 		points.set(id,p);
 		const name=normalize(n.title).replace(/\s/g,"");
 		if(!titles.has(name)) titles.set(name,[]);
@@ -285,12 +286,53 @@ export function path_highlighter(center,edges,direction)
 	};
 }
 
+// Keep branches sharing a deeper note next to each other. This avoids
+// sending the extra parent links across the center of the diagram.
+function branch_order(center,edges)
+{
+	const roots=new Map(),links=new Map();
+	for(const [p,q] of edges)
+	{
+		if(p===center)
+		{
+			roots.set(q,q);links.set(q,new Map());
+			continue;
+		}
+		const a=roots.get(p),b=roots.get(q);
+		if(!b) roots.set(q,a);
+		else if(a!==b)
+		{
+			for(const [x,y] of [[a,b],[b,a]]) links.get(x).set(y,(links.get(x).get(y)||0)+1);
+		}
+	}
+	const order=new Set();
+	for(let p of [...links.keys()].sort((a,b)=>links.get(a).size-links.get(b).size))
+	{
+		while(p && !order.has(p))
+		{
+			order.add(p);
+			const ranked=[...links.get(p)].sort((a,b)=>b[1]-a[1]);
+			p=ranked.find(([q])=>!order.has(q))?.[0];
+		}
+	}
+	return order;
+}
+
 // Give each branch a sector proportional to its leaf count. A shared node
 // uses its first parent for placement only; its other edges stay visible.
 function branch_angles(center,edges)
 {
-	const parent=new Map(),leaves=new Map(),angles=new Map([[center,0]]);
+	let parent=new Map();
+	const leaves=new Map(),angles=new Map([[center,0]]);
 	for(const [p,q] of edges) if(!parent.has(q)) parent.set(q,p);
+	if(edges.length>parent.size)
+	{
+		const order=branch_order(center,edges);
+		const sorted=new Map();
+		for(const q of order) sorted.set(q,center);
+		for(const [q,p] of parent) sorted.set(q,p);
+		parent=sorted;
+	}
 	for(const [q,p] of [...parent].reverse())
 		leaves.set(p,(leaves.get(p)||0)+(leaves.get(q)||1));
 	const step=2*Math.PI/(leaves.get(center)||1);
@@ -382,20 +424,41 @@ export function begin_frame(ctx,width,height,ratio)
 function graph_canvas(select,previews)
 {
 	const canvas=$("map"),ctx=canvas.getContext("2d");
+	const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 	let width,height,zoom,ox,oy,hover,frame,center,rings,angles,names,columns;
 	let ordered=[],edges=[],labels=[],pins=[],path,picking,direction,trace,trail;
+	let bundle,row,home,camera,motion,glow,overlay,tile,settle,preferred;
 	function redraw()
 	{
 		if(!frame) frame=requestAnimationFrame(draw);
 	}
-	function resize()
+	// Store the camera independently of a selection. A change in traversal
+	// direction does not change the coordinates of the underlying full map.
+	function remember()
+	{
+		if(home && width) camera={home,zoom,x:ox-width/2,y:oy-height/2};
+	}
+	function resize(keep=false)
 	{
 		if(!canvas.clientWidth || !canvas.clientHeight) return;
+		const same=width===canvas.clientWidth && height===canvas.clientHeight;
 		width=canvas.clientWidth;height=canvas.clientHeight;
-		zoom=1;
 		const space=Math.max(60,height-100);
-		ox=width/2;oy=space/2+6;
-		if(path)
+		if(!keep || !same)
+		{
+			zoom=1;ox=width/2;oy=space/2+6;
+			if(home && camera?.home===home)
+			{
+				zoom=camera.zoom;ox=width/2+camera.x;oy=height/2+camera.y;
+			}
+		}
+		if(bundle)
+		{
+			const space=width<=600?height-56:height;
+			ox=width/2;oy=space/2;
+			arrange_bundle(bundle,width,space,direction);
+		}
+		else if(path)
 		{
 			const step=Math.min(86,Math.max(1,height-80)/(ordered.length-1));
 			ox=width<580?32:width*.38;
@@ -409,9 +472,10 @@ function graph_canvas(select,previews)
 		else if(center)
 		{
 			const count=Math.max(1,rings.length-1);
-			const ry=Math.max(20,space/2-38),rx=Math.min(Math.max(ry*1.65,ox*.7),Math.max(30,ox-68));
+			const ry=Math.max(20,space/2-38),rx=Math.min(Math.max(ry*1.65,width*.35),Math.max(30,width/2-68));
 			rings.forEach((ring,level)=>ring.forEach((p,i)=>
 			{
+				p.level=level;
 				let angle=angles?angles.get(p):2*Math.PI*i/ring.length-Math.PI/2;
 				// A highlighted diameter would look like two links to the center.
 				const half=ring.length/2;
@@ -441,44 +505,149 @@ function graph_canvas(select,previews)
 		{
 			const x=ordered.map(p=>p.x),y=ordered.map(p=>p.y);
 			const left=Math.min(...x),right=Math.max(...x),top=Math.min(...y),bottom=Math.max(...y);
-			const factor=Math.min((width-60)/(right-left+1),Math.max(40,space-52)/(bottom-top+1));
+			const fx=(width-64)/(right-left+1),fy=Math.max(40,space-50)/(bottom-top+1);
+			const factor=Math.min(fx,fy);
 			for(const p of ordered)
 			{
-				p.u=(p.x-(left+right)/2)*factor;
-				p.v=(p.y-(top+bottom)/2)*factor;
+				p.u=(p.x-(left+right)/2)*Math.min(fx,factor*1.34);
+				p.v=(p.y-(top+bottom)/2)*Math.min(fy,factor*1.25);
 			}
 		}
 		redraw();
 	}
-	function draw()
+	function clear_tile()
+	{
+		clearTimeout(settle);
+		if(tile)
+		{
+			tile.bitmap.remove();
+			tile.bitmap.width=1;
+			canvas.style.opacity="";
+		}
+		settle=tile=null;
+	}
+	function interact()
+	{
+		motion=glow=null;
+		overlay?.remove();
+		if(ordered.length>240 && !columns && !names && !path && !bundle)
+		{
+			clearTimeout(settle);
+			settle=setTimeout(()=>{settle=null;redraw();},110);
+		}
+		redraw();
+	}
+	// Cross-fade a dense map once on the compositor, rather than redrawing
+	// thousands of old edges on each animation frame.
+	function dissolve()
+	{
+		const copy=overlay=document.createElement("canvas");
+		copy.width=width;copy.height=height;
+		copy.getContext("2d").drawImage(canvas,0,0,width,height);
+		copy.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+		copy.setAttribute("aria-hidden","true");
+		canvas.after(copy);
+		const effect=copy.animate([{opacity:1},{opacity:0}],{duration:190,easing:"ease-out"});
+		effect.onfinish=()=>{copy.remove();if(overlay===copy) overlay=null;};
+	}
+	function draw(now)
 	{
 		frame=null;
-		if(!width) return;
+		if(!width || !canvas.clientWidth) return;
 		const style=getComputedStyle(canvas),color=v=>style.getPropertyValue("--"+v).trim();
 		const colors={blue:color("blue"),gold:color("gold"),other:color("other")};
-		begin_frame(ctx,width,height,Math.min(devicePixelRatio,2));
-		const radius=Math.min(2.7,Math.sqrt(zoom))*(ordered.length<100?1.35:Math.min(1,Math.max(.62,width/800)));
+		const dense=ordered.length>240 && !center && !columns && !names && !path && !bundle;
+		const radius=Math.min(2.7,Math.sqrt(zoom))*(ordered.length<100?1.35:Math.min(1,Math.max(.62,width/800)))*(dense ? .78 : 1);
+		const progress=motion?Math.min(1,Math.max(0,(now-motion.start)/motion.duration)):1;
+		const t=1-(1-progress)**3;
+		const light=glow?Math.min(1,Math.max(0,(now-glow.start)/180)):1;
+		const dim=glow?glow.from+(Number(!!hover)-glow.from)*light:Number(!!hover);
+		if(progress<1 || light<1) redraw();
+		if(light===1) glow=null;
 		for(const p of ordered)
 		{
 			p.sx=ox+p.u*zoom;p.sy=oy+p.v*zoom;
+			const from=motion?.from.get(p.id);
+			if(from && t<1)
+			{
+				p.sx+=(from.x-p.sx)*(1-t);
+				p.sy+=(from.y-p.sy)*(1-t);
+			}
 			p.active=trail?trail.has(p):path || !hover || p===hover || p===center || pins.includes(p);
-			p.r=(2+Math.min(5,Math.sqrt(p.near.size)*.75))*radius;
+			p.r=(2+Math.min(5,Math.sqrt(p.near.size)*.75))*radius*(from?.fresh ? .3+.7*t : 1);
+		}
+		labels=[];
+		if(settle)
+		{
+			tile=motion_tile(tile,ordered,edges,width,height,zoom,ox,oy,color,center);
+			const {bitmap,k,dx,dy}=tile;
+			if(!bitmap.isConnected)
+			{
+				bitmap.className="gesture-layer";
+				bitmap.setAttribute("aria-hidden","true");
+				canvas.after(bitmap);
+				canvas.style.opacity="0";
+			}
+			bitmap.style.transform="translate3d("+dx+"px,"+dy+"px,0) scale("+k+")";
+			return;
+		}
+		if(tile) clear_tile();
+		begin_frame(ctx,width,height,Math.min(devicePixelRatio,2));
+		if(progress===1) motion=null;
+		if(bundle) return draw_bundle(ctx,bundle,hover,row,zoom,direction,color,labels);
+		if(motion?.leaving.length)
+		{
+			ctx.globalAlpha=1-t;
+			ctx.strokeStyle=color("wire");ctx.lineWidth=1;
+			for(const {x,y,parent,r,kind} of motion.leaving)
+			{
+				const u=x+(parent.sx-x)*t,v=y+(parent.sy-y)*t;
+				ctx.beginPath();ctx.moveTo(parent.sx,parent.sy);ctx.lineTo(u,v);ctx.stroke();
+				ctx.beginPath();ctx.arc(u,v,r*(1-t),0,Math.PI*2);ctx.fillStyle=colors[kind];ctx.fill();
+			}
+			ctx.globalAlpha=1;
 		}
 		const accent=color("accent"),ink=color("ink"),focus=hover||center,directed=direction!=="both";
+		const avoid=[];
 		for(const active of focus?[false,true]:[false])
 		{
 			const arrows=[];
 			const prominent=active||path||rings||ordered.length<150;
+			const strong=trail && active;
+			const sparse=dense && !active && zoom<2.5;
+			const cells=new Set(),sizeHint=Math.max(10,26/zoom);
+			const opacity=dense?Math.min(.65,.36*zoom):ordered.length<150 ? .91 : .63;
+			ctx.strokeStyle=active || path?accent:color("wire");
+			ctx.globalAlpha=strong?1:(active||path) ? .88 : opacity*(1-.8*dim);
+			ctx.lineWidth=strong?2.5:active?1.75:ordered.length<150?1.2:.85;
+			let lines=0;
 			ctx.beginPath();
 			for(const [a,b] of edges)
 			{
 				const dual=directed && !path && !rings && b.near.has(a);
 				const lit=trail?a.active&&b.active:a===focus||b===focus&&(!directed||dual||!!rings);
-				if(lit!==active) continue;
+				if(lit!==active || outside(a,b,-10,-10,width+10,height+10)) continue;
 				if(active) a.active=b.active=true;
-				ctx.moveTo(a.sx,a.sy);ctx.lineTo(b.sx,b.sy);
+				if(strong && directed && light<1)
+				{
+					const out=direction==="out",s=out?a:b,e=out?b:a;
+					const layer=out?a.level:hover.level-b.level;
+					const amount=Math.max(0,Math.min(1,light*hover.level-layer));
+					ctx.moveTo(s.sx,s.sy);ctx.lineTo(s.sx+(e.sx-s.sx)*amount,s.sy+(e.sy-s.sy)*amount);
+					if(amount<1) continue;
+				}
+				else {ctx.moveTo(a.sx,a.sy);ctx.lineTo(b.sx,b.sy);}
+				if(++lines%192===0) {ctx.stroke();ctx.beginPath();}
 				if(!directed) continue;
 				const space=Math.hypot(a.sx-b.sx,a.sy-b.sy)-a.r-b.r;
+				if(sparse)
+				{
+					if(space<32/zoom) continue;
+					const target=direction==="in"?a:b;
+					const cell=Math.floor(target.sx/sizeHint)+65536*Math.floor(target.sy/sizeHint);
+					if(cells.has(cell)) continue;
+					cells.add(cell);
+				}
 				const size=Math.min(trail&&active?10:prominent?8:6,(space-3)/(dual?2.5:1.5));
 				if(size<3) continue;
 				if(direction==="out"||dual) arrows.push(tip(a.sx,a.sy,b.sx,b.sy,b.r,size));
@@ -490,16 +659,14 @@ function graph_canvas(select,previews)
 					arrows.push(tip(b.sx,b.sy,a.sx,a.sy,a.r+gap,size));
 				}
 			}
-			ctx.strokeStyle=active || path?accent:color("wire");
-			const strong=trail && active;
-			ctx.globalAlpha=strong?1:(active||path) ? .86 : hover ? .16 : ordered.length<150 ? .92 : .63;
-			ctx.lineWidth=strong?2.5:active?1.6:ordered.length<150?1.2:.85;ctx.stroke();
+			ctx.stroke();
 			if(!arrows.length) continue;
 			ctx.fillStyle=active||path?accent:color("muted");
-			if(!prominent) ctx.globalAlpha*=Math.min(1,zoom*.45);
+			if(!prominent) ctx.globalAlpha*=Math.min(1,zoom*.85);
 			ctx.beginPath();
 			for(const [x,y,u,v,s,t] of arrows)
 			{
+				if(prominent && !dense && avoid.length<250) avoid.push({x:(x+u+s)/3,y:(y+v+t)/3,r:5});
 				ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.lineTo(s,t);ctx.closePath();
 			}
 			ctx.fill();
@@ -507,9 +674,9 @@ function graph_canvas(select,previews)
 		const visible=ordered.filter(p=>p.sx>=-20 && p.sx<width+20 && p.sy>=-20 && p.sy<height+20);
 		for(const p of visible)
 		{
-			ctx.globalAlpha=p.active ? 1 : trail ? .2 : .28;
+			ctx.globalAlpha=p.active ? 1 : 1-(trail ? .8 : .72)*dim;
 			const marked=p===focus || p===center || pins.includes(p);
-			ctx.fillStyle=marked?accent:colors[tone(p.n)];
+			ctx.fillStyle=marked?accent:colors[p.tone];
 			ctx.beginPath();ctx.arc(p.sx,p.sy,p.r,0,Math.PI*2);ctx.fill();
 			if(marked || trail && p.active)
 			{
@@ -519,7 +686,7 @@ function graph_canvas(select,previews)
 		ctx.globalAlpha=1;
 		ctx.lineJoin="round";ctx.lineWidth=4;
 		ctx.strokeStyle=color("panel");ctx.fillStyle=ink;ctx.textAlign="center";
-		labels=[];
+		if(motion && t<.72) return;
 		if(path)
 		{
 			const narrow=width<580;
@@ -559,12 +726,23 @@ function graph_canvas(select,previews)
 			ctx.fillStyle=color("ink");
 		}
 		ctx.font=(width<550?"12":"13")+"px system-ui, sans-serif";
-		if(trail) visible.sort((a,b)=>Number(b===hover)-Number(a===hover)||Number(b===center)-Number(a===center)||Number(b.active)-Number(a.active));
-		else if(hover || pins.length) visible.sort((a,b)=>Number(b===hover)-Number(a===hover)||Number(pins.includes(b))-Number(pins.includes(a)));
+		if(focus || pins.length) visible.sort((a,b)=>Number(b===hover)-Number(a===hover)||Number(b===center)-Number(a===center)||Number(pins.includes(b))-Number(pins.includes(a))||Number(b.active)-Number(a.active));
+		const reserved=[];
+		const box=canvas.getBoundingClientRect();
+		for(const id of ["stats","zoom","selection"])
+		{
+			const rect=$(id).getBoundingClientRect();
+			if(rect.width) reserved.push({left:rect.left-box.left-5,top:rect.top-box.top-5,right:rect.right-box.left+5,bottom:rect.bottom-box.top+5});
+		}
+		const screen={width,height,reserved,wires:center && edges.length<=240?edges:null};
+		for(const p of visible)
+			if(ordered.length<=240 || p===focus || p===center || pins.includes(p) || p.near.size>=10)
+				avoid.push({x:p.sx,y:p.sy,r:p.r+1});
+		const limit=dense?Math.max(4,Math.round(width*height/99000*Math.min(4,zoom))):width*height/34000*radius;
 		for(const p of visible)
 		{
 			if(!p.active && !trail) continue;
-			if((!hover || !p.active) && !columns && ordered.length>25 && labels.length>width*height/34000*radius) break;
+			if((!hover || !p.active) && !columns && ordered.length>25 && labels.length>=limit) break;
 			const title=p.n.title;
 			if(columns)
 			{
@@ -582,18 +760,25 @@ function graph_canvas(select,previews)
 				continue;
 			}
 			const text=title.length>20?title.slice(0,19)+"…":title;
-			const w=ctx.measureText(text).width+8;
-			const above=directed && center && p.sy<center.sy-15 && p.sy>p.r+26;
-			const x=Math.max(w/2,Math.min(width-w/2,p.sx));
-			const y=above?p.sy-p.r-9:p.sy+p.r+(directed&&p===center?31:17);
-			if(labels.some(b=>Math.abs(b.x-x)<(w+b.w)/2 && Math.abs(b.y-y)<(names?40:22))) continue;
-			labels.push({p,x,y,w});
-			if(trail)
+			const w=ctx.measureText(text).width+16;
+			const key=p===focus || p===center || pins.includes(p);
+			const important=key || hover && p.active;
+			const above=directed && center && p.sy<center.sy-15;
+			const label=names?{p,x:Math.max(w/2,Math.min(width-w/2,p.sx)),y:p.sy+p.r+17,w}:
+				label_position(p,w,above,screen,labels,avoid,important,p===hover?preferred:null);
+			if(!label || names && labels.some(b=>Math.abs(b.x-label.x)<(w+b.w)/2 && Math.abs(b.y-label.y)<40)) continue;
+			const {x,y}=label;
+			labels.push(label);
+			ctx.globalAlpha=(trail && !p.active?1-.74*dim:1)*(motion?Math.min(1,(t-.72)/.28):1);
+			if(key || dense || trail && p.active)
 			{
-				ctx.globalAlpha=p.active?1:.26;
-				ctx.fillStyle=p===hover||p===center?accent:ink;
+				ctx.beginPath();ctx.roundRect(x-w/2,y-15,w,23,11);
+				ctx.fillStyle=p===center?accent:color("bg");ctx.fill();
+				ctx.strokeStyle=key?accent:color("border");ctx.lineWidth=1;ctx.stroke();
 			}
-			ctx.strokeText(text,x,y);ctx.fillText(text,x,y);
+			else {ctx.strokeStyle=color("panel");ctx.lineWidth=4;ctx.strokeText(text,x,y);}
+			ctx.fillStyle=p===center?color("bg"):key?accent:ink;
+			ctx.fillText(text,x,y);
 			if(names)
 			{
 				ctx.fillStyle=color("muted");
@@ -609,21 +794,25 @@ function graph_canvas(select,previews)
 		highlight(null);
 		const next=Math.max(.35,Math.min(24,k*zoom));
 		ox=x-(x-ox)*next/zoom;oy=y-(y-oy)*next/zoom;zoom=next;
-		redraw();
+		interact();
 	}
 	function hit({x,y})
 	{
+		const label=labels.find(b=>Math.abs(b.x-x)<=b.w/2 && (b.half?Math.abs(y-b.y+4)<=b.half:y>=b.y-13 && y<=b.y+(names?22:4)));
+		if(label && (bundle || label.half && !center)) return label.p;
 		let best=null,d=Infinity;
 		for(const p of ordered)
 		{
 			const dist=Math.hypot(p.sx-x,p.sy-y);
 			if(dist<Math.max(p.r+4,10) && dist<d) {best=p;d=dist;}
 		}
-		return best || labels.find(b=>Math.abs(b.x-x)<=b.w/2 && y>=b.y-13 && y<=b.y+(names?22:4))?.p;
+		return best || label?.p;
 	}
 	function highlight(p)
 	{
 		if(p===hover) return;
+		preferred=p && labels.find(b=>b.p===p);
+		glow=!reduced.matches && !bundle && !path && ordered.length<=240?{from:Number(!!hover),start:performance.now()}:null;
 		trail=trace && p && p!==center?trace(p):null;
 		hover=p;canvas.style.cursor=p?"pointer":"grab";redraw();
 	}
@@ -664,18 +853,69 @@ function graph_canvas(select,previews)
 	{
 		previews.hold(event,canvas,note_url(p.n.p),anchor(p,event),consume);
 	}
-	gestures(canvas,(dx,dy)=>{ox+=dx;oy+=dy;redraw();},scale,hit,hover_node,hold_node,p=>
+	gestures(canvas,(dx,dy)=>{ox+=dx;oy+=dy;interact();},scale,hit,hover_node,hold_node,p=>
 	{
 		if(p && p===center) window.location.hash=note_url(p.n.p);
 		else select(p);
 	});
 	const [plus,minus,reset]=$("zoom").children;
-	plus.onclick=()=>scale(1.4);minus.onclick=()=>scale(1/1.4);reset.onclick=()=>path || picking?resize():select(null);
-	canvas.addEventListener("contextrestored",redraw);
-	new ResizeObserver(resize).observe(canvas);
-	function display(nodes,links,{layers,depth,duplicates,split,path:route,pins:marked,direction:mode})
+	plus.onclick=()=>scale(1.4);minus.onclick=()=>scale(1/1.4);
+	reset.onclick=()=>
 	{
-		const keep=picking && marked && ordered===nodes;
+		clear_tile();
+		motion=null;
+		if(path || bundle || picking) return resize();
+		if(!center) {camera=null;return resize();}
+		select(null);
+	};
+	canvas.addEventListener("contextrestored",redraw);
+	new ResizeObserver(()=>
+	{
+		if(!canvas.clientWidth || !canvas.clientHeight) return;
+		if(canvas.clientWidth===width && canvas.clientHeight===height) return redraw();
+		remember();
+		clear_tile();
+		motion=null;
+		resize();
+	}).observe(canvas);
+	function display(nodes,links,{layers,depth,duplicates,split,path:route,pins:marked,direction:mode,bundle:group,home:key})
+	{
+		const next=layers?.[0][0];
+		const keep=picking && marked && ordered===nodes || center && next && center.id===next.id;
+		remember();
+		clear_tile();
+		overlay?.remove();
+		motion=glow=preferred=null;
+		if(width && canvas.clientWidth && ordered.length && !reduced.matches)
+		{
+			if(home && (mode!==direction || next) || center && key || bundle && route || path && group)
+				dissolve();
+			if(next && nodes.length<=240)
+			{
+				const from=new Map(),leaving=[];
+				for(const p of ordered)
+					if(Number.isFinite(p.sx)) from.set(p.id,{x:p.sx,y:p.sy});
+				const origin=from.get(next.id)||{x:width/2,y:height/2};
+				// New children grow from the previous layer. Retiring children
+				// move to their nearest surviving ancestor, not a random sibling.
+				const parent=new Map();
+				for(const [a,b] of layer_edges(layers)) if(!parent.has(b.id)) parent.set(b.id,a.id);
+				for(const p of nodes) if(!from.has(p.id))
+					from.set(p.id,{...(from.get(parent.get(p.id))||origin),fresh:true});
+				if(keep && rings && ordered.length<=240)
+				{
+					const retained=new Map(nodes.map(p=>[p.id,p]));
+					for(const [a,b] of layer_edges(rings)) if(!retained.has(b.id) && retained.has(a.id))
+					{
+						const parent=retained.get(a.id);
+						retained.set(b.id,parent);
+						if(Number.isFinite(b.sx)) leaving.push({x:b.sx,y:b.sy,r:b.r,kind:b.tone,parent});
+					}
+				}
+				motion={from,leaving,start:performance.now(),duration:keep?230:310};
+			}
+		}
+		home=key;bundle=group;row=null;
 		ordered=nodes;edges=links;rings=layers;names=duplicates;
 		path=route;
 		direction=mode;
@@ -693,14 +933,19 @@ function graph_canvas(select,previews)
 			}
 			if(sides.size===2) columns=[...sides.values()];
 		}
-		center=rings?.[0][0];
+		center=next;
 		angles=center && direction!=="both"?branch_angles(center,edges):null;
 		trace=center && depth>=2?path_highlighter(center,edges,direction):null;
-		highlight(null);
-		if(keep) redraw();
-		else resize();
+		hover=trail=null;
+		canvas.style.cursor="grab";
+		resize(keep);
 	}
-	return {redraw,display,highlight};
+	function emphasize(index)
+	{
+		if(!bundle) return;
+		row=bundle.paths[index];redraw();
+	}
+	return {redraw,display,highlight,emphasize};
 }
 
 export function full_graph(notes,layouts,link,icon,previews)
@@ -773,7 +1018,8 @@ export function full_graph(notes,layouts,link,icon,previews)
 		$("empty").hidden=nodes.length>0;
 		$("zoom").hidden=!nodes.length;
 		if(!nodes.length) $("empty").textContent=$("compare-picked").disabled?"再选一门课进行对照":tab==="same"?"所选课程之间没有同名笔记":direction==="both"?"所选课程之间没有直接引用":"这个方向没有跨课引用，试试切换方向";
-		map.display(nodes,edges,{layers:rings,depth,duplicates:names,split,direction});
+		const home=!p && panel.hidden && !routes.active?scope.key:null;
+		map.display(nodes,edges,{layers:rings,depth,duplicates:names,split,direction,home});
 	}
 	function set_depth(value)
 	{
@@ -791,7 +1037,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 	levels.onchange=()=>set_depth(levels.valueAsNumber);
 	levels.onkeydown=e=>{if(e.key==="Enter") levels.blur();};
 
-	function compare(active)
+	function compare(active,focus=null)
 	{
 		if(routes.active) routes.close();
 		panel.hidden=!active;
@@ -834,7 +1080,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 			}
 			pairs.scrollTop=0;
 		}
-		select(null);
+		select(focus);
 	}
 	$("cross").onclick=()=>{tab="cross";compare(true);};
 	$("same").onclick=()=>{tab="same";compare(true);};
@@ -886,6 +1132,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 		base.replaceChildren(...keys.map(key=>new Option(course_title(key),key)));
 		if(keys.includes(previous)) base.value=previous;
 		scope=network(notes,layouts[mode.value],selected,direction);
+		scope.key=JSON.stringify([mode.value,...selected]);
 		levels.max=Math.max(1,scope.points.size-1);
 		levels.value=depth=Math.min(depth,Number(levels.max));
 		if(routes.active)
@@ -893,11 +1140,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 			select(null);
 			routes.refresh(scope);
 		}
-		else
-		{
-			compare(!panel.hidden);
-			if(scope.points.has(focus)) select(scope.points.get(focus));
-		}
+		else compare(!panel.hidden,scope.points.get(focus));
 	}
 	options.onchange=()=>update();
 	$("clear-courses").onclick=()=>

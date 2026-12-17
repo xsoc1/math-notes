@@ -1,5 +1,6 @@
 import {title as course_title} from "./reading.js?catalog=3";
 import {note_url} from "./common.js";
+import {route_bundle} from "./atlas.js?motion=1";
 
 const $=id=>document.getElementById(id);
 
@@ -7,7 +8,8 @@ export function path_panel(map,link,previews)
 {
 	const panel=$("routes"),ends=[$("path-start"),$("path-end")],find=$("find");
 	const status=$("path-status"),list=$("path-list"),pages=$("path-pages");
-	const prev=$("path-prev"),next=$("path-next");
+	const prev=$("path-prev"),next=$("path-next"),compare=$("compare-paths");
+	const tools=$("path-tools"),size=$("path-size");
 	let scope,worker,points=[],results=[],page,total,complete;
 
 	function stop()
@@ -28,14 +30,36 @@ export function path_panel(map,link,previews)
 		prev.disabled=!index;
 		next.disabled=complete && index===results.length-1;
 		pages.querySelector("span").textContent="第 "+(index+1)+" 页";
-		for(const [i,path] of results[index].entries())
+		const rows=results[index].map(path=>path.map(id=>scope.points.get(id)));
+		tools.hidden=rows.length<2;
+		const lengths=new Map();
+		for(const r of rows) lengths.set(r.length,(lengths.get(r.length)||0)+1);
+		size.replaceChildren(new Option("本页全部 · "+rows.length+" 条","0"));
+		for(const [n,count] of lengths) if(count>1 && count<rows.length)
+			size.add(new Option((n-1)+" 步 · "+count+" 条",n));
+		if(size.options.length>1 && rows[0].length===rows[1].length) size.value=rows[0].length;
+		size.hidden=size.options.length===1;
+		compare.textContent=size.hidden?"通路对照 · 本页 "+rows.length+" 条":"通路对照";
+		compare.setAttribute("aria-pressed","false");
+		let group;
+		compare.onclick=size.onchange=()=>
+		{
+			previews.dismiss();
+			group=rows.filter(r=>!Number(size.value)||r.length===Number(size.value));
+			const bundle=route_bundle(group);
+			for(const b of list.querySelectorAll("button")) b.setAttribute("aria-pressed","false");
+			compare.setAttribute("aria-pressed","true");
+			map.display(bundle.nodes,bundle.edges,{bundle,direction:scope.direction});
+		};
+		for(const [i,nodes] of rows.entries())
 		{
 			const row=document.createElement("div"),button=document.createElement("button");
 			const steps=document.createElement("small");
 			button.textContent="通路 "+(offset+i+1);
-			steps.textContent=path.length===2?"直接相连":(path.length-1)+" 步";
+			steps.textContent=nodes.length===2?"直接相连":(nodes.length-1)+" 步";
 			button.append(steps);
-			const nodes=path.map(id=>scope.points.get(id));
+			row.onpointerenter=e=>{if(e.pointerType==="mouse" && group) map.emphasize(group.indexOf(nodes));};
+			row.onpointerleave=()=>map.emphasize(null);
 			row.append(button);
 			for(const [j,p] of nodes.entries())
 			{
@@ -46,13 +70,15 @@ export function path_panel(map,link,previews)
 			button.onclick=()=>
 			{
 				previews.dismiss();
+				compare.setAttribute("aria-pressed","false");
 				for(const b of list.querySelectorAll("button")) b.setAttribute("aria-pressed",b===button);
 				map.display(nodes,nodes.slice(1).map((p,j)=>[nodes[j],p]),{path:true,direction:scope.direction});
 			};
 			list.append(row);
 		}
 		list.scrollTop=0;
-		list.querySelector("button")?.click();
+		if(!tools.hidden) compare.click();
+		else list.querySelector("button")?.click();
 	}
 	prev.onclick=()=>show_page(page-1);
 	next.onclick=()=>
@@ -89,7 +115,8 @@ export function path_panel(map,link,previews)
 		stop();
 		results=[];
 		total=0;
-		pages.hidden=true;
+		pages.hidden=tools.hidden=true;
+		compare.onclick=size.onchange=null;
 		list.replaceChildren();
 		find.value="";
 		$("matches").hidden=true;

@@ -1,5 +1,11 @@
 # AGENTS.md - 数学笔记仓库（math-notes）
 
+## 2026-12-18 · 阅读站图谱缩放、逐层动画与通路对照
+
+- 用户采纳上轮图像和动画方案，要求保留原功能、兼顾 iPad 流畅度，测试后上线。沿用 Canvas 和原引用数据，全图按缩放、留白选择标题和箭头，连线与统计不抽样；方向切换保留视野，取消选中回到进入前的位置。分支按共同后继靠近排列，分层展开与收回、方向切换和悬停通路使用 180–310 ms 的过渡。响应系统减少动态效果；拖动和缩放优先于动画，静止后不持续重绘。大图操作用有边距的临时图层，停手后按设备像素重绘。
+- 两点查询继续由原 Worker 枚举，每页至多 10 条。通路对照可合看本页或对照相同步数，点编号仍可单独看一条。atlas.js 合并同一笔记，按拓扑次序安排层级；若多条简单通路合并后有环，按所在步数分开冲突的节点。悬停按实际结果行高亮。横屏从左到右、竖屏按可用空间从上到下画箭头。README 增补缩放和用开球与邻域、Baire 纲定理对照四条三步通路的读法。
+- 在 .github/pages 执行 node --check 检查 app.js、graph.js、atlas.js、routes.js、build.mjs，node --test graph.test.mjs 通过 14 项，含交叉通路、冲突层次和标题避让。用 npm run build 从提交构建。库根用 py -3.10 "$env:TEMP/math-motion-46557e8/run.py" motion.cjs qa chrome；同目录 full.cjs 查高分屏复位和缩放，depth.cjs、trace.cjs 查箭头与全部悬停通路，direct.cjs、gest.cjs 查跨课、两点、后退、触屏预览与收藏。motion.cjs 复核视野还原、减少动画、按步数对照与分页。Chrome 与 Windows WebKit 模拟横竖屏，WebKit 使用临时目录 math-ipad-c4cf79a/platform 中的浏览器。ipad.cjs 在 1194×834、2 倍像素比下模拟连续双指与平移；WebKit 18 次双指移动中图谱绘制回调耗时中位数约 1 ms，不含合成和屏幕刷新，未用 iPad 真机。发布以 main 的 Pages 工作流和线上版本为准，在 .github/pages/dist 用 node "$env:TEMP/math-motion-46557e8/motion.cjs" https://xsoc1.github.io/math-notes/ live chrome 复测。
+
 ## 2026-12-18 · 全图切换方向后的箭头残影
 
 - 用户反馈全部课程的数学知识图谱切到「向外推演」后，右侧和下方铺满残影。旧版在 2 倍像素比下模拟画布重置后连续缩放，复现相同的直角分界：变换丢失后只清除了左上四分之一。未确定用户设备上触发重置的具体原因。graph.js 改为每帧按物理像素清空整个画布，按实际宽高恢复绘图比例；尺寸不变不重设位图，收到 contextrestored 后重绘。更新预加载与模块引用，不改连线、箭头方向和图谱筛选。

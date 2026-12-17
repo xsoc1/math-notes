@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {network,neighborhood,course_pairs,layer_edges,path_highlighter} from "./graph.js";
+import {begin_frame,network,neighborhood,course_pairs,layer_edges,path_highlighter} from "./graph.js";
 import {simple_paths,pages} from "./paths.js";
 import {citations} from "./citations.mjs";
 
@@ -15,6 +15,30 @@ const notes=[
 ];
 const layout=notes.map((_,i)=>[i,0,0]);
 const ids=groups=>groups.map(group=>group.map(p=>p.id));
+
+test("a restored graph clears the full bitmap without reallocating it on direction changes",()=>
+{
+	const canvas=Object.freeze({width:3060,height:1428});
+	let scale,cleared;
+	const ctx={
+		canvas,
+		resetTransform(){scale=[1,1];},
+		clearRect(x,y,w,h){cleared=[x,y,w*scale[0],h*scale[1]];},
+		setTransform(a,b,c,d,e,f){scale=[a,d];}
+	};
+	for(const previous of [[2,2],[1,1]])
+	{
+		scale=previous;
+		begin_frame(ctx,1530,714,2);
+		assert.deepEqual(cleared,[0,0,3060,1428]);
+		assert.deepEqual(scale,[2,2]);
+	}
+	ctx.canvas={...canvas};
+	begin_frame(ctx,901,603,1.25);
+	assert.deepEqual(ctx.canvas,{width:1126,height:754});
+	assert.deepEqual(cleared,[0,0,1126,754]);
+	assert.deepEqual(scale,[1126/901,754/603]);
+});
 
 test("return boxes do not create citations or erase a citation elsewhere",()=>
 {

@@ -367,6 +367,18 @@ function gestures(canvas,pan,scale,hit,hover,hold,click)
 	};
 }
 
+// Resizing the bitmap or restoring a lost context resets the transform.
+// Clear in device pixels, then draw and hit-test in CSS pixels.
+export function begin_frame(ctx,width,height,ratio)
+{
+	const canvas=ctx.canvas,w=Math.round(width*ratio),h=Math.round(height*ratio);
+	if(canvas.width!==w) canvas.width=w;
+	if(canvas.height!==h) canvas.height=h;
+	ctx.resetTransform();
+	ctx.clearRect(0,0,w,h);
+	ctx.setTransform(w/width,0,0,h/height,0,0);
+}
+
 function graph_canvas(select,previews)
 {
 	const canvas=$("map"),ctx=canvas.getContext("2d");
@@ -379,10 +391,7 @@ function graph_canvas(select,previews)
 	function resize()
 	{
 		if(!canvas.clientWidth || !canvas.clientHeight) return;
-		const ratio=Math.min(devicePixelRatio,2);
 		width=canvas.clientWidth;height=canvas.clientHeight;
-		canvas.width=width*ratio;canvas.height=height*ratio;
-		ctx.setTransform(ratio,0,0,ratio,0,0);
 		zoom=1;
 		const space=Math.max(60,height-100);
 		ox=width/2;oy=space/2+6;
@@ -447,7 +456,7 @@ function graph_canvas(select,previews)
 		if(!width) return;
 		const style=getComputedStyle(canvas),color=v=>style.getPropertyValue("--"+v).trim();
 		const colors={blue:color("blue"),gold:color("gold"),other:color("other")};
-		ctx.clearRect(0,0,width,height);
+		begin_frame(ctx,width,height,Math.min(devicePixelRatio,2));
 		const radius=Math.min(2.7,Math.sqrt(zoom))*(ordered.length<100?1.35:Math.min(1,Math.max(.62,width/800)));
 		for(const p of ordered)
 		{
@@ -662,6 +671,7 @@ function graph_canvas(select,previews)
 	});
 	const [plus,minus,reset]=$("zoom").children;
 	plus.onclick=()=>scale(1.4);minus.onclick=()=>scale(1/1.4);reset.onclick=()=>path || picking?resize():select(null);
+	canvas.addEventListener("contextrestored",redraw);
 	new ResizeObserver(resize).observe(canvas);
 	function display(nodes,links,{layers,depth,duplicates,split,path:route,pins:marked,direction:mode})
 	{

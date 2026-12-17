@@ -1,5 +1,10 @@
 # AGENTS.md - 数学笔记仓库（math-notes）
 
+## 2026-12-18 · 全图切换方向后的箭头残影
+
+- 用户反馈全部课程的数学知识图谱切到「向外推演」后，右侧和下方铺满残影。旧版在 2 倍像素比下模拟画布重置后连续缩放，复现相同的直角分界：变换丢失后只清除了左上四分之一。未确定用户设备上触发重置的具体原因。graph.js 改为每帧按物理像素清空整个画布，按实际宽高恢复绘图比例；尺寸不变不重设位图，收到 contextrestored 后重绘。更新预加载与模块引用，不改连线、箭头方向和图谱筛选。
+- 在 .github/pages 运行 node --check app.js、node --check graph.js、node --test graph.test.mjs（11 项含新回归）、npm run build。库根用 py -3.10 "$env:TEMP/math-graph-1218/run.py" full.cjs local chrome（Node 加载 Playwright、sharp；另测 msedge、webkit、chrome 1.25）核对数学知识图谱 1,319 个节点、3,404 条有向边与全部笔记 1,707 个节点、9,575 条有向边。反复切换三种方向、模拟画布复位、连续缩放 25 帧、拖动和显示全图，比较正常与复位后的截图。旧版复现脚本为同目录 loss.cjs。trace.cjs、depth.cjs、gest.cjs 验证分层箭头、悬停通路、预览与触屏手势。发布后在 .github/pages/dist 用 node "$env:TEMP/math-graph-1218/full.cjs" https://xsoc1.github.io/math-notes/ live chrome 检查正式站版本与重绘。
+
 ## 2026-12-17 · MATLAB 功能选讲与期末复习
 
 - 用户投递第十六、十七课两份 PDF。依现有课程双份保存规则，源仓库按课次整理四轮选讲、六轮复习和独立空白自测。用课程工具 sync_obsidian.py 的 prepare 生成并核对增量，只同步原件、讲义、总览与清单。第十六课明确无新作业。自测、示例、运行证据和学习状态保留在源仓库，未推进 W03 / 11.1。

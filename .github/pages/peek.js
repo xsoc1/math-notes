@@ -146,8 +146,7 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 		const {link,note,hash}=job;
 		if(!link.isConnected || link.closest("[hidden]")) return;
 		active=job;
-		// A held graph path has the same lifetime as its preview, even
-		// when the reader wants the highlight without the card.
+		// A held path also works without the preview card.
 		job.focus?.(true);
 		if(!enabled) return;
 		job.title=link.getAttribute("title");
@@ -282,6 +281,9 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 		if(active?.pointer===e.pointerId)
 		{
 			active.pointer=null;
+			// The graph owns the path after a successful lift. Until then,
+			// cancelling the hold (drag, pinch, pointercancel) clears both.
+			active.focus=null;
 			card.classList.remove("holding-map");
 		}
 	},true);

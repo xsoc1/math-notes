@@ -1,7 +1,7 @@
 import {normalize,note_url,anchor_key} from "./common.js";
-import {local_graph,full_graph,direction_controls} from "./graph.js?hold=2";
+import {local_graph,full_graph,direction_controls} from "./graph.js?hold=3";
 import {tracks,subjects,title,entry_title,reading_list} from "./reading.js?catalog=3";
-import {link_previews} from "./peek.js?hold=2";
+import {link_previews} from "./peek.js?hold=3";
 import {reading_history} from "./recent.js";
 import {favorites,statements} from "./favorites.js?save=1";
 

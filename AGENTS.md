@@ -1,5 +1,10 @@
 # AGENTS.md - 数学笔记仓库（math-notes）
 
+## 2026-12-18 · 关闭图谱浮窗后保留通路
+
+- 用户修正上条交互：iPad 长按节点后，点浮窗的「×」仅关闭预览；有高亮时，点一次图谱空白只清除高亮，不退出中心视图。浮窗还开着时直接点空白也保留中心。peek.js 在正常抬手时把通路交还图谱，graph.js 区分空白轻点和拖动，不重建视图；无高亮时空白轻点仍可取消选中。README 更新操作说明。
+- 在 .github/pages 执行 node --check app.js、node --check graph.js、node --check peek.js、node --test graph.test.mjs（14 项）和 npm run build。库根用 py -3.10 "$env:TEMP/math-keeptrail-c717314/run.py" keep.cjs test chrome（另用 webkit，环境同下条）复现原版关浮窗后 10 条高亮边归零，再查修改后的横竖屏。Baire 纲定理向内三层至开球与邻域的 4 条通路，关窗后 8 个节点、10 条边和箭头保留；轻点空白后节点和边恢复原图，中心、深度、方向与画布位置不变。另查关预览、直接点空白、换点、收藏、拖动、双指缩放和取消。用同目录 trace.cjs local、gest.cjs local 复查鼠标和其他触屏入口。Chrome 模拟触屏、Windows WebKit 合成指针事件，未测 iPad 真机。发布核对 Pages 与线上版本，在 .github/pages/dist 用 node "$env:TEMP/math-keeptrail-c717314/keep.cjs" https://xsoc1.github.io/math-notes/ live chrome 复查。
+
 ## 2026-12-18 · 触屏长按节点高亮通路
 
 - 用户希望在没有悬停的 iPad 上，长按节点可同时看通路、预览和收藏，且不影响拖动、双指缩放。沿用原来的 460 毫秒长按判断；选中中心后，长按其他节点或可见标题，按当前图中实际显示的边和方向高亮全部通路。松手保留，关闭预览、换点、拖动或缩放时清除。关闭浮窗开关仍能高亮。graph.js 共用鼠标的通路算法，peek.js 统一处理取消和松手，首指未抬起时浮窗不拦截第二指。修正平板横屏下浮窗遮住 Cartan 配对中心的情况。README 和深度提示补充操作。

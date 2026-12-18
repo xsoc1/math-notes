@@ -369,8 +369,10 @@ function gestures(canvas,pan,scale,hit,hover,hold,click)
 		const point=location(e);
 		fingers.set(e.pointerId,point);
 		tap=fingers.size===1?{...point,target:hit(point)}:null;
-		if(e.pointerType==="touch" && tap?.target)
+		if(e.pointerType==="touch" && tap)
 		{
+			// Keep the path until a blank tap or a drag is confirmed.
+			if(!tap.target) return;
 			const press=tap;
 			hold(press.target,e,()=>{press.held=true;});
 		}
@@ -384,7 +386,11 @@ function gestures(canvas,pan,scale,hit,hover,hold,click)
 			if(!fingers.size && !e.buttons && e.pointerType!=="touch") hover(hit(b),e);
 			return;
 		}
-		if(tap && distance(tap,b)>=5) tap=null;
+		if(tap && distance(tap,b)>=5)
+		{
+			tap=null;
+			hover(null);
+		}
 		if(tap && e.pointerType==="touch") return;
 		fingers.set(e.pointerId,b);
 		if(fingers.size===1) pan(b.x-a.x,b.y-a.y);
@@ -862,6 +868,7 @@ function graph_canvas(select,previews)
 	}
 	gestures(canvas,(dx,dy)=>{ox+=dx;oy+=dy;interact();},scale,hit,hover_node,hold_node,p=>
 	{
+		if(!p && trail) return highlight(null);
 		if(p && p===center) window.location.hash=note_url(p.n.p);
 		else select(p);
 	});

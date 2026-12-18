@@ -1,10 +1,32 @@
 {
-  "date": "2026-12-17",
+  "date": "2026-12-19",
   "source": "F:\\MATLAB course",
   "target": "F:\\Obsidian Storage\\数学\\MATLAB",
   "materials": 90,
   "lectures": 42,
+  "review_notes": 3,
   "files": {
+    "期末备考/专项讲义/F01_矩阵的两条轴.md": {
+      "source_sha256": "c3c4a240c930518db7335ac54e40bf33e3423a430c704b04665d5bc8c6a09c76",
+      "copy_sha256": "d5a1d629b4c112f7b135e23769fbd3274c87cf09a1389258da0e97f101d52aaf",
+      "source_bytes": 3520,
+      "copy_bytes": 3860,
+      "mode": "obsidian_navigation"
+    },
+    "期末备考/考前速查/MATLAB常用命令.md": {
+      "source_sha256": "ba6a3716d87a00a8cbec7fff909dbb71a7fb40014ba960c54463258a4cd1b260",
+      "copy_sha256": "eb4d2a4bf27ea6adee2a07e434a1860d75c5d7c5537487ad247870ff90bffc3c",
+      "source_bytes": 2543,
+      "copy_bytes": 2929,
+      "mode": "obsidian_navigation"
+    },
+    "期末备考/考前速查/核心算法与自检.md": {
+      "source_sha256": "19e524cfde0331c24faaa07ea6e56a1ec642b4ad665558043869e2e9d8ee282c",
+      "copy_sha256": "fd4c7cb8bf8a9134aed22aba40dbdefd9100bbbe04f2b8b8cebe00a7d8fd4b2f",
+      "source_bytes": 1966,
+      "copy_bytes": 2340,
+      "mode": "obsidian_navigation"
+    },
     "课程讲义/01_MATLAB软件入门.md": {
       "source_sha256": "dc5f9f4b8f2f625dfc3655d015c3230fde02f505ba8ccd100d0446ce4e6d4c9c",
       "copy_sha256": "5a81aa9918fdcb9356f9ebafcc254d64897ac21d90b38ca4229061764f443d75",
@@ -931,12 +953,12 @@
     }
   },
   "generated": {
-    "README.md": "44dc208a5e1996c9ad941e45d640ffef5ad4fb69c4ad1931a86ce6463d764f95",
+    "README.md": "b888cb4750d6dfd92be70fd8f34c9ee6ea9117034a1f944628953685ca535b96",
     "MATLAB课程笔记.base": "f23dbf49dffcbf7e4c8b312df7eb998e6ab6ff8023cf1c0d76957c225fb745f0"
   },
   "links": {
-    "local_targets_checked": 172,
-    "wikilinks": 118,
+    "local_targets_checked": 181,
+    "wikilinks": 127,
     "file_links": 54
   },
   "stale_copies_retained": [],

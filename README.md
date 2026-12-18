@@ -25,7 +25,7 @@
 | [代数几何初步](代数几何初步/讲义/Undergraduate%20Algebraic%20Geometry.md)　Reid 代数几何双语讲义 | [全文](https://xsoc1.github.io/math-notes/#note/代数几何初步/讲义/Undergraduate%20Algebraic%20Geometry) |
 | [代数几何 · 浙大暑校](2026浙大暑期学校/课程总结.md)　平面曲线、仿射簇与专题习题解析 | [2 篇](https://xsoc1.github.io/math-notes/#course/代数几何课程记录/1) |
 | [黎曼几何 · 浙大暑校](2026浙大暑期学校/黎曼几何课程记录/讲义/单值化定理.md)　曲率、曲面、单值化定理与刚性 | [9 篇](https://xsoc1.github.io/math-notes/#course/黎曼几何课程记录/1) |
-| [MATLAB](MATLAB/README.md)　数值计算、程序设计、可视化与实验 | [26 篇](https://xsoc1.github.io/math-notes/#course/MATLAB/1) |
+| [MATLAB](MATLAB/README.md)　数值计算、程序设计、可视化与实验 · [期末专项](MATLAB/期末备考/专项讲义/F01_矩阵的两条轴.md) | [26 篇](https://xsoc1.github.io/math-notes/#course/MATLAB/1) |
 
 ## 跨课阅读：从调和函数到连通性
 

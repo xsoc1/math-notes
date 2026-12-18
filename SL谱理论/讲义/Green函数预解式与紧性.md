@@ -1,6 +1,6 @@
 ---
-title: Green 函数,紧预解式与自伴性
-date: '2026-10-08'
+title: "Green 函数, 紧预解式与自伴性"
+date: '2026-12-19'
 tags:
 - SL
 - spectral-theory
@@ -19,229 +19,274 @@ status: audited
 lecture_chapter: 6
 ---
 
-# 第 6 章 Green 函数,紧预解式与自伴性
-> [!info] 阅读位置
-> 第 6 章　·　[[SL · 正交展开与谱理论|正交展开与谱理论]]
+# 第 6 章 Green 函数, 紧预解式与自伴性
 
+> [!info] 阅读位置
+> [[SL · 正交展开与谱理论|正交展开与谱理论]] · [[#习题解答|本章解答]]　·　[[SL谱理论讲义总览#章节逻辑与阅读路线|返回选读路线]]
 
 > [!abstract] 本章目标
-用 ODE 构造逆算子, 证明它紧且对称, 再闭合无界算子的自伴性证明.
+> 用左右两端的解构造 Green 核, 证明预解算子紧, 再由可解性推出自伴性.
+>
+> **基本问题.** 点源处的导数为什么要跳跃? 这个跳跃怎样使积分公式给出边值问题的解?
 
-> [!question] 基本问题
-如何从一个点源的响应得到整个谱理论的入口?
+沿用第 5 章的[[自伴边界条件与Hilbert空间框架#^regular-coefficients|正则系数]]与[[自伴边界条件与Hilbert空间框架#^robin-convention|分离边界条件]], 记 $H=L^2_r(a,b)$, $Lu=-(pu')'+qu$, $Au=r^{-1}Lu$ 的定义域见 [[自伴边界条件与Hilbert空间框架#^operator-domain|(5.6)]]. 给定 $f\in H$, 要解 $(A-\zeta I)y=f$, 就要在这两端条件下解 $Ly-\zeta ry=rf$. 右端的因子 $r$ 正是下面积分公式中权的来源.
 
-沿用第 5 章的正则系数 (5.4), 主线采用分离边界条件 (5.5). 记 $H=L^2_r$, $Lu=-(pu')'+qu$, $A=r^{-1}L$, $D(A)$ 为 (5.6). 本章从带右端的边值问题构造逆算子. Green 核给出解的表达式与估计, 从而建立预解点,自伴性和紧性; 第 7 章再利用这些结果证明谱完备性.
+## 6.1 低于下界的参数与左右解
 
-## 低于下界的参数与左右解
-
-为了构造 $A-\zeta I$ 的逆, 先固定实数 $\zeta<-C_0$, 其中 $Q[u]\ge-C_0\|u\|_r^2$ 是第 5 章的型下界. 这个选择使齐次问题只有零解: 若 $u\in D(A)$ 且 $(A-\zeta I)u=0$, 则
+由[[自伴边界条件与Hilbert空间框架#^form-lower|型的下界估计]]知 $Q[u]\ge-C_0\|u\|_r^2$. 固定实数 $\zeta<-C_0$. 若 $u\in D(A)$ 且 $(A-\zeta I)u=0$, 则由[[自伴边界条件与Hilbert空间框架#^operator-form|能量恒等式]],
 
 $$
 0=((A-\zeta I)u,u)_r=Q[u]-\zeta\|u\|_r^2
-        \ge(-C_0-\zeta)\|u\|_r^2,
+\ge(-C_0-\zeta)\|u\|_r^2,
 $$
 
- 所以 $u=0$. 这个单射性只用下界, 尚未用完备特征函数系.
+所以 $u=0$. 这就证明了单射性. 剩下的问题是, 对每个 $f\in H$ 怎样找到解?
 
-令 $\varphi$ 为满足左端条件的非零实解, $\psi$ 为满足右端条件的非零实解, 都解
+取满足左端条件的非零实解 $\varphi$ 和满足右端条件的非零实解 $\psi$, 它们都满足齐次方程
 
 $$
 -(py')'+(q-\zeta r)y=0.
 $$
 
- 可用初始数据 $(y,py')=(0,1)$ 处理 Dirichlet, 用 $(1,h_a)$ 处理左 Robin, 用 $(1,-h_b)$ 处理右 Robin.
+在相应端点给定初值 $(y,py')$: Dirichlet 端点取 $(0,1)$, 左 Robin 端点取 $(1,h_a)$, 右 Robin 端点取 $(1,-h_b)$.
 
-> [!note] 引理. 加权 Wronskian
+> [!note] 引理 6.1. 加权 Wronskian
 
-$W=\varphi\psi'-\varphi'\psi$ 满足 $D=pW$ 为非零常数.
+令 $W=\varphi\psi'-\varphi'\psi$, 则 $D=pW$ 是非零常数.
 
-**证明：**
+**证明.**
 
 将方程写成 $(py')'=(q-\zeta r)y$. 因而
 
 $$
 (pW)'=\varphi(p\psi')'-(p\varphi')'\psi
-        =\varphi(q-\zeta r)\psi-(q-\zeta r)\varphi\psi=0.
+=\varphi(q-\zeta r)\psi-(q-\zeta r)\varphi\psi=0.
 $$
 
- 若 $D=0$, 两解的初始向量相关, 由 ODE 唯一性它们处处相关, 从而有非零解同时满足两端条件, 与上面的单射性矛盾. $\square$
+若 $D=0$, 在同一点取两解的数据 $(y,py')$, 所得两个向量线性相关. 由初值唯一性, 两解互为常数倍. 于是 $\varphi$ 同时满足两端条件, 与齐次问题只有零解矛盾. $\square$
 
-## Green 核及其测度约定
+## 6.2 Green 核及其测度约定
 
-> [!note] 定义. Green 核
+> [!note] 定义 6.1. Green 核
 
-对 $a\le x,t\le b$, 定义
+固定源点 $t$, 在它左边用 $\varphi$, 右边用 $\psi$. 对 $a\le x,t\le b$, 定义
 
 $$
 G_\zeta(x,t)=-\frac1D
-        \begin{cases}
-            \varphi(x)\psi(t),&x\le t,\\
-            \varphi(t)\psi(x),&t\le x.
-        \end{cases}
+\begin{cases}
+\varphi(x)\psi(t),&x\le t,\\
+\varphi(t)\psi(x),&t\le x.
+\end{cases}
+\tag{6.1}
 $$
 
 ^green-formula
 
- 对 $f\in H=L_r^2(a,b)$, 定义 $T:H\to H$ 为
+以下简记 $G=G_\zeta$. 定义积分算子 $T:H\to H$,
 
 $$
 (Tf)(x)=\int_a^bG_\zeta(x,t)f(t)r(t)\,dt.
+\tag{6.2}
 $$
 
 ^green-resolvent
 
- 这里按测度 $d\mu(t)=r(t)\,dt$ 积分. 核有界且 $\mu([a,b])<\infty$, 所以积分存在, 且结果属于 $H$.
+这里 $d\mu(t)=r(t)\,dt$. 因 $\mu([a,b])<\infty$, 有 $\int|f|\,d\mu\le\mu([a,b])^{1/2}\|f\|_r$. 因而核的有界性保证积分存在且 $Tf\in H$.
 
-> [!note] 定理. 点源响应的三个条件
+> [!note] 定理 6.1. 点源响应的三个条件
 
-$G_\zeta$ 在闭正方形上连续,实对称, 对 $t\in(a,b)$ 满足两端边界条件, 且
+$G$ 在 $[a,b]^2$ 上连续, 取实值且 $G(x,t)=G(t,x)$. 对每个 $t\in(a,b)$, 函数 $x\mapsto G(x,t)$ 满足所选的两端条件, 在 $t$ 两侧满足齐次方程, 且导数的右极限减去左极限为
 
 $$
 G_x(t+,t)-G_x(t-,t)=-\frac1{p(t)}.
+\tag{6.3}
 $$
 
 ^green-jump
 
- 点源等式 $-\partial_x(p\,\partial_xG_\zeta)+(q-\zeta r)G_\zeta=\delta_t$ 的含义是: 对任意 $\eta\in C_c^\infty(a,b)$,
+因此 $-\partial_x(p\,\partial_xG)+(q-\zeta r)G=\delta_t$. 这个点源等式是说, 对任意 $\eta\in C_c^\infty(a,b)$, 有
 
 $$
 \int_a^b\bigl(p(x)\partial_xG_\zeta(x,t)\eta'(x)
-            +(q(x)-\zeta r(x))G_\zeta(x,t)\eta(x)\bigr)\,dx=\eta(t).
++(q(x)-\zeta r(x))G_\zeta(x,t)\eta(x)\bigr)\,dx=\eta(t).
 $$
 
-**证明：**
+**证明.**
 
-对角线上两个表达式均为 $-\varphi(t)\psi(t)/D$, 故连续. 常数分母和两个分支交换给出 $G(x,t)=G(t,x)$. 在 $x<t$ 和 $x>t$ 上分别是齐次方程的解. 跳量为
+在 $x=t$ 处两段的函数值同为 $-\varphi(t)\psi(t)/D$, 故 $G$ 连续. 交换 $x,t$ 只会交换两个分支, 故核对称. 对内点 $t$, 左段是 $\varphi$ 的常数倍, 右段是 $\psi$ 的常数倍, 所以各自满足齐次方程和相应的端点条件. 由 $D=pW$, 导数跳量为
 
 $$
 -\frac{\varphi(t)\psi'(t)-\varphi'(t)\psi(t)}D=-\frac1{p(t)}.
 $$
 
- 对测试积分在 $t$ 两侧分别分部积分. 两段内部的积分由齐次方程消去, 外端项由 $\eta$ 的紧支撑消去. 剩下的项是
+把测试积分拆成 $[a,t]$ 和 $[t,b]$ 两段, 分别将 $\eta'$ 上的导数移到 $pG_x$ 上. 两段内部的积分由齐次方程消去, 外端项因 $\eta$ 有紧支撑而为零. 在 $t$ 处, 左段贡献上端项, 右段贡献下端项, 所以剩下的是
 
 $$
 p(t)\bigl(G_x(t-,t)-G_x(t+,t)\bigr)\eta(t)=\eta(t).
 $$
 
-左端条件由 $\varphi$ 保证, 右端条件由 $\psi$ 保证. $\square$
+这里正号来自分部积分的端点顺序: 它取的是左极限减去右极限, 恰与 [[#^green-jump|(6.3)]] 的跳量相反. $\square$
 
-> [!note] 定理. 逆算子的存在性与正则性
+![[fig_green.svg|460]]
+
+**图 6.1.** $-u''$ 的 Dirichlet Green 核截面: 函数连续, 导数在点源处有负跳量.
+
+> [!note] 定理 6.2. 逆算子的存在性与正则性
+
+^green-inverse
 
 $T$ 是 $A-\zeta I:D(A)\to H$ 的双侧逆, 并且 $T:H\to H^2(a,b)$ 有界.
 
-**证明：**
+**证明.**
 
-对 $f\in H$, 令 $F=rf\in L^2(a,b)$, 写成
+给定 $f\in H$, 令 $F=rf$, 则 $\|F\|_2\le\sqrt{\max r}\,\|f\|_r$. 为验证 $y=Tf$ 属于算子域, 将 [[#^green-resolvent|(6.2)]] 在 $t=x$ 处分开:
 
 $$
 y(x)=-\frac1D\left[\psi(x)\int_a^x\varphi(t)F(t)\,dt
-        +\varphi(x)\int_x^b\psi(t)F(t)\,dt\right].
++\varphi(x)\int_x^b\psi(t)F(t)\,dt\right].
 $$
 
- 两个积分绝对连续. 求导时含 $F(x)$ 的两项相消, 所以
+两个变限积分都是绝对连续函数. 在方括号内逐项求导, 由积分上限和下限产生的两项 $\psi(x)\varphi(x)F(x)$ 和 $-\varphi(x)\psi(x)F(x)$ 几乎处处抵消, 故
 
 $$
 y'(x)=-\frac1D\left[\psi'(x)\int_a^x\varphi F
-        +\varphi'(x)\int_x^b\psi F\right].
++\varphi'(x)\int_x^b\psi F\right].
 $$
 
- 两式中的积分因子都连续, $y$ 和 $y'$ 的一致范数由 Cauchy--Schwarz 估计为 $C\|f\|_r$, 其中 $C$ 只依赖已固定的系数、区间、边界条件和 $\zeta$. 再求 $py'$ 的弱导数时, 积分端点产生的系数为 $-(p\psi'\varphi-p\varphi'\psi)/D=-1$. 其余项用齐次方程化简, 得
+右边仍绝对连续. 对变限积分用 Cauchy–Schwarz 不等式, 得 $\|y\|_\infty+\|y'\|_\infty\le C\|f\|_r$, 其中 $C$ 只依赖于区间, 系数, 边界条件和 $\zeta$.
+
+再对 $py'$ 求导时, 两个变限积分贡献的项不再抵消. 此时 $F(x)$ 的系数为 $-p(\psi'\varphi-\varphi'\psi)/D=-1$. 其余项用齐次方程化简, 得
 
 $$
 (py')'=(q-\zeta r)y-F.
 $$
 
- 因此 $y''=p^{-1}((q-\zeta r)y-F-p'y')\in L^2$, 且 $\|y\|_{H^2}\le C\|f\|_r$. 在两端代入 $y,y'$ 的公式验证边界条件, 得 $y\in D(A)$ 和 $(A-\zeta I)y=f$. 反向对 $u\in D(A)$, $u-T(A-\zeta I)u$ 满足齐次问题, 由单射性为零. $\square$
+于是 $y''=p^{-1}((q-\zeta r)y-F-p'y')\in L^2$, 且 $\|y\|_{H^2}\le C\|f\|_r$. 在 $x=a$ 处, 第一段积分为零, 故 $(y,py')$ 是 $(\varphi,p\varphi')$ 的倍数; 在 $x=b$ 处, 第二段积分为零, 数据则是 $(\psi,p\psi')$ 的倍数. 因此 $y\in D(A)$ 且 $(A-\zeta I)Tf=f$.
 
-> [!note] 定义. 预解集与谱
+反过来, 对 $u\in D(A)$, 差 $u-T(A-\zeta I)u$ 属于 $D(A)$ 且满足齐次方程. 由单射性, $T(A-\zeta I)u=u$. $\square$
 
-对闭稠定算子 $A$, 若 $A-zI:D(A)\to H$ 双射且逆作为 $H\to H$ 的算子有界, 称 $z$ 属于预解集 $\rho(A)$. 谱为 $\sigma(A)=\mathbb C\setminus\rho(A)$, 预解算子记 $R_z=(A-zI)^{-1}$. 本章已经直接证明 $\zeta\in\rho(A)$.
+> [!note] 定义 6.2. 预解集与谱
 
-## 从核的对称性到紧性
+设 $A$ 是闭稠定算子. 若 $A-zI:D(A)\to H$ 是双射且其逆作为 $H\to H$ 的算子有界, 就称 $z$ 为预解点. 全体预解点组成预解集 $\rho(A)$, 其补集 $\sigma(A)=\mathbb C\setminus\rho(A)$ 称为谱. 记预解算子 $R_z=(A-zI)^{-1}$. 上一定理给出 $\zeta\in\rho(A)$ 和 $R_\zeta=T$.
 
-> [!note] 定理. 实预解算子的对称性,正性与紧性
+## 6.3 从核的对称性到紧性
 
-$T=R_\zeta$ 是 $H$ 上有界自伴,单射,正的紧算子. 其中正性指 $(Tf,f)_r>0$ 对 $f\ne0$ 成立, 但不主张存在统一的正下界乘以 $\|f\|_r^2$.
+> [!note] 定理 6.3. 实预解算子的对称性, 正性与紧性
 
-**证明：**
+^resolvent-compact-positive
 
-因 $G$ 连续且 $\mu([a,b])<\infty$, Cauchy--Schwarz 保证下列双重积分绝对可积. Fubini 与 $G(x,t)=G(t,x)\in\mathbb R$ 给出
+当 $\zeta<-C_0$ 时, $T=R_\zeta$ 是 $H$ 上的紧自伴算子. 它有界且单射, 并且对每个 $f\ne0$ 有 $(Tf,f)_r>0$.
+
+**证明.**
+
+由于 $G$ 有界且 $f,g\in L^1(d\mu)$, 下列二重积分绝对收敛. 用 Fubini 定理交换次序, 再用 $G(x,t)=\overline{G(t,x)}$, 得
 
 $$
 (Tf,g)_r=\int_a^b\!\int_a^bG(x,t)f(t)\overline{g(x)}\,d\mu(t)d\mu(x)
-        =(f,Tg)_r.
+=(f,Tg)_r.
 $$
 
- 一个定义在整个 $H$ 上的有界对称算子, 由伴随定义即是自伴算子. 若 $u=Tf$, 则
+$T$ 有界且定义在整个 $H$ 上, 由[[自伴边界条件与Hilbert空间框架#^adjoint-operator|伴随的定义]]即得 $T=T^*$. 又因为 $(A-\zeta I)T=I$, 所以 $T$ 单射. 若 $f\ne0$, 则 $u=Tf\ne0$. 由 $A$ 的对称性和型下界,
 
 $$
 (Tf,f)_r=(u,(A-\zeta I)u)_r
-        =Q[u]-\zeta\|u\|_r^2>0
+=Q[u]-\zeta\|u\|_r^2\ge(-C_0-\zeta)\|u\|_r^2>0.
 $$
 
- 当 $f\ne0$ 时 $u\ne0$. 紧性可由 $T:H\to H^2\hookrightarrow H^1$ 有界与第 5 章 $H^1\hookrightarrow H$ 紧立即得到. 另一个直接看核的证明也很有用: 以正方形细网格上的阶梯核 $G_m$ 一致逼近 $G$. 相应积分算子的值域包含在有限个区间指示函数张成的空间中, 因而为有限秩. 且
+这里控制的是 $\|u\|_r=\|Tf\|_r$, 不是 $\|f\|_r$. 由[[#^green-inverse|逆算子的正则性]], $T$ 把 $H$ 的有界列送到 $H^2$ 的有界列, 因而也在 $H^1$ 中有界. 利用[[自伴边界条件与Hilbert空间框架#^sobolev-compact|紧嵌入]], 就能选出在 $H$ 中收敛的子列.
+
+也可以只用核的连续性证明紧性. 将正方形分成小矩形, 在每个小矩形内取一点, 用该点的核值作为这块上的常值. 当网格直径趋于零时, 由一致连续性, 这些阶梯核 $G_m$ 一致收敛到 $G$. 把 [[#^green-resolvent|(6.2)]] 中的核换成 $G_m$ 得 $T_m$. 它的值域包含在有限个区间指示函数张成的空间内, 所以是有限秩算子. 对 $\|f\|_r\le1$, 有 $|\bigl((T-T_m)f\bigr)(x)|\le\|G-G_m\|_\infty\,\mu([a,b])^{1/2}$, 故
 
 $$
-\|T-T_m\|\le\mu([a,b])\|G-G_m\|_\infty\longrightarrow0.
+\|T-T_m\|=\sup_{\|f\|_r\le1}\|(T-T_m)f\|_r
+\le\mu([a,b])\|G-G_m\|_\infty\longrightarrow0.
 $$
 
- 有限秩算子将有界列映入有限维有界集, 可取收敛子列. 对 $m=1,2,\ldots$ 逐次取子列并作对角线选择, 算子范数逼近使 $Tf_{n_k}$ 为 Cauchy 列, 证明紧性. $\square$
+设 $\|f_n\|_r\le B$. 每个 $(T_mf_n)_n$ 都是有限维空间中的有界列, 有收敛子列. 依次对 $T_1,T_2,\ldots$ 选子列, 再取对角子列 $(f_{n_k})$, 则对每个固定的 $m$, $(T_mf_{n_k})_k$ 都收敛. 由
 
-> [!note] 注. 同一积分算子的两种核表示
+$$
+\|Tf_{n_j}-Tf_{n_k}\|_r
+\le 2B\|T-T_m\|+\|T_mf_{n_j}-T_mf_{n_k}\|_r,
+$$
 
-若改用普通 Lebesgue 积分写 $Tf(x)=\int K(x,t)f(t)\,dt$, 则 $K(x,t)=G(x,t)r(t)$, 一般 $K(x,t)\ne K(t,x)$. $L^2_r$ 中正确的关系是 $r(x)K(x,t)=r(t)\overline{K(t,x)}$. 在等距变换 $Uf=\sqrt r f$ 下, 普通 $L^2$ 中的核为 $\sqrt{r(x)r(t)}G(x,t)$, 才是实对称核. 带权 Hilbert--Schmidt 积分相应为 $\int\!\int |G(x,t)|^2r(x)r(t)\,dxdt<\infty$.
+先取 $m$ 足够大, 再取 $j,k$ 足够大, 可知 $(Tf_{n_k})$ 是 Cauchy 列. 由 $H$ 完备, 它收敛. $\square$
 
-## 一个实满射点足以证明自伴
+> [!note] 注 6.1. 同一积分算子的两种核表示
 
-> [!note] 定理. 实满射点判据
+若写成 $(Tf)(x)=\int K(x,t)f(t)\,dt$, 则 $K(x,t)=G(x,t)r(t)$, 一般并不对称. 把内积中的权也计入, 就有 $r(x)K(x,t)=r(t)\overline{K(t,x)}$. 换用等距映射 $U:L^2_r\to L^2$, $Uf=\sqrt r\,f$, 则 $UTU^{-1}$ 在普通 $L^2$ 中的核为 $\sqrt{r(x)r(t)}G(x,t)$, 是实对称的. 它的平方积分就是带权 Hilbert–Schmidt 积分 $\iint |G(x,t)|^2r(x)r(t)\,dx\,dt<\infty$.
+
+## 6.4 一个实满射点足以证明自伴
+
+> [!note] 定理 6.4. 实满射点判据
+
+^real-surjectivity
 
 设 $A$ 稠定且对称. 若对某实数 $\zeta$, $\operatorname{ran}(A-\zeta I)=H$, 则 $A=A^*$.
 
-**证明：**
+**证明.**
 
-对称性给出 $A\subset A^*$. 任取 $g\in D(A^*)$, 满射性使我们能选 $u\in D(A)$ 满足 $(A-\zeta I)u=(A^*-\zeta I)g$. 令 $w=g-u$, 则 $w\in D(A^*)$ 且 $(A^*-\zeta I)w=0$. 对任意 $v\in D(A)$,
+由对称性知 $A\subset A^*$. 给定 $g\in D(A^*)$, 要证明 $g\in D(A)$, 先利用满射性找 $u\in D(A)$ 使
 
 $$
-((A-\zeta I)v,w)_r=(v,(A^*-\zeta I)w)_r=0.
+(A-\zeta I)u=(A^*-\zeta I)g.
 $$
 
- 满射性说明 $w$ 与 $H$ 中每个向量正交, 故 $w=0$. 于是 $g=u\in D(A)$, 得 $D(A^*)\subset D(A)$ 和作用一致. $\square$
+令 $w=g-u$. 由于 $A^*u=Au$, 有 $w\in D(A^*)$ 且 $(A^*-\zeta I)w=0$. 对任意 $v\in D(A)$, 由伴随的定义和 $\bar\zeta=\zeta$ 得
 
-> [!note] 推论. 正则分离问题自伴
+$$
+((A-\zeta I)v,w)_r=(v,(A^*-\bar\zeta I)w)_r=(v,(A^*-\zeta I)w)_r=0.
+$$
 
-第 5 章定义的正则 SL 算子 $A$ 自伴, 且有紧预解算子 $R_\zeta$. 此结论尚未用到紧自伴谱定理.
+再用一次满射性, 知 $w$ 与 $H$ 中每个向量正交, 故 $w=0$. 于是 $g=u\in D(A)$, 得 $D(A^*)\subset D(A)$. $\square$
 
-**证明：**
+> [!note] 推论 6.1. 正则分离问题自伴
 
-$A$ 稠定,对称已在第 5 章证明, 本章 Green 公式证明了 $A-\zeta I$ 满射. 应用实满射点判据即可. $\square$
+^sl-self-adjoint
 
-> [!note] 命题. 周期与反周期的同一路径
+[[自伴边界条件与Hilbert空间框架#^operator-domain|正则分离问题的算子]] $A$ 自伴, 且当 $\zeta<-C_0$ 时预解算子 $R_\zeta$ 紧.
 
-第 5 章的周期/反周期 $H^2$ 算子同样自伴并具有紧预解式.
+**证明.**
 
-**证明：**
+第 5 章已证明 $A$ 稠定且对称. [[#^green-inverse|Green 公式]]给出 $A-\zeta I$ 的满射性, 故可用[[#^real-surjectivity|实满射点判据]]. $R_\zeta$ 的紧性已在上一节证明. $\square$
 
-取 $\zeta$ 低于相应积分型下界. 对非齐次方程令 $Y=(y,py')^T$, 则
+> [!note] 命题 6.1. 周期与反周期的同一路径
+
+^coupled-resolvent
+
+[[自伴边界条件与Hilbert空间框架#^periodic-domains|第 5 章的周期和反周期算子]]也自伴且有紧预解式.
+
+**证明.**
+
+这时两端条件相互关联, 不能分别选左右解. 固定 $\sigma\in\{1,-1\}$, 取实数 $\zeta$ 低于相应的型下界. 令 $Y=(y,py')^{\mathsf T}$, 则 $(A-\zeta I)y=f$ 的微分方程写成
 
 $$
 Y'=\begin{pmatrix}0&1/p\\q-\zeta r&0\end{pmatrix}Y+\binom0{-rf}.
 $$
 
- 设基本解矩阵 $\Phi(a)=I$. 变常数公式给出 $Y(x)=\Phi(x)\{c+\int_a^x\Phi(t)^{-1}(0,-rf(t))^T\,dt\}$. 边界条件 $Y(b)=\sigma Y(a)$ 化为关于 $c\in\mathbb C^2$ 的线性方程, 系数矩阵是 $\Phi(b)-\sigma I$. 若此矩阵有非零核, 就得到非零齐次解, 与能量下界矛盾. 因而矩阵可逆, 对任意 $f$ 有唯一解. 公式与 $L^2$ 估计给出 $H^2$ 有界性. 紧嵌入和实满射点判据分别给出紧性,自伴性. $\square$
+取满足 $\Phi(a)=I$ 的齐次基本解矩阵 $\Phi$. 记初值为 $c=Y(a)$, 变常数公式给出
 
-## 两个可直接验算的核
+$$
+Y(x)=\Phi(x)\bigl(c+d(x)\bigr),\qquad
+d(x)=\int_a^x\Phi(t)^{-1}\binom{0}{-r(t)f(t)}\,dt.
+$$
 
-> [!example] 例. Dirichlet 核与均匀点源
+边界条件 $Y(b)=\sigma Y(a)$ 化为 $(\Phi(b)-\sigma I)c=-\Phi(b)d(b)$. 若系数矩阵有非零核, 就有非零齐次解同时满足两端条件, 与型下界矛盾. 故 $c$ 唯一确定.
 
-对 $-y''=f$ 在 $[0,1]$, $y(0)=y(1)=0$, 取 $\zeta=0$, $\varphi=x$, $\psi=1-x$, $D=-1$. 齐次问题只有零解, 因而同样的 Green 构造适用, 得
+由于 $\Phi,\Phi^{-1}$ 在闭区间上有界, Cauchy–Schwarz 不等式给出 $\|d\|_\infty\le C\|f\|_r$. 再用固定矩阵 $(\Phi(b)-\sigma I)^{-1}$, 得 $|c|+\|Y\|_\infty\le C\|f\|_r$. 将 $y,y'$ 代回方程, 即得 $\|y\|_{H^2}\le C\|f\|_r$. 因此 $A-\zeta I$ 满射, 而[[自伴边界条件与Hilbert空间框架#^sobolev-compact|紧嵌入]]保证它的逆算子紧. 由于 $C_c^\infty\subset D(A)$ 且两端项相消, $A$ 稠定且对称. 用[[#^real-surjectivity|实满射点判据]]即得自伴性. $\square$
+
+## 6.5 两个可直接验算的核
+
+> [!example] 例 6.1. Dirichlet 核与均匀分布的源
+
+在 $[0,1]$ 上解 $-y''=f$, $y(0)=y(1)=0$. 取 $\zeta=0$, 齐次问题只有零解. 选 $\varphi(x)=x$, $\psi(x)=1-x$, 则 $D=-1$, 由 [[#^green-formula|(6.1)]] 得
 
 $$
 G_0(x,t)=\begin{cases}x(1-t),&x\le t,\\t(1-x),&t\le x.\end{cases}
 $$
 
- $f=1$ 时 $y(x)=\int_0^1G_0(x,t)\,dt=x(1-x)/2$, 与两次积分所得完全一致. 此处实预解点不必是负数; 只要齐次问题无非零解即可.
+固定 $t\in(0,1)$, 截面 $G_0(\cdot,t)$ 给出单个点源的响应. 若 $f=1$, 将这些响应对 $t$ 积分, 得 $y(x)=\int_0^1G_0(x,t)\,dt=x(1-x)/2$. 可见取 $\zeta<-C_0$ 只是保证齐次问题只有零解的一种方法. 在这个例子中, $\zeta=0$ 也可用.
 
-> [!example] 例. Neumann 问题必须处理零模态
+> [!example] 例 6.2. Neumann 问题必须处理零模态
 
 对 $-y''$ 在 $[0,1]$ 的 Neumann 问题, 常数在核中, 因而 $A^{-1}$ 不存在. 对 $A+\kappa^2I$, $\kappa>0$, 取
 
@@ -249,53 +294,72 @@ $$
 \varphi(x)=\cosh(\kappa x),\quad \psi(x)=\cosh(\kappa(1-x)),\quad D=-\kappa\sinh\kappa.
 $$
 
- 因此
+因此
 
 $$
 G_{-\kappa^2}(x,t)=\frac{\cosh(\kappa\min\{x,t\})\cosh(\kappa(1-\max\{x,t\}))}{\kappa\sinh\kappa}.
 $$
 
- 对常数输入 $f=1$, 解为 $1/\kappa^2$, 所以 $\int_0^1G_{-\kappa^2}(x,t)\,dt=1/\kappa^2$.
+对常数输入 $f=1$, 解为 $1/\kappa^2$, 所以 $\int_0^1G_{-\kappa^2}(x,t)\,dt=1/\kappa^2$.
 
-## 习题
+## 6.6 习题
 
 ##### 习题 6.1
 
-**[主线]** 由 (6.1) 逐项验证连续性,通量跳量和两端边界条件.
+[[#习题 6.1 的解答|查看解答]]
+
+**[主线]** 对 $t\in(a,b)$, 由 [[#^green-formula|(6.1)]] 逐项验证连续性, 通量跳量和两端边界条件.
 
 ##### 习题 6.2
+
+[[#习题 6.2 的解答|查看解答]]
 
 **[基础]** 对 $-y''=f$, $y(0)=0$, $y'(1)+y(1)=0$, 构造零参数的 Green 核, 并求 $f=1$ 的解.
 
 ##### 习题 6.3
 
-**[主线]** 取上面的 Dirichlet 核和 $r(t)=1+t$. 验证 $K(x,t)=G_0(x,t)(1+t)$ 一般不对称, 但相应算子在 $L^2_r$ 中自伴.
+[[#习题 6.3 的解答|查看解答]]
+
+**[主线]** 取上面的 Dirichlet 核和 $r(t)=1+t$. 验证 $K(x,t)=G_0(x,t)(1+t)$ 一般不对称, 但 $(Tf)(x)=\int_0^1 K(x,t)f(t)\,dt$ 在 $L^2_r$ 中自伴.
 
 ##### 习题 6.4
+
+[[#习题 6.4 的解答|查看解答]]
 
 **[基础]** 推导 Neumann 平移核, 并证明它对 $t$ 的积分为 $1/\kappa^2$.
 
 ##### 习题 6.5
 
-**[主线]** 若 $z,w\in\rho(A)$, 证明 $R_z-R_w=(z-w)R_zR_w$, 并由此证明只要一个预解算子紧, 所有预解算子都紧.
+[[#习题 6.5 的解答|查看解答]]
 
-本节习题解答见本页末的习题解答.
+**[主线]** 若 $z,w\in\rho(A)$, 证明 $R_z-R_w=(z-w)R_zR_w$, 并由此证明只要一个预解算子紧, 所有预解算子都紧.
 
 ## 本章小结
 
-能量下界先给出齐次问题唯一性, Green 公式再给出 $L^2$ 右端的 $H^2$ 解. 因而存在实预解点, 无界算子的自伴性得以闭合. 连续核或 Sobolev 紧嵌入给出紧预解式; 特征函数的完备性仍需第 7 章的谱定理.
+取实参数 $\zeta<-C_0$, 型的下界估计保证齐次问题只有零解. 左右解拼成的 Green 核有通量跳量 $-1$, 积分后恰好得到非齐次方程的解. 由满射性得 $A$ 自伴. 预解算子从 $H$ 到 $H^2$ 有界, 再用 $H^1\hookrightarrow H$ 的紧嵌入, 便知它在 $H$ 上紧. [[完备性与Fourier收敛#^compact-spectral|第 7 章]]将从这个紧自伴算子构造特征基.
 
 ## 标准参考与延伸阅读
 
-本章给出正则情形的完整证明. 延伸阅读: G. Teschl, *Mathematical Methods in Quantum Mechanics*, 作者在线的 2009 版, §2.4 (预解式), §6.3 (Hilbert--Schmidt 算子), §9.1 (Sturm--Liouville 算子).
+延伸阅读: [[Zettl参考映射#^src-teschl-quantum|G. Teschl]], *Mathematical Methods in Quantum Mechanics*, 作者在线的 2009 版, §2.4 (预解式), §6.3 (Hilbert–Schmidt 算子), §9.1 (Sturm–Liouville 算子).
 
 ## 习题解答
 
 #### 习题 6.1 的解答
 
-**[主线]** 在 $x=t$ 两支的值均为 $-\varphi(t)\psi(t)/D$. 两侧导数之差为 $-(\varphi(t)\psi'(t)-\varphi'(t)\psi(t))/D=-1/p(t)$, 故通量跳量为 $-1$. 在左端, $G$ 及其导数关于 $x$ 的边界数据均为 $\varphi$ 数据的同一倍数, 满足左条件; 右端用 $\psi$ 同理. 对角点 $t=a,b$ 不影响积分算子, 点源跳量陈述用于内部 $t$.
+[[#习题 6.1|返回题目]]
+
+**[主线]** 在 $x=t$ 处, 左右两段同取值 $-\varphi(t)\psi(t)/D$. 通量的右极限减去左极限为
+
+$$
+p(t)\bigl(G_x(t+,t)-G_x(t-,t)\bigr)
+=-\frac{p(t)}D\bigl(\varphi(t)\psi'(t)-\varphi'(t)\psi(t)\bigr)=-1.
+$$
+
+左端处 $G(\cdot,t)$ 的数据 $(G,pG_x)$ 是 $\varphi$ 对应数据的 $-\psi(t)/D$ 倍, 右端处则是 $\psi$ 对应数据的 $-\varphi(t)/D$ 倍, 故两端条件均成立. 这里 $t$ 是内点; $t=a,b$ 处的取值不影响积分算子.
 
 #### 习题 6.2 的解答
+
+[[#习题 6.2|返回题目]]
 
 **[基础]** 取 $\varphi(x)=x$, $\psi(x)=2-x$, 则 $\psi'(1)+\psi(1)=0$, $D=W=-2$. 故
 
@@ -303,30 +367,36 @@ $$
 G_0(x,t)=\frac12\begin{cases}x(2-t),&x\le t,\\t(2-x),&t\le x.\end{cases}
 $$
 
- 对 $f=1$, $y=-x^2/2+Cx$, 右条件给出 $(-1+C)+(-1/2+C)=0$, 所以 $C=3/4$ 且 $y=3x/4-x^2/2$. 由核积分,
+对 $f=1$, $y=-x^2/2+Cx$, 右端条件给出 $(-1+C)+(-1/2+C)=0$, 所以 $C=3/4$ 且 $y=3x/4-x^2/2$. 用 Green 核直接积分得
 
 $$
 y(x)=\frac{2-x}{2}\int_0^xt\,dt+\frac x2\int_x^1(2-t)\,dt
-        =\frac{3x}{4}-\frac{x^2}{2},
+=\frac{3x}{4}-\frac{x^2}{2},
 $$
 
- 两种计算一致.
+两种计算一致.
 
 #### 习题 6.3 的解答
 
-**[主线]** 例如 $x=1/4,t=3/4$, $G_0(x,t)=1/16$, 但 $K(x,t)=7/64$, $K(t,x)=5/64$, 不相等. 正确关系为 $r(x)K(x,t)=r(x)r(t)G_0(x,t)=r(t)K(t,x)$. 对任意 $f,g\in L^2_r$, 双重积分绝对可积, 交换次序后得到 $(Tf,g)_r=(f,Tg)_r$. $T$ 全域有界, 所以自伴.
+[[#习题 6.3|返回题目]]
+
+**[主线]** 取 $x=1/4,t=3/4$. 这时 $G_0(x,t)=1/16$, 但 $K(x,t)=7/64$, $K(t,x)=5/64$. 由于 $G_0$ 实对称, 有 $r(x)K(x,t)=r(x)r(t)G_0(x,t)=r(t)\overline{K(t,x)}$. 核有界且测度有限, 故 $T$ 有界. 对任意 $f,g\in L^2_r$, 在 $(Tf,g)_r$ 中交换两次积分的次序, 用上式得 $(Tf,g)_r=(f,Tg)_r$. 因 $D(T)=L^2_r$, 所以 $T$ 自伴.
 
 #### 习题 6.4 的解答
 
-**[基础]** 取 $\varphi=\cosh(\kappa x)$, $\psi=\cosh(\kappa(1-x))$, 则 $W=-\kappa\sinh\kappa$. 代入 Green 公式即得正文核. 它对常数右端的积分解方程 $-y''+\kappa^2y=1$, 两端 Neumann. 常数 $y=1/\kappa^2$ 是解, 且齐次解的能量等式 $\int(|y'|^2+\kappa^2|y|^2)=0$ 给出唯一性, 所以核积分确为 $1/\kappa^2$.
+[[#习题 6.4|返回题目]]
+
+**[基础]** 取 $\varphi(x)=\cosh(\kappa x)$, $\psi(x)=\cosh(\kappa(1-x))$, 则 $\varphi'(0)=\psi'(1)=0$. 在 $x=0$ 算得 $D=W=-\kappa\sinh\kappa$, 代入[[#^green-formula|左右解公式]]即得所求核. 取 $f=1$, 则 $y(x)=\int_0^1G_{-\kappa^2}(x,t)\,dt$ 满足 $-y''+\kappa^2y=1$ 及两端 Neumann 条件. 常数 $1/\kappa^2$ 也是解. 两解之差 $w$ 满足 $\int_0^1(|w'|^2+\kappa^2|w|^2)\,dx=0$, 所以 $w=0$, 核积分恒为 $1/\kappa^2$.
 
 #### 习题 6.5 的解答
 
-**[主线]** 对 $f\in H$, 令 $u=R_wf\in D(A)$. 则 $(A-z)u=f+(w-z)u$. 作用 $R_z$ 得 $R_wf=R_zf+(w-z)R_zR_wf$, 即所需恒等式. 若 $R_w$ 紧, 则 $R_zR_w$ 紧, 因为有界算子保持收敛. 于是 $R_z=R_w+(z-w)R_zR_w$ 是两个紧算子之和, 仍紧. 和的紧性用连续选取两个收敛子列证明.
+[[#习题 6.5|返回题目]]
+
+**[主线]** 对 $f\in H$, 令 $u=R_wf\in D(A)$. 由 $(A-zI)u=f+(w-z)u$, 两边作用 $R_z$ 得 $R_wf=R_zf+(w-z)R_zR_wf$. 移项即得 $R_z-R_w=(z-w)R_zR_w$. 若 $R_w$ 紧, 则从任一有界列 $(f_n)$ 中可取子列使 $R_wf_{n_k}$ 收敛. 由 $R_z$ 有界, $R_zR_wf_{n_k}$ 也收敛. 代回恒等式知 $R_zf_{n_k}$ 收敛, 故 $R_z$ 紧.
 
 ## 相关链接
 
-使用本章结论：[[特征值的变分刻画与单调性|第 8 章]]
+**从边界项到核的展开.** [[正则Sturm-Liouville问题#1.3.2 例子|实谱的初步验证]] · [[特征值的变分刻画与单调性#^green-expansion-trace|预解核的迹]] · [[特征值渐近与Weyl公式#9.6 相邻特征值的比值|可测密度弦的紧逆]]
 
 - [[SL · 正交展开与谱理论|返回第 4–9 章]]
 - [[自伴边界条件与Hilbert空间框架|上一章]]

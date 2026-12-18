@@ -131,4 +131,4 @@ $$
 ## 跨主题参照
 
 - [[拓扑学 Munkres/讲义/Chapter 07 - Complete Metric Spaces and Function Spaces/Ascolis_Theorem#47.1 等度连续性与一般 Ascoli 定理|Ascolis Theorem]]：对照一般拓扑学中紧开拓扑下的 Ascoli 定理表述，留意定义域与目标空间拓扑假设的异同。
-- [[SL谱理论/讲义/Green函数预解式与紧性#从核的对称性到紧性|Green函数预解式与紧性]]：将连续核积分算子的紧性判据与正则 Sturm-Liouville 边值问题的 Green 函数预解算子相对照。
+- [[SL谱理论/讲义/Green函数预解式与紧性#6.3 从核的对称性到紧性|Green函数预解式与紧性]]：将连续核积分算子的紧性判据与正则 Sturm-Liouville 边值问题的 Green 函数预解算子相对照。

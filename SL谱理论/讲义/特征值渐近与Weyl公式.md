@@ -1,6 +1,6 @@
 ---
-title: 特征值渐近与 Weyl 公式
-date: '2026-10-08'
+title: "特征值渐近与 Weyl 公式"
+date: '2026-12-19'
 tags:
 - SL
 - spectral-theory
@@ -20,165 +20,205 @@ lecture_chapter: 9
 ---
 
 # 第 9 章 特征值渐近与 Weyl 公式
-> [!info] 阅读位置
-> 第 9 章　·　[[SL · 正交展开与谱理论|正交展开与谱理论]]
 
+> [!info] 阅读位置
+> [[SL · 正交展开与谱理论|正交展开与谱理论]] · [[#习题解答|本章解答]]　·　[[SL谱理论讲义总览#章节逻辑与阅读路线|返回选读路线]]
 
 > [!abstract] 本章目标
-证明正则 SL 问题的 Weyl 渐近公式,给出计数函数 $N(\lambda)$ 与第 $n$ 个特征值 $\lambda_n$ 的主项,并推出相邻特征值比值趋于 $1$.
+> 由右端相位求出计数函数 $N(\lambda)$ 与特征值 $\lambda_n$ 的 Weyl 主项, 再用变分原理和相位考察边界条件与区间长度对各阶特征值的影响.
+>
+> **基本问题.** 不超过给定阈值的特征值有多少个? 改变一个端点的条件, 这些特征值怎样移动?
 
-> [!question] 基本问题
-第 $n$ 个特征值大约是多少?不超过给定谱阈值 $\lambda$ 的模态有多少个?
+> [!note] 注 9.1. 物理动机: 圆膜振动与听音辨鼓
 
-> [!note] 注. 物理动机:圆膜振动与听音辨鼓
+固定圆膜的边缘, 取波速为 $1$. 角频率为 $\omega$ 的振型满足 Helmholtz 方程 $-\Delta u=\lambda u$, 其中 $\lambda=\omega^2$. 分离变量后, 径向方程化为 Bessel 方程, 允许的正频率由 Bessel 函数的正零点决定. Kac 的听音辨鼓问题问的是: 由频率谱能否唯一确定鼓面的形状?
 
-圆膜(鼓面)的自由振动由 Helmholtz 方程 $-\Delta u=\lambda u$ 描述, $\lambda$ 是振动频率的平方;一维的对应模型是加权弦方程 $-(py')'+qy=\lambda ry$. 圆膜分离变量后的径向方程化为 Bessel 方程, 允许的频率由 Bessel 函数的零点决定. 对弦的非负谱, 频率不超过 $\omega$ 的模态数是 $N(\omega^2)$. 本章直接按特征值计数, 因而也计入可能出现的非正特征值. 当谱阈值趋于无穷时, 一维计数的首项取决于 $\int_a^b\sqrt{r/p}\,dx$: 例如固定弦长与张力, 增加密度会增大这个积分. Kac 的"听音辨鼓"问题则问频率谱能否唯一决定鼓的形状.
+一维弦的对应方程是 $-(py')'+qy=\lambda ry$. 当谱非负时, 角频率不超过 $\omega$ 的模态数是 $N(\omega^2)$. 本章按特征值计数, 包括可能出现的负特征值和零特征值. 我们将看到, 高频计数的首项只取决于 $\int_a^b\sqrt{r/p}\,dx$. 例如固定弦长和张力, 增大密度就会增大这个积分.
 
-## 设定与 Liouville 标准形
+## 9.1 设定与 Liouville 标准形
 
-### 正则性假设
+### 9.1.1 正则性假设
 
-> [!note] 定义. 正则渐近假设 (A)
+> [!note] 定义 9.1. 正则渐近假设 (A)
 
-设 $-\infty<a<b<+\infty$,$p\in C^2[a,b]$,$q\in C[a,b]$, $r\in C^2[a,b]$,且
+设 $-\infty<a<b<+\infty$, 实系数 $p,r\in C^2[a,b]$, $q\in C[a,b]$, 且
 
 $$
 p(x)>0,\qquad r(x)>0,\qquad x\in[a,b].
+\tag{9.1}
 $$
 
- 边界条件取分离型自伴形式
+^eq-positivity
+
+边界条件取分离型自伴形式
 
 $$
 y(a)\cos\alpha-(py')(a)\sin\alpha=0,\qquad
-        y(b)\cos\beta-(py')(b)\sin\beta=0,
+y(b)\cos\beta-(py')(b)\sin\beta=0,
+\tag{9.2}
 $$
 
 ^bc-original
 
- 其中 $\alpha,\beta\in[0,\pi)$.
+其中 $\alpha,\beta\in[0,\pi)$. 角度为零表示 Dirichlet 条件. 角度非零时, 按[[自伴边界条件与Hilbert空间框架#^robin-convention|第 5 章的符号约定]], 左端参数为 $h_a=\cot\alpha$, 右端参数为 $h_b=-\cot\beta$.
 
-由第 7 章,在假设 (A) 下问题的特征值都是实数,单重,构成严格递增序列 $\lambda_1<\lambda_2<\cdots$ 且 $\lambda_n\to+\infty$,相应的特征函数系在 $L^2_r(a,b)$ 中完备.本章要回答的是这些特征值的分布:$\lambda_n$ 按什么速度 增长? 不超过给定水平的特征值有多少个?
+在假设 (A) 下, 由[[完备性与Fourier收敛#^sl-spectral|正则 SL 谱定理]], 特征值都是单重实数, 满足 $\lambda_1<\lambda_2<\cdots$ 且 $\lambda_n\to+\infty$. 相应的特征函数系在 $L^2_r(a,b)$ 中完备. 为估计 $\lambda_n$ 的增长速度, 先把方程化到一个新区间上. 这个区间的长度将决定高频的分布.
 
-### Liouville 标准形与 Liouville 长度
+### 9.1.2 Liouville 标准形与 Liouville 长度
 
-沿用第 2 章的 Liouville 变换,令
+沿用[[Liouville标准形#^liouville-explicit|第 2 章的 Liouville 变换]], 令
 
 $$
 s=s(x)=\int_a^x\sqrt{\frac{r(t)}{p(t)}}\,dt,\qquad
-    c=s(b)=\int_a^b\sqrt{\frac{r(t)}{p(t)}}\,dt,
-    \qquad
-    z(s)=F(s)\,y(x(s)),
+c=s(b)=\int_a^b\sqrt{\frac{r(t)}{p(t)}}\,dt,
+\qquad
+z(s)=F(s)\,y(x(s)),
+\tag{9.3}
 $$
 
- 其中
+^eq-liouville
+
+其中
 
 $$
 F(s)=\bigl(p(x(s))\,r(x(s))\bigr)^{1/4}.
+\tag{9.4}
 $$
 
- 由第 2 章\"Liouville 变换的显式公式\",
+^eq-f
+
+变换后的方程为
 
 $$
 z''(s)+\bigl[\lambda+Q(s)\bigr]z(s)=0,
-    \qquad
-    Q(s)=-\frac{q(x(s))}{r(x(s))}-\frac{F''(s)}{F(s)}.
+\qquad
+Q(s)=-\frac{q(x(s))}{r(x(s))}-\frac{F''(s)}{F(s)}.
+\tag{9.5}
 $$
 
- 在假设 (A) 下 $p,r\in C^2[a,b]$ 且由 (9.1) 为正, 故 $s=s(x)$ 是 $[a,b]\to[0,c]$ 的足够光滑的微分同胚,$x=x(s)$ 光滑, $F\in C^2[0,c]$ 且 $F>0$.于是 $Q\in C[0,c]$,从而存在有限常数
+^eq-stdform
+
+这里 $Q$ 是标准形中的系数, 与上章的二次型 $Q[u]$ 不同. 由 [[#^eq-positivity|(9.1)]], $ds/dx=\sqrt{r/p}$ 为正且属于 $C^2[a,b]$. 所以 $s(x)$ 及其逆 $x(s)$ 都是 $C^3$ 函数, $F\in C^2[0,c]$ 且处处为正. 因而 $Q\in C[0,c]$, 可取
 
 $$
 m=\min_{[0,c]}Q,\qquad M=\max_{[0,c]}Q,
-    \qquad m\le Q(s)\le M,\quad s\in[0,c].
+\qquad m\le Q(s)\le M,\quad s\in[0,c].
+\tag{9.6}
 $$
 
+^eq-qbounds
 
-
-> [!note] 注. 归一化变量
+> [!note] 注 9.2. 归一化变量
 
 全书采用 $s\in[0,c]$. 若另令 $t=s/c\in[0,1]$, $w(t)=z(ct)$, 则方程变为 $w''+[c^2\lambda+c^2Q(ct)]w=0$. 谱参数和势必须同时缩放.
 
-> [!note] 引理. 边界条件的变换
+> [!note] 引理 9.1. 边界条件的变换
 
-Liouville 变换把假设 (A) 中的分离型自伴边界条件 (9.2) 化为
+Liouville 变换把假设 (A) 中的分离型自伴边界条件 [[#^bc-original|(9.2)]] 化为
 
 $$
 z(0)\cos\alpha'-z'(0)\sin\alpha'=0,\qquad
-        z(c)\cos\beta'-z'(c)\sin\beta'=0,
+z(c)\cos\beta'-z'(c)\sin\beta'=0,
+\tag{9.7}
 $$
 
- 其中 $\alpha',\beta'\in[0,\pi)$ 只依赖于 $\alpha,\beta$ 与 $p,r$ 在端点的值及一阶导数, 与 $\lambda$ 无关.
+^eq-bc-transformed
+
+其中 $\alpha',\beta'\in[0,\pi)$ 只依赖于 $\alpha,\beta$ 与 $p,r$ 在端点的值及一阶导数, 与 $\lambda$ 无关.
 
 **证明.**
 
-由第 2 章的变换公式 $py'=Fz'-F'z$.在 $x=a$(即 $s=0$)处,
+由[[Liouville标准形#^liouville-explicit|变换公式]] $py'=Fz'-F'z$, 其中 $F,z$ 的撇号表示对 $s$ 求导. 在 $x=a$ 即 $s=0$ 处,
 
 $$
 y(a)=\frac{z(0)}{F(0)},\qquad
-        (py')(a)=F(0)z'(0)-F'(0)z(0),
+(py')(a)=F(0)z'(0)-F'(0)z(0),
+\tag{9.8}
 $$
 
- 即
+^eq-9-8
+
+即
 
 $$
 \begin{pmatrix}y(a)\\[1mm](py')(a)\end{pmatrix}
-        =
-        \begin{pmatrix}1/F(0)&0\\[1mm]-F'(0)&F(0)\end{pmatrix}
-        \begin{pmatrix}z(0)\\[1mm]z'(0)\end{pmatrix}.
+=
+\begin{pmatrix}1/F(0)&0\\[1mm]-F'(0)&F(0)\end{pmatrix}
+\begin{pmatrix}z(0)\\[1mm]z'(0)\end{pmatrix}.
+\tag{9.9}
 $$
 
- 右端矩阵是实非奇异矩阵(行列式为 $1$). 边界关系 $y(a)\cos\alpha-(py')(a)\sin\alpha=0$ 是 $(y(a),(py')(a))$ 上的非平凡实线性形式;代入上述矩阵后, 得到 $(z(0),z'(0))$ 上的非平凡实线性形式 $Az(0)+Bz'(0)=0$, $(A,B)\neq(0,0)$.
+^eq-9-9
 
-写 $z(0)=\rho\sin\theta(0)$,$z'(0)=\rho\cos\theta(0)$,$\rho>0$. 条件变成 $A\sin\theta(0)+B\cos\theta(0)=0$.令 $R=\sqrt{A^2+B^2}>0$,必要时同时把 $A,B$ 变号, 再取 $\alpha'\in[0,\pi)$ 使得 $\cos\alpha'=A/R$,$\sin\alpha'=-B/R$,则条件等价于 $\sin(\theta(0)-\alpha')=0$,即
+矩阵的行列式为 $1$, 所以原来非平凡的边界条件仍给出非平凡的关系 $Az(0)+Bz'(0)=0$. 取 $R=\sqrt{A^2+B^2}>0$. 必要时将 $A,B$ 同时变号, 就可取 $\alpha'\in[0,\pi)$ 使 $\cos\alpha'=A/R$, $\sin\alpha'=-B/R$. 这就给出 [[#^eq-bc-transformed|(9.7)]] 的第一式.
 
-$$
-\theta(0)=\alpha'+k\pi,\qquad k\in\mathbb Z .
-$$
-
- 取连续分支 $\theta(0,\lambda)=\alpha'$ 即得 (9.7) 的第一式.右端点 $x=b$($s=c$)同理,得到 $\beta'$. 由于上述线性形式只由原边界角及端点的 $F,F'$ 决定, $\alpha',\beta'$ 与 $\lambda$ 无关. $\square$
-
-## Prüfer 相位与相位比较
-
-### 相位方程与左端初值
-
-设 $z$ 是 (9.5) 的非零实解,按第 2 章的 Prüfer 变换写
+对非零实解, 写 $z(0)=\rho\sin\theta(0)$, $z'(0)=\rho\cos\theta(0)$, 其中 $\rho>0$. 左端条件等价于 $\sin(\theta(0)-\alpha')=0$, 即
 
 $$
-z(s)=\rho(s)\sin\theta(s),\qquad z'(s)=\rho(s)\cos\theta(s),\qquad \rho(s)>0 .
+\theta(0)=\alpha'+k\pi,\qquad k\in\mathbb Z.
+\tag{9.10}
 $$
 
- 由第 2 章\"Prüfer 变换\"命题,
+^eq-9-10
+
+在 $x=b$ 处作同样的计算得到 $\beta'$. 两个角只由原来的边界角和端点处的 $F,F'$ 决定, 与 $\lambda$ 无关. $\square$
+
+## 9.2 Prüfer 相位与相位比较
+
+### 9.2.1 相位方程与左端初值
+
+对 [[#^eq-stdform|(9.5)]] 的非零实解, 用连续的 Prüfer 相位 $\theta$ 表示解与导数:
+
+$$
+z(s)=\rho(s)\sin\theta(s),\qquad z'(s)=\rho(s)\cos\theta(s),\qquad \rho(s)>0.
+\tag{9.11}
+$$
+
+^eq-prufer
+
+由[[Liouville标准形#^prufer-phase|第 2 章的相位方程]],
 
 $$
 \theta'(s)=\cos^2\theta(s)+\bigl[\lambda+Q(s)\bigr]\sin^2\theta(s),
+\tag{9.12}
 $$
 
- 并由引理\"边界条件的变换\",左端边界条件等价于固定初值
+^eq-phase-eq
+
+左端条件只把 $\theta(0,\lambda)$ 确定到相差 $\pi$ 的整数倍. 将解乘以适当的非零实数, 使 $(z(0),z'(0))=(\sin\alpha',\cos\alpha')$, 并选取连续辐角的初值
 
 $$
-\theta(0,\lambda)=\alpha' .
+\theta(0,\lambda)=\alpha'.
+\tag{9.13}
 $$
 
- 因此 (9.12) 与 (9.13) 唯一确定相位 $\theta(\cdot,\lambda)$,而特征值问题被翻译为:求 $\lambda$,使 $\theta(c,\lambda)\equiv\beta'\pmod\pi$.
+^eq-theta0
 
-### 常势相位的显式解
+于是 [[#^eq-phase-eq|(9.12)]] 和 [[#^eq-theta0|(9.13)]] 唯一确定 $\theta(\cdot,\lambda)$. 由[[#^eq-bc-transformed|变换后的右端条件]], 要求的特征值恰好是使 $\theta(c,\lambda)\equiv\beta'\pmod\pi$ 成立的 $\lambda$.
 
-> [!note] 引理. 常势相位的显式解
+### 9.2.2 常势相位的显式解
 
-设 $Q\equiv Q_0$ 为常数,$\lambda+Q_0>0$,记 $\kappa=\sqrt{\lambda+Q_0}$.取 $(\cos\theta,\kappa\sin\theta)$ 的连续辐角 $\varphi$, 使 $|\varphi(0,\lambda)-\alpha'|<\pi/2$. 则
+> [!note] 引理 9.2. 常势相位的显式解
+
+设 $Q\equiv Q_0$, $\lambda+Q_0>0$, 记 $\kappa=\sqrt{\lambda+Q_0}$. 取 $(\cos\theta,\kappa\sin\theta)$ 的连续辐角 $\varphi$, 使 $|\varphi(0,\lambda)-\alpha'|<\pi/2$. 则
 
 $$
 \varphi'(s)=\kappa,\qquad
-        \varphi(s,\lambda)=\varphi(0,\lambda)+\kappa s,
-        \qquad s\in[0,c],
+\varphi(s,\lambda)=\varphi(0,\lambda)+\kappa s,
+\qquad s\in[0,c],
+\tag{9.14}
 $$
 
- 并且对一切 $s\in[0,c]$,
+^eq-const-phase
+
+并且对一切 $s\in[0,c]$,
 
 $$
-\bigl|\theta(s,\lambda)-\kappa s\bigr|\le C_0:=|\alpha'|+\pi .
+\bigl|\theta(s,\lambda)-\kappa s\bigr|\le C_0:=|\alpha'|+\pi.
+\tag{9.15}
 $$
 
-
+^eq-const-bound
 
 **证明.**
 
@@ -186,422 +226,582 @@ $$
 
 $$
 X=\cos\theta,\qquad Y=\kappa\sin\theta,\qquad X^2+Y^2=\cos^2\theta+\kappa^2\sin^2\theta>0.
+\tag{9.16}
 $$
 
-由 [[#相位方程与左端初值|(9.12)]] 和 $\lambda+Q_0=\kappa^2$,
+^eq-9-16
+
+由 [[#^eq-phase-eq|(9.12)]] 和 $\lambda+Q_0=\kappa^2$,
 
 $$
 \theta'=\cos^2\theta+\kappa^2\sin^2\theta=X^2+Y^2.
+\tag{9.17}
 $$
+
+^eq-9-17
 
 用[[Liouville标准形#^scaled-angle|第 2 章的缩放相位公式]], 得
 
 $$
 \varphi'=\frac{XY'-YX'}{X^2+Y^2}=\frac{\kappa\theta'}{X^2+Y^2}=\kappa.
+\tag{9.18}
 $$
 
-积分即得 [[#常势相位的显式解|(9.14)]]. 又因 $X\cos\theta+Y\sin\theta=\cos^2\theta+\kappa\sin^2\theta>0$, 两方向的夹角总小于直角. 由初值和连续性,
+^eq-9-18
+
+积分即得 [[#^eq-const-phase|(9.14)]]. 又因 $X\cos\theta+Y\sin\theta=\cos^2\theta+\kappa\sin^2\theta>0$, 故两方向的夹角小于直角. 结合初值和连续性, 对整个区间都有
 
 $$
 |\varphi(s)-\theta(s)|<\pi/2\qquad(0\le s\le c).
+\tag{9.19}
 $$
 
- 另一方面 (9.14) 给出 $\varphi(s)-\kappa s=\varphi(0,\lambda)$,而 $|\varphi(0,\lambda)-\alpha'|<\pi/2$ 蕴含 $|\varphi(0,\lambda)|\le|\alpha'|+\pi/2$.因此
+^eq-9-19
+
+由 [[#^eq-const-phase|(9.14)]], $\varphi(s)-\kappa s=\varphi(0,\lambda)$. 初值的选取保证 $|\varphi(0,\lambda)|\le|\alpha'|+\pi/2$, 因而
 
 $$
-\bigl|\theta(s)-\kappa s\bigr|
-        \le\bigl|\theta(s)-\varphi(s)\bigr|+\bigl|\varphi(0,\lambda)\bigr|
-        \le\frac\pi2+\Bigl(|\alpha'|+\frac\pi2\Bigr)=|\alpha'|+\pi,
+|\theta(s)-\kappa s|
+\le|\theta(s)-\varphi(s)|+|\varphi(0,\lambda)|
+\le|\alpha'|+\pi,
+\tag{9.20}
 $$
 
- 即 (9.15). $\square$
+^eq-9-20
 
-### 相位比较
+这就是 [[#^eq-const-bound|(9.15)]]. 界中的常数与 $\kappa$ 无关. $\square$
 
-> [!note] 引理. 相位比较
+### 9.2.3 相位比较
 
-设 $Q_1,Q_2\in C[0,c]$,$Q_1\le Q_2$.设 $\theta_j$ 是
+> [!note] 引理 9.3. 相位比较
+
+设 $Q_1,Q_2\in C[0,c]$, $Q_1\le Q_2$. 令 $\theta_j$ 为下列初值问题
 
 $$
 \theta_j'=\cos^2\theta_j+(\lambda+Q_j)\sin^2\theta_j,\qquad
-        \theta_j(0)=\alpha',\qquad j=1,2
+\theta_j(0)=\alpha',\qquad j=1,2
+\tag{9.21}
 $$
 
- 在 $[0,c]$ 上的解.则对一切 $s\in[0,c]$,
+^eq-two-phase
+
+在 $[0,c]$ 上的解. 则对每个 $s\in[0,c]$ 都有
 
 $$
 \theta_1(s)\le\theta_2(s).
+\tag{9.22}
 $$
 
-
+^eq-phase-cmp
 
 **证明.**
 
-对 $\tau\in[0,1]$ 令 $Q_\tau=Q_1+\tau(Q_2-Q_1)$,$\theta(s,\tau)$ 为 把 (9.21) 中的 $Q_j$ 换成 $Q_\tau$ 后相应初值问题的解. 右端关于 $(\theta,\tau)$ 连续可微,故由解对参数的光滑依赖定理 (证法是对差商用 Gronwall 不等式),$w=\partial_\tau\theta$ 存在且满足 线性方程
+对 $\tau\in[0,1]$ 令 $Q_\tau=Q_1+\tau(Q_2-Q_1)$, 用它替换 [[#^eq-two-phase|(9.21)]] 中的 $Q_j$, 记相应的解为 $\theta(s,\tau)$. 初值不变, 方程右端关于 $(\theta,\tau)$ 连续可微. 与[[Liouville标准形#^prufer-parameter|相位单调性的证明]]一样, 利用解对参数的可微依赖, 可得 $w=\partial_\tau\theta$ 存在且满足
 
 $$
 w'=a(s)w+b(s),\qquad w(0)=0,
+\tag{9.23}
 $$
 
- 其中
+^eq-variational
+
+其中
 
 $$
-a(s)=\bigl[\lambda+Q_\tau(s)-1\bigr]\sin\bigl(2\theta(s,\tau)\bigr),
-        \qquad
-        b(s)=(Q_2-Q_1)(s)\,\sin^2\theta(s,\tau)\ge0 .
+\begin{aligned}
+a(s)&=\bigl[\lambda+Q_\tau(s)-1\bigr]\sin\bigl(2\theta(s,\tau)\bigr),\\
+b(s)&=(Q_2-Q_1)(s)\sin^2\theta(s,\tau)\ge0.
+\end{aligned}
+\tag{9.24}
 $$
 
- 这里用到 $\partial_\theta\bigl[\cos^2\theta+(\lambda+Q)\sin^2\theta\bigr]
-    =(\lambda+Q-1)\sin(2\theta)$.解 (9.23) 得
+^eq-9-24
+
+这里 $a$ 来自 $\partial_\theta(\cos^2\theta+(\lambda+Q_\tau)\sin^2\theta)=(\lambda+Q_\tau-1)\sin(2\theta)$, $b$ 来自对 $Q_\tau$ 求导. 解线性方程 [[#^eq-variational|(9.23)]] 得
 
 $$
 w(s)=\int_0^s\exp\Bigl(\int_t^s a(u)\,du\Bigr)b(t)\,dt\ge0,
-        \qquad s\in[0,c],
+\qquad s\in[0,c],
+\tag{9.25}
 $$
 
- 因为被积函数非负.于是 $\theta(s,\tau)$ 关于 $\tau$ 单调不减, 特别地 $\theta(s,1)=\theta_2(s)\ge\theta(s,0)=\theta_1(s)$, 即 (9.22). $\square$
+^eq-9-25
 
-> [!note] 注. 与 Zettl 的比较
+因为指数因子为正且 $b\ge0$. 所以 $\theta(s,1)\ge\theta(s,0)$, 即 [[#^eq-phase-cmp|(9.22)]]. $\square$
 
-引理\"相位比较\"即 Zettl, *Sturm--Liouville Theory*, Ch. 4 §4.5 的相位比较定理.本章给出的证明把两个势用参数 $\tau$ 连接, 对 $\tau$ 求导得到带非负源项的线性方程,是该定理的标准证明.
+> [!note] 注 9.3. 与 Zettl 的比较
 
-### 相位的一致估计
+相位比较可对照 Zettl, *Sturm–Liouville Theory*, Ch. 4 §4.5. 这里比较的是标准形中 $\lambda+Q$ 的大小. 例如固定 $p,r$ 时, 增大原方程的势 $q$ 会使 [[#^eq-stdform|(9.5)]] 中的 $Q$ 减小, 因而同一 $\lambda$ 对应的右端相位不增.
 
-对常数势 $Q\equiv m$,一般势 $Q$ 与常数势 $Q\equiv M$,分别记相位为 $\theta_m,\theta,\theta_M$.由 (9.6) 与引理\"相位比较\",
+### 9.2.4 相位的一致估计
+
+对常数 $m$, 变系数 $Q$ 和常数 $M$, 分别记同一初值 $\alpha'$ 对应的相位为 $\theta_m,\theta,\theta_M$. 由 [[#^eq-qbounds|(9.6)]] 和[[#^eq-phase-cmp|相位比较]],
 
 $$
 \theta_m(s,\lambda)\le\theta(s,\lambda)\le\theta_M(s,\lambda),
-    \qquad s\in[0,c].
+\qquad s\in[0,c].
+\tag{9.26}
 $$
 
- 取 $s=c$,再用 (9.15) 得:只要 $\lambda+m>0$,
+^eq-sandwich
+
+只要 $\lambda+m>0$, 取 $s=c$, 对两端的常势相位用 [[#^eq-const-bound|(9.15)]] 即得
 
 $$
-\sqrt{\lambda+m}\,c-C_0\le\theta(c,\lambda)\le\sqrt{\lambda+M}\,c+C_0 .
+\sqrt{\lambda+m}\,c-C_0\le\theta(c,\lambda)\le\sqrt{\lambda+M}\,c+C_0.
+\tag{9.27}
 $$
 
- 取 $\lambda_*=\max\{1,1-m,1-M\}$,则 $\lambda\ge\lambda_*$ 时 $\lambda+m\ge1$,$\lambda+M\ge1$,于是对任意 $Q_0\in\{m,M\}$,
+^eq-thetabounds
+
+取 $\lambda_*=\max\{1,1-m,1-M\}$. 当 $\lambda\ge\lambda_*$ 时, 对 $Q_0=m$ 和 $Q_0=M$ 都有 $\lambda+Q_0\ge1$, 从而
 
 $$
 \bigl|\sqrt{\lambda+Q_0}-\sqrt\lambda\bigr|
-    =\frac{|Q_0|}{\sqrt{\lambda+Q_0}+\sqrt\lambda}\le|Q_0| .
+=\frac{|Q_0|}{\sqrt{\lambda+Q_0}+\sqrt\lambda}\le|Q_0|.
+\tag{9.28}
 $$
 
- 因此存在只依赖于 $m,M,c$ 与 $\alpha'$ 的常数
+^eq-9-28
+
+把两端的根式都换成 $\sqrt\lambda$, 就得到一致估计
 
 $$
-C_1:=C_0+c\,\max\{|m|,|M|\},
-    \qquad
-    \bigl|\theta(c,\lambda)-c\sqrt\lambda\bigr|\le C_1,
-    \qquad \lambda\ge\lambda_* .
+\bigl|\theta(c,\lambda)-c\sqrt\lambda\bigr|\le C_1
+\quad(\lambda\ge\lambda_*),\qquad
+C_1:=C_0+c\max\{|m|,|M|\}.
+\tag{9.29}
 $$
 
- (9.29) 是本章的核心估计:相位的主要项恰好是 $c\sqrt\lambda$,误差关于 $\lambda$ 一致有界.
+^eq-main-estimate
 
-## 计数函数与相位的对应
+因此右端相位与 $c\sqrt\lambda$ 之差有界. 接下来要把相位与特征值个数联系起来.
 
-> [!note] 定义. 计数函数
+## 9.3 计数函数与相位的对应
+
+> [!note] 定义 9.2. 计数函数
 
 对正则 SL 问题定义计数函数
 
 $$
-N(\lambda)=\#\{n\ge1:\ \lambda_n\le\lambda\},\qquad \lambda\in\mathbb R .
+N(\lambda)=\#\{n\ge1:\ \lambda_n\le\lambda\},\qquad \lambda\in\mathbb R.
+\tag{9.30}
 $$
 
 ^counting
 
- 谱排序从 $n=1$ 开始, 并按重数计数. 在本章的分离边界条件下谱单重, 所以 $N(\lambda_n)=n$. 对重特征值, $N$ 在该点一次计入整个特征空间的维数; 此时 $N(\lambda_n)$ 等于该重特征值最后一次出现的序号, 未必等于 $n$.
+谱排序从 $n=1$ 开始, 并按重数计数. 在本章的分离边界条件下谱单重, 所以 $N(\lambda_n)=n$. 对重特征值, $N$ 在该点一次计入整个特征空间的维数; 此时 $N(\lambda_n)$ 等于该重特征值最后一次出现的序号, 未必等于 $n$.
 
-> [!note] 命题. 计数函数与右端相位的对应
+> [!note] 命题 9.1. 计数函数与右端相位的对应
 
-在假设 (A) 下,存在常数 $C_2$,使得对一切充分大的 $\lambda$,
+在假设 (A) 下, 存在常数 $C_2$, 使得对一切充分大的 $\lambda$ 有
 
 $$
-\Bigl|\,N(\lambda)-\frac{\theta(c,\lambda)-\beta'}{\pi}\,\Bigr|\le C_2 .
+\Bigl|\,N(\lambda)-\frac{\theta(c,\lambda)-\beta'}{\pi}\,\Bigr|\le C_2.
+\tag{9.31}
 $$
 
-
+^eq-n-theta
 
 **证明.**
 
-由引理\"边界条件的变换\",右端边界条件等价于 $\sin(\theta(c,\lambda)-\beta')=0$,即
+由 [[#^eq-bc-transformed|(9.7)]], 右端条件等价于 $\sin(\theta(c,\lambda)-\beta')=0$, 即
 
 $$
-\theta(c,\lambda)=\beta'+k\pi,\qquad k\in\mathbb Z .
+\theta(c,\lambda)=\beta'+k\pi,\qquad k\in\mathbb Z.
+\tag{9.32}
 $$
 
- 由[[Liouville标准形#^prufer-parameter|第 2 章的相位单调性定理]],对固定的 $s\in(0,c]$, $\theta(s,\lambda)$ 关于 $\lambda$ 连续且严格递增;特别地 $\lambda\mapsto\theta(c,\lambda)$ 连续且严格递增. 又由 (9.27) 的左半式,$\theta(c,\lambda)\to+\infty$ ($\lambda\to+\infty$).
+^eq-eig-cond
 
-故存在整数 $k_0$,使得对每个整数 $k\ge k_0$,方程 (9.32) 恰有一个解 $\lambda^{(k)}$,并且 $k\mapsto\lambda^{(k)}$ 严格递增 (因为 $\theta(c,\cdot)$ 严格递增).由 (9.32), 所有不小于 $\lambda^{(k_0)}$ 的特征值正是这些 $\lambda^{(k)}$; 低于 $\lambda^{(k_0)}$ 的特征值只有有限多个,记为 $m_0$ 个. 于是对 $\lambda\ge\lambda^{(k_0)}$,
+由[[Liouville标准形#^prufer-parameter|相位单调性定理]], $\lambda\mapsto\theta(c,\lambda)$ 连续且严格递增. 又由 [[#^eq-thetabounds|(9.27)]], 当 $\lambda\to+\infty$ 时 $\theta(c,\lambda)\to+\infty$.
+
+取整数 $k_0$ 使 $\beta'+k_0\pi>\theta(c,0)$. 则每个整数 $k\ge k_0$ 恰好对应 [[#^eq-eig-cond|(9.32)]] 的一个解 $\lambda^{(k)}$, 这些解随 $k$ 严格递增. 这里 $k$ 标记相位水平, 不一定是谱序号. 若严格小于 $\lambda^{(k_0)}$ 的特征值有 $m_0$ 个, 则 $\lambda^{(k_0)}$ 的序号是 $m_0+1$. 令 $X=(\theta(c,\lambda)-\beta')/\pi$. 对 $\lambda\ge\lambda^{(k_0)}$ 有
 
 $$
-N(\lambda)
-        =m_0+\#\{k\ge k_0:\ \beta'+k\pi\le\theta(c,\lambda)\}
-        =\frac{\theta(c,\lambda)-\beta'}{\pi}+O(1),
+N(\lambda)=m_0+\#\{k\in\mathbb Z:k_0\le k\le X\}
+=m_0+\lfloor X\rfloor-k_0+1.
+\tag{9.33}
 $$
 
- 其中 $O(1)$ 只依赖于 $k_0,m_0,\beta'$,不依赖于 $\lambda$. 取 $C_2$ 为该 $O(1)$ 的一个上界即得 (9.31). $\square$
+^eq-9-33
 
-## Weyl 渐近公式
+当 $X$ 是整数时, 对应的特征值等于阈值, 也要计入. 由 $0\le X-\lfloor X\rfloor<1$, 取 $C_2=|m_0-k_0+1|+1$ 即得 [[#^eq-n-theta|(9.31)]]. $\square$
 
-### 计数函数形式
+## 9.4 Weyl 渐近公式
 
-> [!note] 定理. Weyl 渐近(计数函数形式)
+### 9.4.1 计数函数形式
+
+> [!note] 定理 9.1. Weyl 渐近 (计数函数形式)
 
 在假设 (A) 下,
 
 $$
 N(\lambda)=\frac{c}{\pi}\sqrt{\lambda}+O(1)
-        \qquad(\lambda\to+\infty),
+\qquad(\lambda\to+\infty),
+\tag{9.34}
 $$
 
- 特别地
+^eq-weyl-count
+
+特别地
 
 $$
 N(\lambda)\sim\frac{1}{\pi}\sqrt{\lambda}
-        \int_a^b\sqrt{\frac{r(x)}{p(x)}}\,dx .
+\int_a^b\sqrt{\frac{r(x)}{p(x)}}\,dx.
+\tag{9.35}
 $$
 
-
+^eq-weyl-count2
 
 **证明.**
 
-由 (9.29),$\theta(c,\lambda)=c\sqrt\lambda+O(1)$. 代入 (9.31) 得 $N(\lambda)=\dfrac{c}{\pi}\sqrt\lambda+O(1)$,即 (9.34). 再由 (9.3) 中 $c$ 的定义即得 (9.35). $\square$
+由 [[#^eq-main-estimate|(9.29)]], $\theta(c,\lambda)=c\sqrt\lambda+O(1)$. 代入 [[#^eq-n-theta|(9.31)]], 将固定偏移 $-\beta'/\pi$ 并入有界余项, 就得到 [[#^eq-weyl-count|(9.34)]]. 再由 [[#^eq-liouville|(9.3)]] 中 $c$ 的定义得到 [[#^eq-weyl-count2|(9.35)]]. $\square$
 
-> [!note] 注. Liouville 长度
+> [!note] 注 9.4. Liouville 长度
 
-$c=\int_a^b\sqrt{r/p}\,dx$ 称为该 SL 问题的 Liouville 长度 (在弦振动中即\"等效弦长\"). (9.34) 说明计数函数的首项只由 $c$ 决定, 与势 $q$ 及边界条件的具体类型无关. 这里比较的是 $\lambda\to+\infty$ 时的计数, 不是固定低频段的模态数.
+称 $c=\int_a^b\sqrt{r/p}\,dx$ 为 Liouville 长度, 在弦振动中可看作等效弦长. 由 [[#^eq-weyl-count|(9.34)]], 计数函数的首项只由 $c$ 决定, 与势 $q$ 及边界条件的类型无关. 这说的是 $\lambda\to+\infty$ 时的主项, 固定阈值以下的模态数却可能随边界条件改变.
 
-### 特征值形式
+### 9.4.2 特征值形式
 
-> [!note] 定理. Weyl 渐近(特征值形式)
+> [!note] 定理 9.2. Weyl 渐近 (特征值形式)
 
 在假设 (A) 下,
 
 $$
 \lambda_n=\Bigl(\frac{n\pi}{c}\Bigr)^2\bigl(1+o(1)\bigr)
-        =\frac{n^2\pi^2}{\bigl(\int_a^b\sqrt{r/p}\,dx\bigr)^2}\bigl(1+o(1)\bigr),
-        \qquad n\to\infty .
+=\frac{n^2\pi^2}{\bigl(\int_a^b\sqrt{r/p}\,dx\bigr)^2}\bigl(1+o(1)\bigr),
+\qquad n\to\infty.
+\tag{9.36}
 $$
 
- 更精确地,若 $N(\lambda)=A\sqrt{\lambda}+O(1)$,则
+^eq-weyl-eig
+
+更精确地, 由 $N(\lambda)=A\sqrt{\lambda}+O(1)$ 得
 
 $$
 \lambda_n=\Bigl(\frac{n}{A}\Bigr)^2+O(n),
-        \qquad A=\frac{c}{\pi} .
+\qquad A=\frac{c}{\pi}.
+\tag{9.37}
 $$
 
-
+^eq-weyl-eig2
 
 **证明.**
 
-由第 7 章的谱排列结论,特征值单重且严格递增,故计数函数满足
+由[[完备性与Fourier收敛#^sl-spectral|正则 SL 谱定理]], 分离问题的特征值单重且严格递增, 故
 
 $$
 N(\lambda_n)=n,\qquad n=1,2,3,\dots
+\tag{9.38}
 $$
 
- 对充分大的 $n$, $\lambda_n>0$. 由 (9.34),
+^eq-n-lambda-n
+
+当 $n$ 充分大时, $\lambda_n>0$, 可以取平方根. 由 [[#^eq-weyl-count|(9.34)]] 得
 
 $$
 n=A\sqrt{\lambda_n}+O(1),\qquad A=\frac c\pi,
+\tag{9.39}
 $$
 
- 故 $\sqrt{\lambda_n}=\dfrac nA+O(1)=\dfrac{n\pi}{c}+O(1)$.平方得
+^eq-9-39
+
+所以 $\sqrt{\lambda_n}=n/A+O(1)=n\pi/c+O(1)$. 平方时, 交叉项是 $O(n)$, 余项的平方是 $O(1)$, 因而
 
 $$
 \lambda_n=\Bigl(\frac{n\pi}{c}\Bigr)^2+O(n)
-        =\Bigl(\frac nA\Bigr)^2+O(n),
+=\Bigl(\frac nA\Bigr)^2+O(n),
+\tag{9.40}
 $$
 
- 这同时给出 (9.37) 与 (9.36). $\square$
+^eq-9-40
 
-> [!note] 推论. 两种形式的等价
+即 [[#^eq-weyl-eig2|(9.37)]]. 再除以主项, 相对误差是 $O(1/n)$, 从而得到 [[#^eq-weyl-eig|(9.36)]]. $\square$
+
+> [!note] 推论 9.1. 两种形式的等价
 
 设 $\lambda_1<\lambda_2<\cdots$ 是严格递增且趋于无穷大的正数列, $A>0$. 则
 
 $$
 N(\lambda)\sim A\sqrt\lambda\quad(\lambda\to+\infty)
-        \qquad\Longleftrightarrow\qquad
-        \lambda_n\sim\Bigl(\frac nA\Bigr)^2\quad(n\to\infty).
+\qquad\Longleftrightarrow\qquad
+\lambda_n\sim\Bigl(\frac nA\Bigr)^2\quad(n\to\infty).
+\tag{9.41}
 $$
 
-
+^eq-equivalence
 
 **证明.**
 
-\"$\Rightarrow$\":与定理\"Weyl 渐近(特征值形式)\"的证明相同, 由 $N(\lambda_n)=n$ 得 $n\sim A\sqrt{\lambda_n}$,故 $\sqrt{\lambda_n}\sim n/A$.
+若 $N(\lambda)\sim A\sqrt\lambda$, 取 $\lambda=\lambda_n$, 由 $N(\lambda_n)=n$ 得 $n\sim A\sqrt{\lambda_n}$, 即 $\lambda_n\sim(n/A)^2$.
 
-\"$\Leftarrow$\":设 $\lambda_n\sim(n/A)^2$.对 $\lambda\in[\lambda_n,\lambda_{n+1})$ 有 $N(\lambda)=n$,并且 $\sqrt{\lambda_n}\sim n/A$,$\sqrt{\lambda_{n+1}}\sim(n+1)/A$. 于是
+反之, 若 $\lambda_n\sim(n/A)^2$, 对每个 $\lambda\ge\lambda_1$ 取 $n=N(\lambda)$. 由 $\lambda_n\le\lambda<\lambda_{n+1}$ 得
 
 $$
 \frac{n}{\sqrt{\lambda_{n+1}}}
-        \le\frac{N(\lambda)}{\sqrt\lambda}
-        =\frac{n}{\sqrt\lambda}
-        \le\frac{n}{\sqrt{\lambda_n}},
+\le\frac{N(\lambda)}{\sqrt\lambda}
+=\frac{n}{\sqrt\lambda}
+\le\frac{n}{\sqrt{\lambda_n}},
+\tag{9.42}
 $$
 
- 两端当 $n\to\infty$ 时都趋于 $A$,故 $N(\lambda)\sim A\sqrt\lambda$, 即 (9.41) 的右到左. $\square$
+^eq-9-42
 
-### 常系数对照
+当 $\lambda\to+\infty$ 时 $n\to\infty$. 左端为 $\frac{n}{n+1}\frac{n+1}{\sqrt{\lambda_{n+1}}}$, 与右端一样趋于 $A$. 这就证明了 [[#^eq-equivalence|(9.41)]] 的反向推论. $\square$
 
-> [!example] 例. 常系数问题
+### 9.4.3 常系数对照
 
-取 $p\equiv p_0>0$,$r\equiv r_0>0$,$q\equiv q_0$,$[a,b]=[0,L]$. 则 Liouville 长度为
+> [!example] 例 9.1. 常系数问题
 
-$$
-c=\int_0^L\sqrt{\frac{r_0}{p_0}}\,dx=L\sqrt{\frac{r_0}{p_0}} .
-$$
-
- 方程化为 $-y''=\dfrac{\lambda r_0-q_0}{p_0}y$. Dirichlet 问题 $y(0)=y(L)=0$ 的特征值为
+在 $[0,L]$ 上取 $p\equiv p_0>0$, $r\equiv r_0>0$, $q\equiv q_0$. 则 Liouville 长度为
 
 $$
-\lambda_n=\frac{q_0}{r_0}+\frac{p_0}{r_0}
-        \Bigl(\frac{n\pi}{L}\Bigr)^2,\qquad n\ge1;
+c=\int_0^L\sqrt{\frac{r_0}{p_0}}\,dx=L\sqrt{\frac{r_0}{p_0}}.
+\tag{9.43}
 $$
 
- Neumann 问题 $y'(0)=y'(L)=0$ 的特征值为
+^eq-9-43
 
-$$
-\lambda_n=\frac{q_0}{r_0}+\frac{p_0}{r_0}
-        \Bigl(\frac{(n-1)\pi}{L}\Bigr)^2,\qquad n\ge1 .
-$$
-
- 左 Dirichlet、右 Neumann 条件 $y(0)=y'(L)=0$ 则给出
+方程化为 $-y''=\dfrac{\lambda r_0-q_0}{p_0}y$. Dirichlet 问题 $y(0)=y(L)=0$ 的特征值为
 
 $$
 \lambda_n=\frac{q_0}{r_0}+\frac{p_0}{r_0}
-        \Bigl(\frac{(n-\tfrac12)\pi}{L}\Bigr)^2,\qquad n\ge1.
+\Bigl(\frac{n\pi}{L}\Bigr)^2,\qquad n\ge1;
+\tag{9.44}
 $$
 
- 三者的主项都是
+^eq-9-44
+
+Neumann 问题 $y'(0)=y'(L)=0$ 的特征值为
+
+$$
+\lambda_n=\frac{q_0}{r_0}+\frac{p_0}{r_0}
+\Bigl(\frac{(n-1)\pi}{L}\Bigr)^2,\qquad n\ge1.
+\tag{9.45}
+$$
+
+^eq-9-45
+
+左端 Dirichlet, 右端 Neumann, 即 $y(0)=y'(L)=0$ 时则有
+
+$$
+\lambda_n=\frac{q_0}{r_0}+\frac{p_0}{r_0}
+\Bigl(\frac{(n-\tfrac12)\pi}{L}\Bigr)^2,\qquad n\ge1.
+$$
+
+三者的主项都是
 
 $$
 \frac{p_0}{r_0}\frac{n^2\pi^2}{L^2}=\Bigl(\frac{n\pi}{c}\Bigr)^2,
+\tag{9.46}
 $$
 
- 与定理一致. 相对这一主项, Dirichlet 的偏移为 $q_0/r_0$; Neumann 的偏移为 $(-2n+1)\pi^2p_0/(r_0L^2)+q_0/r_0$; 混合条件的偏移为 $(-n+1/4)\pi^2p_0/(r_0L^2)+q_0/r_0$. 因此边界造成的低阶偏移与 $O(n)$ 余项相容, 常势只贡献常数项.
+^eq-9-46
 
-> [!example] 例. $p=r=1$,$q=0$ 的两种边界条件
+但减去这一主项后, 三种边界条件给出的余项分别为
 
-取 $[0,L]$,$p=r=1$,$q=0$.则 $c=L$,Weyl 公式给出 $N(\lambda)\sim L\sqrt\lambda/\pi$. Dirichlet 与 Neumann 的特征值分别是 $\bigl(n\pi/L\bigr)^2$ 与 $\bigl((n-1)\pi/L\bigr)^2$ ($n\ge1$), 两者都满足 $\lambda_n\sim(n\pi/L)^2$. Neumann 的常数模态对应 $\lambda_1^N=0$, 且 $\lambda_{n+1}^N=\lambda_n^D$ ($n\ge1$). 若用自然频率 $k\ge0$, 同一 Neumann 谱写成 $\lambda_{k+1}^N=(k\pi/L)^2$, 其中 $k$ 与谱序号相差1. 对 $\lambda\ge0$, 精确地有 $N_D(\lambda)=\lfloor L\sqrt\lambda/\pi\rfloor$, $N_N(\lambda)=1+\lfloor L\sqrt\lambda/\pi\rfloor$. 这一个计数偏移包含在 Weyl 公式的 $O(1)$ 项中.
+$$
+\begin{aligned}
+\text{Dirichlet}:&\quad q_0/r_0,\\
+\text{Neumann}:&\quad q_0/r_0+(-2n+1)\pi^2/c^2,\\
+\text{混合条件}:&\quad q_0/r_0+(-n+1/4)\pi^2/c^2.
+\end{aligned}
+$$
 
-## Dirichlet 与 Neumann 的比较
+常势只贡献同一个常数, 边界条件却可能引入与 $n$ 成正比的项. 因此 [[#^eq-weyl-eig2|(9.37)]] 中的 $O(n)$ 一般不能换成 $O(1)$.
 
-### 计数级别的比较
+> [!example] 例 9.2. $p=r=1$, $q=0$ 的两种边界条件
 
-> [!note] 推论. Dirichlet 与 Neumann 的计数比较
+在 $[0,L]$ 上取 $p=r=1$, $q=0$. 此时 $c=L$, Weyl 公式给出 $N(\lambda)\sim L\sqrt\lambda/\pi$. 两列特征值分别为 $\lambda_n^D=(n\pi/L)^2$ 与 $\lambda_n^N=((n-1)\pi/L)^2$ ($n\ge1$), 都满足 $\lambda_n\sim(n\pi/L)^2$. Neumann 谱多了常数模态 $\lambda_1^N=0$, 其余满足 $\lambda_{n+1}^N=\lambda_n^D$. 若用自然频率编号 $k\ge0$, 就应写成 $\lambda_{k+1}^N=(k\pi/L)^2$.
 
-设 $p,q,r$ 满足假设 (A) 中的正则性条件,$N_D$ 与 $N_N$ 分别是 Dirichlet 问题与 Neumann 问题的计数函数.则
+对 $\lambda\ge0$, 直接计数得
+
+$$
+N_D(\lambda)=\left\lfloor L\sqrt\lambda/\pi\right\rfloor,\qquad
+N_N(\lambda)=1+\left\lfloor L\sqrt\lambda/\pi\right\rfloor.
+$$
+
+多出的这一项包含在 Weyl 公式的 $O(1)$ 余项中.
+
+## 9.5 Dirichlet 与 Neumann 的比较
+
+### 9.5.1 计数级别的比较
+
+> [!note] 推论 9.2. Dirichlet 与 Neumann 的计数比较
+
+设 $p,q,r$ 满足假设 (A) 中的正则性条件, $N_D,N_N$ 分别是两端 Dirichlet 和两端 Neumann 问题的计数函数. 当 $\lambda\to+\infty$ 时,
 
 $$
 N_D(\lambda)=\frac c\pi\sqrt\lambda+O(1),\qquad
-        N_N(\lambda)=\frac c\pi\sqrt\lambda+O(1),
+N_N(\lambda)=\frac c\pi\sqrt\lambda+O(1),
+\tag{9.47}
 $$
 
- 从而
+^eq-dn
+
+从而
 
 $$
 N_D(\lambda)-N_N(\lambda)=O(1).
+\tag{9.48}
 $$
 
-
+^eq-dn-diff
 
 **证明.**
 
-Dirichlet 与 Neumann 边界条件都是分离型自伴边界条件,故两个问题都满足 假设 (A).两者的 Liouville 变换相同,因此 Liouville 长度 $c$ 与 势的上下界 $m,M$ 相同,只有左右端点的角度 $\alpha',\beta'$ 不同. 分别应用计数函数形式的 Weyl 定理, 得到 (9.47). 两式首项相同, 余项分别有界, 相减即得 (9.48). $\square$
+两种边界条件都满足假设 (A). 两个问题有相同的 Liouville 长度 $c$ 和相同的 $Q$, 只有端点角 $\alpha',\beta'$ 不同. 分别应用 [[#^eq-weyl-count|(9.34)]] 得到 [[#^eq-dn|(9.47)]]. 两式首项相同, 余项分别有界, 相减即得 [[#^eq-dn-diff|(9.48)]]. $\square$
 
-> [!note] 注. 由型域余维得到的比较
+> [!note] 注 9.5. 由型域余维得到的比较
 
-统一从 $n=1$ 编号. 由第 8 章极小极大原理以及 $H_0^1(a,b)\subset H^1(a,b)$ 的余维为 $2$, 有
+还可以把计数差限制在一个具体的范围内. 两个问题的型分别定义在 $H_0^1(a,b)$ 和 $H^1(a,b)$ 上, 在较小的空间上取值相同. 由[[特征值的变分刻画与单调性#^courant-fischer|极小极大原理]]得
 
 $$
 \lambda_n^N\le\lambda_n^D\le\lambda_{n+2}^N.
 $$
 
- 第二个不等式的证明是: 任意 $(n+2)$ 维 Neumann 试探空间与 $H_0^1$ 的交至少有 $n$ 维. 从交中选取 $n$ 维子空间, 其 Rayleigh 商最大值 不超过原试探空间上的最大值. 先用 Dirichlet 的第 $n$ 个极小极大值, 再对所有 $(n+2)$ 维 Neumann 试探空间取下确界, 即得右侧比较. 这里的 $n+2$ 来自两个独立的端点值约束. 若要把偏移改为 $n+1$, 需要进一步利用问题的特殊结构.
+左侧不等式来自型域包含. 对右侧, 任意 $(n+2)$ 维 Neumann 试探空间与 $H_0^1$ 的交至少有 $n$ 维, 因为只有两个端点值约束. 从交中选取 $n$ 维子空间, 其 Rayleigh 商的最大值不超过原试探空间上的最大值. 对原试探空间取极小值就得到右侧不等式.
 
-### Neumann 的零特征值与一般分离边界
+因此对每个实数 $\lambda$ 都有 $0\le N_N(\lambda)-N_D(\lambda)\le2$. 事实上, 若 $N_N(\lambda)=k\ge3$, 则 $\lambda_{k-2}^D\le\lambda_k^N\le\lambda$; 若 $k\le2$, 上界自动成立. 偏移 $2$ 来自两个独立约束, 单凭这一步不能把 $n+2$ 改成 $n+1$.
 
-若进一步 $p=r=1$,$q=0$ 并取 Neumann 边界条件,则常数函数是特征函数, 对应 $\lambda_1=0$,于是 $N_N(\lambda)$ 在 $\lambda=0$ 处比 Dirichlet 多计一项.这个差别包含在 (9.48) 的 $O(1)$ 中,不影响主项. 在这个常系数例子中, $F$ 是常数, Neumann 左端对应 $\theta(0,\lambda)=\pi/2$. 一般情形须先用 (9.7) 求变换后的边界角. 估计 (9.15) 对任意固定的 $\alpha'\in[0,\pi)$ 均成立.
+### 9.5.2 Neumann 的零特征值与一般分离边界
 
-更一般地,任意分离型自伴边界条件只改变 (9.27) 中的常数 $C_0$ 与 (9.31) 中的偏移 $\beta'$,不改变 $c\sqrt\lambda$ 这一主项.因此 Weyl 主项与边界条件的类型无关.
+当 $p=r=1$, $q=0$ 时, Neumann 问题在 $\lambda=0$ 处比 Dirichlet 问题多计一个常数模态. 此时 $F$ 为常数, 所以左端 Neumann 条件给出 $\theta(0,\lambda)=\pi/2$.
 
-## 相邻特征值的比值
+一般情形下, 由 $py'=Fz'-F'z$ 可知, 原来的 Neumann 条件变成 $z'=(F'/F)z$. 只有当相应端点的 $F'$ 为零时, 它才仍是 Neumann 条件. 对任意固定的分离自伴边界条件, 先按 [[#^eq-bc-transformed|(9.7)]] 求出两端的角. 左端角影响 [[#^eq-const-bound|(9.15)]] 中的常数, 右端角决定 [[#^eq-eig-cond|(9.32)]] 中的相位水平. 两者对计数都只贡献有界偏移, 不改变 Weyl 主项.
 
-> [!note] 定理. 比值极限与下确界
+## 9.6 相邻特征值的比值
 
-在假设 (A) 下,存在 $n_0$ 使 $\lambda_n>0$ 对一切 $n\ge n_0$ 成立, 并且
+> [!note] 定理 9.3. 比值极限与下确界
+
+在假设 (A) 下, 存在 $n_0$ 使 $\lambda_n>0$ 对一切 $n\ge n_0$ 成立, 并且
 
 $$
-\lim_{n\to\infty}\frac{\lambda_{n+1}}{\lambda_n}=1 .
+\lim_{n\to\infty}\frac{\lambda_{n+1}}{\lambda_n}=1.
+\tag{9.49}
 $$
 
- 因此
+^eq-ratio-limit
+
+因此
 
 $$
 \inf_{n\ge n_0}\frac{\lambda_{n+1}}{\lambda_n}=1,
+\tag{9.50}
 $$
 
- 并且该下确界不被取到:对一切 $n\ge n_0$ 有 $\lambda_{n+1}/\lambda_n>1$.
+^eq-ratio-inf
+
+且下确界不取到: 对每个 $n\ge n_0$ 都有 $\lambda_{n+1}/\lambda_n>1$.
 
 **证明.**
 
-由 (9.36),$\lambda_n>0$ 对充分大的 $n$ 成立. 由 (9.37),$\lambda_n=(n/A)^2+O(n)$,而 $O(n)/(n/A)^2=O(1/n)$,故
+由 [[#^eq-weyl-eig2|(9.37)]], 令 $A=c/\pi$, 可写 $\lambda_n=(n/A)^2(1+\varepsilon_n)$, 其中 $\varepsilon_n=O(1/n)$. 故从某个 $n_0$ 起 $\lambda_n>0$, 且
 
 $$
 \frac{\lambda_{n+1}}{\lambda_n}
-        =\Bigl(\frac{n+1}{n}\Bigr)^2
-        \frac{1+O(1/n)}{1+O(1/n)}
-        \longrightarrow1,
+=\Bigl(\frac{n+1}{n}\Bigr)^2
+\frac{1+\varepsilon_{n+1}}{1+\varepsilon_n}
+\longrightarrow1,
+\tag{9.51}
 $$
 
- 即 (9.49).
+^eq-9-51
 
-另一方面,由第 7 章的谱排列结论,特征值单重且严格递增, 故 $\lambda_{n+1}>\lambda_n$,从而 $\lambda_{n+1}/\lambda_n>1$ 对一切 $n\ge n_0$ 成立. 于是比值序列恒大于 $1$ 而以 $1$ 为极限,故其下确界等于 $1$ 且不被取到,即 (9.50). $\square$
+即 [[#^eq-ratio-limit|(9.49)]].
 
-> [!note] 注. 量词不同的问题
+由[[完备性与Fourier收敛#^sl-spectral|分离问题的单重性]], $\lambda_{n+1}>\lambda_n$. 对 $n\ge n_0$, 分母为正, 故比值严格大于 $1$. 结合极限即得 [[#^eq-ratio-inf|(9.50)]], 而没有一个比值等于 $1$. $\square$
 
-本章固定一个问题后令 $n\to\infty$. 若再对密度 $\rho$ 取极值, 就增加了另一个量词. 例如在固定区间取两端 Dirichlet 条件, 考察 $-y''=\lambda\rho y$ 的正盒约束密度类, 若包含常密度, 则所有比值严格大于 $1$, 而取常密度并令 $n\to\infty$ 已足以证明对 $(n,\rho)$ 同时取下确界为 $1$. 这既不要求对密度的一致 Weyl 余项, 也没有解决固定 $n$ 时的最优密度问题.
+> [!note] 注 9.6. 量词不同的问题
 
-## 弱正则与退化情形
+上面的极限先固定一个问题, 再让 $n\to\infty$. 若把密度也作为变量, 下确界又该怎样求? 在固定区间 $(a,b)$ 上, 取两端 Dirichlet 条件和可测密度 $0<a_0\le\rho\le A_0$ (几乎处处). 此时 $-y''=\lambda\rho y$ 是对 $y\in H^2\cap H_0^1$ 要求的几乎处处等式. 密度可以跳跃, 解不必处处二次可微.
 
-### 有限个光滑段
+设 $S$ 是普通 $L^2$ 中两端 Dirichlet 算子 $-d^2/dx^2$ 的逆. 由[[完备性与Fourier收敛#^spectral-resolvent|第 7 章的预解展开]], $S$ 紧, 正且单射. 在 $H=L^2_\rho$ 中令 $Tf=S(\rho f)$. 乘以 $\rho$ 从 $H$ 到 $L^2$ 有界, 两个范数又等价, 故 $T$ 在 $H$ 上紧. 由
 
-> [!note] 命题. 有限分段的 Weyl 公式
+$$
+(Tf,g)_\rho=(S(\rho f),\rho g)_{L^2}
+$$
 
-设 $p,r$ 在有限个闭子区间上分别为 $C^2$ 且各自有正下界, $q$ 在各段连续. 在内接口要求 $y,py'$ 连续, 外端取实分离条件. 则 $N(\lambda)=\pi^{-1}\sqrt\lambda\int_a^b\sqrt{r/p}+O(1)$.
+可见 $T$ 自伴, 且 $f\ne0$ 时 $(Tf,f)_\rho>0$. 因此 $T$ 有趋于零的正特征值列, 其倒数正是弦的全部特征值.
+
+左端值为零的解由初始斜率唯一确定. 事实上, 两个同初值解之差 $w$ 满足 $w(x)=-\lambda\int_a^x(x-t)\rho(t)w(t)\,dt$. 在长度为 $h$ 的首段上, $\max|w|\le|\lambda|A_0h^2\max|w|/2$. 取 $h$ 使系数小于 $1$, 再逐段重复, 得 $w=0$. 所以谱单重, 每个相邻比值都大于 $1$.
+
+只取一个容许的常密度并令 $n\to\infty$, 比值就趋于 $1$. 故对 $(n,\rho)$ 同时取下确界得到 $1$. 这不需要关于密度一致的 Weyl 余项, 也没有给出固定 $n$ 时的最优密度.
+
+## 9.7 弱正则与退化情形
+
+### 9.7.1 有限个光滑段
+
+> [!note] 命题 9.2. 有限分段的 Weyl 公式
+
+把 $[a,b]$ 分成有限段. 在每个开段上, $p,r$ 可延拓为相应闭段上的 $C^2$ 函数且各有正下界, $q$ 可连续延拓到两端. 同一分点处的左右极限可以不同. 要求 $y,py'$ 在各内接口连续, 外端取实分离条件. 则
+
+$$
+N(\lambda)=\frac{\sqrt\lambda}{\pi}\int_a^b\sqrt{r/p}\,dx+O(1)
+\qquad(\lambda\to+\infty).
+$$
 
 **证明.**
 
-先把各段的能量放在一个 Hilbert 空间中, 用值迹相接选出全区间问题; 再比较接通和分离各段的计数函数. 有限个接口只贡献有界的计数偏移.
+在每个接口把区间断开, 分别对断开的两端施加 Dirichlet 或 Neumann 条件. 这给出两个能逐段计数的问题. 要说明它们从两侧夹住原问题, 先把三个型域放在同一个空间中.
 
-先补足分段情形的算子依据, 才能使用变分比较. 设分点为 $a=x_0<x_1<\cdots<x_m=b$, $I_j=(x_{j-1},x_j)$. 令 $W=\bigoplus_{j=1}^mH^1(I_j)$, 并在外端保留原来的 Dirichlet 值约束. 在 $W$ 上取型
+设 $a=x_0<x_1<\cdots<x_m=b$, $I_j=(x_{j-1},x_j)$, $H=L_r^2(a,b)$. 在 $\bigoplus_{j=1}^m H^1(I_j)$ 中, 令 $W$ 为满足原来外端 Dirichlet 值约束的子空间. 在 $W$ 上定义
 
 $$
 \mathfrak q(u,v)=\sum_j\int_{I_j}(pu'\overline{v'}+qu\overline v)\,dx
-        +h_a u(a)\overline{v(a)}+h_bu(b)\overline{v(b)},
++h_a u(a)\overline{v(a)}+h_bu(b)\overline{v(b)},
 $$
 
- 其中没有 Robin 条件的外端项省去. 令 $V\subset W$ 要求内部各段的值迹相接, 令 $V_D\subset V$ 进一步要求所有内部值迹为零. 迹连续性说明这三个空间闭合, 且它们在 $L_r^2(a,b)$ 中都稠密. 第 5 章的迹估计逐段相加, 给出共同的足够小实数 $\zeta$, 使 $\mathfrak a_\zeta=\mathfrak q-\zeta(\cdot,\cdot)_r$ 在三个空间上均为与分段 $H^1$ 范数等价的内积.
+其中只保留 Robin 外端的边界项. 在 $W$ 中要求每个接口左右两侧的值相等, 得到 $V$; 再要求这些共同值都为零, 得到 $V_D$. 三个空间在分段 $H^1$ 范数下都闭, 因为各段的端点迹连续. 它们都包含 $\bigoplus_j C_c^\infty(I_j)$, 因而在 $H$ 中稠密. 逐段使用[[自伴边界条件与Hilbert空间框架#^sobolev-traces|迹估计]], 按[[自伴边界条件与Hilbert空间框架#^form-lower|型下界的证明]]取足够低的共同平移量 $\zeta$, 则 $\mathfrak a_\zeta=\mathfrak q-\zeta(\cdot,\cdot)_r$ 在三个空间上都是内积, 其范数与分段 $H^1$ 范数等价.
 
-对其中任一空间 $E$, Riesz 表示给每个 $h\in L_r^2$ 唯一的 $u=B_Eh\in E$, 满足 $\mathfrak a_\zeta(u,v)=(h,v)_r$ 对所有 $v\in E$ 成立. Cauchy--Schwarz 与范数控制给 $B_E:L_r^2\to E$ 有界. 由于 $E$ 稠密, $B_E$ 单射; 互换两次测试得到 $B_E$ 自伴且正. 有限段紧嵌入保证 $B_E:L_r^2\to L_r^2$ 紧. 此外 $(\operatorname{ran}B_E)^\perp=\ker B_E=0$. 所以在稠密域 $\operatorname{ran}B_E$ 上定义 $A_E=B_E^{-1}+\zeta I$, 第 6 章的实满射点判据给出自伴性. 第 7 章紧谱定理给出本征基. 如第 8 章的型展开证明, 将本征函数除以 $\sqrt{\lambda_n-\zeta}$ 得到 $E$ 的 $\mathfrak a_\zeta$ 完备系, 从而极小极大原理在这里也成立. 这一步不预设一般闭型表示定理.
+以下用 $E$ 表示 $W,V,V_D$ 中任意一个空间. 对 $h\in H$, 在 $E$ 上对 $v\mapsto(v,h)_r$ 用[[特征函数正交性与广义Fourier级数#^riesz-representation|Riesz 表示定理]], 取共轭后得到唯一的 $u=B_Eh\in E$, 使
 
-对 $E=V$, 先以每段内部紧支撑函数测试弱方程, 得 $-(pu')'+qu=rA_Vu$ 于该段. 于是 $pu'\in H^1$ 且 $u\in H^2$ 于每个闭段. 再逐段分部积分: 内接口值迹可独立任取, 故 $pu'$ 在接口连续; 外端给出指定 Robin 条件. 值迹连续已经写入 $V$. 反向对满足这些条件的分段 $H^2$ 函数分部积分, 也满足弱方程, 所以 $A_V$ 正是命题指定的传输实现. $E=W$ 则给内端独立 Neumann 条件, $E=V_D$ 给内端 Dirichlet 条件. 外端 Robin 项始终保留.
+$$
+\mathfrak a_\zeta(B_Eh,v)=(h,v)_r\qquad(v\in E).
+$$
 
-由 $V_D\subset V\subset W$ 的型域包含及极小极大原理, 有 $N_{V_D}(\lambda)\le N_V(\lambda)\le N_W(\lambda)$. 这些包含的余维有限, 也给出只依赖分点数的计数偏差. 两个解耦问题的计数函数都是各段计数函数之和; 每段满足本章光滑假设, 主项为该段 Liouville 长度乘 $\sqrt\lambda/\pi$, 余项为 $O(1)$. 有限求和并夹逼, 得到所需 Weyl 公式. $\square$
+唯一性保证 $B_E$ 线性. 取 $v=B_Eh$, 由 Cauchy–Schwarz 不等式和 $E$ 到 $H$ 的连续嵌入得 $\|B_Eh\|_{\mathfrak a_\zeta}\le C\|h\|_r$. 各段到 $L^2$ 的嵌入紧, 段数又有限, 所以把 $B_E$ 看成 $H$ 上的算子时, 它是紧的. 由 $E$ 稠密知 $B_E$ 单射. 对 $h,k\in H$, 取 $v=B_Ek$ 并交换 $h,k$, 得
 
-### 一般系数与奇异端点的阅读边界
+$$
+(h,B_Ek)_r=\mathfrak a_\zeta(B_Eh,B_Ek)=(B_Eh,k)_r.
+$$
 
-一般可积系数的 Weyl 定理需要另外的论证. 本章不从逐项系数逼近直接推出 高频渐近, 因为那样必须控制逼近误差与谱指标同时变化. 奇异端点也不能只凭 $p$ 或 $r$ 在某点的取值分类: 应考察可积性条件和 最大算子域. 第 17 章说明如何从这一模型进入一般理论.
+故 $B_E$ 自伴且正, 并且 $(\operatorname{ran}B_E)^\perp=\ker B_E=\{0\}$.
+
+在稠密域 $\operatorname{ran}B_E$ 上令 $A_E=B_E^{-1}+\zeta I$. 对 $u=B_Eh$, $v=B_Ek$, 上式给出 $(A_Eu,v)_r=(u,A_Ev)_r$. 又 $A_E-\zeta I$ 映满 $H$, 故由[[Green函数预解式与紧性#6.4 一个实满射点足以证明自伴|实满射点判据]]知 $A_E$ 自伴. 对 $B_E$ 用[[完备性与Fourier收敛#7.2 完整的紧自伴谱定理|紧自伴谱定理]]得到 $H$ 的正交规范基 $(e_n)$. 若 $B_Ee_n=\mu_ne_n$, 则 $\mu_n>0$, $A_Ee_n=\lambda_ne_n$, 其中 $\lambda_n=\zeta+\mu_n^{-1}$. 与[[特征值的变分刻画与单调性#^form-parseval|型 Parseval 恒等式的证明]]相同, $e_n/\sqrt{\lambda_n-\zeta}$ 构成 $E$ 的正交规范基, 所以[[特征值的变分刻画与单调性#^courant-fischer|极小极大公式]]仍成立.
+
+现在辨认各个算子的边界条件. 对 $u\in D(A_V)$, 在每段内部用紧支撑光滑函数测试, 得 $-(pu')'+qu=rA_Vu$. 于是每段上 $pu'\in H^1$, 再乘以 $1/p$ 得 $u'|_{I_j}\in H^1(I_j)$, 即 $u|_{I_j}\in H^2(I_j)$. 逐段分部积分时, 内接口 $x_j$ 留下
+
+$$
+\bigl((pu')(x_j^-)-(pu')(x_j^+)\bigr)\overline{v(x_j)}.
+$$
+
+用分段仿射函数可独立指定各个 $v(x_j)$, 故 $pu'$ 在接口处连续. 值的连续性已由 $V$ 保证, 外端则恢复原边界条件. 反过来, 满足这些条件的分段 $H^2$ 函数也满足弱方程, 由表示元的唯一性即属于 $D(A_V)$.
+
+若 $E=W$, 接口两侧的测试值能独立选取, 故两侧分别满足 Neumann 条件. 若 $E=V_D$, 这些值都为零, 两侧分别取 Dirichlet 条件. 两种情形的外端条件都不变.
+
+由于 $V_D\subset V\subset W$, 限制型域使各阶特征值不减, 因而
+
+$$
+N_{V_D}(\lambda)\le N_V(\lambda)\le N_W(\lambda).
+$$
+
+从 $W$ 到 $V$, 再从 $V$ 到 $V_D$, 每次只增加 $m-1$ 个线性约束. 如前面比较 Dirichlet 与 Neumann 计数时一样, 相邻两个计数之差至多为 $m-1$. 两端的计数函数又都是各段计数函数之和, 重合的特征值按重数相加. 对每段用 [[#^eq-weyl-count|(9.34)]], 各段 Liouville 长度之和就是 $\int_a^b\sqrt{r/p}\,dx$, 余项之和仍有界. 夹逼即得结论. $\square$
+
+### 9.7.2 一般系数与奇异端点的阅读边界
+
+有限分段的证明依赖于接口数固定. 若用越来越多的分段逼近一般可积系数, 上面的计数误差界也会随段数改变. 仅对每个固定 $n$ 证明特征值收敛, 还不能推出 $n\to\infty$ 时的渐近式.
+
+奇异端点的分类还要考察可积性条件和最大算子域, 不能只看 $p$ 或 $r$ 在一点的值. [[正交多项式与Krein-Sobolev系#^bessel-legendre-endpoints|第 13 章]]给出 Bessel 和 Legendre 方程的例子, 第 17 章再讨论自伴扩张的选择.
 
 ## 9.8 特征值交错, 区间单调性与零点的运动
 
 ^interlacing-moving-zeros
 
-对正则分离问题, 只把一端的 Robin 条件换成 Dirichlet 条件, 两列特征值严格交错. 若让这个 Dirichlet 端点向外移动, 每个固定序号的特征值都严格下降. 反过来, 固定谱参数后也可以问: 端点移到哪里, 给定的数才是第 $n$ 个特征值?
+对正则分离问题, 只把右端的 Robin 条件换成 Dirichlet 条件, 两列特征值严格交错. 若再让这个 Dirichlet 端点向右移动, 每个固定序号的特征值都严格下降. 反过来, 固定谱参数后也可以问: 端点移到哪里, 给定的数才是第 $n$ 个特征值?
 
-以下直接用原变量 $x$, 只需[[自伴边界条件与Hilbert空间框架#^regular-coefficients|第 5 章的正则系数条件]]. 在 $[a,b]$ 上固定 $p,q,r$, 取子区间时用它们的限制. 固定[[#^bc-original|左端边界角]] $\alpha\in[0,\pi)$. 在 $[a,t]$ 上, $a<t\le b$, 按右端条件分别记
+本节回到原变量 $x$, 只需[[自伴边界条件与Hilbert空间框架#^regular-coefficients|第 5 章的正则系数条件]]. 固定 $[a,b]$ 上的 $p,q,r$ 和[[#^bc-original|左端边界角]] $\alpha\in[0,\pi)$. 在 $[a,t]$ 上取原系数的限制, 其中 $a<t\le b$. 按右端条件把第 $n$ 个特征值分别记为
 
 $$
 \begin{aligned}
@@ -630,28 +830,30 @@ $$
 \nu_n(t;h_1)<\nu_n(t;h_2)<\delta_n(t)<\nu_{n+1}(t;h_1).
 $$
 
-**证明：**
+**证明.**
 
-固定 $t,h$. 设右 Robin 问题的型域为 $V$, 则右 Dirichlet 问题的型域是 $V_0=\{u\in V:u(t)=0\}$. 取 $u(x)=(x-a)/(t-a)$ 可见右端取值能达到 $1$, 故 $V_0$ 在 $V$ 中的余维恰为 $1$. 在 $V_0$ 上, [[自伴边界条件与Hilbert空间框架#^sl-form|边界能量]]中的 $h|u(t)|^2$ 消失, 两个 Rayleigh 商完全相同.
+固定 $t,h$. 设右 Robin 问题的型域为 $V$, 则右 Dirichlet 问题的型域是 $V_0=\{u\in V:u(t)=0\}$. 仿射函数 $u(x)=(x-a)/(t-a)$ 在左端为零, 不论原左端条件是哪一种, 都属于 $V$. 又 $u(t)=1$, 故 $V_0$ 在 $V$ 中的余维恰为 $1$. 在 $V_0$ 上, [[自伴边界条件与Hilbert空间框架#^sl-form|边界能量]]中的 $h|u(t)|^2$ 消失, 两个 Rayleigh 商相同.
 
 由[[特征值的变分刻画与单调性#^courant-fischer|极小极大原理]], 限制试探空间给出 $\nu_n(t;h)\le\delta_n(t)$. 反过来, 右 Robin 问题前 $n+1$ 个本征函数的线性包与 $V_0$ 的交至少有 $n$ 维. 在交中取一个 $n$ 维子空间, 其上的 Rayleigh 商不超过 $\nu_{n+1}(t;h)$, 故 $\delta_n(t)\le\nu_{n+1}(t;h)$.
 
 要排除等号, 关键是左端条件相同. 在同一个谱参数下, 满足左端条件的解由一维初值空间确定, 任意两个非零解成比例. 若两列谱有公共值, 就有同一个非零解同时满足两种右端条件, 从而 $y(t)=p(t)y'(t)=0$, 与初值唯一性矛盾. 这就把两侧都改成了严格不等式.
 
-对两个有限参数, 型域相同, 型值之差为 $(h_2-h_1)|u(t)|^2\ge0$, 故 $\nu_n(t;h_1)\le\nu_n(t;h_2)$. 若有公共特征值, 同样可取一个公共解, 将两条右端条件相减即得 $y(t)=0$, 再得 $p(t)y'(t)=0$. 因而这里也严格, 再用已证的交错关系即可. $\square$
+若 $h_1<h_2$, 两个 Robin 问题的型域相同, 型值之差为 $(h_2-h_1)|u(t)|^2\ge0$, 故 $\nu_n(t;h_1)\le\nu_n(t;h_2)$. 若有公共特征值, 将同一个非零解的两条右端条件相减, 得 $(h_2-h_1)y(t)=0$, 进而 $p(t)y'(t)=0$, 仍与唯一性矛盾. 所以 $\nu_n(t;h_1)<\nu_n(t;h_2)$. 分别对 $h_1,h_2$ 用刚证明的交错关系即得第二组比较. $\square$
 
-按[[#^counting|不超过阈值的计数约定]], 在固定 $t,h$ 下, 右 Robin 比右 Dirichlet 恰好多计一项的区间是 $[\nu_n(t;h),\delta_n(t))$, $n\ge1$, 其余地方计数相同. 若两端一起改动, 就失去了公共左端条件. 前面常系数弦的 $\lambda_{n+1}^N=\lambda_n^D$ 正说明此时可以有公共特征值.
+按[[#^counting|不超过阈值的计数约定]], 右 Robin 问题比右 Dirichlet 问题恰好多计一项的区间是 $[\nu_n(t;h),\delta_n(t))$, $n\ge1$. 在左端点已经计入 $\nu_n$, 到右端点又计入了 $\delta_n$, 两个计数重新相等. 其余各处计数也相同. 若两端一起改变, 两列谱可能有公共值, 如常系数弦上的 $\lambda_{n+1}^N=\lambda_n^D$.
 
 ### 9.8.2 用右端相位确定每一条谱支
 
-为跟踪移动的端点, 需要把谱序号 $n$ 与相位水平精确对应. 当 $\alpha=0$ 时左端为 Dirichlet, 否则左 Robin 参数为 $h_a=\cot\alpha$. 对每个实参数 $\lambda$ 取实解 $u=u(x,\lambda)$, 记 $v=pu'$, 规定
+为跟踪移动的端点, 需要把谱序号 $n$ 与相位水平精确对应. 当 $\alpha=0$ 时左端为 Dirichlet, 否则左 Robin 参数为 $h_a=\cot\alpha$. 对每个 $\lambda\in\mathbb R$ 取同一个左端初值, 在整个 $[a,b]$ 上求解
 
 $$
-u'=v/p,\qquad v'=(q-\lambda r)u,\qquad
-u(a,\lambda)=\sin\alpha,\quad v(a,\lambda)=\cos\alpha.
+\begin{aligned}
+u'&=v/p,             & u(a,\lambda)&=\sin\alpha,\\
+v'&=(q-\lambda r)u,  & v(a,\lambda)&=\cos\alpha.
+\end{aligned}
 $$
 
-这样所有右端位置用的都是同一初值问题. 沿用[[完备性与Fourier收敛#^dirichlet-phase-crossing|第 7 章的原变量相位]]记法, 这里写成 $u=R\sin\Theta$, $v=R\cos\Theta$, $R>0$, $\Theta(a,\lambda)=\alpha$, 以区别于本章前面在 Liouville 变量中定义的相位.
+沿用[[完备性与Fourier收敛#^dirichlet-phase-crossing|第 7 章的原变量相位]], 写 $u=R\sin\Theta$, $v=pu'=R\cos\Theta$, $R>0$, $\Theta(a,\lambda)=\alpha$. 这里用大写 $\Theta$, 以区别于 Liouville 变换后的相位 $\theta$.
 
 > [!note] 引理 9.4. 固定左端条件的相位编号
 
@@ -664,7 +866,7 @@ $$
 \Theta(t,\nu_n(t;h))=(n-1)\pi+\beta_h.
 $$
 
-**证明：**
+**证明.**
 
 [[完备性与Fourier收敛#^dirichlet-phase-crossing|相位穿越引理]]的积分方程证明仍然适用: 初向量从 $(0,1)$ 换成 $(\sin\alpha,\cos\alpha)$, 范数仍为 $1$, 对 $\lambda$ 的导数仍为零. 具体地, 对参数求导后有 $(v u_\lambda-u v_\lambda)'=ru^2$, 左端初值为零. 因而相位连续可微, 且
 
@@ -676,13 +878,17 @@ $$
 
 积分严格为正, 因为非零解不可能在一段区间上恒为零. 另由 $\Theta_x=(vu'-uv')/(u^2+v^2)$ 可知, 每逢 $\Theta=k\pi$ 就有 $\Theta_x=1/p>0$. 这些水平都只能向上穿越.
 
-还需找到计数的起点. 当左端 Robin 参数为负时, 不能假设解一开始就向上增长. 在整个 $[a,b]$ 上取原左端条件和右 Dirichlet 条件, 选 $\lambda_*<\delta_1(b)$. 若 $u(\cdot,\lambda_*)$ 在某个 $\xi\in(a,b]$ 为零, 将它在 $[a,\xi]$ 上的限制向右补零到 $b$, 记所得函数为 $w$. 由于接合处函数值为零, $w$ 绝对连续, 弱导数分段等于 $u'$ 和 $0$, 故 $w$ 属于全区间的型域.
+要确定第一个相位水平, 先找一个在所有子区间上都没有零点的参数范围. 若左端 Robin 参数为负, 解在左端可以先减小, 不能靠初始斜率判断. 任取 $\mu<\delta_1(b)$. 若 $u(\cdot,\mu)$ 在 $\xi\in(a,b]$ 为零, 就把它在 $[a,\xi]$ 上的限制向右补零到 $b$, 得到 $w$. 它在接合处连续, 弱导数在两段上分别是 $u'$ 和 $0$, 故 $w$ 属于全区间右端取 Dirichlet 条件的型域.
 
-在 $[a,\xi]$ 上对方程分部积分, 右端项因 $u(\xi)=0$ 消失, 左端项正好给出原来的边界能量. 于是全区间上 $\mathcal R[w]=\lambda_*<\delta_1(b)$, 与[[特征值的变分刻画与单调性#^courant-fischer|最低特征值的变分刻画]]矛盾. 这个论证对每个 $\lambda_*<\delta_1(b)$ 都成立.
+在 $[a,\xi]$ 上将方程乘以 $u$ 并分部积分. 右端项因 $u(\xi)=0$ 消失, 左端项为 $h_au(a)^2$ (左 Dirichlet 时省去), 故 $Q[w]=\mu\|w\|_r^2$. 这与[[特征值的变分刻画与单调性#^courant-fischer|最低特征值的变分刻画]] $\mathcal R[w]\ge\delta_1(b)$ 矛盾.
 
-因此当 $\lambda<\delta_1(b)$ 时, $\Theta(t,\lambda)$ 在 $(0,\pi)$ 中: 若 $\alpha=0$, 相位在 $a$ 处以正导数离开零; 若 $\alpha>0$, 初值已在此区间. 此后解没有零点, 相位就不能离开这一区间. 固定 $t$, 随 $\lambda$ 增大, 每到一个整数倍 $\pi$ 就得到一个右 Dirichlet 特征值, 反之亦然. 由[[完备性与Fourier收敛#^sl-spectral|正则谱定理]]有无穷多个这样的特征值, 连续严格递增的相位不能跳过任何中间水平. 故从 $\pi$ 开始依次得到 $n\pi$.
+因此当 $\lambda<\delta_1(b)$ 时, 任意 $t\in(a,b]$ 都有 $0<\Theta(t,\lambda)<\pi$. 事实上, 若 $\alpha=0$, 相位从零以正导数出发; 若 $\alpha>0$, 初值已在 $(0,\pi)$ 中. 此后解无零点, 相位就不能离开这个区间.
 
-右 Robin 条件等价于 $\cot\Theta(t,\lambda)=-h$. 由[[#^one-end-interlacing|单端交错定理]], 当 $n\ge2$ 时 $\nu_n(t;h)$ 在 $\delta_{n-1}(t)$ 与 $\delta_n(t)$ 之间, 其相位只能是 $(n-1)\pi+\beta_h$. 当 $n=1$ 时相位小于 $\pi$, 又由低参数时的正性和参数单调性知它大于零, 所以恰为 $\beta_h$. $\square$
+固定 $t$. 随 $\lambda$ 增大, $\Theta(t,\lambda)$ 连续且严格递增, 每到一个整数倍 $\pi$ 就得到一个右 Dirichlet 特征值, 反之亦然. 由[[完备性与Fourier收敛#^sl-spectral|正则谱定理]], 这样的特征值有无穷多个. 相位不能跳过任何中间水平, 因而第一个水平是 $\pi$, 第 $n$ 个就是 $n\pi$.
+
+右 Robin 条件等价于 $\cot\Theta(t,\lambda)=-h$. 由[[#^one-end-interlacing|单端交错定理]], 当 $n\ge2$ 时 $\delta_{n-1}(t)<\nu_n(t;h)<\delta_n(t)$, 所以相位在 $((n-1)\pi,n\pi)$ 中, 只能取 $(n-1)\pi+\beta_h$. 当 $n=1$ 时, 由 $\nu_1(t;h)<\delta_1(t)$ 知相位小于 $\pi$. 取 $\mu<\min\{\delta_1(b),\nu_1(t;h)\}$, 由 $\Theta(t,\mu)>0$ 和参数单调性知该相位也大于零, 故恰为 $\beta_h$. $\square$
+
+把这个编号应用到 [[#^eq-stdform|(9.5)]], 取 $p=r=1$, 势为 $-Q$, 左端角为 $\alpha'$, 就能读出 [[#^eq-eig-cond|(9.32)]] 中的 $k$. 右端为 Dirichlet 时 $\beta'=0$, 第 $n$ 个水平对应 $k=n$; 右端为 Robin 时 $0<\beta'<\pi$, 对应 $k=n-1$. 求 Weyl 主项时, 这一个序号的差别只产生有界的计数偏移.
 
 ### 9.8.3 移动端点与追踪零点
 
@@ -690,24 +896,24 @@ $$
 
 ^moving-dirichlet-zero-speed
 
-固定左端条件. 对每个 $n\ge1$, $t\mapsto\delta_n(t)$ 在 $(a,b]$ 上连续且严格递减. 在 $a<t<b$ 处, 以 $u_n(x)=u(x,\delta_n(t))$ 记当前区间上的本征函数, 则
+固定左端条件. 对每个 $n\ge1$, $t\mapsto\delta_n(t)$ 在 $(a,b]$ 上连续且严格递减. 对 $a<t<b$, 记 $u_n(x)=u(x,\delta_n(t))$, 则
 
 $$
 \delta_n'(t)=-\frac{p(t)u_n'(t)^2}{\displaystyle\int_a^t r(s)u_n(s)^2\,ds}<0.
 $$
 
-从 $a$ 右侧开始, 不计 $a$, 将 $u(\cdot,\lambda)$ 在 $(a,b]$ 的零点从左至右编号. 第 $n$ 个零点 $x_n(\lambda)$ 存在当且仅当 $\lambda\ge\delta_n(b)$. 它是 $\delta_n$ 的反函数, 且在 $\lambda>\delta_n(b)$ 时, 写 $x=x_n(\lambda)$, 有
+从左至右给 $u(\cdot,\lambda)$ 在 $(a,b]$ 中的零点编号, 不计 $a$ 而计入 $b$. 第 $n$ 个零点 $x_n(\lambda)$ 存在当且仅当 $\lambda\ge\delta_n(b)$. 函数 $x_n:[\delta_n(b),\infty)\to(a,b]$ 是 $\delta_n$ 的反函数. 当 $\lambda>\delta_n(b)$ 时, 记 $x=x_n(\lambda)$, 则
 
 $$
 x_n'(\lambda)=-\frac{\displaystyle\int_a^x r(s)u(s,\lambda)^2\,ds}
 {p(x)u'(x,\lambda)^2}<0.
 $$
 
-**证明：**
+**证明.**
 
 由[[#^moving-end-phase-index|相位编号引理]], $\delta_n(t)$ 是 $\Theta(t,\lambda)=n\pi$ 的唯一解. 因 $\Theta_\lambda>0$, 隐函数定理给出内部的连续可微性. 在 $t=b$ 处, 任取 $\varepsilon>0$, 参数 $\delta_n(b)\pm\varepsilon$ 对应的两个相位分居 $n\pi$ 两侧. 由连续性, 当 $t$ 充分靠近 $b$ 时仍然如此, 这就给出左连续性.
 
-沿这条等相位曲线求导, 在 $u_n(t)=0$ 处代入两个相位偏导数, 得
+沿 $\Theta(t,\delta_n(t))=n\pi$ 求导. 因 $u_n(t)=0$, 有 $\Theta_x=1/p(t)$, 代入 $\Theta_\lambda$ 的积分式得
 
 $$
 \delta_n'(t)=-\frac{\Theta_x}{\Theta_\lambda}
@@ -716,7 +922,7 @@ $$
 
 因 $v=pu'$ 且零点简单, 这正是所求的严格负导数. 结合左连续性即得整个区间上的严格递减.
 
-固定 $\lambda$ 后, 相位从 $\alpha\in[0,\pi)$ 出发, 对每个正整数 $k$, 水平 $k\pi$ 至多遇到一次, 且只能向上穿越. 因而在 $(a,b]$ 内有第 $n$ 个零点, 恰好是 $\Theta(b,\lambda)\ge n\pi$, 也就是 $\lambda\ge\delta_n(b)$. 此时
+现在固定 $\lambda$. 相位从 $\alpha\in[0,\pi)$ 出发, 若从零出发则立即为正, 此后也不能向下穿过零. 每个正整数倍的 $\pi$ 至多遇到一次, 且只能向上穿越. 所以 $(a,b]$ 中有第 $n$ 个零点当且仅当 $\Theta(b,\lambda)\ge n\pi$, 亦即 $\lambda\ge\delta_n(b)$. 在这个范围内,
 
 $$
 x_n(\lambda)=t
@@ -724,7 +930,7 @@ x_n(\lambda)=t
 \quad\Longleftrightarrow\quad \delta_n(t)=\lambda.
 $$
 
-等号 $\lambda=\delta_n(b)$ 对应 $x_n=b$, 故开区间内恰有 $n-1$ 个零点. 左端也取 Dirichlet 条件时, 这就回到[[完备性与Fourier收敛#^dirichlet-oscillation|第 7 章的振荡定理]]. 在内部取反函数导数, 即得第二个公式. $\square$
+等号 $\lambda=\delta_n(b)$ 对应 $x_n=b$, 此时开区间内恰有 $n-1$ 个零点. 左端也取 Dirichlet 条件时, 这就回到[[完备性与Fourier收敛#^dirichlet-oscillation|第 7 章的振荡定理]]. 若 $\lambda>\delta_n(b)$, 则 $x_n(\lambda)<b$, 对 $\delta_n(x_n(\lambda))=\lambda$ 求导得 $x_n'(\lambda)=1/\delta_n'(x_n(\lambda))$. $\square$
 
 特别地, 两端均取 Dirichlet 条件时, 对任意两个非退化闭区间 $I\subsetneq J\subset[a,b]$, 同一序号的特征值满足 $\lambda_n^D(J)<\lambda_n^D(I)$. 先向右扩张, 再向左扩张; 后一步作反射 $x\mapsto -x$, 同时反射三个系数, 就化为移动右端的情形. 两步中至少一步移动了端点, 故总比较严格.
 
@@ -732,7 +938,7 @@ $$
 
 ^constant-string-zero-speed
 
-取 $a=0$, $p=r=1$, $q=0$, 左端 Neumann. 对 $\lambda>0$ 有 $u(x,\lambda)=\cos(\sqrt\lambda x)$. 记 $\gamma_n=(n-\tfrac12)\pi$, 则在相应的定义域内
+取 $a=0$, $p=r=1$, $q=0$, 左端 Neumann. 当 $\lambda>0$ 时, $u(x,\lambda)=\cos(\sqrt\lambda x)$. 记 $\gamma_n=(n-\tfrac12)\pi$. 对 $\lambda\ge\gamma_n^2/b^2$ 和 $0<t\le b$, 分别有
 
 $$
 x_n(\lambda)=\frac{\gamma_n}{\sqrt\lambda},\qquad
@@ -746,7 +952,7 @@ $$
 
 ^neumann-growing-interval
 
-仍取 $a=0$, $p=r=1$, 两端 Neumann, 改取 $q(x)=x$. 记 $\nu(t)=\nu_1(t;0)$. 由[[#^moving-end-phase-index|相位编号引理]], $\Theta(t,\nu(t))=\pi/2$. 此处 $v(t)=0$, $u(t)\ne0$, 故 $\Theta_x=-v'/u=\nu(t)-t$. 隐函数求导给出
+仍取 $a=0$, $p=r=1$, 两端 Neumann, 改取 $q(x)=x$. 记 $\nu(t)=\nu_1(t;0)$. 由[[#^moving-end-phase-index|相位编号引理]], $\Theta(t,\nu(t))=\pi/2$. 此处 $v(t)=0$, $u(t)\ne0$, 故 $\Theta_x=-v'/u=\nu(t)-t$. 在 $0<t<b$ 处由隐函数求导得
 
 $$
 \nu'(t)=\frac{t-\nu(t)}{\Theta_\lambda(t,\nu(t))}.
@@ -754,164 +960,195 @@ $$
 
 以常数 $1$ 作试探函数, 有 $\nu(t)\le t^{-1}\int_0^t x\,dx=t/2<t$, 所以 $\nu'(t)>0$. 在移动的 Dirichlet 端点, 零点处的相位速度固定为 $1/p$; 在 Neumann 端点, 势与谱参数的大小关系会改变这个符号.
 
-> [!note] 注. 下一章的问题
+> [!note] 注 9.7. 下一章的问题
 
-至此已经知道特征值的增长及 $L^2$ 展开. 第 10 章追问: 若要连同导数一起逼近, Fourier 系数需要多快衰减?
+Weyl 公式告诉我们 $\lambda_n$ 随 $n$ 怎样增长. [[特征值的变分刻画与单调性#^eq-form-parseval|型展开]]又把能量写成带谱权的平方和. [[从L2展开到能量空间#^energy-domain-id|第 10 章]]将用正弦和余弦级数考察: 若要连同导数一起逼近, Fourier 系数需要怎样衰减, 端点条件又起什么作用?
 
-## 习题
+## 9.9 习题
 
 ##### 习题 9.1
 
-**[主线]** 设 $Q\equiv Q_0$, $\kappa=\sqrt{\lambda+Q_0}>0$. 取 $(\cos\theta,\kappa\sin\theta)$ 的连续辐角 $\varphi$, 使 $|\varphi(0)-\alpha'|<\pi/2$. 证明 $\varphi'=\kappa$, 并由此证明 [[#常势相位的显式解|(9.15)]].
+[[#习题 9.1 的解答|查看解答]]
+
+**[主线]** 设 $Q\equiv Q_0$, $\kappa=\sqrt{\lambda+Q_0}>0$. 取 $(\cos\theta,\kappa\sin\theta)$ 的连续辐角 $\varphi$, 使 $|\varphi(0)-\alpha'|<\pi/2$. 证明 $\varphi'=\kappa$, 并由此证明 [[#^eq-const-bound|(9.15)]].
 
 ##### 习题 9.2
 
-**[主线]** 在本章从1编号的简单谱设定下证明等价关系:对 $A>0$,$N(\lambda)\sim A\sqrt\lambda$ 当且仅当 $\lambda_n\sim(n/A)^2$.
+[[#习题 9.2 的解答|查看解答]]
+
+**[主线]** 在本章谱单重且从 $n=1$ 编号的条件下, 对 $A>0$ 证明: $N(\lambda)\sim A\sqrt\lambda$ 当且仅当 $\lambda_n\sim(n/A)^2$.
 
 ##### 习题 9.3
 
-**[基础]** 取 $p=1$,$r=(1+x)^2$,$q=0$,$[a,b]=[0,1]$,Dirichlet 边界条件. 计算 Liouville 长度 $c$ 与 $\lambda_n$ 的 Weyl 主项.
+[[#习题 9.3 的解答|查看解答]]
+
+**[基础]** 在 $[0,1]$ 上取 $p=1$, $r=(1+x)^2$, $q=0$, 两端取 Dirichlet 条件. 计算 Liouville 长度 $c$ 和 $\lambda_n$ 的 Weyl 主项.
 
 ##### 习题 9.4
+
+[[#习题 9.4 的解答|查看解答]]
 
 **[主线]** 在假设 (A) 下证明 $\lambda_{n+1}/\lambda_n\to1$, 并说明 Neumann 问题 $\lambda_1=0$ 时下确界应如何定义.
 
 ##### 习题 9.5
 
-**[拓展]** 设 $p=1$,$q=0$,$r=\rho$ 为至多有限个跳的逐段常数函数, $0<a\le\rho\le A$. 在 $[0,L]$ 上取两端 Dirichlet 条件, 并令 $\varphi(0)=0$. 对 $\lambda>0$, 用缩放 Prüfer 相角 $y=R\sin\varphi$,$y'=\sqrt{\lambda\rho}\,R\cos\varphi$ 证明 $N(\lambda)=\frac{\sqrt\lambda}{\pi}\int_0^L\sqrt\rho\,dx+O(1)$.
+[[#习题 9.5 的解答|查看解答]]
+
+**[拓展]** 在 $[0,L]$ 上取 $p=1$, $q=0$, $r=\rho$, 其中 $\rho$ 为只有有限个跳点的分段常数函数, $0<a\le\rho\le A$. 取两端 Dirichlet 条件, 令 $\varphi(0)=0$. 对 $\lambda>0$, 用缩放 Prüfer 相位 $y=R\sin\varphi$, $y'=\sqrt{\lambda\rho}\,R\cos\varphi$ 证明
+
+$$
+N(\lambda)=\frac{\sqrt\lambda}{\pi}\int_0^L\sqrt\rho\,dx+O(1).
+$$
 
 ##### 习题 9.6
 
-**[拓展]** 证明 Dirichlet 与 Neumann 计数函数之差有界,即 (9.48);并用型域余维证明 $\lambda_n^N\le\lambda_n^D\le\lambda_{n+2}^N$ ($n\ge1$, 按重数计数).
+[[#习题 9.6 的解答|查看解答]]
+
+**[拓展]** 证明 Dirichlet 和 Neumann 计数函数之差有界, 即 [[#^eq-dn-diff|(9.48)]]. 再用型域的余维证明 $\lambda_n^N\le\lambda_n^D\le\lambda_{n+2}^N$ ($n\ge1$, 按重数计数).
 
 ##### 习题 9.7
 
 [[#习题 9.7 的解答|查看解答]]
 
-**[主线]** 在 $[0,t]$ 上取两端 Dirichlet 和 $-u''-4u=\lambda u$. 在最低特征值过零处, 求它对 $t$ 的导数, 再求对应第一个正零点对 $\lambda$ 的导数.
+**[主线]** 在 $[0,t]$ 上考察两端取 Dirichlet 条件的方程 $-u''-4u=\lambda u$. 在最低特征值过零处, 求它对 $t$ 的导数, 再求满足左端条件的非零解的第一个正零点对 $\lambda$ 的导数.
 
-本节习题解答见本页末的习题解答.
+各题的解答见[[#习题解答|本章末尾]].
 
-##### 习题提示.
+### 习题提示
 
-\(1\) 用 [[Liouville标准形#^scaled-angle|(2.34)]] 求辐角导数. 用两方向的内积控制角度差. (2) 由 $N(\lambda_n)=n$ 双向夹逼,见推论\"两种形式的等价\". (3) $c=\int_0^1(1+x)\,dx=3/2$. (4) 由 $\lambda_n=(n/A)^2+O(n)$ 展开比值; 在 $\lambda_n>0$ 时, 严格递增保证比值 $>1$. (5) 每个常数段内 $\varphi'=\sqrt{\lambda\rho}$,跳点处 $|\Delta\varphi|<\pi$,求和后主项为 $\sqrt\lambda\int\sqrt\rho$. (6) 对两个问题分别用定理\"Weyl 渐近(计数函数形式)\"后相减. $\square$
+[[#习题 9.1|9.1]] 用 [[Liouville标准形#^scaled-angle|(2.34)]] 求辐角导数, 用两方向的内积控制角度差.
+
+[[#习题 9.2|9.2]] 正向取 $\lambda=\lambda_n$, 反向取 $n=N(\lambda)$, 见 [[#^eq-equivalence|(9.41)]].
+
+[[#习题 9.3|9.3]] $c=\int_0^1(1+x)\,dx=3/2$.
+
+[[#习题 9.4|9.4]] 用 [[#^eq-weyl-eig2|(9.37)]] 展开比值; 只有分母为正时, 严格递增才保证比值大于 $1$.
+
+[[#习题 9.5|9.5]] 每个常数段内 $\varphi'=\sqrt{\lambda\rho}$, 在跳点处比较缩放前后的象限, 选取使 $|\Delta\varphi|<\pi/2$ 的相位分支. 对各段求和, 再与未缩放的连续相位比较.
+
+[[#习题 9.6|9.6]] 将两条[[#^eq-weyl-count|计数公式]]相减, 再数端点约束个数.
+
+[[#习题 9.7|9.7]] 先写出 $\delta_1(t)$, 再用[[#^moving-dirichlet-zero-speed|零点与端点的反函数关系]].
 
 ## 本章小结
 
-Weyl 公式把特征值渐近归结为 Liouville 长度 $c=\int_a^b\sqrt{r/p}\,dx$:$N(\lambda)\sim\frac c\pi\sqrt\lambda$, $\lambda_n\sim(n\pi/c)^2$,因而 $\lambda_{n+1}/\lambda_n\to1$, 从全部特征值已为正的指标 $n_0$ 起取比值, 下确界为 $1$ 且不被取到. 主项与势 $q$ 及边界条件类型无关, 边界条件只改变 $O(1)$ 或 $O(n)$ 的余项;分段光滑系数下结论仍成立, 奇异端点的例子见[[正交多项式与Krein-Sobolev系#^bessel-legendre-endpoints|第 13 章]]. 单端交错和移动零点的精确公式则来自变分与相位, 并不依赖高频渐近.
+Liouville 长度 $c=\int_a^b\sqrt{r/p}\,dx$ 决定 Weyl 主项. 计数时, 右端相位每达到一个新的水平 $\beta'+k\pi$ 就计入一个特征值, 因而 $N(\lambda)=c\sqrt\lambda/\pi+O(1)$. 反过来, $\lambda_n=(n\pi/c)^2+O(n)$. 在正谱上, 相邻特征值的比值趋于 $1$, 下确界是 $1$ 且不取到.
+
+有限分段且满足接口条件时, 逐段计数仍给出同样的主项和余项界. 奇异端点的例子见[[正交多项式与Krein-Sobolev系#^bessel-legendre-endpoints|第 13 章]]. 单端交错和移动零点的公式对每个谱序号都成立, 包括非正特征值所在的各阶.
 
 ## 标准参考与延伸阅读
 
-- A. Zettl, *Sturm--Liouville Theory*, AMS, 2005, Ch. 4 §4.3:一般 $L^1$ 系数下的 $\lambda_n/n^2\to c$ 渐近.
+- [[Zettl参考映射#^src-zettl|A. Zettl]], *Sturm–Liouville Theory*, AMS, 2005, Ch. 4 §4.3: 可积系数 $1/p,q,r\in L^1$ 下的正则问题. 用本章的长度记号, $p,r>0$ 几乎处处时的渐近式为 $\lambda_n/n^2\to(\pi/c)^2$.
 
-- A. Zettl, Ch. 4 §4.5:相位方程的比较定理与 Prüfer 定理链.
+- A. Zettl, Ch. 4 §4.5: Prüfer 变换与相位比较.
 
-- A. Zettl, Ch. 4 §4.6:分离边界条件下的特征值与结点计数.
+- A. Zettl, Ch. 4 §4.6: 分离边界条件下的特征值与零点计数.
 
-- A. Zettl, Ch. 4 §4.8:Dirichlet 与其它自伴边界条件的特征值比较.
+- A. Zettl, Ch. 4 §4.8: Dirichlet 与其他自伴边界条件下的特征值比较.
 
-- A. Zettl, Ch. 3 §3.7:有限谱的例子(与本章渐近形成对照).
+- A. Zettl, Ch. 3 §3.7: 有限谱的例子, 可与本章的无穷谱对照.
 
-- A. Zettl, Ch. 7,Ch. 10:奇异端点分类,极限圆/极限点与奇异自伴扩张.
+- A. Zettl, Ch. 7, Ch. 10: 奇异端点分类, 极限圆与极限点, 奇异自伴扩张.
 
-- 项目文档 `SL_inf_ratio_proof.pdf`:相邻特征值比值下确界的项目结果.
+- 项目文档 `SL_inf_ratio_proof.pdf`: 对谱序号和密度同时取相邻特征值比值的下确界.
 
 ## 习题解答
 
-#### 习题 9.1 的解答.
+#### 习题 9.1 的解答
 
-**[主线]** 令 $X=\cos\theta$, $Y=\kappa\sin\theta$. 常势下 $\theta'=X^2+Y^2>0$, 因而
+[[#习题 9.1|返回题目]]
+
+**[主线]** 令 $X=\cos\theta$, $Y=\kappa\sin\theta$. 常势下 $\theta'=X^2+Y^2>0$, 由 [[Liouville标准形#^scaled-angle|(2.34)]] 得
 
 $$
 \varphi'=\frac{XY'-YX'}{X^2+Y^2}=\frac{\kappa\theta'}{X^2+Y^2}=\kappa.
 $$
 
-即使 $X=0$, 分母也为正. 两方向的内积 $\cos^2\theta+\kappa\sin^2\theta>0$, 所以连续取角给出 $|\varphi-\theta|<\pi/2$. 积分得 $\varphi(s)=\varphi(0)+\kappa s$. 由 $|\varphi-\theta|\le\pi/2$ 及 $|\varphi(0)-\alpha'|<\pi/2$ 得 $|\varphi(0)|\le|\alpha'|+\pi/2$,于是
+即使 $X=0$, 分母也为正. 两方向的内积 $\cos^2\theta+\kappa\sin^2\theta>0$, 因而由初值和连续性知 $|\varphi-\theta|<\pi/2$. 积分得 $\varphi(s)=\varphi(0)+\kappa s$, 所以
 
 $$
-|\theta(s)-\kappa s|
-\le|\theta(s)-\varphi(s)|+|\varphi(0)|
-\le\frac\pi2+\Bigl(|\alpha'|+\frac\pi2\Bigr)=|\alpha'|+\pi .
+|\theta(s)-\kappa s|\le|\theta(s)-\varphi(s)|+|\varphi(0)|\le|\alpha'|+\pi.
 $$
 
+#### 习题 9.2 的解答
 
+[[#习题 9.2|返回题目]]
 
-#### 习题 9.2 的解答.
+**[主线]** 单重谱从 $n=1$ 编号, 故 $N(\lambda_n)=n$. 若 $N(\lambda)\sim A\sqrt\lambda$, 则对充分大的 $n$ 有 $n\sim A\sqrt{\lambda_n}$, 即 $\lambda_n\sim(n/A)^2$.
 
-**[主线]** 本章采用从1开始的简单谱编号, 故 $N(\lambda_n)=n$. 若 $N(\lambda)\sim A\sqrt\lambda$,则 $n\sim A\sqrt{\lambda_n}$,故
-
-$$
-\sqrt{\lambda_n}\sim\frac nA,\qquad \lambda_n\sim\Bigl(\frac nA\Bigr)^2 .
-$$
-
- 反之设 $\lambda_n\sim(n/A)^2$.对 $\lambda\in[\lambda_n,\lambda_{n+1})$ 有 $N(\lambda)=n$,且 $\sqrt{\lambda_n}\sim n/A$, $\sqrt{\lambda_{n+1}}\sim(n+1)/A$,于是
+反之设 $\lambda_n\sim(n/A)^2$. 令 $n=N(\lambda)$, 当 $\lambda$ 充分大时有 $0<\lambda_n\le\lambda<\lambda_{n+1}$. 所以
 
 $$
 \frac{n}{\sqrt{\lambda_{n+1}}}
 \le\frac{N(\lambda)}{\sqrt\lambda}
-\le\frac{n}{\sqrt{\lambda_n}},
+\le\frac{n}{\sqrt{\lambda_n}}.
 $$
 
- 两端都趋于 $A$,故 $N(\lambda)/\sqrt\lambda\to A$.
+左端与 $An/(n+1)$ 等价, 右端趋于 $A$. 故 $N(\lambda)\sim A\sqrt\lambda$.
 
-#### 习题 9.3 的解答.
+#### 习题 9.3 的解答
 
-**[基础]**
+[[#习题 9.3|返回题目]]
 
-$$
-c=\int_0^1\sqrt{\frac{(1+x)^2}{1}}\,dx=\int_0^1(1+x)\,dx=\frac32 .
-$$
-
- 因此
+**[基础]** 由 $1+x>0$ 知 $c=\int_0^1(1+x)\,dx=3/2$. 由[[#^eq-weyl-count|Weyl 计数公式]]及[[#^eq-weyl-eig|特征值公式]]得
 
 $$
 N(\lambda)\sim\frac{3}{2\pi}\sqrt\lambda,\qquad
-\lambda_n\sim\Bigl(\frac{2n\pi}{3}\Bigr)^2 .
+\lambda_n\sim\left(\frac{2n\pi}{3}\right)^2.
 $$
 
+#### 习题 9.4 的解答
 
+[[#习题 9.4|返回题目]]
 
-#### 习题 9.4 的解答.
-
-**[主线]** 由 $\lambda_n=(n/A)^2+O(n)$,
+**[主线]** 写 $\lambda_n=(n\pi/c)^2(1+\varepsilon_n)$, 其中 $\varepsilon_n=O(1/n)$. 在正谱上,
 
 $$
 \frac{\lambda_{n+1}}{\lambda_n}
-=\Bigl(\frac{n+1}{n}\Bigr)^2\frac{1+O(1/n)}{1+O(1/n)}\to1 .
+=\left(\frac{n+1}{n}\right)^2\frac{1+\varepsilon_{n+1}}{1+\varepsilon_n}\longrightarrow1.
 $$
 
- 又特征值严格递增,在 $\lambda_n>0$ 的范围内比值恒大于 $1$,下确界为 $1$ 且不被取到. Neumann 问题 $\lambda_1=0$ 时 $\lambda_2/\lambda_1$ 无定义, 下确界应对一切满足 $\lambda_n>0$ 的 $n$ 取(在 $p=r=1,q=0$ 的例子中为 $n\ge2$), 这不影响结论.
+谱单重, 所以这些比值都大于 $1$, 下确界为 $1$ 且不取到. 若 Neumann 问题的 $\lambda_1=0$, 则 $\lambda_2>0$, 而 $\lambda_2/\lambda_1$ 无定义. 因此从 $n=2$ 起取下确界.
 
-#### 习题 9.5 的解答.
+#### 习题 9.5 的解答
 
-**[拓展]** 在每个 $\rho$ 为常数的子区间上, 由 9.1 的推导得 $\varphi'=\sqrt{\lambda\rho}$. 在跳点处 $y,y'$ 连续. 缩放只是把向量 $(y',y)$ 的一个分量乘以正数, 取保持所在象限的相位分支, 跳变满足 $|\Delta\varphi|<\pi/2<\pi$. 在坐标轴上按两侧极限选同一象限的端值. 这个统一界与 $\lambda$ 无关. 初相 $\varphi(0)=0$, 若共有 $m$ 个跳点, 则
+[[#习题 9.5|返回题目]]
 
-$$
-\varphi(L)=\sqrt\lambda\sum_i\sqrt{\rho_i}\,(x_i-x_{i-1})+O(1)
-=\sqrt\lambda\int_0^L\sqrt{\rho}\,dx+O(1),
-$$
+**[拓展]** 取满足 $y(0)=0$, $y'(0)=1$ 的解. 设有 $m$ 个跳点, 第 $j$ 段密度为 $\rho_j$. 对 $\lambda>0$, 在该段取向量 $(y',\sqrt{\lambda\rho_j}\,y)$ 的辐角 $\varphi$. 由[[#^eq-const-phase|常势相位公式]], $\varphi'=\sqrt{\lambda\rho_j}$.
 
- 其中 $O(1)$ 的一个界是 $m\pi$. 为说明精确计数, 取未缩放的连续相位 $\theta(0,\lambda)=0$. 其方程为 $\theta'=\cos^2\theta+\lambda\rho\sin^2\theta$; 逐段参数微分再连贯积分, 与第 2 章相同的正源变分公式给出 $\partial_\lambda\theta(L,\lambda)>0$. 在 $\lambda=0$ 时解为 $y=x$, 因而 $\theta(L,0)=\arctan L\in(0,\pi/2)$. 两端 Dirichlet 的能量式排除非正特征值, 所以随着 $\lambda>0$ 增加, 所跨过的本征相位恰为 $\pi,2\pi,\ldots$. 正缩放保持象限, 故 $\varphi(L,\lambda)$ 与 $\theta(L,\lambda)$ 位于同一个长度为 $\pi$ 的相位格, 并在其中一个为整数倍 $\pi$ 时同时到达该格端点. 因而
+令 $\theta$ 为向量 $(y',y)$ 的连续辐角, 取 $\theta(0)=0$. 每段都选取与 $\theta$ 相差小于 $\pi/2$ 的 $\varphi$, 于是 $\varphi(0)=0$. 接口处 $y,y'$ 连续, 正缩放不改变象限, 故两侧的相位跳量满足 $|\Delta\varphi|<\pi/2$; 若向量在坐标轴上, 跳量为零. 逐段积分得
 
 $$
-N(\lambda)=\Bigl\lfloor\frac{\varphi(L)}{\pi}\Bigr\rfloor
+\varphi(L,\lambda)=\sqrt\lambda\int_0^L\sqrt\rho\,dx+\sum_{j=1}^m\Delta\varphi_j,\qquad
+\left|\sum_{j=1}^m\Delta\varphi_j\right|\le m\pi/2.
+$$
+
+为何可以直接用末端角计数? 未缩放相位满足 $\theta'=\cos^2\theta+\lambda\rho\sin^2\theta$. 逐段对 $\lambda$ 求导, 各段解在接口处的参数导数也相接. 如[[Liouville标准形#^prufer-parameter|相位单调性的证明]], 变分方程中源项 $\rho\sin^2\theta$ 非负且不恒为零, 故 $\partial_\lambda\theta(L,\lambda)>0$. 在 $\lambda=0$ 时 $y=x$, $\theta(L,0)=\arctan L\in(0,\pi/2)$. 能量恒等式排除非正特征值. 因而每到达一个正整数倍的 $\pi$, 就计入一个 Dirichlet 特征值.
+
+正缩放保持象限, $\theta$ 与 $\varphi$ 在同一个区间 $[k\pi,(k+1)\pi)$ 内, 到达整数倍 $\pi$ 时也同时到达. 因此
+
+$$
+N(\lambda)=\left\lfloor\frac{\theta(L,\lambda)}{\pi}\right\rfloor
+=\left\lfloor\frac{\varphi(L,\lambda)}{\pi}\right\rfloor
 =\frac{\sqrt\lambda}{\pi}\int_0^L\sqrt\rho\,dx+O(1).
 $$
 
+#### 习题 9.6 的解答
 
+[[#习题 9.6|返回题目]]
 
-#### 习题 9.6 的解答.
-
-**[拓展]** 对两种边界分别用 Weyl 计数式后相减, 得到 $N_D-N_N=O(1)$. 型域包含给出 $\lambda_n^N\le\lambda_n^D$. 若 $E$ 是前 $n+2$ 个 Neumann 特征函数的张成空间, 则两个端点迹条件至多使维数减少2, 故 $\dim(E\cap H_0^1)\ge n$. 从交中取 $n$ 维子空间, 其 Rayleigh 商至多为 $\lambda_{n+2}^N$. 对从1编号的 Dirichlet 第 $n$ 个极小极大值取这个试探空间, 即得右侧不等式.
+**[拓展]** 由 [[#^eq-dn|(9.47)]], 两个计数函数的首项相同, 相减得 $N_D-N_N=O(1)$. 因 $H_0^1\subset H^1$ 且两个型在 $H_0^1$ 上相同, 有 $\lambda_n^N\le\lambda_n^D$. 取前 $n+2$ 个 Neumann 本征函数的线性包 $E$. 两端的值约束至多使维数减少 $2$, 所以 $\dim(E\cap H_0^1)\ge n$. 从交中取一个 $n$ 维子空间, 其上 Rayleigh 商的最大值不超过 $\lambda_{n+2}^N$. 对 Dirichlet 问题用[[特征值的变分刻画与单调性#^courant-fischer|极小极大公式]]即得 $\lambda_n^D\le\lambda_{n+2}^N$.
 
 #### 习题 9.7 的解答
 
 [[#习题 9.7|返回题目]]
 
-**[主线]** 由 $\delta_1(t)=\pi^2/t^2-4$ 得过零时 $t=\pi/2$, 此时 $\delta_1'(t)=-16/\pi$. 左端点外第一个零点 $x_1(\lambda)=\pi/\sqrt{\lambda+4}$, 所以 $x_1'(0)=-\pi/16$. 两者互为倒数, 与[[#^moving-dirichlet-zero-speed|移动端点公式]]一致.
+**[主线]** 由 $\delta_1(t)=\pi^2/t^2-4$ 知过零点是 $t=\pi/2$, 故 $\delta_1'(\pi/2)=-2\pi^2/(\pi/2)^3=-16/\pi$. 延拓左端初值解, 对 $\lambda>-4$ 有 $x_1(\lambda)=\pi/\sqrt{\lambda+4}$, 所以 $x_1'(0)=-\pi/16$. 两者互为倒数, 与[[#^moving-dirichlet-zero-speed|移动端点公式]]一致.
 
 ## 相关链接
 
-- [[SL · 正交展开与谱理论|返回第 4–9 章]]　·　[[SL谱理论讲义总览#理论范围与阅读边界|返回选读路线]]
+**相位与计数.** [[正则Sturm-Liouville问题#1.3.1 方程与边界条件|原边界条件]] · [[Sturm比较定理与零点交错#^sturm-comparison|比较定理]] · [[边界条件与Krein模型#^krein-spectrum-table|重数与计数函数]]
+
+- [[SL · 正交展开与谱理论|返回第 4–9 章]]
 - [[特征值的变分刻画与单调性|上一章]]
 - [[从L2展开到能量空间|下一章]]

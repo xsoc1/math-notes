@@ -1,9 +1,9 @@
 import {normalize,note_url,anchor_key} from "./common.js";
 import {local_graph,full_graph,direction_controls} from "./graph.js?hold=3";
 import {tracks,subjects,title,entry_title,reading_list} from "./reading.js?catalog=3";
-import {link_previews} from "./peek.js?hold=3";
+import {link_previews} from "./peek.js?math=1";
 import {reading_history} from "./recent.js";
-import {favorites,statements} from "./favorites.js?save=1";
+import {favorites,statements,source_text} from "./favorites.js?math=1";
 
 const $=id=>document.getElementById(id);
 const icons={
@@ -99,6 +99,22 @@ function add_page(list,n,mark="page",cls="")
 	list.append(a);
 	n.row=a;
 }
+// Closed chapters need their names and breadcrumbs, not thousands of DOM nodes.
+function chapter_pages(list,pages)
+{
+	const details=list.parentElement;
+	function fill()
+	{
+		details.ontoggle=null;
+		for(const n of pages)
+		{
+			add_page(list,n);
+			delete n.show_chapter;
+		}
+	}
+	for(const n of pages) n.show_chapter=fill;
+	details.ontoggle=()=>{if(details.open) fill();};
+}
 function add_track(parent,key,track,index)
 {
 	if(!track.count) return;
@@ -115,11 +131,8 @@ function add_track(parent,key,track,index)
 		const volume=track.volumes?.get(name);
 		if(volume) list.append(el("div",volume.label+" · "+volume.subject,"volume"));
 		const target=name?branch(list,pretty(name),"chapter").list:list;
-		for(const n of pages)
-		{
-			n.trail=[title(key),tracks[index],n.volume,pretty(name)].filter(Boolean);
-			add_page(target,n);
-		}
+		for(const n of pages) n.trail=[title(key),tracks[index],n.volume,pretty(name)].filter(Boolean);
+		chapter_pages(target,pages);
 	}
 }
 function directory()
@@ -171,6 +184,7 @@ function highlight_row(row)
 }
 function reveal(n)
 {
+	n.show_chapter?.();
 	highlight_row(n.row);
 }
 const close_tree=()=>document.body.classList.remove("drawer");
@@ -364,7 +378,14 @@ let titles=[],observer;
 function track()
 {
 	const top=scroll.getBoundingClientRect().top+90;
-	let active=titles.findLastIndex(t=>t.getBoundingClientRect().top<=top);
+	let lo=0,hi=titles.length;
+	while(lo<hi)
+	{
+		const mid=(lo+hi)>>1;
+		if(titles[mid].getBoundingClientRect().top<=top) lo=mid+1;
+		else hi=mid;
+	}
+	const active=lo-1;
 	const next=toc.children[Math.max(0,active)];
 	const prev=toc.querySelector(".here");
 	if(next===prev) return;
@@ -380,13 +401,17 @@ function outline(n)
 	if(titles.length>30) titles=titles.filter(t=>t.tagName!=="H4");
 	for(const h of titles)
 	{
-		const row=el("a",h.textContent.replace(/[　\s]+/g," "),h.tagName);
+		const row=el("a","",h.tagName);
 		row.href=note_url(n.p,h.dataset.heading);
-		row.title=row.textContent;
+		// Reuse typeset math, never nest a heading's links or bookmark controls.
+		const copy=h.cloneNode(true);
+		for(const node of copy.querySelectorAll("button,.i")) node.remove();
+		for(const a of copy.querySelectorAll("a")) a.replaceWith(...a.childNodes);
+		row.append(...copy.childNodes);
+		if(!row.querySelector(".formula")) row.title=row.textContent;
 		toc.append(row);
 	}
 	$("outline").hidden=!titles.length;
-	track();
 }
 function amend(n)
 {
@@ -462,7 +487,7 @@ function surroundings(n)
 	}
 }
 let match="";
-let math,rendering;
+let math;
 function math_ready()
 {
 	if(!math) math=new Promise((resolve,reject)=>
@@ -475,30 +500,57 @@ function math_ready()
 	});
 	return math;
 }
-async function typeset(article)
+// Load only the batches near the reader. Previews and the article can
+// request the same batch concurrently, including formulas in embeds.
+const batches=new Map();
+async function fill_math(fields)
 {
-	const job=rendering=Symbol();
-	const fields=[...article.querySelectorAll(".formula")].filter(f=>!f.firstElementChild);
-	if(!fields.length) return;
-	try
+	const groups=new Map();
+	for(const field of fields)
 	{
-		await math_ready();
-		if(job!==rendering) return;
-		if(fields.length<270) await MathJax.typesetPromise(fields);
-		else
-		{
-			const local=new IntersectionObserver(entries=>
-			{
-				const visible=entries.filter(e=>e.isIntersecting).map(e=>e.target);
-				for(const f of visible) local.unobserve(f);
-				if(visible.length && observer===local)
-					MathJax.typesetPromise(visible).catch(()=>{if(observer===local) notify("公式排版未完成，请刷新页面重试");});
-			},{root:scroll,rootMargin:"800px"});
-			observer=local;
-			for(const node of fields) observer.observe(node);
-		}
+		const [name,index]=field.dataset.eq.split(":");
+		if(!groups.has(name)) groups.set(name,[]);
+		groups.get(name).push([field,index]);
 	}
-	catch {if(article===paper) notify("公式排版未完成，请刷新页面重试");}
+	await Promise.all(Array.from(groups,async ([name,items])=>
+	{
+		if(!batches.has(name))
+		{
+			if(batches.size>=12) batches.delete(batches.keys().next().value);
+			batches.set(name,request("notes/"+name+".json").then(r=>r.json()).catch(()=>{batches.delete(name);return null;}));
+		}
+		const markup=await batches.get(name);
+		const missing=[];
+		for(const [field,index] of items)
+		{
+			if(!field.isConnected || !field.hasAttribute("data-eq")) continue;
+			field.dataset.source=field.textContent;
+			field.removeAttribute("data-eq");
+			if(markup?.[index]) field.innerHTML=markup[index];
+			else missing.push(field);
+		}
+		// A failed batch still has its original TeX available.
+		if(missing.length)
+		{
+			await math_ready();
+			await MathJax.typesetPromise(missing);
+			MathJax.typesetClear(missing);
+		}
+	}));
+}
+function typeset(article)
+{
+	const fields=article.querySelectorAll("[data-eq]");
+	if(!fields.length) return;
+	const local=new IntersectionObserver(entries=>
+	{
+		if(observer!==local) return;
+		const visible=entries.filter(e=>e.isIntersecting).map(e=>e.target);
+		for(const f of visible) local.unobserve(f);
+		if(visible.length) fill_math(visible).catch(()=>{if(observer===local) notify("公式排版未完成，请刷新页面重试");});
+	},{root:scroll,rootMargin:"800px"});
+	observer=local;
+	for(const node of fields) local.observe(node);
 }
 // Reattach recent articles with their finished formulas, images and diagrams.
 const recent=new Map();
@@ -511,7 +563,6 @@ async function open_note(n,at,id,key,saved)
 		const cached=Boolean(article);
 		if(!article)
 		{
-			if(n.lecture!=null) math_ready().catch(()=>{});
 			const html=await content(n.id);
 			if(id!==route_id) return;
 			article=el("article");
@@ -556,7 +607,7 @@ async function open_note(n,at,id,key,saved)
 	else if(at) jump(target(paper,at));
 	else if(keyword)
 	{
-		const item=[...paper.querySelectorAll("p,li,td,h2,h3,.call-title")].find(node=>normalize(node.textContent).includes(keyword));
+		const item=[...paper.querySelectorAll("p,li,td,h2,h3,.call-title")].find(node=>normalize(source_text(node)).includes(keyword));
 		if(item) jump(item);else scroll.scrollTop=0;
 	}
 	else scroll.scrollTop=0;
@@ -784,7 +835,7 @@ async function route(restore=false)
 }
 const modal=$("modal"),query=$("query"),results=$("results");
 const bookmarks=favorites({by_path,el,icon,label:n=>pretty(entry_title(n)),notify,math_ready});
-const previews=link_previews({linked_note,preview_content,bookmarks,math_ready,pretty,icon});
+const previews=link_previews({linked_note,preview_content,bookmarks,fill_math,pretty,icon});
 let full,indexing,search_timer,highlight=0,shown=0;
 function paint(text,word)
 {
@@ -904,6 +955,8 @@ async function start()
 		n.back=[];
 		by_path.set(n.p,n);
 	}
+	const initial=location.hash.startsWith("#note/") && linked_note(location.hash);
+	if(initial) content(initial.id).catch(()=>{});
 	for(const n of notes) for(const id of n.links) notes[id].back.push(n.id);
 	direction_controls(value=>
 	{

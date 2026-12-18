@@ -1,5 +1,12 @@
 # AGENTS.md - 数学笔记仓库（math-notes）
 
+## 2026-12-18 · 目录公式和阅读站打开速度
+
+- 用户指出李代数第二讲的「本页目录」显示 LaTeX 源码，要求上线公式排版、加快打开笔记。目录改为复用标题中的 MathJax 排版，剔除内部链接和收藏按钮，保留原节锚点；长标题换行，滚动时二分定位。左侧课程目录按展开的章节创建条目，直接访问笔记时提前请求正文。README 写入第 2.4 节的例子。
+- build.mjs 用站内 MathJax 排好全部公式。结构化笔记及至多 96 处公式的短篇直接送出，其余随正文发送标题和前 56 处，后文每 128 处为一批，按版本和篇目存储。正文及预览按需共用已排结果；请求失败才用原式在浏览器排版。保留原文用于查找和收藏定位。Undergraduate Algebraic Geometry 扫描稿中五个星号标签和一处文本中的数学符号只在网页构建时纠正排版，未改教材。
+- .github/pages 下 node --check 检查 app.js、build.mjs、favorites.js 和 peek.js；npm run build；在 dist 运行 node "$env:TEMP/math-toc-2c93892/full.cjs"。全站 103,409 处公式（46,422 种），无 MathJax 错误；81 篇共 220 个含公式的二至四级标题均已排好。库根用 py -3.10 "$env:TEMP/math-toc-2c93892/run.py" toc.cjs css chrome（另用 webkit），测试横屏、手机、明暗、点目录公式、后退和长篇定位；同入口 toc-all.cjs local、inventory.cjs new、features.cjs local 核对目录、收藏、搜索、翻页及分批加载失败时的排版。10,885 个标题锚点、2,550 个收藏目标及原标签与 2c93892 一致。
+- 在本机用 py -3.10 "$env:TEMP/math-toc-2c93892/compare.py" pair.cjs local chrome 5。以 2c93892 及候选站点内容交替打开，每版每篇新建 5 个浏览器上下文，Chrome 模拟 1194×834 触屏、2 倍像素比。导航至首屏可见公式和字体就绪的中位用时：李代数第二讲 1000 → 721 ms，李代数整合讲义直达第 20 节 2028 → 1404 ms，Baire 纲定理 441 → 386 ms。非公网或 iPad 真机计时。发布核对 Pages 与 library.json，在 dist 运行 node "$env:TEMP/math-toc-2c93892/toc.cjs" https://xsoc1.github.io/math-notes/ live chrome。
+
 ## 2026-12-18 · 关闭图谱浮窗后保留通路
 
 - 用户修正上条交互：iPad 长按节点后，点浮窗的「×」仅关闭预览；有高亮时，点一次图谱空白只清除高亮，不退出中心视图。浮窗还开着时直接点空白也保留中心。peek.js 在正常抬手时把通路交还图谱，graph.js 区分空白轻点和拖动，不重建视图；无高亮时空白轻点仍可取消选中。README 更新操作说明。

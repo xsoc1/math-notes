@@ -198,7 +198,7 @@ function shield(file)
 			const block=raw.startsWith("$$"),n=block?2:1;
 			const tex=raw.slice(n,-n).replace(/\n\s*> ?/g,"\n").trim();
 			const body=(block?'\\[':'\\(')+escape(tex)+(block?'\\]':'\\)');
-			return slot(formula(body,block),raw,{tex,block});
+			return slot(formula(body,block),raw,{tex,block,body});
 		}
 		if(raw.startsWith("[[")||raw.startsWith("![["))
 		{
@@ -228,6 +228,7 @@ function anchor_blocks(tokens,slots)
 		{
 			const heading=restore(token.content,slots,"text");
 			open.attrSet("data-heading",anchor_key(heading));
+			for(const [,j] of token.content.matchAll(/\uE000(\d+)\uE001/g)) slots[j].heading=true;
 		}
 		const children=token.children;
 		const last=children.find((c,j)=>c.type==="text" && /(?:^|\s)\^[\w-]+\s*$/.test(c.content) && (!children[j+1]||children[j+1].type.endsWith("break")));
@@ -272,33 +273,64 @@ function book_targets(tokens,file)
 		if(alias) head.attrSet("data-alt",anchor_key(alias));
 	}
 }
-const formula=(body,block)=>'<span class="formula'+(block?' display':'')+'">'+body+'</span>';
+const formula=(body,block,attrs="")=>'<span class="formula'+(block?' display':'')+'"'+attrs+'>'+body+'</span>';
 
-// Definitions and theorems arrive ready to read. Long lectures still typeset near the viewport.
+// Ship the first screen and every heading in the HTML. Keep the rest of a
+// long lecture in small, independently loadable batches of finished CHTML.
 const equations=new Map();
+// The scanned algebra book has malformed equation tags and math inside
+// text. Repair only their web typesetting.
+function web_tex(file,tex)
+{
+	if(!file.p.endsWith("/Undergraduate Algebraic Geometry.md")) return tex;
+	return tex.replace(/\\tag\{\\\(\s*\((\*+)\)\s*\\\}/g,"\\tag{$1}")
+		.replace("\\text {any nonempty set \\Sigma of algebraic}","\\text{any nonempty set }\\Sigma\\text{ of algebraic}")
+		.replace("\\text {subsets of \\mathbb {A} _{k} ^{n} has a minimal element.}","\\text{subsets of }\\mathbb{A}_k^n\\text{ has a minimal element.}");
+}
 async function prepare_math(file,fragments)
 {
-	for(const part of fragments)
+	const fields=fragments.filter(part=>part.math);
+	const eager=file.data.kind || fields.length<=96;
+	let batch=[],index=0;
+	// Do not substitute another edition's formulas in an already open tab.
+	const name=()=>rev+"-"+file.data.id+"-"+index;
+	function flush()
 	{
-		if(!part.math) continue;
+		json("notes/"+name(),batch);
+		batch=[];index++;
+	}
+	for(const [i,part] of fields.entries())
+	{
+		const {tex,block,body}=part.math;
 		if(!equations.has(part.text))
 		{
-			const {tex,block}=part.math;
-			const result=await MathJax.tex2chtmlPromise(tex,{display:block});
+			const result=await MathJax.tex2chtmlPromise(web_tex(file,tex),{display:block});
 			const markup=MathJax.startup.adaptor.outerHTML(result);
 			if(markup.includes("<mjx-merror")) throw Error("MathJax: "+file.p+" "+tex);
-			equations.set(part.text,formula(markup,block));
+			equations.set(part.text,markup);
 		}
-		part.html=equations.get(part.text);
+		const markup=equations.get(part.text);
+		if(eager || i<56 || part.heading)
+		{
+			// Preserve the text used to derive existing lecture bookmark IDs.
+			part.html=formula(markup,block,file.data.kind?"":' data-source="'+body+'"');
+		}
+		else
+		{
+			part.html=formula(body,block,' data-eq="'+name()+':'+batch.length+'"');
+			batch.push(markup);
+			if(batch.length===128) flush();
+		}
 	}
+	if(batch.length) flush();
 }
 async function render_note(file)
 {
 	const {source,fragments}=shield(file);
-	if(file.data.kind) await prepare_math(file,fragments);
 	const env={file};
 	const tokens=md.parse(source,env);
 	anchor_blocks(tokens,fragments);
+	await prepare_math(file,fragments);
 	if(file.p.endsWith("/Undergraduate Algebraic Geometry.md")) book_targets(tokens,file);
 	let html=md.renderer.render(tokens,md.options,env);
 	html=html.replace(/<blockquote([^>]*)>\s*<p>\[!(\w+)\]([-+]?) *([^\n]*?)(?:<\/p>|\n)/gi,(m,attrs,type,fold,title)=>

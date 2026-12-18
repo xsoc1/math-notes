@@ -69,7 +69,7 @@ kbd{border:1px solid var(--border);border-radius:5px;background:var(--bg);font:1
 summary{list-style:none}
 summary::-webkit-details-marker{display:none}
 #tree summary:hover,#tree a:hover{background:var(--hover)}
-#toc a,#crumbs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#crumbs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tree summary .arrow{width:14px;height:14px;margin-right:-3px}
 #tree details[open]>summary .arrow{transform:rotate(90deg)}
 #tree details>div{margin:1px 0 2px 14px;border-left:1px solid var(--border);padding-left:2px}
@@ -144,6 +144,7 @@ blockquote{margin:1.3em 0;padding:13px 22px;background:var(--panel);border-left:
 .call.note,.call.info{--call:var(--blue);border-color:var(--blue);background:color-mix(in srgb,var(--blue) 7%,var(--bg))}
 :is(#paper,#peek-body) blockquote>:last-child{margin-bottom:0}
 .formula{font-family:Cambria,serif;color:var(--ink)}
+.formula[data-eq]{color:transparent;background:var(--hover);border-radius:3px}
 .formula.display,.table-wrap,pre{display:block;overflow:auto;max-width:100%}
 .formula.display{text-align:center;font-size:1.08em;margin:.65em 0;padding:5px 0}
 :is(#paper,#peek-body) mjx-container[display="true"]{margin:.35em 0!important}
@@ -198,7 +199,10 @@ small{color:var(--muted);flex:none;font-size:12px}
 #stats span:last-child:before{background:var(--other)}
 #near,#outline{padding-bottom:23px;margin-bottom:23px;border-bottom:1px solid var(--border)}
 #toc{overflow:auto;margin-top:14px;border-left:2px solid var(--border);max-height:44vh}
-#toc a{display:block;padding:6px 0 6px 13px;color:var(--muted);font-size:13px}
+#toc a{display:block;padding:6px 4px 6px 13px;color:var(--muted);font-size:13px;overflow-wrap:anywhere;text-wrap:balance}
+#toc .formula{color:inherit;font-size:1.06em;font-weight:400}
+#toc .formula:not(.display){display:inline-block;max-width:100%;vertical-align:middle;overflow-x:auto;overflow-y:hidden;padding-block:2px}
+#toc strong{color:inherit}
 #toc .H3{padding-left:24px}
 #toc .H4{padding-left:34px}
 #toc .here,#toc a:hover{color:var(--accent)}

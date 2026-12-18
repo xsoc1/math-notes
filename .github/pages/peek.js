@@ -83,7 +83,7 @@ function excerpt(part,href)
 	}
 }
 
-export function link_previews({linked_note,preview_content,bookmarks,math_ready,pretty,icon})
+export function link_previews({linked_note,preview_content,bookmarks,fill_math,pretty,icon})
 {
 	const card=$("peek"),body=$("peek-body"),open=$("peek-open");
 	const course=document.createTextNode("");
@@ -178,15 +178,8 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 			if(!part.textContent.trim()) throw Error("Empty preview");
 			bookmarks.preview(note,part,entries,selected);
 			for(const label of part.querySelectorAll(".call-title")) label.insertAdjacentHTML("afterbegin",icon("gem"));
-			const fields=[...part.querySelectorAll(".formula")].filter(f=>!f.firstElementChild);
 			body.replaceChildren(part);
-			if(fields.length)
-			{
-				await math_ready();
-				if(active!==job) return;
-				await MathJax.typesetPromise(fields);
-				MathJax.typesetClear(fields);
-			}
+			await fill_math(body.querySelectorAll("[data-eq]"));
 		}
 		catch
 		{

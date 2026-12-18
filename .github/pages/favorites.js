@@ -5,8 +5,16 @@ const key="math-notes:favorites:v1";
 const statement=/定义|定理|命题|引理|推论|公理|判据|原理|不等式|结论|性质|\b(?:definition|theorem|proposition|lemma|corollary|axiom)\b/i;
 const mathematical=/^\^(?:def(?:inition)?|thm|theorem|lemma|prop(?:osition)?|corollary|axiom|formula)-/i;
 
-// Run before MathJax replaces the text of lecture titles. Keep Obsidian IDs
-// when present; give unanchored boxes a note-local target based on the title.
+// Generated anchors and saved titles use the original lecture text, not
+// the glyphs and spacing chosen by the math renderer.
+export function source_text(node)
+{
+	if(!node.querySelector(".formula[data-source]")) return node.textContent;
+	const copy=node.cloneNode(true);
+	for(const f of copy.querySelectorAll(".formula[data-source]")) f.replaceWith(f.dataset.source);
+	return copy.textContent;
+}
+
 export function* statements(paper,n)
 {
 	const main=n.kind && paper.querySelector(".call:not(.preview *) > .call-title");
@@ -16,7 +24,7 @@ export function* statements(paper,n)
 		if(title.closest(".preview")) continue;
 		const box=title.matches(".call-title"),bold=title.matches("strong");
 		const node=box || bold?title.parentElement:title;
-		let text=title.textContent.trim().replace(/\s+/g," ");
+		let text=source_text(title).trim().replace(/\s+/g," ");
 		if(title!==main)
 		{
 			if(n.nav || /^(例|注|习题|讲解题|反例|证明|分篇|Exercise|Chapter|Part )/.test(text)) continue;
@@ -30,7 +38,7 @@ export function* statements(paper,n)
 		}
 		if(bold && /^(Theorem|Definition|Proposition(-Definition)?|Lemma|Corollary)$/i.test(text))
 		{
-			const excerpt=node.textContent.trim().replace(/\s+/g," ");
+			const excerpt=source_text(node).trim().replace(/\s+/g," ");
 			text=excerpt.slice(0,68);
 			const end=excerpt.indexOf("\\)",text.length-1);
 			if(text.lastIndexOf("\\(")>text.lastIndexOf("\\)") && end!==-1) text=excerpt.slice(0,end+2);

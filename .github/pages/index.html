@@ -16,10 +16,10 @@
 	<link rel="manifest" href="./site.webmanifest">
 	<link id="library" rel="preload" as="fetch" href="./library.json?v=__REV__" crossorigin>
 	<link rel="modulepreload" href="./common.js">
-	<link rel="modulepreload" href="./graph.js?motion=1">
+	<link rel="modulepreload" href="./graph.js?hold=2">
 	<link rel="modulepreload" href="./atlas.js?motion=1">
 	<link rel="modulepreload" href="./reading.js?catalog=3">
-	<link rel="modulepreload" href="./peek.js?trace=1">
+	<link rel="modulepreload" href="./peek.js?hold=2">
 	<link rel="modulepreload" href="./recent.js">
 	<link rel="modulepreload" href="./favorites.js?save=1">
 	<link rel="stylesheet" href="./style.css?v=__REV__">
@@ -102,7 +102,7 @@
 			<div class="direction" role="group" aria-label="图谱推演方向"></div>
 			<button id="compare" data-icon="compare" aria-pressed="false" aria-controls="comparison">跨课对照</button>
 			<button id="paths" data-icon="path" aria-pressed="false" aria-controls="routes" disabled>查通路</button>
-			<div id="depth" title="向外逐层看应用，向内逐层查依据。深度至少为 2 时，悬停节点可高亮它与中心之间的全部通路。">
+			<div id="depth" title="向外逐层看应用，向内逐层查依据。长按节点可高亮它与中心之间的全部通路；深度至少为 2 时也可用鼠标悬停。">
 				<label for="levels">深度</label>
 				<button data-icon="minus" aria-label="减少一层"></button>
 				<input id="levels" aria-label="连接深度" type="number" min="1" step="1" value="1" inputmode="numeric">

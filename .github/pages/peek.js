@@ -16,10 +16,12 @@ function place(card,{link,y,point,touch,avoid})
 	const leftSpace=bounds.left-gap-edge,rightSpace=innerWidth-bounds.right-gap-edge;
 	const vertical=trail && Math.max(trail.top-gap-top,innerHeight-trail.bottom-gap-edge)>=210;
 	if(vertical) rect=trail;
-	if((touch && innerHeight<500 || trail && !vertical) && Math.max(leftSpace,rightSpace)>=300)
+	// A slightly narrower side card keeps the whole path visible on a tablet.
+	const sideWidth=Math.max(leftSpace,rightSpace);
+	if((touch && innerHeight<500 || trail && !vertical) && sideWidth>=(touch && trail?268:300))
 	{
 		const start=trail?Math.max(top,Math.min(rect.top-32,innerHeight-edge-400)):top;
-		card.style.maxWidth=Math.max(leftSpace,rightSpace)+"px";
+		card.style.maxWidth=sideWidth+"px";
 		card.style.left=(rightSpace>=leftSpace?bounds.right+gap:bounds.left-gap-card.offsetWidth)+"px";
 		card.style.top=start+"px";
 		card.style.bottom="auto";
@@ -123,10 +125,11 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 		stay();
 		if(!active) return;
 		watch.disconnect();
-		const {link,title}=active;
+		const {link,title,focus}=active;
 		if(title) link.setAttribute("title",title);
 		link.removeAttribute("aria-details");
 		active=null;
+		focus?.(false);
 		card.hidden=true;
 		$("peek-save").hidden=true;
 		body.removeAttribute("aria-busy");
@@ -143,6 +146,10 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 		const {link,note,hash}=job;
 		if(!link.isConnected || link.closest("[hidden]")) return;
 		active=job;
+		// A held graph path has the same lifetime as its preview, even
+		// when the reader wants the highlight without the card.
+		job.focus?.(true);
+		if(!enabled) return;
 		job.title=link.getAttribute("title");
 		link.removeAttribute("title");
 		const shelf=link.closest(".shelf,#pairs,#matches,#routes");
@@ -159,6 +166,11 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 		card.hidden=false;
 		body.setAttribute("aria-busy","true");
 		place(card,job);
+		if(job.touch && job.avoid) requestAnimationFrame(()=>
+		{
+			// The highlighted labels now have their final positions.
+			if(active===job) place(card,job);
+		});
 		try
 		{
 			const {part,entries,selected}=await preview_content(note,section);
@@ -237,12 +249,12 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 		else if((pending || active)?.link===canvas) schedule_close();
 	}
 	// Only a completed hold consumes the tap. Scrolling and multi-touch stay native.
-	function hold(e,link,hash,point,consume)
+	function hold(e,link,hash,point,{consume,focus,avoid}={})
 	{
-		if(!enabled || !e.isPrimary) return;
+		if(!e.isPrimary || !enabled && !focus) return;
 		const note=linked_note(hash);
 		if(!note) return;
-		const job=pending={link,note,hash,point,x:e.clientX,y:e.clientY,touch:true,pointer:e.pointerId};
+		const job=pending={link,note,hash,point,focus,avoid,x:e.clientX,y:e.clientY,touch:true,pointer:e.pointerId};
 		timer=setTimeout(()=>
 		{
 			consume?.();
@@ -273,10 +285,12 @@ export function link_previews({linked_note,preview_content,bookmarks,math_ready,
 			card.classList.remove("holding-map");
 		}
 	},true);
-	document.addEventListener("pointercancel",e=>
+	function cancel(e)
 	{
 		if((pending || active)?.pointer===e.pointerId) dismiss();
-	},true);
+	}
+	document.addEventListener("pointercancel",cancel,true);
+	document.addEventListener("lostpointercapture",cancel,true);
 	document.addEventListener("contextmenu",e=>
 	{
 		const job=pending || active;

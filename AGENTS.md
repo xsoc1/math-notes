@@ -1,5 +1,10 @@
 # AGENTS.md - 数学笔记仓库（math-notes）
 
+## 2026-12-18 · 触屏长按节点高亮通路
+
+- 用户希望在没有悬停的 iPad 上，长按节点可同时看通路、预览和收藏，且不影响拖动、双指缩放。沿用原来的 460 毫秒长按判断；选中中心后，长按其他节点或可见标题，按当前图中实际显示的边和方向高亮全部通路。松手保留，关闭预览、换点、拖动或缩放时清除。关闭浮窗开关仍能高亮。graph.js 共用鼠标的通路算法，peek.js 统一处理取消和松手，首指未抬起时浮窗不拦截第二指。修正平板横屏下浮窗遮住 Cartan 配对中心的情况。README 和深度提示补充操作。
+- 在 .github/pages 执行 node --check app.js、node --check graph.js、node --check peek.js、node --test graph.test.mjs（14 项），从提交用 npm run build 构建。库根用 py -3.10 "$env:TEMP/math-holdtrail-e9dab7a/run.py" trail.cjs test chrome 和同一入口的 test webkit，分别用 Chrome 触屏模拟、Windows WebKit 合成触摸指针事件，非 iPad 真机。对照实际画布与简单通路穷举：Baire 纲定理向内 3 层至开球与邻域有 4 条，点亮 8 个节点、10 条边；另查深度 1、向外、无向、长按标题、横竖屏、公式与收藏、关浮窗。按下 130 和 700 毫秒后分别拖动、加入第二指缩到 75% 或取消，中心不变。另用 trace.cjs local、gest.cjs local 复查鼠标、正文和跨课预览、轻点、返回与双指放大。发布核对 Pages 和 library.json，在 .github/pages/dist 用 node "$env:TEMP/math-holdtrail-e9dab7a/trail.cjs" https://xsoc1.github.io/math-notes/ live chrome 复测。
+
 ## 2026-12-18 · 阅读站图谱缩放、逐层动画与通路对照
 
 - 用户采纳上轮图像和动画方案，要求保留原功能、兼顾 iPad 流畅度，测试后上线。沿用 Canvas 和原引用数据，全图按缩放、留白选择标题和箭头，连线与统计不抽样；方向切换保留视野，取消选中回到进入前的位置。分支按共同后继靠近排列，分层展开与收回、方向切换和悬停通路使用 180–310 ms 的过渡。响应系统减少动态效果；拖动和缩放优先于动画，静止后不持续重绘。大图操作用有边距的临时图层，停手后按设备像素重绘。

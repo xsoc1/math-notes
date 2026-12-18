@@ -395,7 +395,9 @@ function gestures(canvas,pan,scale,hit,hover,hold,click)
 		if(before>1 && after>1) scale(after/before,(a.x+other.x)/2,(a.y+other.y)/2);
 		pan((b.x-a.x)/2,(b.y-a.y)/2);
 	};
-	canvas.onpointerleave=()=>hover(null);
+	// A touch pointer leaves automatically on lift. Its held path stays
+	// visible while the reader uses the preview or saves the note.
+	canvas.onpointerleave=e=>{if(e.pointerType!=="touch") hover(null);};
 	canvas.onpointercancel=canvas.onlostpointercapture=e=>
 	{
 		if(fingers.delete(e.pointerId)) tap=null;
@@ -808,12 +810,12 @@ function graph_canvas(select,previews)
 		}
 		return best || label?.p;
 	}
-	function highlight(p)
+	function highlight(p,paths=trace)
 	{
 		if(p===hover) return;
 		preferred=p && labels.find(b=>b.p===p);
 		glow=!reduced.matches && !bundle && !path && ordered.length<=240?{from:Number(!!hover),start:performance.now()}:null;
-		trail=trace && p && p!==center?trace(p):null;
+		trail=paths && p && p!==center?paths(p):null;
 		hover=p;canvas.style.cursor=p?"pointer":"grab";redraw();
 	}
 	function anchor(p,event)
@@ -851,7 +853,12 @@ function graph_canvas(select,previews)
 	}
 	function hold_node(p,event,consume)
 	{
-		previews.hold(event,canvas,note_url(p.n.p),anchor(p,event),consume);
+		const focus=center && p!==center?active=>
+		{
+			if(active) highlight(p,trace || path_highlighter(center,edges,direction));
+			else if(hover===p) highlight(null);
+		}:null;
+		previews.hold(event,canvas,note_url(p.n.p),anchor(p,event),{consume,focus,avoid:focus?trail_bounds:null});
 	}
 	gestures(canvas,(dx,dy)=>{ox+=dx;oy+=dy;interact();},scale,hit,hover_node,hold_node,p=>
 	{

@@ -9,6 +9,7 @@ import {parse} from "yaml";
 import {forceSimulation,forceManyBody,forceLink,forceX,forceY,forceCollide} from "d3-force";
 import {note_url,anchor_key} from "./common.js";
 import {index_note} from "./citations.mjs";
+import {title_math} from "./favorites.js";
 import {build_previews} from "./preview-build.mjs";
 
 const output = "dist/", root = "https://github.com/xsoc1/math-notes/blob/main/";
@@ -18,7 +19,7 @@ const write = (name, data) => fs.writeFileSync(output+name, data);
 const json = (name, data) => write(name+".json",JSON.stringify(data));
 const git = (args,input) => execFileSync("git",args,{input,maxBuffer:128*1024*1024});
 const rev = git(["rev-parse","--short","HEAD"]).toString().trim();
-const anchors=[],uses={},bookmarks={};
+const anchors=[],uses={},bookmarks={},bookmark_math={};
 const files = new Map(), by_name = new Map(), notes = [], missing = new Set();
 const graph_types = /^(定义|definition|定理|引理|命题|推论|性质|原理|theorem|lemma|proposition|corollary|property|principle)$/;
 const basename = p=>path.basename(p).replace(/\.md$/i,"");
@@ -345,8 +346,19 @@ async function render_note(file)
 	});
 	const data=file.data;
 	const {refs,search,saved}=index_note(restore(html,fragments,"html"),data);
-	if(saved.length) bookmarks[data.id]=saved;
 	const lazy=await prepare_math(file,fragments);
+	if(saved.length)
+	{
+		bookmarks[data.id]=saved;
+		// Reuse the article's CHTML, even for a title deep inside a lazy batch.
+		const tokens=new Set(saved.flatMap(([,text])=>title_math(text)));
+		if(tokens.size) for(const {text,math} of fragments)
+		{
+			if(!math || math.block) continue;
+			const key="\\("+math.tex.replace(/\s+/g," ")+"\\)";
+			if(tokens.has(key)) bookmark_math[key]=equations.get(text);
+		}
+	}
 	html=restore(html,fragments,"html").replace(/<p><\/p>/g,"").replace(/<table\b/g,'<div class="table-wrap"><table').replaceAll("</table>","</table></div>");
 	file.anchors=new Set([...html.matchAll(/data-(?:block|heading|alt)="([^"]+)"/g)].map(m=>m[1].toLowerCase()));
 	data.links=[...file.edges];
@@ -407,7 +419,7 @@ for(const [src,dest,part] of unmatched.slice(0,6)) console.warn(src.p+" -> "+des
 if(!knowledge.length||!edge_count) throw Error("Empty knowledge graph");
 json("library",{rev,notes});
 json("search",search);
-json("bookmarks",{rev,bookmarks});
+json("bookmarks",{rev,bookmarks,math:bookmark_math});
 json("graph",{core:layout(knowledge),all:layout(notes),uses});
 // A saved reader must load exactly the modules and indexes of its release.
 // Derive preload, import and worker URLs from the same list of assets.

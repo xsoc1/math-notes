@@ -584,7 +584,7 @@ function math_ready()
 	{
 		const script=el("script");
 		script.onload=()=>resolve(window.MathJax.startup.promise);
-		script.onerror=reject;
+		script.onerror=()=>{math=null;reject(Error("MathJax"));};
 		script.src="./mathjax/tex-chtml.js";
 		document.head.append(script);
 	});
@@ -1051,11 +1051,14 @@ async function route(restore=false)
 	}
 }
 const modal=$("modal"),query=$("query"),results=$("results");
+let bookmark_index;
 const bookmarks=favorites({by_path,el,icon,label:n=>pretty(entry_title(n)),notify,math_ready,async entries_index()
 {
+	if(bookmark_index) return bookmark_index;
 	const data=await load_json("bookmarks.json");
 	if(data.rev!==rev) throw Error("bookmarks revision");
-	return data.bookmarks;
+	bookmark_index=data;
+	return data;
 }});
 const previews=link_previews({
 	linked_note,preview_content,prepare_preview,warm_note,bookmarks,fill_math,pretty,icon,compare_note,

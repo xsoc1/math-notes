@@ -6,7 +6,7 @@ import {JSDOM} from "jsdom";
 import {index_note} from "./citations.mjs";
 import {normalize,note_url} from "./common.js";
 import {ranked,search_row,snippet,locate_titles} from "./search.js";
-import {backup,merge_favorites} from "./favorites.js";
+import {backup,merge_favorites,render_title} from "./favorites.js";
 import {target} from "./preview.js";
 import {uses,cited_path} from "./usage.js";
 import {nearest_wire} from "./graph.js";
@@ -89,6 +89,22 @@ test("favorites round-trip by path and anchor; neither unknown titles nor duplic
 	assert.deepEqual(old,[whole]);
 	assert.throws(()=>merge({...data,version:2}));
 	assert.throws(()=>merge({...data,items:[whole,{at}]}));
+});
+
+test("offline favorite labels use complete pre-rendered math and leave all other text literal",()=>
+{
+	const node=new JSDOM("").window.document.createElement("b");
+	const h="\\(\\mathfrak h\\)",r="\\(\\mathfrak r\\)";
+	const text="<img> "+h+" 和 "+r+"，再用 "+h;
+	const math={[h]:"<mjx-container>h</mjx-container>"};
+	node.textContent=text;
+	assert.equal(render_title(node,math),false);
+	assert.equal(node.textContent,text);
+	math[r]="<mjx-container>r</mjx-container>";
+	assert.equal(render_title(node,math),true);
+	assert.equal(node.querySelector("img"),null);
+	assert.equal(node.querySelectorAll("mjx-container").length,3);
+	assert.equal(node.textContent,"<img> h 和 r，再用 h");
 });
 
 test("cold offline deep links use the scoped shell, not the path of the previously saved note",async ()=>

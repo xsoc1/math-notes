@@ -10,6 +10,26 @@ export function backup(items)
 	return JSON.stringify({format,version:1,items},null,2);
 }
 
+// The build and the shelf agree on the exact, unmodified TeX in a saved label.
+// Only insert markup supplied by the reader, never the imported text itself.
+export const title_math=text=>text.match(/\\\(.*?\\\)/g) || [];
+export function render_title(node,formulas)
+{
+	const text=node.textContent,tokens=title_math(text);
+	if(!tokens.length || tokens.some(t=>!formulas[t])) return false;
+	let offset=0;
+	const part=node.ownerDocument.createDocumentFragment();
+	for(const token of tokens)
+	{
+		const start=text.indexOf(token,offset),span=node.ownerDocument.createElement("span");
+		span.innerHTML=formulas[token];
+		part.append(text.slice(offset,start),span);
+		offset=start+token.length;
+	}
+	node.replaceChildren(part,text.slice(offset));
+	return true;
+}
+
 // Trust only paths and anchor IDs from the file. In particular, never pass an
 // imported title to MathJax. Reconstruct every label from the current library.
 export function merge_favorites(data,items,by_path,index,label)
@@ -188,6 +208,13 @@ export function favorites({by_path,el,icon,label,notify,math_ready,entries_index
 		if(!nodes.length) return;
 		try
 		{
+			const {math}=await entries_index();
+			nodes=nodes.filter(node=>node.isConnected && !render_title(node,math));
+		}
+		catch {} // An old title or a missing index can still use the TeX renderer.
+		if(!nodes.length) return;
+		try
+		{
 			await math_ready();
 			if(!panel.open || !nodes[0].isConnected) return;
 			await MathJax.typesetPromise(nodes);
@@ -278,7 +305,7 @@ export function favorites({by_path,el,icon,label,notify,math_ready,entries_index
 			let data,index,next;
 			try {data=JSON.parse((await file.text()).replace(/^\uFEFF/,""));}
 			catch {return result("无法读取 JSON，原收藏已保留。");}
-			try {index=await entries_index();}
+			try {index=(await entries_index()).bookmarks;}
 			catch {return result("无法核对收藏位置，请联网后重试。");}
 			read();
 			try {next=merge_favorites(data,items,by_path,index,label);}

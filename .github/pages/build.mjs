@@ -390,7 +390,10 @@ async function render_note(file)
 	file.html=html;
 	file.bodyVersion=version(html);
 	data.bytes=Buffer.byteLength(html)+files_of(html).reduce((sum,f)=>sum+(sizes.get(f)||0),0);
-	build_previews(data,html,lazy,(slot,pack)=>json("previews/"+rev+"-"+data.id+"-"+slot,pack));
+	// Excerpts are cut from this article before reader-side embeds expand.
+	// Adding a file anywhere else in the vault must not move these URLs.
+	if(lazy.size) data.previewKey=file.bodyVersion;
+	build_previews(data,html,lazy,(slot,pack)=>json("previews/"+data.previewKey+"-"+slot,pack));
 	return search;
 }
 
@@ -403,7 +406,10 @@ function publish_notes()
 		const file=files.get(n.p);
 		// A snapshot expands exactly one level of embedded notes, not links.
 		n.version=file.embeds?version([file.bodyVersion,...[...file.embeds].map(f=>f.bodyVersion)].join(":")):file.bodyVersion;
-		write("notes/"+n.id+".html",file.html+"<!--"+n.version+"-->");
+		const body=file.html+"<!--"+n.version+"-->";
+		write("notes/"+n.version+".html",body);
+		// Previous readers and the published numeric inventory use this URL.
+		write("notes/"+n.id+".html",body);
 	}
 	const packs=[];
 	const {courses}=reading_list(notes.map(n=>({...n})));
@@ -481,15 +487,19 @@ const rows=search.map(row=>
 const indexes={};
 for(const [name,data] of Object.entries({search,bookmarks:{bookmarks,math:bookmark_math},graph:{core:layout(knowledge),all:layout(notes),uses}}))
 {
-	const key=version(JSON.stringify(data));
+	// Graph rows now carry their version. Keep them distinct from previously
+	// saved untagged graphs, even when all the coordinates are unchanged.
+	const key=(name==="graph"?"g2-":"")+version(JSON.stringify(data));
 	indexes[name+".json"]=key;
-	if(name==="bookmarks") Object.assign(data,{rev,version:key});
+	if(name==="bookmarks") data.rev=rev;
+	if(name!=="search") data.version=key;
 	json(name,data);
 }
 json("library",{rev,notes,indexes});
+json("edition",{rev});
 // A saved reader must load exactly the modules and indexes of its release.
 // Derive preload, import and worker URLs from the same list of assets.
-const modules=["app","peek","preview","recent","favorites","graph","atlas","routes","paths","common","reading","usage","search","offline","downloads"];
+const modules=["app","reader-data","peek","preview","recent","favorites","graph","atlas","routes","paths","common","reading","usage","search","offline","downloads"];
 const scripts=modules.map(name=>name+".js");
 const code=version(scripts.map(f=>fs.readFileSync(f,"utf8")).join("\0"));
 const keys={...indexes,"style.css":version(fs.readFileSync("style.css")),"formulas.css":version(styles),"library.json":rev};

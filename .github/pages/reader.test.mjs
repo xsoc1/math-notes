@@ -10,8 +10,110 @@ import {backup,merge_favorites,render_title} from "./favorites.js";
 import {target} from "./preview.js";
 import {uses,cited_path} from "./usage.js";
 import {nearest_wire} from "./graph.js";
+import {reader_data} from "./reader-data.js";
 
 const note=(id,title)=>({id,title,p:title+".md",kind:"定理",out:[],tags:"",aliases:""});
+
+test("inserting a note does not invalidate either a body URL or an excerpt URL",async ()=>
+{
+	const a={id:0,p:"定义.md",version:"A"},b={id:1,p:"讲义.md",version:"B",previewKey:"excerpt"};
+	const added={id:0,p:"新增.md",version:"X"};
+	const current={rev:"new",notes:[added,{...a,id:1},{...b,id:2}]};
+	const calls=[],announcements=[];
+	const files=reader_data({rev:"old",notes:[a,b]},async url=>
+	{
+		calls.push(url);
+		if(url==="edition.json") return Response.json({rev:current.rev});
+		if(url==="library.json") return Response.json(current);
+		if(url==="previews/excerpt-4.json") return Response.json({theorem:"定理"});
+		if(url==="notes/A.html") return new Response("定义<!--A-->");
+		if(url==="notes/B.html") return new Response("讲义<!--B-->");
+		return new Response(null,{status:404});
+	},added=>announcements.push(added.length));
+	const [body,pack]=await Promise.all([files.body(a),files.pack(b,4)]);
+	assert.equal(body.html,"定义");
+	assert.equal(pack.theorem,"定理");
+	assert.equal((await files.body(b)).html,"讲义");
+	assert.deepEqual(calls,["notes/A.html","previews/excerpt-4.json","notes/B.html"]);
+	await Promise.all([files.check(),files.check()]);
+	assert.deepEqual(announcements,[1]);
+	assert.equal(files.published(added.p),"new");
+	assert.equal(files.published("不存在.md"),undefined);
+	assert.deepEqual([a.id,b.id],[0,1]);
+});
+
+test("an addition and a deletion with the same count do not shift full-text search hits",async ()=>
+{
+	const initial={rev:"a",notes:[{p:"A",id:0},{p:"B",id:1}],indexes:{"search.json":"before"}};
+	const newer={rev:"b",notes:[{p:"B",id:0},{p:"C",id:1}],indexes:{"search.json":"after"}};
+	const pages={"edition.json":{rev:"b"},"library.json":newer,"search.json?v=after":[["B"],["C"]]};
+	const events=[];
+	const files=reader_data(initial,async url=>Response.json(pages[url]),added=>events.push(added.length));
+	const [,rows]=await Promise.all([files.check(),files.index("search.json")]);
+	assert.deepEqual(events,[1]);
+	assert.deepEqual(rows,[[],["B"],["C"]]);
+});
+
+test("only the requested path's verified edition is readable after an update",async ()=>
+{
+	const n={id:0,p:"正文.md",version:"v1"},lib={rev:"old",notes:[n]};
+	for(const [edition,body] of [[[],"已删除"],[[{...n,version:"v2"}],"新版<!--wrong-->"]])
+	{
+		const files=reader_data(lib,async url=>url==="library.json"?Response.json({rev:"new",notes:edition}):new Response(body));
+		await assert.rejects(files.body(n),/changed/);
+	}
+	const calls=[];
+	const files=reader_data(lib,async url=>
+	{
+		calls.push(url);
+		if(url==="library.json") return Response.json({rev:"new",notes:[{...n,id:1,version:"v2"}]});
+		if(url==="notes/v1.html") return new Response(null,{status:404});
+		return new Response("新版<!--v2-->");
+	});
+	assert.deepEqual(await files.body(n),{html:"新版",version:"v2"});
+	assert.equal(n.version,"v1");
+	assert.deepEqual(calls,["notes/v1.html","library.json","notes/v2.html"]);
+});
+
+test("a fresh reader needs no extra request; transient errors are not interpreted as an index change",async ()=>
+{
+	const n={id:0,p:"例.md",version:"v1"};
+	const calls=[];
+	const files=reader_data({rev:"r",notes:[n]},async url=>{
+		calls.push(url);
+		return calls.length===1?new Response("例<!--v1-->"):new Response(null,{status:503});
+	});
+	assert.equal((await files.body(n)).html,"例");
+	await assert.rejects(files.body(n),/503/);
+	assert.deepEqual(calls,["notes/v1.html","notes/v1.html"]);
+});
+
+test("late graph, search and bookmark indexes keep the tab's path identities, including ID zero",async ()=>
+{
+	const a={id:0,p:"A"},b={id:1,p:"B"},other={id:2,p:"C"};
+	const lib={notes:[a,b,other],rev:"base",indexes:{"graph.json":"1","bookmarks.json":"2","search.json":"3"}};
+	const fresh={notes:[{id:0,p:"new"},{id:1,p:"A"},{id:2,p:"B"},{id:3,p:"other"}],rev:"next",
+		indexes:{"graph.json":"g","bookmarks.json":"b","search.json":"s"}};
+	const rows=[[0,0,0],[1,2,3],[2,4,5],[3,1,1]];
+	const pages={
+		"library.json":fresh,
+		"graph.json":{version:"g",core:rows,all:rows,uses:{1:{0:"skip",2:"proof"},3:{2:"skip"}}},
+		"bookmarks.json":{version:"b",bookmarks:{0:["other"],2:["theorem"]}},
+		"search.json":[["new"],["first"],["second"],["other"]]
+	};
+	let reads=0;
+	const files=reader_data(lib,async url=>
+	{
+		if(url==="library.json") reads++;
+		return Response.json(pages[url.split("?")[0]]);
+	});
+	const graph=await files.index("graph.json");
+	assert.deepEqual(graph.core,[[0,2,3],[1,4,5]]);
+	assert.deepEqual(graph.uses,{0:{1:"proof"}});
+	assert.deepEqual((await files.index("bookmarks.json")).bookmarks,{1:["theorem"],3:["other"]});
+	assert.deepEqual(await files.index("search.json"),[["first"],["second"],[],["new"],["other"]]);
+	assert.equal(reads,1);
+});
 
 test("the same alternate terms find the intended statement in search and on the graph",()=>
 {

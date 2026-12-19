@@ -491,6 +491,9 @@ dialog::backdrop{background:#171b354f;backdrop-filter:blur(3px)}
 dialog label{padding:13px 16px;border-bottom:1px solid var(--border);color:var(--muted)}
 dialog input{flex:auto;color:var(--text);font-size:16px}
 #hint,.commands{font-size:12px;padding:10px 20px;color:var(--muted)}
+.edition-notice{width:100%;height:44px;background:var(--violet);color:var(--accent);font-weight:550}
+#modal .edition-notice{border-radius:0}
+#catalog .edition-notice{margin-bottom:16px}
 #results{max-height:55vh;overflow:auto;padding:0 8px 8px}
 #results a{display:block;padding:10px 13px;border-radius:7px}
 #results a.focused,#results a:hover{background:var(--hover)}

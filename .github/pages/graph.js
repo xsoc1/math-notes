@@ -253,10 +253,10 @@ export function path_highlighter(center,edges,direction)
 		return nodes;
 	};
 
-	// An undirected simple path can take detours inside any block on its
-	// route, but cannot enter a side block and revisit its cut vertex.
-	// Index the biconnected blocks once per view, rooted at the center.
-	const neighbors=new Map([[center,[]]]),order=new Map(),blocks=new Map(),stack=[];
+	// Keep the first shortest route in display order. A chord between
+	// nonconsecutive vertices would shorten it, so the induced edges are
+	// exactly this route, even inside a dense cluster.
+	const neighbors=new Map([[center,[]]]);
 	for(const [p,q] of edges)
 	{
 		if(!neighbors.has(p)) neighbors.set(p,[]);
@@ -264,35 +264,16 @@ export function path_highlighter(center,edges,direction)
 		neighbors.get(p).push(q);
 		neighbors.get(q).push(p);
 	}
-	function visit(p,parent)
+	const parent=new Map([[center,null]]);
+	for(const p of parent.keys())
 	{
-		const time=order.size;
-		order.set(p,time);
-		let low=time;
 		for(const q of neighbors.get(p))
-		{
-			if(q===parent) continue;
-			if(order.has(q))
-			{
-				low=Math.min(low,order.get(q));
-				continue;
-			}
-			const start=stack.length;
-			stack.push(q);
-			const back=visit(q,p);
-			low=Math.min(low,back);
-			if(back<time) continue;
-			const block={up:p,members:stack.splice(start)};
-			for(const node of block.members) blocks.set(node,block);
-		}
-		return low;
+			if(!parent.has(q)) parent.set(q,p);
 	}
-	visit(center);
 	return target=>
 	{
-		const nodes=new Set([center]);
-		for(let block=blocks.get(target);block;block=blocks.get(block.up))
-			for(const p of block.members) nodes.add(p);
+		const nodes=new Set();
+		for(let p=target;parent.has(p);p=parent.get(p)) nodes.add(p);
 		return nodes;
 	};
 }
@@ -1113,7 +1094,7 @@ function graph_canvas(select,previews)
 		}
 		center=next;
 		angles=center && direction!=="both"?branch_angles(center,edges):null;
-		trace=center && depth>=2?path_highlighter(center,edges,direction):null;
+		trace=center && (direction==="both" || depth>=2)?path_highlighter(center,edges,direction):null;
 		hover=trail=null;
 		canvas.style.cursor="grab";
 		resize(keep);

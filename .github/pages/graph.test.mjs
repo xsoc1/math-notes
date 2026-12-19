@@ -194,14 +194,15 @@ test("every directed layer keeps all forward parents and drops sideways and retu
 	assert.deepEqual(trace(net("out",["A"]),0,3),[[0,1],[1,3]]);
 });
 
-test("hover highlights the union of simple routes, excluding cycles attached by a single junction",()=>
+test("undirected focus picks just one shortest route, including when two are equally short",()=>
 {
 	const edges=[[0,1],[1,2],[1,3],[2,4],[3,4],[2,3],[2,5],[5,6],[6,2],[4,7]];
 	const trace=path_highlighter(0,edges,"both");
-	assert.deepEqual(trace(4),new Set([0,1,2,3,4]));
-	assert.deepEqual(trace(5),new Set([0,1,2,3,4,5,6]));
+	assert.deepEqual(trace(4),new Set([0,1,2,4]));
+	assert.deepEqual(trace(5),new Set([0,1,2,5]));
 	assert.deepEqual(trace(1),new Set([0,1]));
 	assert.deepEqual(trace(0),new Set([0]));
+	assert.deepEqual(path_highlighter(0,[...edges,[4,0]],"both")(4),new Set([0,4]));
 });
 
 test("outward paths go from a basis to an application, inward paths retrace them",()=>
@@ -280,14 +281,15 @@ test("cycles, ties and pagination agree with exhaustive DFS on every five-node g
 			for(const id of graph[path.at(-1)]) if(!path.includes(id)) visit([...path,id]);
 		}
 		visit([0]);
-		if(expected.length)
+		const edges=graph.flatMap((row,i)=>row.filter(j=>i<j).map(j=>[i,j]));
+		const lit=path_highlighter(0,edges,"both")(4);
+		if(!expected.length) assert.equal(lit.size,0);
+		else
 		{
-			const edges=graph.flatMap((row,i)=>row.filter(j=>i<j).map(j=>[i,j]));
-			const lit=path_highlighter(0,edges,"both")(4);
-			assert.deepEqual(lit,new Set(expected.flat()));
-			const actual=edges.filter(([a,b])=>lit.has(a)&&lit.has(b));
-			const wanted=edges.filter(([a,b])=>expected.some(path=>path.includes(a)&&path.includes(b)&&Math.abs(path.indexOf(a)-path.indexOf(b))===1));
-			assert.deepEqual(actual,wanted);
+			const length=Math.min(...expected.map(path=>path.length));
+			assert.equal(lit.size,length);
+			assert.ok(expected.some(path=>path.length===length && path.every(p=>lit.has(p))));
+			assert.equal(edges.filter(([a,b])=>lit.has(a)&&lit.has(b)).length,length-1);
 		}
 		const chunks=[...pages(simple_paths(graph,0,4),4)];
 		assert.equal(chunks.length,Math.max(1,Math.ceil(expected.length/4)));

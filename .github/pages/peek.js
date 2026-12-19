@@ -320,11 +320,12 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 				await document.fonts.ready;
 			}
 		}
-		catch
+		catch(error)
 		{
 			if(active!==job) return;
 			save.hidden=kind.hidden=true;
-			body.textContent="预览未能加载，请点标题查看原文。";
+			body.textContent=error.cause?.message==="changed"?"笔记目录已变更，请刷新阅读站后重新定位。":
+				!navigator.onLine?"这篇笔记暂时无法离线预览，请联网后再试。":"预览未能加载，请点标题查看原文。";
 		}
 		if(active!==job) return;
 		if(!link.isConnected || link.closest("[hidden]")) return dismiss();

@@ -20,3 +20,5 @@ source_chapter: "第 1–3 章"
 **相位与内积.** 对照[[Liouville标准形#^liouville-unitary|换元的酉性]]和[[Sturm比较定理与零点交错#^sturm-form|比较中的二次型]], 再读[[完备性与Fourier收敛#^dirichlet-oscillation|从全谱序号到零点数]].
 
 **旧讲次对照**　[[杆的弯曲问题与Euler-Bernoulli梁|杆的弯曲问题与Euler-Bernoulli梁]]　·　[[Pruefer变换与特征值存在性|Pruefer变换与特征值存在性]]
+
+**从零点计数到近似.** [[Sturm比较定理与零点交错#习题 3.2|实值扰动]]保留两端零值时, 一阶导数的一致控制能保住内部零点数. 在[[右定算子与左定空间#习题 11.6|临界阶反例]]中, 函数列一致收敛, 端点斜率却变了号.

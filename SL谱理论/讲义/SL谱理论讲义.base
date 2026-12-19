@@ -62,6 +62,20 @@ views:
   - property: note.lecture_chapter
     direction: ASC
 - type: table
+  name: 零点与尺度
+  filters:
+    or:
+    - lecture_chapter == 3
+    - lecture_chapter == 7
+    - lecture_chapter == 11
+  order:
+  - note.lecture_chapter
+  - note.title
+  - file.name
+  sort:
+  - property: note.lecture_chapter
+    direction: ASC
+- type: table
   name: 点值与预解算子
   filters:
     or:

@@ -1,5 +1,13 @@
 # AGENTS.md - 数学笔记仓库（math-notes）
 
+## 2026-12-19 · 新课程自动归类与已打开页面的目录更新
+
+- 用户要求新增课程和笔记随 GitHub 同步自动进入站点课程目录、关系图谱和离线下载列表。构建时由 `.github/pages/catalog.mjs` 识别课程目录、类型属性、标签与陈述框，reading.js 按章和顺读顺序排出实际存在的两类入口。可选的课程介绍和旧课次编号不再决定是否收录。新课无需修改站点清单。网站保留旧稿中未标明具体类型的独立结构化条目，用中性色显示；新稿仍明确写 note_type。仅导航、作业、测验、习题和原件留在配套资料，MATLAB 期末专项与常规课次分列。
+- 本条取代手动「刷新目录」及仅把新增笔记追加到检索列表的做法。页面回到前台、联网、打开目录、图谱、搜索或离线列表时检查发布版本；换版后同时采用新目录、检索和图谱编号。用笔记路径保留中心、课程筛选与通路端点，未改的阅读正文保持原 DOM 和位置。下载列表自动更新，实际新增下载仍由读者选择；已选整栏按「更新全部」只补新增及变化的部分。
+- 用户另提出把 math-writing 做成按需加载的基础设施。技能仓库与用户级安装已按共用语言、研究稿、结构化笔记与阅读站分别分流；具体记录由技能仓库维护。
+- 在 `.github/pages` 运行 node --check 检查改动模块、node --test *.test.mjs（51 项）和 npm run build。库根沿用下文 Node 和 Playwright 环境，令 $q="$env:TEMP/math-catalog-8e74aaa"。用 node "$q/compare.cjs" 对照 8e74aaa 的 11 门课、16 个入口、1,319 篇结构化笔记和 172 篇讲义，原成员、前后篇、章节顺序和两张图谱布局一致；Obsidian unresolved total 为 0。
+- node "$q/editions.cjs" 在独立临时仓库构建三版，node "$q/check.cjs" fixture chrome catalog mouse、fixture webkit catalog dark-port、fixture chrome catalog graph、fixture webkit catalog read-port 和 fixture chrome discover-courses 检验从一门到五门、单类和双类课程、嵌套同名识别、增章与改类、触屏、保存与断网重开。已下载整栏仅请求新增的一篇；中心、深度及「图的定义—简单路—基本群」通路保持，阅读区仍为 1,222 像素。Chrome 触屏模拟和 Windows WebKit 26.5，非 iPad 真机。发布按 main 的 Pages 工作流与线上版本核验。
+
 ## 2026-12-19 · 新笔记发布后的预览与无向高亮
 
 - 用户提供「紧化与紧化的等价」和「第 5 章　乘积紧性」预览失败截图，要求无向关联不再一次点亮所有通路，指出新增处理不佳并询问 GitHub 同步能否自动收录。确认推送 main 触发 Pages，483282e 的线上目录已收录 MATLAB F02；期末专项与 26 篇常规讲义分列。用保存了 945c914 的隔离浏览器离线启动再连正式站，复现旧地址 321、313 分别返回「紧 Hausdorff 值映射的延拓」「嵌入诱导的紧化」。新增一篇导致 1,686 篇旧笔记换号，原版本检查阻止显示错误正文，但浮窗无内容。

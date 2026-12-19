@@ -1,13 +1,12 @@
 import {note_url,normalize} from "./common.js";
 import {locate_titles} from "./search.js";
 import {append_uses,uses} from "./usage.js";
-import {course_key,title as course_title} from "./reading.js";
+import {course_key,course_order,title as course_title,note_tone as tone} from "./reading.js";
 import {path_panel} from "./routes.js";
 import {arrange_bundle,draw_bundle,label_position,motion_tile,map_lines,outside} from "./atlas.js";
 import {pointer_intent} from "./peek.js";
 
 const $=id=>document.getElementById(id);
-const tone=n=>n.kind==="定义"?"blue":n.kind?"gold":"other";
 const adjacent=n=>new Set([...n.links,...n.back]);
 // The index records citations. The graph points from a source to its uses.
 const steps=(n,direction)=>direction==="out"?n.in:direction==="in"?n.out:n.links;
@@ -115,6 +114,8 @@ export function local_graph(n,notes,box,direction)
 		scene.append(link);
 	}
 	const dim=id=>id!==n.id&&!ids.includes(id);
+	$("mini-other").hidden=![...points.keys()].some(id=>id!==n.id && tone(notes[id])==="other");
+	$("mini-other").textContent=n.kind?"条目":"其他";
 	const radius=id=>id===n.id?10:dim(id)?3.3:5+Math.min(2,notes[id].links.length/9);
 	const size=points.size-1;
 	const labels=directed && size>4?[1,3,5,7].map(i=>Math.round(i*size/8)):[0,1,2,3];
@@ -622,7 +623,7 @@ function graph_canvas(select,previews)
 		for(const p of ordered)
 		{
 			p.sx=ox+p.u*zoom;p.sy=oy+p.v*zoom;
-			const from=motion?.from.get(p.id);
+			const from=motion?.from.get(p.n.p);
 			if(from && t<1)
 			{
 				p.sx+=(from.x-p.sx)*(1-t);
@@ -1038,7 +1039,7 @@ function graph_canvas(select,previews)
 	function display(nodes,links,{layers,depth,duplicates,split,path:route,pins:marked,direction:mode,bundle:group,home:key})
 	{
 		const next=layers?.[0][0];
-		const keep=picking && marked && ordered===nodes || center && next && center.id===next.id;
+		const keep=picking && marked && ordered===nodes || center && next && center.n.p===next.n.p;
 		remember();
 		clear_tile();
 		clear_point();
@@ -1053,21 +1054,21 @@ function graph_canvas(select,previews)
 			{
 				const from=new Map(),leaving=[];
 				for(const p of ordered)
-					if(Number.isFinite(p.sx)) from.set(p.id,{x:p.sx,y:p.sy});
-				const origin=from.get(next.id)||{x:width/2,y:height/2};
+					if(Number.isFinite(p.sx)) from.set(p.n.p,{x:p.sx,y:p.sy});
+				const origin=from.get(next.n.p)||{x:width/2,y:height/2};
 				// New children grow from the previous layer. Retiring children
 				// move to their nearest surviving ancestor, not a random sibling.
 				const parent=new Map();
-				for(const [a,b] of layer_edges(layers)) if(!parent.has(b.id)) parent.set(b.id,a.id);
-				for(const p of nodes) if(!from.has(p.id))
-					from.set(p.id,{...(from.get(parent.get(p.id))||origin),fresh:true});
+				for(const [a,b] of layer_edges(layers)) if(!parent.has(b.n.p)) parent.set(b.n.p,a.n.p);
+				for(const p of nodes) if(!from.has(p.n.p))
+					from.set(p.n.p,{...(from.get(parent.get(p.n.p))||origin),fresh:true});
 				if(keep && rings && ordered.length<=240)
 				{
-					const retained=new Map(nodes.map(p=>[p.id,p]));
-					for(const [a,b] of layer_edges(rings)) if(!retained.has(b.id) && retained.has(a.id))
+					const retained=new Map(nodes.map(p=>[p.n.p,p]));
+					for(const [a,b] of layer_edges(rings)) if(!retained.has(b.n.p) && retained.has(a.n.p))
 					{
-						const parent=retained.get(a.id);
-						retained.set(b.id,parent);
+						const parent=retained.get(a.n.p);
+						retained.set(b.n.p,parent);
 						if(Number.isFinite(b.sx)) leaving.push({x:b.sx,y:b.sy,r:b.r,kind:b.tone,parent});
 					}
 				}
@@ -1181,10 +1182,13 @@ export function full_graph(notes,layouts,link,icon,previews)
 		const directed=direction!=="both";
 		const total=edges.length+(directed && !rings?edges.filter(([a,b])=>b.near.has(a)).length:0);
 		$("count").textContent=nodes.length.toLocaleString("en-US")+" 个节点 · "+total.toLocaleString("en-US")+(directed?" 条有向边":" 条连线");
-		$("stats").querySelector("span:last-child").hidden=mode.value==="core";
+		const neutral=$("stats").querySelector("span:last-child");
+		neutral.hidden=!nodes.some(p=>p.tone==="other");
+		neutral.textContent=mode.value==="core"?"条目":"其他";
 		$("empty").hidden=nodes.length>0;
 		$("zoom").hidden=!nodes.length;
-		if(!nodes.length) $("empty").textContent=$("compare-picked").disabled?"再选一门课进行对照":tab==="same"?"所选课程之间没有同名笔记":direction==="both"?"所选课程之间没有直接引用":"这个方向没有跨课引用，试试切换方向";
+		if(!nodes.length) $("empty").textContent=panel.hidden?"暂无结构化笔记，切换到「全部笔记」查看讲义。":
+			$("compare-picked").disabled?"再选一门课进行对照":tab==="same"?"所选课程之间没有同名笔记":!directed?"所选课程之间没有直接引用":"这个方向没有跨课引用，试试切换方向";
 		const home=!p && panel.hidden && !routes.active?scope.key:null;
 		map.display(nodes,edges,{layers:rings,depth,duplicates:names,split,direction,home});
 	}
@@ -1287,7 +1291,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 	});
 	function update(keep=false)
 	{
-		const focus=keep?chosen?.id:null;
+		const focus=keep?chosen?.n.p:null;
 		const selected=new Set([...options.querySelectorAll(":checked")].map(box=>box.value));
 		const labels=[...selected].map(course_title);
 		course.querySelector("span").textContent=!labels.length?"全部课程":labels.length<3?labels.join(" · "):"已选 "+labels.length+" 门";
@@ -1299,6 +1303,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 		base.replaceChildren(...keys.map(key=>new Option(course_title(key),key)));
 		if(keys.includes(previous)) base.value=previous;
 		scope=network(notes,layouts[mode.value],selected,direction);
+		overview=scope.ordered;
 		scope.key=JSON.stringify([mode.value,...selected]);
 		levels.max=Math.max(1,scope.points.size-1);
 		levels.value=depth=Math.min(depth,Number(levels.max));
@@ -1307,7 +1312,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 			select(null);
 			routes.refresh(scope);
 		}
-		else compare(!panel.hidden,scope.points.get(focus));
+		else compare(!panel.hidden,focus?scope.ordered.find(p=>p.n.p===focus):null);
 	}
 	options.onchange=()=>update();
 	$("clear-courses").onclick=()=>
@@ -1315,8 +1320,9 @@ export function full_graph(notes,layouts,link,icon,previews)
 		for(const box of options.querySelectorAll("input")) box.checked=false;
 		update();
 	};
-	function courses()
+	function courses(keep=false)
 	{
+		const selected=new Set(keep?[...options.querySelectorAll(":checked")].map(box=>box.value):[]);
 		const counts=new Map();
 		for(const [id] of layouts[mode.value])
 		{
@@ -1324,17 +1330,17 @@ export function full_graph(notes,layouts,link,icon,previews)
 			counts.set(key,(counts.get(key)||0)+1);
 		}
 		options.replaceChildren();
-		for(const [key,count] of counts)
+		for(const key of course_order(counts.keys()))
 		{
 			const row=document.createElement("label"),box=document.createElement("input"),num=document.createElement("small");
-			box.type="checkbox";box.value=key;
-			num.textContent=count;
+			box.type="checkbox";box.value=key;box.checked=selected.has(key);
+			num.textContent=counts.get(key);
 			row.append(box,course_title(key),num);
 			options.append(row);
 		}
-		update();
+		update(keep);
 	}
-	mode.onchange=courses;
+	mode.onchange=()=>courses();
 	function locate()
 	{
 		const q=normalize(find.value).trim();
@@ -1372,7 +1378,14 @@ export function full_graph(notes,layouts,link,icon,previews)
 		direction=value;
 		update(true);
 	}
-	return {redraw:map.redraw,set_direction,open(n,key,value)
+	function replace(next,data)
+	{
+		notes=next;
+		layouts=data;
+		for(const [id,refs] of Object.entries(layouts.uses)) notes[id].uses=refs;
+		courses(true);
+	}
+	return {redraw:map.redraw,set_direction,replace,open(n,key,value)
 	{
 		menu(false);
 		if(entry===key)

@@ -180,7 +180,7 @@ export function path_panel(map,link,previews)
 		refresh(graph)
 		{
 			scope=graph;
-			points=points.map(p=>p && graph.points.get(p.id));
+			points=points.map(p=>p && graph.ordered.find(candidate=>candidate.n.p===p.n.p));
 			pick();
 		},
 		close()

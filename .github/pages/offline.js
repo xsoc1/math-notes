@@ -1,4 +1,4 @@
-import {tracks as labels,subjects,title,entry_title} from "./reading.js";
+import {tracks as labels,subject,title,entry_title} from "./reading.js";
 import {available,changes,chosen,current_copy,download_tracks,offline_store,saved_info,track_id} from "./downloads.js";
 
 const $=id=>document.getElementById(id);
@@ -9,11 +9,10 @@ const reopen="math-notes:offline-reopen:"+location.pathname;
 const error_text=e=>e.name==="QuotaExceededError"?"存储空间不足，请先移除不需要的离线副本。":
 	e.message==="changed"?"站点已更新，请刷新后继续。":"保存未完成，请检查网络和浏览器存储后重试。";
 
-export function offline_library({rev,by_path,courses,groups,el,icon,link,notify,snapshot,removed})
+export function offline_library({rev,by_path,courses,groups,el,icon,link,notify,snapshot,removed,check_edition})
 {
-	const tracks=download_tracks(courses,groups),owner=new Map();
-	for(const t of tracks.values()) for(const n of t.notes) owner.set(n.p,t);
-	const store=offline_store({rev,by_path,tracks,snapshot,removed});
+	const owner=new Map();
+	let tracks,store;
 	const panel=$("offline"),button=$("save-offline"),list=$("offline-items"),status=$("offline-status");
 	const choices=$("offline-choices"),pick=$("offline-pick"),shelf=$("offline-saved");
 	const action=$("offline-action"),update=$("offline-update"),bar=$("offline-progress");
@@ -21,6 +20,21 @@ export function offline_library({rev,by_path,courses,groups,el,icon,link,notify,
 	const selected=new Set();
 	let current,saved,state,downloading,busy=false,browsing=false,stale=false,message="",retry,loadID=0;
 	let rows=[],cursor=0,finished;
+	function replace(catalog)
+	{
+		({rev,courses,groups}=catalog);
+		tracks=download_tracks(courses,groups);
+		owner.clear();
+		for(const t of tracks.values()) for(const n of t.notes) owner.set(n.p,t);
+		for(const id of selected) if(!tracks.has(id)) selected.delete(id);
+		// Keep any in-progress transfer on the catalog it started with.
+		store=offline_store({rev,by_path:new Map(by_path),tracks,snapshot,removed});
+		current=current && by_path.get(current.p);
+		stale=false;
+		message="";
+		if(panel.open && !busy) refresh();
+	}
+	replace({rev,courses,groups});
 	async function show(note=current)
 	{
 		current=note;
@@ -184,7 +198,7 @@ export function offline_library({rev,by_path,courses,groups,el,icon,link,notify,
 		for(const key of groups.flatMap(g=>g.keys))
 		{
 			const row=el("div","","track-row"),name=el("b",title(key));
-			name.prepend(el("span",subjects[key]?.[0]||"·","sign"));
+			name.prepend(el("span",subject(key,courses.get(key))[0],"sign"));
 			row.append(name,...labels.map((_,i)=>cell(tracks.get(track_id(key,i)))));
 			choices.append(row);
 		}
@@ -268,6 +282,12 @@ export function offline_library({rev,by_path,courses,groups,el,icon,link,notify,
 		if(!panel.open) notify("正在保存笔记和公式…");
 		try
 		{
+			await check_edition();
+			if(selection.single)
+			{
+				selection.single=by_path.get(selection.single.p);
+				if(!selection.single) throw Error("changed");
+			}
 			const done=await store.save(selection,downloading.signal,progress);
 			message=selection.single?"已保存《"+selection.single.title+"》，可在「离线阅读」中打开":
 				done?"已保存 "+done+" 篇，可在「已下载」中阅读。":"离线目录已更新。";
@@ -315,6 +335,9 @@ export function offline_library({rev,by_path,courses,groups,el,icon,link,notify,
 		update.disabled=true;
 		try
 		{
+			const before=rev;
+			await check_edition();
+			if(before!==rev) return;
 			const res=await fetch("offline.json",{cache:"no-cache"});
 			if(!res.ok) throw Error();
 			stale=(await res.json()).rev!==rev;
@@ -338,6 +361,7 @@ export function offline_library({rev,by_path,courses,groups,el,icon,link,notify,
 		}
 		status.textContent="正在读取离线目录…";
 		refresh(!key && !retry,key && track_id(key,index));
+		check_edition();
 	}
 	pick.onclick=()=>{message="";select_tab(false);};
 	shelf.onclick=()=>{message="";select_tab(true);};
@@ -353,5 +377,5 @@ export function offline_library({rev,by_path,courses,groups,el,icon,link,notify,
 	};
 	addEventListener("pageshow",()=>show());
 	try {if(sessionStorage.getItem(reopen)) {sessionStorage.removeItem(reopen);open();}} catch {}
-	return {show,open};
+	return {show,open,replace};
 }

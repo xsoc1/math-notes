@@ -48,10 +48,14 @@ test("an addition and a deletion with the same count do not shift full-text sear
 	const newer={rev:"b",notes:[{p:"B",id:0},{p:"C",id:1}],indexes:{"search.json":"after"}};
 	const pages={"edition.json":{rev:"b"},"library.json":newer,"search.json?v=after":[["B"],["C"]]};
 	const events=[];
-	const files=reader_data(initial,async url=>Response.json(pages[url]),added=>events.push(added.length));
+	let active=initial;
+	const files=reader_data(initial,async url=>Response.json(pages[url]),(added,lib)=>{
+		events.push(added.length);
+		active=lib;
+	});
 	const [,rows]=await Promise.all([files.check(),files.index("search.json")]);
 	assert.deepEqual(events,[1]);
-	assert.deepEqual(rows,[[],["B"],["C"]]);
+	assert.deepEqual(active.notes.map(n=>[n.p,rows[n.id][0]]),[["B","B"],["C","C"]]);
 });
 
 test("only the requested path's verified edition is readable after an update",async ()=>
@@ -101,17 +105,22 @@ test("late graph, search and bookmark indexes keep the tab's path identities, in
 		"bookmarks.json":{version:"b",bookmarks:{0:["other"],2:["theorem"]}},
 		"search.json":[["new"],["first"],["second"],["other"]]
 	};
-	let reads=0;
+	let reads=0,active=lib;
 	const files=reader_data(lib,async url=>
 	{
 		if(url==="library.json") reads++;
 		return Response.json(pages[url.split("?")[0]]);
-	});
+	},(_,next)=>{active=next;});
 	const graph=await files.index("graph.json");
-	assert.deepEqual(graph.core,[[0,2,3],[1,4,5]]);
-	assert.deepEqual(graph.uses,{0:{1:"proof"}});
-	assert.deepEqual((await files.index("bookmarks.json")).bookmarks,{1:["theorem"],3:["other"]});
-	assert.deepEqual(await files.index("search.json"),[["first"],["second"],[],["new"],["other"]]);
+	const path=id=>active.notes[id].p;
+	assert.deepEqual(graph.core.map(([id,x,y])=>[path(id),x,y]),[["new",0,0],["A",2,3],["B",4,5],["other",1,1]]);
+	const aID=active.notes.find(n=>n.p==="A").id,bID=active.notes.find(n=>n.p==="B").id;
+	assert.equal(graph.uses[aID][bID],"proof");
+	const saved=(await files.index("bookmarks.json")).bookmarks;
+	assert.deepEqual(saved[bID],["theorem"]);
+	assert.deepEqual(saved[0],["other"]);
+	const data=await files.index("search.json");
+	assert.deepEqual(data.map((row,i)=>[path(i),row[0]]),[["new","new"],["A","first"],["B","second"],["other","other"]]);
 	assert.equal(reads,1);
 });
 

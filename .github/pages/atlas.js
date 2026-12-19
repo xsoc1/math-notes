@@ -1,3 +1,5 @@
+import {note_tone} from "./reading.js";
+
 // One column per dependency level, not per search result. A cycle in the
 // union of simple paths has no topological ordering: in that case keep
 // occurrences at different depths separate, with the two endpoints shared.
@@ -194,7 +196,7 @@ export function draw_bundle(ctx,bundle,hover,row,zoom,direction,color,labels,lit
 		const source=direction==="in"?last:first,target=source===first?last:first;
 		const solid=p===target,outline=p===source||p===hover;
 		ctx.globalAlpha=active && !active.has(p) ? .67 : 1;
-		const tone=color(p.n.kind==="定义"?"blue":p.n.kind?"gold":"other");
+		const tone=color(note_tone(p.n));
 		ctx.beginPath();ctx.roundRect(x-rx,y-ry,2*rx,2*ry,ry);
 		ctx.fillStyle=solid?accent:p.caption?color("panel"):tone;ctx.fill();
 		ctx.strokeStyle=outline||solid?accent:color("wire");

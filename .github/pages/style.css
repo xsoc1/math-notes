@@ -153,6 +153,8 @@ button[aria-pressed=true] .bookmark{fill:currentColor}
 .meta .blue{background:#eaf3ff;color:#2760a9}
 .meta span:before,.legend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold)}
 .meta .blue:before{background:var(--blue)}
+.meta .other{background:var(--hover)}
+.meta .other:before{background:var(--other)}
 blockquote{margin:1.3em 0;padding:13px 22px;background:var(--panel);border-left:3px solid var(--wire);border-radius:3px 10px 10px 3px}
 .call{background:var(--violet);border-color:#8674e9;padding:17px 23px;--call:var(--accent)}
 .call-title{font-size:14px;font-weight:650;color:var(--call);line-height:1.7}
@@ -229,7 +231,8 @@ small{color:var(--muted);flex:none;font-size:12px}
 .legend span:before{margin-right:6px;vertical-align:1px}
 #near .legend span:first-child:before{background:var(--accent)}
 #near .legend span:nth-child(2):before,#stats span:first-child:before{background:var(--blue)}
-#stats span:last-child:before{background:var(--other)}
+#stats span:last-child:before,#mini-other:before{background:var(--other)}
+#near .legend:has(#mini-other:not([hidden])){gap:8px;flex-wrap:wrap}
 #near,#outline{padding-bottom:23px;margin-bottom:23px;border-bottom:1px solid var(--border)}
 :is(#toc,#contents-list){overflow:auto;margin-top:14px;border-left:2px solid var(--border);max-height:44vh}
 :is(#toc,#contents-list) a{display:block;padding:6px 4px 6px 13px;color:var(--muted);font-size:13px;overflow-wrap:anywhere;text-wrap:balance}
@@ -491,9 +494,6 @@ dialog::backdrop{background:#171b354f;backdrop-filter:blur(3px)}
 dialog label{padding:13px 16px;border-bottom:1px solid var(--border);color:var(--muted)}
 dialog input{flex:auto;color:var(--text);font-size:16px}
 #hint,.commands{font-size:12px;padding:10px 20px;color:var(--muted)}
-.edition-notice{width:100%;height:44px;background:var(--violet);color:var(--accent);font-weight:550}
-#modal .edition-notice{border-radius:0}
-#catalog .edition-notice{margin-bottom:16px}
 #results{max-height:55vh;overflow:auto;padding:0 8px 8px}
 #results a{display:block;padding:10px 13px;border-radius:7px}
 #results a.focused,#results a:hover{background:var(--hover)}
@@ -827,7 +827,8 @@ mark{color:var(--accent);background:var(--active)}
 .subject .sign{width:40px;height:40px;flex:none;display:grid;place-content:center;background:var(--violet);color:var(--accent);font:italic 24px Georgia,serif;border-radius:11px}
 .subject-name{flex:1}
 .subject h3{margin:0 0 3px;font-size:17px;font-weight:650}
-.subject small{display:block;font-size:13px}
+.subject h3,.subject small{overflow-wrap:anywhere}
+.subject small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13px}
 .subject a{gap:9px;flex:none;font-size:14px;font-weight:550;line-height:24px;border-radius:8px;padding:9px 12px;color:var(--text)}
 .subject .structured{width:clamp(180px,20vw,226px)}
 .subject .lectures{width:clamp(142px,16vw,185px)}

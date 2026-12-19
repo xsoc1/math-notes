@@ -13,6 +13,7 @@ import {index_note} from "./citations.mjs";
 import {title_math} from "./favorites.js";
 import {build_previews} from "./preview-build.mjs";
 import {reading_list} from "./reading.js";
+import {classify,course_roots} from "./catalog.mjs";
 import {files_of} from "./downloads.js";
 
 const output = "dist/", root = "https://github.com/xsoc1/math-notes/blob/main/";
@@ -28,37 +29,11 @@ const git = (args,input) => execFileSync("git",args,{input,maxBuffer:128*1024*10
 const rev = git(["rev-parse","--short","HEAD"]).toString().trim();
 const anchors=[],uses={},bookmarks={},bookmark_math={};
 const files = new Map(), by_name = new Map(), notes = [], missing = new Set();
-const graph_types = /^(定义|definition|定理|引理|命题|推论|性质|原理|theorem|lemma|proposition|corollary|property|principle)$/;
 const basename = p=>path.basename(p).replace(/\.md$/i,"");
 const encode = p=>p.split("/").map(encodeURIComponent).join("/");
 const repo_url = p=>root+encode(p);
 const clean = s=>s.replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n");
 const label = s=>s.replace(/^\d+(?:\.\d+)+[　 ]+/,"").replace(/\*\*|__|[^\S\n]*\^[\w-]+$/g,"").trim();
-
-// Use the course's own lecture types. Directories also contain guides and assignments.
-function lecture_order(p,props,body)
-{
-	const chapter=body.match(/^# (?:第\s*|§)(\d+)(?:\.(\d+))?/m);
-	const title=basename(p);
-	if(p.startsWith("MATLAB/课程讲义/"))
-	{
-		const lesson=title.match(/^(\d+)([A-Z]?)_/);
-		return lesson?Number(lesson[1])*10+"ABCD".indexOf(lesson[2]||"A"):null;
-	}
-	if(!p.includes("/讲义/")||props.note_type==="overview"||props.note_type==="备课说明") return null;
-	if(p.startsWith("SL谱理论/")) return props.stage_type==="lecture"?Number(chapter?.[1]||0):null;
-	if(p.startsWith("数学物理方程/") && chapter?.[2])
-		return (chapter[1]==="2"?5:11)+Number(chapter[2]);
-	if(p.startsWith("李代数/"))
-	{
-		const num=title.match(/第([一二三四五六七八九十]+)讲/);
-		if(!num) return props.note_type==="整合讲义"?0:1;
-		const digit="〇一二三四五六七八九".indexOf(num[1].at(-1));
-		return num[1].startsWith("十")?10+Math.max(0,digit):digit;
-	}
-	if(p.startsWith("高等概率论/")) return title==="课程总导入"?0:title.startsWith("第一篇")?1:2;
-	return Number(chapter?.[1]||body.match(/^# (\d+)\s/m)?.[1]||0);
-}
 
 // Read only blobs in HEAD. The checkout can contain drafts, deletions and local attachments.
 function read_tree()
@@ -77,6 +52,7 @@ function read_tree()
 		if(/\.(md|svg|png|jpg|jpeg|gif|webp)$/i.test(p) && !/(^|\/)AGENTS(?:\.override)?\.md$/i.test(p))
 			items.push([meta.split(" ")[2],file]);
 	}
+	const roots=course_roots(items.filter(([,file])=>file.p.endsWith(".md")).map(([,file])=>file.p));
 	const buf = git(["cat-file","--batch"],items.map(([id])=>id+"\n").join(""));
 	let offset=0;
 	for(const [oid,file] of items)
@@ -105,17 +81,10 @@ function read_tree()
 		}
 		if(p.endsWith("/Undergraduate Algebraic Geometry.md")) body=body.replace(/^\t+(?=#+ )/gm,"");
 		body=body.replace(/[A-Z]:[\\/]Users[\\/][^\\/\s]+[\\/]/gi,"~/");
-		const tags=[props.tags||[]].flat().join(" ").split(/[ ,#]+/);
-		const typ=props.note_type||"", nav=tags.includes("navigation");
-		const kind=p.includes("/结构化笔记/") && !nav && graph_types.test(typ) ? (/^(定义|definition)$/.test(typ)?"定义":"定理") : "";
 		const title=String(props.title||basename(p));
-		const course=p.includes("/")?p.split("/")[0]:"仓库";
-		const data={p,title,course,kind,nav,id:notes.length,links:[],seq:Number(props.sequence)||0,info:props.reference||props.source_section||"",aliases:[props.aliases||[]].flat().join(" ")};
-		if(!nav && !kind)
-		{
-			const lecture=lecture_order(p,props,body);
-			if(lecture!==null) data.lecture=lecture;
-		}
+		const data={p,title,id:notes.length,links:[],seq:0,...classify(p,props,body,roots),
+			info:props.reference||props.source_section||"",aliases:[props.aliases||[]].flat().join(" ")};
+		const {kind,course}=data;
 		if(kind && !data.seq && (course==="高等概率论" || course==="李代数"))
 		{
 			const order=body.match(/(?:定义|定理) · (\d+)\.(\d+)\.(\d+)/) || String(props.source_chapter).replace("§A.","§20.").replace("§B.","§21.").match(/§(\d+)\.(\d+)/);
@@ -413,6 +382,7 @@ function publish_notes()
 	}
 	const packs=[];
 	const {courses}=reading_list(notes.map(n=>({...n})));
+	console.log({courses:courses.size,lectures:notes.filter(n=>n.lecture!=null).length});
 	for(const pair of courses.values())
 	{
 		let rows=[],bytes=0;
@@ -476,7 +446,8 @@ if(missing.size) console.warn([...missing].slice(0,10));
 const unmatched=anchors.filter(([,dest,part])=>!dest.anchors.has(escape(anchor_key(part)).toLowerCase()));
 console.log({anchor_links:anchors.length,unmatched:unmatched.length});
 for(const [src,dest,part] of unmatched.slice(0,6)) console.warn(src.p+" -> "+dest.p+"#"+part);
-if(!knowledge.length||!edge_count) throw Error("Empty knowledge graph");
+// A lecture-only library or the first, still unlinked definition is valid.
+if(!notes.length) throw Error("Empty note library");
 const packs=publish_notes();
 const rows=search.map(row=>
 {

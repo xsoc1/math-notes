@@ -1,5 +1,6 @@
 // Both the overview and the sidebar use these same courses, tracks and ordered sections.
 export const tracks=["结构化笔记","讲义"];
+// Optional cover art and short descriptions. A new course never needs a row here.
 export const subjects={
 	"泛函分析":["H","度量空间、线性算子与谱理论"],
 	"拓扑学 Munkres":["τ","集合、连续性与拓扑空间"],
@@ -14,7 +15,33 @@ export const subjects={
 	"MATLAB":["M","数值计算、程序设计与实验"]
 };
 const names={"SL谱理论":"SL 谱理论","代数几何课程记录":"代数几何 · 暑校","黎曼几何课程记录":"黎曼几何 · 暑校"};
-export const title=key=>names[key]||key;
+export const title=key=>Object.hasOwn(names,key)?names[key]:key.replaceAll("/"," · ");
+export const note_tone=n=>n.kind==="定义"?"blue":n.kind==="定理"?"gold":"other";
+export function course_order(keys)
+{
+	const present=new Set(keys);
+	const existing=Object.keys(subjects).filter(key=>present.has(key));
+	const discovered=[...present].filter(key=>!Object.hasOwn(subjects,key));
+	return existing.concat(discovered.sort((a,b)=>collator.compare(title(a),title(b))));
+}
+export function subject(key,pair)
+{
+	if(Object.hasOwn(subjects,key)) return subjects[key];
+	const short=key.split("/").at(-1);
+	const units=[];
+	for(const t of pair) for(const [name,pages] of t.sections)
+	{
+		const samples=name?[name]:pages.slice(0,3).map(n=>n.title);
+		for(const text of samples)
+		{
+			const label=text.replace(/^(?:第\s*[\d一二三四五六七八九十百]+\s*[讲章节]|chapter\s*\d+|\d+(?:\.\d+)*)[\s.：:_、-]*/i,"").trim();
+			if(label && label!==short && !units.includes(label)) units.push(label);
+			if(units.length>=3) break;
+		}
+		if(units.length>=3) return [short[0],units.join("、")];
+	}
+	return [short[0],units.join("、")];
+}
 export function course_key(n)
 {
 	if(n.course!=="2026浙大暑期学校") return n.course;
@@ -24,22 +51,22 @@ export function entry_title(n)
 {
 	if(n.p==="README.md") return "仓库说明";
 	if(n.lecture==null) return n.title;
-	if(n.course==="SL谱理论") return "第 "+n.lecture+" 章　"+n.title;
-	if(n.course==="拓扑学 Munkres" && n.lecture===0) return "集合论与逻辑";
+	if(n.course==="SL谱理论" && n.lecture) return "第 "+n.lecture+" 章　"+n.title;
+	if(n.course==="拓扑学 Munkres" && n.p.endsWith("/Chapter_01_Overview.md")) return "集合论与逻辑";
 	return n.title;
 }
 
 const collator=new Intl.Collator("zh-CN",{numeric:true});
 function section_name(n,topology)
 {
-	const unit=n.p.split("/").at(-2);
+	const unit=n.course==="高等概率论"?n.unit?.split(" / ").at(-1)||"":n.unit||"";
 	if(n.course==="拓扑学 Munkres")
 	{
 		const number=Number(unit.match(/\d+/)?.[0]);
-		return topology.get(number)||"";
+		return topology.get(number)||unit;
 	}
 	const match=unit.match(/^(\d+)[_ ]+(.+)/);
-	if(!match) return "";
+	if(!match) return unit;
 	const prefix=n.course==="高等概率论"?"第 "+Number(match[1])+" 章":match[1];
 	return prefix+"　"+match[2].replaceAll("_"," ");
 }
@@ -122,14 +149,15 @@ export function reading_list(notes)
 	{
 		for(const track of pair)
 		{
-			track.sections=new Map([...track.sections].sort(([a],[b])=>collator.compare(a,b)));
+			track.sections=new Map([...track.sections].sort(([a,left],[b,right])=>
+				left[0].unitOrder-right[0].unitOrder || collator.compare(a,b)));
 			for(const pages of track.sections.values())
 			{
 				pages.sort((a,b)=>
 				{
-					if(a.kind) return a.seq-b.seq||rank(a)-rank(b)||collator.compare(a.info,b.info);
+					if(a.kind) return a.seq-b.seq||rank(a)-rank(b)||collator.compare(a.info,b.info)||collator.compare(a.p,b.p);
 					if(key==="泛函分析" || a.course==="2026浙大暑期学校") return rank(a)-rank(b)||a.lecture-b.lecture;
-					return a.lecture-b.lecture;
+					return a.lecture-b.lecture || collator.compare(a.p,b.p);
 				});
 			}
 			sequence([...track.sections.values()].flat());
@@ -141,12 +169,17 @@ export function reading_list(notes)
 		pages.sort((a,b)=>material_order(a,notes)-material_order(b,notes));
 		sequence(pages);
 	}
-	const keys=[...new Set([...Object.keys(subjects),...courses.keys()])].filter(k=>courses.has(k));
-	const groups=[true,false].map(both=>({
-		label:both?"结构化笔记与讲义":"其他课程讲义",
-		keys:keys.filter(k=>Boolean(courses.get(k)[0].count)===both)
-	})).filter(group=>group.keys.length);
-	return {courses,groups,extras};
+	const groups=[
+		{label:"结构化笔记与讲义",keys:[]},
+		{label:"仅结构化笔记",keys:[]},
+		{label:"其他课程讲义",keys:[]}
+	];
+	for(const key of course_order(courses.keys()))
+	{
+		const [structured,lectures]=courses.get(key);
+		groups[!structured.count?2:lectures.count?0:1].keys.push(key);
+	}
+	return {courses,groups:groups.filter(g=>g.keys.length),extras};
 }
 
 // Sort chapter guides and weekly assignments by their printed numbers, not filenames.

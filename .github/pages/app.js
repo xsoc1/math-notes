@@ -5,7 +5,7 @@ import {is_citation} from "./usage.js";
 import {offline_library} from "./offline.js";
 import {saved_html} from "./downloads.js";
 import {local_graph,full_graph,direction_controls} from "./graph.js";
-import {tracks,subjects,title,entry_title,course_key,reading_list} from "./reading.js";
+import {tracks,subject,title,entry_title,reading_list,note_tone} from "./reading.js";
 import {link_previews} from "./peek.js";
 import {preview_key,preview_slot,target,section_nodes,excerpt,unpack} from "./preview.js";
 import {reading_history} from "./recent.js";
@@ -81,7 +81,7 @@ function notify(message)
 	clearTimeout(timer);
 	timer=setTimeout(()=>$("toast").hidden=true,2800);
 }
-let notes,searchable,rev,files,graph,current,offline,route_id=0;
+let notes,rev,files,graph,current,offline,route_id=0;
 const sources=new Map(),by_path=new Map();
 const pretty=s=>s.replace(/([a-zA-Z])(?=[\u3400-\u9fff])/g,"$1 ").replace(/([\u3400-\u9fff])(?=[a-zA-Z])/g,"$1 ");
 const tree=$("tree");
@@ -93,6 +93,7 @@ function branch(parent,label,cls,mark)
 	summary.innerHTML=icon("arrow")+(mark?icon(mark):"");
 	summary.append(el("span",label));
 	summary.title=label;
+	box.dataset.branch=(parent.closest("details")?.dataset.branch||"")+"/"+label;
 	box.append(summary,list);
 	parent.append(box);
 	return {summary,list};
@@ -146,6 +147,10 @@ function add_track(parent,key,track,index)
 }
 function directory()
 {
+	const opened=new Set(Array.from(tree.querySelectorAll("details[open]"),d=>d.dataset.branch));
+	const top=tree.scrollTop;
+	tree.replaceChildren();
+	section_rows.clear();
 	const home=nav_link("#home","仓库总览","pin");
 	home.id="home";
 	home.insertAdjacentHTML("afterbegin",icon("book"));
@@ -179,6 +184,9 @@ function directory()
 		}
 	}
 	$("note-count").textContent=notes.length.toLocaleString("en-US")+" 篇笔记";
+	if(opened.size)
+		for(const box of tree.querySelectorAll("details")) if(opened.has(box.dataset.branch)) box.open=true;
+	tree.scrollTop=top;
 }
 function highlight_row(row)
 {
@@ -281,7 +289,7 @@ function position()
 {
 	const pos={top:scroll.scrollTop};
 	if(!$("catalog").hidden)
-		pos.sections=Array.from($("catalog").querySelectorAll("details"),d=>d.open);
+		pos.chapters=Array.from($("catalog").querySelectorAll("details[open]"),d=>d.querySelector("summary b").textContent);
 	else
 	{
 		pos.folds=Array.from(paper.querySelectorAll(".fold-call"),b=>b.closest(".call").classList.contains("folded"));
@@ -524,7 +532,7 @@ function amend(n,paper)
 		if(h.firstChild?.nodeType===3)
 			h.firstChild.data=pretty(h.firstChild.data.replace(/^([A-Z]*\d+(?:\.\d+)+[a-z]?)\s+/,(_,v)=>{num=v;return "";}));
 		const meta=el("div","","meta");
-		meta.append(el("span",n.kind,n.kind==="定义"?"blue":"gold"),num);
+		meta.append(el("span",n.kind,note_tone(n)),num);
 		h.before(meta);
 	}
 	for(const c of paper.querySelectorAll(".call-title"))
@@ -779,6 +787,15 @@ async function open_note(n,at,id,key,saved)
 		{
 			article=await article_for(n,"paper",()=>id===route_id);
 			if(!article) return;
+			// A new catalog may have arrived while the body was in flight.
+			// Use its neighbors and sidebar row, never the previous numeric ID.
+			const active=by_path.get(n.p);
+			if(!active || active.version!==n.version || active.kind!==n.kind)
+			{
+				match=keyword;
+				return route(true);
+			}
+			n=active;
 		}
 		else recent.delete(n.id);
 		if(current)
@@ -877,10 +894,11 @@ function overview(root)
 		for(const key of group.keys)
 		{
 			const row=el("div","","subject"),name=el("div","","subject-name");
-			const [sign,summary]=subjects[key]||[key[0],""];
+			const [sign,summary]=subject(key,courses.get(key));
 			const mark=el("span",sign,"sign");
 			mark.setAttribute("aria-hidden","true");
-			name.append(el("h3",title(key)),el("small",summary));
+			name.append(el("h3",title(key)));
+			if(summary) name.append(el("small",summary));
 			row.append(mark,name);
 			courses.get(key).forEach(({sections,count},i)=>
 			{
@@ -946,8 +964,6 @@ function course_view(root,key,index)
 		}
 	}
 }
-// Keep a reading position or a graph selection intact when the site publishes.
-const saved_query="math-notes:refresh-search:"+location.pathname;
 function register_note(n)
 {
 	n.name=normalize(n.title);
@@ -955,34 +971,58 @@ function register_note(n)
 	n.back=[];
 	by_path.set(n.p,n);
 }
-function announce_update(added)
+function use_catalog(library)
 {
-	// Search and previews can use a newly published note immediately. The
-	// graph and chapter links switch together when the new catalog opens.
-	for(const n of searchable.slice(notes.length)) by_path.delete(n.p);
-	searchable=notes.slice();
-	for(const entry of added)
+	rev=library.rev;
+	notes=library.notes;
+	by_path.clear();
+	for(const n of notes) register_note(n);
+	for(const n of notes) for(const id of n.links) notes[id].back.push(n.id);
+	({courses,groups,extras}=reading_list(notes));
+	directory();
+}
+let graph_rev,graph_request;
+function load_graph()
+{
+	if(graph && graph_rev===rev) return;
+	if(!graph_request) graph_request=files.index("graph.json").then(layouts=>
 	{
-		const n={...entry,id:searchable.length,trail:[title(course_key(entry)),"新增笔记"]};
-		register_note(n);
-		searchable.push(n);
-	}
+		if(graph) graph.replace(notes,layouts);
+		else graph=full_graph(notes,layouts,link,icon,previews);
+		graph_rev=rev;
+	}).finally(()=>{graph_request=null;});
+	return graph_request;
+}
+function apply_edition(added,library)
+{
+	const browsing=!$("reader").hidden && !$("catalog").hidden;
+	const scrollState=browsing?position():null;
+	const previous=current;
+	previews.dismiss();
+	use_catalog(library);
+	sources.clear();
+	snapshots.clear();
+	recent.clear();
 	full=bookmark_index=null;
+	catalog_hash=null;
+	offline.replace({rev,courses,groups});
+	const next=previous && by_path.get(previous.p);
+	current=next && next.version===previous.version && next.kind===previous.kind?next:null;
+	// An unchanged article keeps its live DOM, typeset formulas and scroll position.
+	if(current) surroundings(current);
+	if(browsing) show_catalog(scrollState);
+	else if(!$("graph").hidden)
+	{
+		if(graph) load_graph().catch(()=>notify("关系图谱更新失败，请重新打开图谱"));
+	}
+	else if(current && current.p===note_path(location.hash)) reveal(current);
+	else if(previous && previous.p===note_path(location.hash)) route(true);
 	if(modal.open)
 	{
 		search(true);
 		load_index();
 	}
-	for(const button of document.querySelectorAll(".edition-notice"))
-	{
-		button.textContent=(added.length?"新增 "+added.length+" 篇笔记":"笔记已更新")+" · 刷新目录";
-		button.hidden=false;
-		button.onclick=()=>
-		{
-			if(modal.open) try {sessionStorage.setItem(saved_query,query.value);} catch {}
-			location.reload();
-		};
-	}
+	if(added.length && !document.querySelector("dialog[open]")) notify("目录已更新 · 新增 "+added.length+" 篇笔记");
 }
 function check_edition()
 {
@@ -1017,10 +1057,7 @@ function show_catalog(saved)
 	const reuse=selected && catalog_hash===location.hash;
 	if(!reuse)
 	{
-		const notice=$("modal").querySelector(".edition-notice");
-		const copy=notice.cloneNode(true);
-		copy.onclick=notice.onclick;
-		root.replaceChildren(path,copy);
+		root.replaceChildren(path);
 		if(selected) course_view(root,key,index);
 		else overview(root);
 		catalog_hash=location.hash;
@@ -1028,7 +1065,8 @@ function show_catalog(saved)
 	document.title=(selected?title(key)+" · "+tracks[index]:"仓库总览")+" · 数学笔记";
 	$("read").href=selected?location.hash:"#home";
 	highlight_row(selected?section_rows.get(course_url(key,index)):$("home"));
-	if(saved) root.querySelectorAll("details").forEach((d,i)=>d.open=saved.sections[i]);
+	if(saved?.chapters)
+		for(const d of root.querySelectorAll("details")) d.open=saved.chapters.includes(d.querySelector("summary b").textContent);
 	scroll.scrollTop=saved?.top??(reuse?catalog_scroll:0);
 }
 
@@ -1054,29 +1092,19 @@ async function route(restore=false)
 	document.body.classList.toggle("graph-mode",show);
 	try
 	{
-		// An updated article can link to a note added since this tab opened.
-		// Enter that edition at the exact requested URL, including its anchor.
 		const path=show?decodeURIComponent(location.hash.slice(7)):
 			location.hash.startsWith("#note/")?note_path(location.hash):null;
-		if(path && (!by_path.has(path) || by_path.get(path).id>=notes.length))
+		if(path && !by_path.has(path))
 		{
-			if(!files.published(path)) await check_edition();
+			await check_edition();
 			if(id!==route_id) return;
-			const edition=files.published(path);
-			const url=new URL(location.href);
-			if(edition && url.searchParams.get("v")!==edition)
-			{
-				url.searchParams.set("v",edition);
-				location.replace(url);
-				return;
-			}
 		}
+		else if(id>1 && (show || !path)) check_edition();
 		if(show)
 		{
 			document.title="关系图谱 · 数学笔记";
-			const data=graph?null:await files.index("graph.json");
+			await load_graph();
 			if(id!==route_id) return;
-			if(!graph) graph=full_graph(notes,data,link,icon,previews);
 			graph.open(by_path.get(path),key,direction);
 			return;
 		}
@@ -1172,7 +1200,7 @@ function search(extend=false)
 	search_timer=null;
 	if(modal.open && !extend) previews.dismiss();
 	const terms=normalize(query.value).trim().split(" ").filter(Boolean);
-	const hits=terms.length?ranked(searchable,terms,full):modal.dataset.side?nearby():[];
+	const hits=terms.length?ranked(notes,terms,full):modal.dataset.side?nearby():[];
 	const hint=hits.length?"本篇引用":"快速访问";
 	if(!terms.length && !hits.length) for(const n of [by_path.get("README.md"),by_path.get("跨主题阅读索引.md"),...notes.filter(n=>n.nav && n.title.includes("总览")).slice(0,4)])
 		if(n) hits.push({n});
@@ -1295,20 +1323,18 @@ document.addEventListener("click",e=>
 async function start()
 {
 	const lib=await (await request($("library").href)).json();
-	rev=lib.rev;
-	searchable=notes=lib.notes;
-	files=reader_data(lib,fetch,announce_update);
+	files=reader_data(lib,fetch,apply_edition);
+	use_catalog(lib);
 	document.addEventListener("visibilitychange",check_edition);
+	addEventListener("focus",check_edition);
 	addEventListener("online",()=>
 	{
 		delete document.documentElement.dataset.offline;
 		for(const n of snapshots) forget_snapshot(n);
 		check_edition();
 	});
-	for(const n of notes) register_note(n);
 	const initial=location.hash.startsWith("#note/") && linked_note(location.hash);
 	if(initial) content(initial).catch(()=>{});
-	for(const n of notes) for(const id of n.links) notes[id].back.push(n.id);
 	direction_controls(value=>
 	{
 		direction=value;
@@ -1316,23 +1342,11 @@ async function start()
 		if(current) local_graph(current,notes,$("mini"),direction);
 		if(!$("graph").hidden) graph?.set_direction(direction);
 	});
-	({courses,groups,extras}=reading_list(notes));
-	offline=offline_library({rev,by_path,courses,groups,el,icon,link,notify,snapshot,removed:forget_snapshot});
-	directory();
+	offline=offline_library({rev,by_path,courses,groups,el,icon,link,notify,snapshot,removed:forget_snapshot,check_edition});
 	journal=reading_history({by_path,position,el,icon,link,label:n=>pretty(entry_title(n))});
 	$("show-favorites").disabled=false;
 	addEventListener("hashchange",()=>route(true));
 	await route();
-	try
-	{
-		const text=sessionStorage.getItem(saved_query);
-		if(text!==null)
-		{
-			sessionStorage.removeItem(saved_query);
-			query.value=text;
-			open_search();
-		}
-	}
-	catch {}
+	check_edition();
 }
 start().catch(e=>{console.error(e);paper.textContent="笔记索引未加载，请刷新重试。";});

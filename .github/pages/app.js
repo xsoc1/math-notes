@@ -210,7 +210,7 @@ $("copy").onclick=async()=>
 	try {await navigator.clipboard.writeText(href);notify("已复制笔记链接");}
 	catch {prompt("复制笔记链接",href);}
 };
-const scroll=$("scroll"),toc=$("toc");
+const scroll=$("scroll"),side_scroll=$("side-scroll"),toc=$("toc");
 let paper=$("paper");
 const load_json=async path=>(await request(path+"?v="+rev)).json();
 const snapshots=new Set();
@@ -296,30 +296,29 @@ function save_position()
 	if(pos.folds) journal.leave(pos);
 	visit=null;
 }
-// Keep the same line in view while late fonts, diagrams and lazy equations change the layout.
-let pin,side_pin;
-function release()
+// Late equations can move the page above the current proof. Interacting with
+// the other reader or its outline should not release this pane's anchor.
+const pins=new Map();
+function release(pane)
 {
-	pin?.disconnect();
-	pin=null;
-	side_pin?.disconnect();
-	side_pin=null;
+	pins.get(pane)?.disconnect();
+	pins.delete(pane);
 }
-for(const event of ["wheel","touchstart","pointerdown","keydown"])
-	document.addEventListener(event,release,{passive:true,capture:true});
+for(const pane of [scroll,side_scroll])
+	for(const event of ["wheel","touchstart","pointerdown","keydown"])
+		pane.addEventListener(event,()=>release(pane),{passive:true,capture:true});
 function align_block(block,offset,pane=scroll)
 {
-	const side=pane!==scroll;
-	(side?side_pin:pin)?.disconnect();
+	release(pane);
 	const align=()=>
 	{
 		const delta=block.getBoundingClientRect().top-pane.getBoundingClientRect().top-offset;
-		if(Math.abs(delta)>=1) pane.scrollTop+=delta;
+		if(Math.abs(delta)>=.5) pane.scrollTop+=delta;
 	};
 	align();
 	const lock=new ResizeObserver(align);
-	lock.observe(side?$("reference"):$("sheet"));
-	if(side) side_pin=lock;else pin=lock;
+	lock.observe(pane===scroll?$("sheet"):$("reference"));
+	pins.set(pane,lock);
 }
 const inset=()=>$("pathbar").offsetHeight;
 function jump(node,pane=scroll)
@@ -613,18 +612,23 @@ async function fill_math(fields)
 		const missing=[];
 		for(const [field,index] of items)
 		{
-			if(!field.isConnected || !field.hasAttribute("data-eq")) continue;
+			if(!field.isConnected || !field.hasAttribute("data-eq") || field.hasAttribute("data-source")) continue;
 			field.dataset.source=field.textContent;
+			if(!markup?.[index]) {missing.push(field);continue;}
+			field.innerHTML=markup[index];
 			field.removeAttribute("data-eq");
-			if(markup?.[index]) field.innerHTML=markup[index];
-			else missing.push(field);
 		}
-		// A failed batch still has its original TeX available.
+		// Keep the placeholder while the fallback loads. Only expose source
+		// if both the pre-rendered batch and the local renderer fail.
 		if(missing.length)
 		{
-			await math_ready();
-			await MathJax.typesetPromise(missing);
-			MathJax.typesetClear(missing);
+			try
+			{
+				await math_ready();
+				await MathJax.typesetPromise(missing);
+				MathJax.typesetClear(missing);
+			}
+			finally {for(const field of missing) field.removeAttribute("data-eq");}
 		}
 	}));
 }
@@ -673,7 +677,7 @@ function split_layout(enabled)
 	if(node) align_block(node,inset()+y);
 }
 let other,side_id=0;
-const side_stack=[],side_scroll=$("side-scroll");
+const side_stack=[];
 async function compare_note(hash,restore)
 {
 	const note=linked_note(hash);
@@ -697,6 +701,7 @@ async function compare_note(hash,restore)
 				node.removeAttribute("id");
 			}
 		}
+		release(side_scroll);
 		if(restore) side_stack.pop();
 		else if(other && other.hash!==hash) side_stack.push({hash:other.hash,top:side_scroll.scrollTop});
 		if(side_stack.length>50) side_stack.shift();
@@ -723,7 +728,7 @@ function close_side()
 	side_id++;
 	if(!other) return;
 	previews.dismiss();
-	side_pin?.disconnect();
+	release(side_scroll);
 	observers.get(side_scroll)?.disconnect();
 	observers.delete(side_scroll);
 	split_layout(false);
@@ -979,7 +984,7 @@ async function route(restore=false)
 	previews.dismiss();
 	$("contents").close();
 	if(!location.hash.startsWith("#note/")) close_side();
-	release();
+	release(scroll);
 	save_position();
 	const previous=history.state?.reading;
 	const key=previous || performance.timeOrigin+":"+ ++serial;
@@ -1062,7 +1067,7 @@ const bookmarks=favorites({by_path,el,icon,label:n=>pretty(entry_title(n)),notif
 }});
 const previews=link_previews({
 	linked_note,preview_content,prepare_preview,warm_note,bookmarks,fill_math,pretty,icon,compare_note,
-	pinned:node=>node===scroll && Boolean(pin) || node===side_scroll && Boolean(side_pin)
+	pinned:node=>pins.has(node)
 });
 let full,indexing,search_timer,highlight=0;
 function paint(text,word)

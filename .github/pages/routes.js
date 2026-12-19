@@ -1,6 +1,7 @@
-import {title as course_title} from "./reading.js?catalog=3";
+import {title as course_title} from "./reading.js";
 import {note_url} from "./common.js";
-import {route_bundle} from "./atlas.js?night=1";
+import {append_uses} from "./usage.js";
+import {route_bundle} from "./atlas.js";
 
 const $=id=>document.getElementById(id);
 
@@ -31,6 +32,7 @@ export function path_panel(map,link,previews)
 		next.disabled=complete && index===results.length-1;
 		pages.querySelector("span").textContent="第 "+(index+1)+" 页";
 		const rows=results[index].map(path=>path.map(id=>scope.points.get(id)));
+		if(rows.length) status.textContent=(complete?"共 "+total+" 条通路":"按步数从少到多")+" · 点连线查看使用处";
 		tools.hidden=rows.length<2;
 		const lengths=new Map();
 		for(const r of rows) lengths.set(r.length,(lengths.get(r.length)||0)+1);
@@ -62,7 +64,7 @@ export function path_panel(map,link,previews)
 			row.append(button);
 			for(const [j,p] of nodes.entries())
 			{
-				if(j) row.append(scope.direction==="in"?" ← ":scope.direction==="out"?" → ":" — ");
+				if(j) append_uses(row,nodes[j-1].n,p.n,scope.direction,scope.direction==="in"?"←":scope.direction==="out"?"→":"—");
 				const a=link(p.n);
 				row.append(a);
 			}
@@ -91,7 +93,7 @@ export function path_panel(map,link,previews)
 	{
 		const neighbors=[];
 		for(const p of scope.ordered) neighbors[p.id]=Array.from(p.near,q=>q.id);
-		const task=worker=new Worker(new URL("./paths.js?v=2",import.meta.url),{type:"module"});
+		const task=worker=new Worker(new URL("./paths.js",import.meta.url),{type:"module"});
 		task.onmessage=({data})=>
 		{
 			if(worker!==task) return;

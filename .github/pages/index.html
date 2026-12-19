@@ -16,13 +16,16 @@
 	<link rel="manifest" href="./site.webmanifest">
 	<link id="library" rel="preload" as="fetch" href="./library.json?v=__REV__" crossorigin>
 	<link rel="modulepreload" href="./common.js">
-	<link rel="modulepreload" href="./graph.js?night=1">
-	<link rel="modulepreload" href="./atlas.js?night=1">
-	<link rel="modulepreload" href="./reading.js?catalog=3">
-	<link rel="modulepreload" href="./peek.js?intent=4">
+	<link rel="modulepreload" href="./search.js">
+	<link rel="modulepreload" href="./offline.js">
+	<link rel="modulepreload" href="./usage.js">
+	<link rel="modulepreload" href="./graph.js">
+	<link rel="modulepreload" href="./atlas.js">
+	<link rel="modulepreload" href="./reading.js">
+	<link rel="modulepreload" href="./peek.js">
 	<link rel="modulepreload" href="./preview.js">
 	<link rel="modulepreload" href="./recent.js">
-	<link rel="modulepreload" href="./favorites.js?math=1">
+	<link rel="modulepreload" href="./favorites.js">
 	<link rel="stylesheet" href="./style.css?v=__REV__">
 	<link rel="stylesheet" href="./formulas.css?v=__REV__">
 	<script>
@@ -35,7 +38,7 @@
 			options:{enableMenu:false}
 		};
 	</script>
-	<script type="module" src="./app.js?v=__REV__"></script>
+	<script type="module" src="./app.js"></script>
 </head>
 <body>
 	<header>
@@ -59,14 +62,17 @@
 		<aside id="sidebar">
 			<div class="row"><b>课程目录</b><button title="全部折叠" id="fold" data-icon="fold"></button></div>
 			<div id="tree" role="navigation" aria-label="课程目录"></div>
-			<div id="totals" data-icon="library"></div>
+			<div id="totals" data-icon="library"><span id="note-count"></span><button id="open-offline" data-icon="download" aria-haspopup="dialog">离线阅读</button></div>
 		</aside>
 		<main id="scroll">
 			<section id="catalog" hidden></section>
 			<div id="sheet">
 				<div id="pathbar">
 					<button id="toggle" data-icon="panel" title="切换侧栏"></button>
+					<button id="show-outline" data-icon="list" aria-haspopup="dialog" hidden>本页目录</button>
 					<div id="crumbs"></div>
+					<button id="parallel" data-icon="split" title="并排阅读" aria-label="并排阅读" aria-haspopup="dialog"><span>并排</span></button>
+					<button id="save-offline" data-icon="download" title="保存离线副本" aria-label="保存离线副本" disabled></button>
 					<button id="favorite-note" data-icon="bookmark" disabled><span>收藏整篇</span></button>
 					<a id="focus-graph" data-icon="graph" title="在图谱中查看"></a>
 					<button id="copy" data-icon="link" title="复制链接"></button>
@@ -77,6 +83,17 @@
 				<div id="pager" role="navigation" aria-label="按目录翻篇"></div>
 			</div>
 		</main>
+		<aside id="side" aria-label="对照笔记" hidden>
+			<div id="side-head" class="row">
+				<button id="side-back" data-icon="arrow" aria-label="返回上篇对照笔记" title="返回上篇对照笔记" hidden></button>
+				<button id="side-outline" data-icon="list" aria-label="对照笔记目录" title="对照笔记目录" aria-haspopup="dialog"></button>
+				<a id="side-title" title="在主栏打开"></a>
+				<button id="side-change" data-icon="search" aria-label="更换对照笔记" title="更换对照笔记"></button>
+				<button id="side-save" data-icon="bookmark"><span hidden></span></button>
+				<button id="side-close" data-icon="x" aria-label="退出并排阅读" title="退出并排阅读"></button>
+			</div>
+			<div id="side-scroll"><article id="reference"></article></div>
+		</aside>
 		<aside id="rail">
 			<div id="near">
 				<div class="row"><b data-icon="graph">局部关系图</b><a id="expand" data-icon="expand" title="展开关系图谱"></a></div>
@@ -154,6 +171,13 @@
 			</div>
 		</div>
 	</section>
+	<dialog id="contents" class="collection" aria-labelledby="contents-title">
+		<div class="row">
+			<h2 id="contents-title" data-icon="list">本页目录</h2>
+			<button id="contents-close" data-icon="x" aria-label="关闭目录" autofocus></button>
+		</div>
+		<div id="contents-list"></div>
+	</dialog>
 	<dialog id="modal">
 		<label data-icon="search"><input id="query" aria-label="搜索笔记或正文" placeholder="搜索标题、别名、课程或正文…" autocomplete="off"><button id="close" title="关闭搜索" data-icon="x"></button></label>
 		<div id="hint" aria-live="polite"></div><div id="results"></div>
@@ -162,6 +186,7 @@
 	<dialog id="recent" class="collection" aria-labelledby="recent-title">
 		<div class="row">
 			<h2 id="recent-title" data-icon="history">最近阅读</h2>
+			<button id="recent-offline" data-icon="download" aria-haspopup="dialog">离线阅读</button>
 			<button id="close-recent" aria-label="关闭最近阅读" data-icon="x" autofocus></button>
 		</div>
 		<ol id="visits" class="shelf"></ol>
@@ -173,6 +198,18 @@
 			<span id="retention"></span>
 			<button id="clear-recent">清空记录</button>
 		</div>
+	</dialog>
+	<dialog id="offline" class="collection" aria-labelledby="offline-title">
+		<div class="row">
+			<h2 id="offline-title" data-icon="download">离线阅读</h2>
+			<button id="offline-close" aria-label="关闭离线阅读" data-icon="x" autofocus></button>
+		</div>
+		<ol id="offline-items" class="shelf"></ol>
+		<div id="offline-empty" class="empty">
+			<b>还没有离线笔记</b>
+			打开一篇笔记，点顶部的下载按钮即可保存。
+		</div>
+		<div class="row"><span role="status" id="offline-status"></span></div>
 	</dialog>
 	<dialog id="favorites" class="collection" aria-labelledby="favorites-title">
 		<div class="row">
@@ -186,9 +223,13 @@
 			点笔记顶部或定义、定理旁的书签即可收藏。
 		</div>
 		<div id="no-matches" class="empty" hidden>没有匹配的收藏</div>
+		<div id="transfer-status" role="status" hidden></div>
 		<div class="row">
 			<span id="saved-count"></span>
 			<span id="saved-storage"></span>
+			<button id="export-favorites">导出</button>
+			<button id="import-favorites">导入</button>
+			<input id="favorites-file" type="file" accept=".json,application/json" hidden>
 		</div>
 	</dialog>
 	<div id="peek-layer" role="group">
@@ -196,6 +237,7 @@
 			<div class="peek-head">
 				<span id="peek-kind" hidden></span>
 				<a id="peek-open"><span id="peek-title"></span><span data-icon="external"></span></a>
+				<button type="button" id="peek-parallel" data-icon="split" title="并排阅读" aria-label="并排阅读" hidden></button>
 				<button type="button" id="peek-save" data-icon="bookmark" hidden><span></span></button>
 				<button type="button" id="peek-close" aria-label="关闭预览" data-icon="x"></button>
 			</div>

@@ -1,3 +1,5 @@
+import {cited_path} from "./usage.js";
+
 const $=id=>document.getElementById(id);
 const tolerance=5,preview_delay=240;
 
@@ -108,7 +110,7 @@ function clean_excerpt(part,href,more)
 	}
 }
 
-export function link_previews({linked_note,preview_content,prepare_preview,warm_note,bookmarks,fill_math,pretty,icon,pinned})
+export function link_previews({linked_note,preview_content,prepare_preview,warm_note,bookmarks,fill_math,pretty,icon,pinned,compare_note})
 {
 	const card=$("peek"),body=$("peek-body"),open=$("peek-open");
 	const kind=$("peek-kind"),save=$("peek-save"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
@@ -258,9 +260,12 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		const host=link.closest("dialog") || $("peek-layer");
 		if(card.parentElement!==host) host.append(card);
 		course.data=note.course;
+		const via=cited_path(hash);
+		if(via) course.data+=" · 引用《"+via.split("/").at(-1).replace(/\.md$/,"")+"》";
 		kind.hidden=true;
 		$("peek-title").textContent=pretty(note.title);
 		open.href=hash;
+		$("peek-parallel").hidden=$("reader").hidden || $("sheet").hidden;
 		card.classList.toggle("held",Boolean(job.touch));
 		card.style.maxWidth="";
 		card.style.removeProperty("--room");
@@ -276,7 +281,13 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 			// Keep a mathematical title intact. Only move plain source references
 			// from a structured note's primary callout to the compact footer.
 			const caption=selected?.primary && selected.host;
-			if(caption && !caption.childElementCount)
+			if(via)
+			{
+				kind.textContent="使用处";
+				kind.classList.remove("gold");
+				kind.hidden=false;
+			}
+			else if(caption && !caption.childElementCount)
 			{
 				const match=caption.textContent.trim().match(/^(定义|定理|引理|命题|推论)\s*·\s*(?:对照原书\s*)?(§.+)$/);
 				if(match)
@@ -530,9 +541,15 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	card.onclick=e=>
 	{
 		const panel=card.closest("dialog"),a=e.target.closest("a");
-		if(!panel || !a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+		if(!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+		if(active?.link.closest("#side-scroll") && a.hash?.startsWith("#note/"))
+		{
+			e.preventDefault();
+			return compare_note(a.hash);
+		}
+		if(!panel) return;
 		// Follow the original row so "recent" resumes the saved reading position.
-		if(panel.matches(".collection") && a.href===active?.link.href)
+		if((panel.matches(".collection") || panel.dataset.side) && a.href===active?.link.href)
 		{
 			e.preventDefault();
 			active.link.click();
@@ -540,5 +557,11 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		else panel.close();
 	};
 	$("peek-close").onclick=dismiss;
+	$("peek-parallel").onclick=()=>
+	{
+		const hash=open.hash;
+		card.closest("dialog")?.close();
+		compare_note(hash);
+	};
 	return {dismiss,point,hold,moving};
 }

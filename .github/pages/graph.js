@@ -1,8 +1,10 @@
 import {note_url,normalize} from "./common.js";
-import {course_key,title as course_title} from "./reading.js?catalog=3";
-import {path_panel} from "./routes.js?night=1";
-import {arrange_bundle,draw_bundle,label_position,motion_tile,night_lines,outside} from "./atlas.js?night=1";
-import {pointer_intent} from "./peek.js?intent=4";
+import {locate_titles} from "./search.js";
+import {append_uses,uses} from "./usage.js";
+import {course_key,title as course_title} from "./reading.js";
+import {path_panel} from "./routes.js";
+import {arrange_bundle,draw_bundle,label_position,motion_tile,map_lines,outside} from "./atlas.js";
+import {pointer_intent} from "./peek.js";
 
 const $=id=>document.getElementById(id);
 const tone=n=>n.kind==="定义"?"blue":n.kind?"gold":"other";
@@ -104,6 +106,14 @@ export function local_graph(n,notes,box,direction)
 		points.set(id,[x,y]);
 	}
 	const scene=svg("svg",{viewBox:"0 0 264 204"});
+	function wire(a,b,attrs)
+	{
+		const line=svg("line",attrs),ref=uses(notes[a],notes[b],direction)[0];
+		if(!ref) return scene.append(line);
+		const link=svg("a",{href:ref.hash,class:"usage-wire","aria-label":ref.from.title+" 中引用 "+ref.to.title+" 的段落"});
+		link.append(svg("path",{d:"M"+attrs.x1+" "+attrs.y1+"L"+attrs.x2+" "+attrs.y2}),line);
+		scene.append(link);
+	}
 	const dim=id=>id!==n.id&&!ids.includes(id);
 	const radius=id=>id===n.id?10:dim(id)?3.3:5+Math.min(2,notes[id].links.length/9);
 	const size=points.size-1;
@@ -114,7 +124,7 @@ export function local_graph(n,notes,box,direction)
 		{
 			if(id===n.id) continue;
 			const [u,v]=points.get(n.id);
-			scene.append(svg("line",{x1:x,y1:y,x2:u,y2:v,class:"spoke"}));
+			wire(n.id,id,{x1:x,y1:y,x2:u,y2:v,class:"spoke"});
 			const arrow=direction==="out"?tip(u,v,x,y,radius(id),6):tip(x,y,u,v,radius(n.id),6);
 			scene.append(svg("polygon",{points:arrow}));
 			continue;
@@ -124,7 +134,7 @@ export function local_graph(n,notes,box,direction)
 			if(other>=id||!points.has(other)) continue;
 			const [u,v]=points.get(other);
 			if(dim(id)&&dim(other)&&Math.hypot(x-u,y-v)>86) continue;
-			scene.append(svg("line",{x1:x,y1:y,x2:u,y2:v,opacity:dim(id)||dim(other)?.33:id===n.id||other===n.id?1:.6}));
+			wire(id,other,{x1:x,y1:y,x2:u,y2:v,opacity:dim(id)||dim(other)?.33:id===n.id||other===n.id?1:.6});
 		}
 	}
 	for(const [id,[x,y]] of [...points].reverse())
@@ -348,6 +358,26 @@ function branch_angles(center,edges)
 	return angles;
 }
 
+// Use screen pixels, not map units. At a crossing it is better to wait for
+// the pointer to move onto one distinct line than to show the wrong proof.
+export function nearest_wire(edges,x,y,margin)
+{
+	let best,first=Infinity,second=Infinity;
+	for(const edge of edges)
+	{
+		const [a,b]=edge;
+		if(x<Math.min(a.sx,b.sx)-margin || x>Math.max(a.sx,b.sx)+margin ||
+			y<Math.min(a.sy,b.sy)-margin || y>Math.max(a.sy,b.sy)+margin) continue;
+		const u=b.sx-a.sx,v=b.sy-a.sy,d=u*u+v*v;
+		const t=((x-a.sx)*u+(y-a.sy)*v)/d;
+		if(!(t>0 && t<1)) continue;
+		const dist=Math.abs((x-a.sx)*v-(y-a.sy)*u)/Math.sqrt(d);
+		if(dist<first) {second=first;first=dist;best=edge;}
+		else if(dist<second) second=dist;
+	}
+	return first<margin && second-first>1.5?best:null;
+}
+
 function gestures(canvas,{pan,zoom_at,finish,hit,hover,hold,click})
 {
 	const fingers=new Map();
@@ -364,7 +394,7 @@ function gestures(canvas,{pan,zoom_at,finish,hit,hover,hold,click})
 		canvas.setPointerCapture(e.pointerId);
 		const point=location(e);
 		fingers.set(e.pointerId,point);
-		tap=fingers.size===1?{...point,target:hit(point)}:null;
+		tap=fingers.size===1?{...point,target:hit(point,e.pointerType==="touch")}:null;
 		if(e.pointerType==="touch" && tap)
 		{
 			// Keep the path until a blank tap or a drag is confirmed.
@@ -414,7 +444,7 @@ function gestures(canvas,{pan,zoom_at,finish,hit,hover,hold,click})
 	{
 		if(!release(e)) return;
 		const end=location(e);
-		if(tap && !tap.held && distance(tap,end)<5) click(tap.target);
+		if(tap && !tap.held && distance(tap,end)<5) click(tap.target,e.pointerType==="touch");
 		tap=null;
 	};
 }
@@ -441,10 +471,11 @@ function graph_canvas(select,previews)
 	let width,height,zoom,ox,oy,hover,frame,center,rings,angles,names,columns;
 	let ordered=[],edges=[],labels=[],pins=[],path,picking,direction,trace,trail;
 	let bundle,row,home,camera,motion,glow,fade,tile,settle,preferred;
-	let pointed,href,active_row;
+	let pointed,href,active_row,lit_wire;
 	const node_pause=pointer_intent(110,p=>
 	{
 		aim.hidden=true;
+		if(Array.isArray(p)) {lit_wire=p;return redraw();}
 		highlight(p);
 	});
 	const row_pause=pointer_intent(110,apply=>
@@ -638,12 +669,12 @@ function graph_canvas(select,previews)
 		if(tile) clear_tile();
 		begin_frame(ctx,width,height,ratio);
 		if(progress===1) motion=null;
-		if(bundle) return draw_bundle(ctx,bundle,hover,row,zoom,direction,color,labels);
-		const night=night_lines(color,ordered.length,zoom,ratio,dim);
+		if(bundle) return draw_bundle(ctx,bundle,hover,row,zoom,direction,color,labels,lit_wire);
+		const background=map_lines(color,ordered.length,zoom,ratio,dim);
 		if(motion?.leaving.length)
 		{
 			ctx.globalAlpha=1-t;
-			ctx.strokeStyle=night?.stroke||color("wire");ctx.lineWidth=night?.width??1;
+			ctx.strokeStyle=background?.stroke||color("wire");ctx.lineWidth=background?.width??1;
 			for(const {x,y,parent,r,kind} of motion.leaving)
 			{
 				const u=x+(parent.sx-x)*t,v=y+(parent.sy-y)*t;
@@ -662,7 +693,7 @@ function graph_canvas(select,previews)
 			const sparse=dense && !active && zoom<2.5;
 			const cells=new Set(),sizeHint=Math.max(10,26/zoom);
 			const opacity=dense?Math.min(.65,.36*zoom):ordered.length<150 ? .91 : .63;
-			const wire=active||path?null:night;
+			const wire=active||path?null:background;
 			const alpha=strong?1:(active||path) ? .88 : opacity*(1-.33*dim);
 			ctx.strokeStyle=active||path?accent:wire?.stroke||color("wire");
 			ctx.globalAlpha=wire?1:alpha;
@@ -708,9 +739,9 @@ function graph_canvas(select,previews)
 			}
 			ctx.stroke();
 			if(!arrows.length) continue;
-			// Arrowheads keep their own contrast on top of the night lines.
+			// Arrowheads keep their own contrast over background lines.
 			ctx.globalAlpha=alpha;
-			ctx.fillStyle=active||path?accent:color("muted");
+			ctx.fillStyle=active||path?accent:color("map-arrow");
 			if(!prominent) ctx.globalAlpha*=Math.min(1,zoom*.85);
 			ctx.beginPath();
 			for(const [x,y,u,v,s,t] of arrows)
@@ -719,6 +750,12 @@ function graph_canvas(select,previews)
 				ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.lineTo(s,t);ctx.closePath();
 			}
 			ctx.fill();
+		}
+		if(lit_wire)
+		{
+			const [a,b]=lit_wire;
+			ctx.strokeStyle=accent;ctx.lineWidth=2;ctx.globalAlpha=.82;
+			ctx.beginPath();ctx.moveTo(a.sx,a.sy);ctx.lineTo(b.sx,b.sy);ctx.stroke();
 		}
 		const visible=ordered.filter(p=>p.sx>=-20 && p.sx<width+20 && p.sy>=-20 && p.sy<height+20);
 		for(const p of visible)
@@ -859,7 +896,8 @@ function graph_canvas(select,previews)
 		e.preventDefault();
 		scale(Math.exp(-e.deltaY*.0016),e.offsetX,e.offsetY);
 	};
-	function hit({x,y})
+	const citation=edge=>uses(edge[0].n,edge[1].n,direction)[0]?.hash;
+	function hit({x,y},touch=false)
 	{
 		const label=labels.find(b=>Math.abs(b.x-x)<=b.w/2 && (b.half?Math.abs(y-b.y+4)<=b.half:y>=b.y-13 && y<=b.y+(names?22:4)));
 		if(label && (bundle || label.half && !center)) return label.p;
@@ -869,7 +907,19 @@ function graph_canvas(select,previews)
 			const dist=Math.hypot(p.sx-x,p.sy-y);
 			if(dist<Math.max(p.r+4,10) && dist<d) {best=p;d=dist;}
 		}
-		return best || label?.p;
+		if(best || label) return best || label.p;
+		if(picking || motion || tile || touch && trail) return null;
+		let edge;
+		const margin=touch?8:4;
+		if(bundle)
+		{
+			ctx.save();ctx.resetTransform();ctx.lineWidth=margin*2;
+			const hits=edges.filter(e=>e.curve && ctx.isPointInStroke(e.curve,x,y));
+			ctx.restore();
+			if(hits.length===1) edge=hits[0];
+		}
+		else edge=nearest_wire(edges,x,y,margin);
+		return edge && citation(edge)?edge:null;
 	}
 	function highlight(p,paths=trace,smooth=true)
 	{
@@ -884,6 +934,7 @@ function graph_canvas(select,previews)
 	}
 	function anchor(p,event)
 	{
+		if(Array.isArray(p)) return new DOMRect(event.clientX,event.clientY-6,0,12);
 		const top=canvas.getBoundingClientRect().top,y=top+p.sy;
 		const above=labels.find(b=>b.p===p && b.y<p.sy-5);
 		if(above) return new DOMRect(event.clientX,top+above.y-15,0,p.sy-above.y+p.r+18);
@@ -910,6 +961,7 @@ function graph_canvas(select,previews)
 	function clear_point()
 	{
 		node_pause.clear();
+		if(lit_wire) {lit_wire=null;redraw();}
 		pointed=null;
 		aim.hidden=true;
 		canvas.style.cursor="grab";
@@ -925,14 +977,16 @@ function graph_canvas(select,previews)
 		if(hover && hover!==p) highlight(null);
 		if(p!==pointed)
 		{
+			if(lit_wire) {lit_wire=null;redraw();}
 			if(p)
 			{
 				// A quick pass moves only this small ring, not the canvas.
 				if(!pointed) canvas.style.cursor="pointer";
 				pointed=p;
-				href=note_url(p.n.p);
-				aim.style.transform="translate("+(p.sx-9)+"px,"+(p.sy-9)+"px)";
-				aim.hidden=false;
+				const wire=Array.isArray(p);
+				href=wire?citation(p):note_url(p.n.p);
+				if(!wire) aim.style.transform="translate("+(p.sx-9)+"px,"+(p.sy-9)+"px)";
+				aim.hidden=wire;
 			}
 			else clear_point();
 		}
@@ -958,6 +1012,7 @@ function graph_canvas(select,previews)
 	});
 	function hold_node(p,event,consume)
 	{
+		if(Array.isArray(p)) return previews.hold(event,canvas,citation(p),anchor(p,event),{consume});
 		const focus=center && p!==center?active=>
 		{
 			if(active) highlight(p,trace || path_highlighter(center,edges,direction));
@@ -968,8 +1023,10 @@ function graph_canvas(select,previews)
 	gestures(canvas,{
 		zoom_at,finish,hit,hover:hover_node,hold:hold_node,
 		pan(dx,dy){ox+=dx;oy+=dy;interact(true);},
-		click(p)
+		click(p,touch)
 		{
+			// A short touch near a thin line must not navigate accidentally.
+			if(Array.isArray(p)) {if(!touch) window.location.hash=citation(p);return;}
 			if(!p && trail) return highlight(null);
 			if(p && p===center) window.location.hash=note_url(p.n.p);
 			else select(p);
@@ -1078,6 +1135,7 @@ function graph_canvas(select,previews)
 
 export function full_graph(notes,layouts,link,icon,previews)
 {
+	for(const [id,refs] of Object.entries(layouts.uses || {})) notes[id].uses=refs;
 	const mode=$("mode"),course=$("course"),picker=$("courses"),options=$("options");
 	const find=$("find"),matches=$("matches"),selection=$("selection");
 	const panel=$("comparison"),pairs=$("pairs"),levels=$("levels");
@@ -1203,6 +1261,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 					map.follow(row,active=>{if(!chosen) map.highlight(active?p:null);});
 					box.append(row);
 				}
+				if(tab==="cross") append_uses(box,group[0].n,group[1].n,direction);
 				pairs.append(box);
 			}
 			pairs.scrollTop=0;
@@ -1301,9 +1360,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 		matches.hidden=!q;
 		matches.replaceChildren();
 		if(!q) return;
-		const compact=q.replace(/\s/g,"");
-		const hits=overview.filter(p=>p.n.name.replace(/\s/g,"").includes(compact)||normalize(p.n.aliases).includes(q));
-		hits.sort((a,b)=>a.n.title.length-b.n.title.length);
+		const hits=locate_titles(overview,q);
 		const seen=new Set(),duplicates=new Set();
 		for(const p of hits)
 		{

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {begin_frame,network,neighborhood,course_pairs,layer_edges,path_highlighter} from "./graph.js";
 import {simple_paths,pages} from "./paths.js";
-import {citations} from "./citations.mjs";
-import {arrange_bundle,label_position,motion_tile,night_lines,route_bundle} from "./atlas.js";
+import {index_note} from "./citations.mjs";
+import {arrange_bundle,label_position,motion_tile,map_lines,route_bundle} from "./atlas.js";
 
 // 0 and 1 cite each other. The only shortcut from 0 to 3 runs through course C.
 const notes=[
@@ -20,17 +20,26 @@ const ids=groups=>groups.map(group=>group.map(p=>p.id));
 const palette={panel:"#1d1e28","map-far":"#2a334d","map-mid":"#394666","map-near":"#5a6484"};
 const dark=key=>palette[key];
 
+test("day wires keep the same blue ceiling across layers and match local contrast when zoomed",()=>
+{
+	const light=k=>({panel:"#f8f9fc","map-far":"#d1e1f3","map-mid":"#c2d6ef","map-near":"#9aaed0","map-width":".79","map-local":"1.15"})[k];
+	assert.deepEqual(map_lines(light,1319,1,2),{stroke:"rgb(209,225,243)",width:.6});
+	assert.deepEqual(map_lines(light,1319,3.5,2),{stroke:"rgb(194,214,239)",width:.79});
+	assert.deepEqual(map_lines(light,1319,8,2),map_lines(light,25,1,2));
+	assert.deepEqual(map_lines(light,25,1,2),{stroke:"rgb(154,174,208)",width:1.15});
+});
+
 test("night wires gain contrast when zoomed and dim toward the panel without changing width",()=>
 {
-	assert.equal(night_lines(()=>"",1319,1,2),null);
-	const ink=(zoom,dim=0)=>night_lines(dark,1319,zoom,2,dim);
+	assert.equal(map_lines(()=>"",1319,1,2),null);
+	const ink=(zoom,dim=0)=>map_lines(dark,1319,zoom,2,dim);
 	assert.deepEqual(ink(1),{stroke:"rgb(42,51,77)",width:.6});
 	assert.deepEqual(ink(1,1),{stroke:"rgb(38,44,65)",width:.6});
 	assert.deepEqual(ink(2.25),{stroke:"rgb(50,61,90)",width:.75});
 	assert.deepEqual(ink(3.5),{stroke:"rgb(57,70,102)",width:.9});
-	assert.deepEqual(ink(8),night_lines(dark,35,1,2));
+	assert.deepEqual(ink(8),map_lines(dark,35,1,2));
 	assert.deepEqual(ink(24),ink(8));
-	assert.equal(night_lines(dark,1319,1,1).width,.84);
+	assert.equal(map_lines(dark,1319,1,1).width,.84);
 });
 
 test("the gesture bitmap uses the same opaque night ink across batches and reuses the tile while panning",()=>
@@ -44,7 +53,7 @@ test("the gesture bitmap uses the same opaque night ink across batches and reuse
 	const edges=points.slice(1).map(p=>[points[0],p]);
 	const cache={bitmap:{getContext:()=>ctx},zoom:.5,x:0,y:0};
 	const first=motion_tile(cache,points,edges,500,300,1,250,150,dark,null,2);
-	const wire=night_lines(dark,points.length,1,2);
+	const wire=map_lines(dark,points.length,1,2);
 	assert.ok(strokes.length>1);
 	for(const stroke of strokes) assert.deepEqual(stroke,[wire.stroke,wire.width,1]);
 	const before=strokes.length;
@@ -132,7 +141,7 @@ test("return boxes do not create citations or erase a citation elsewhere",()=>
 	for(const title of ["在哪些地方用到","哪些笔记用到了本条","在哪里用到 · 4","使用处 · 高等概率论下册"])
 	{
 		const html=box("例题 "+link(1),link(2))+box(title,link(2)+box("证明",link(3))+link(4))+link(5);
-		assert.deepEqual([...citations(html)],["#note/1","#note/2","#note/5"]);
+		assert.deepEqual([...index_note(html,{}).refs.keys()],["#note/1","#note/2","#note/5"]);
 	}
 });
 

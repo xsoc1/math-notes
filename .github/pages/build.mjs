@@ -8,7 +8,7 @@ import footnote from "markdown-it-footnote";
 import {parse} from "yaml";
 import {forceSimulation,forceManyBody,forceLink,forceX,forceY,forceCollide} from "d3-force";
 import {note_url,anchor_key} from "./common.js";
-import {citations} from "./citations.mjs";
+import {index_note} from "./citations.mjs";
 import {build_previews} from "./preview-build.mjs";
 
 const output = "dist/", root = "https://github.com/xsoc1/math-notes/blob/main/";
@@ -18,7 +18,7 @@ const write = (name, data) => fs.writeFileSync(output+name, data);
 const json = (name, data) => write(name+".json",JSON.stringify(data));
 const git = (args,input) => execFileSync("git",args,{input,maxBuffer:128*1024*1024});
 const rev = git(["rev-parse","--short","HEAD"]).toString().trim();
-const anchors=[];
+const anchors=[],uses={},bookmarks={};
 const files = new Map(), by_name = new Map(), notes = [], missing = new Set();
 const graph_types = /^(定义|definition|定理|引理|命题|推论|性质|原理|theorem|lemma|proposition|corollary|property|principle)$/;
 const basename = p=>path.basename(p).replace(/\.md$/i,"");
@@ -335,7 +335,6 @@ async function render_note(file)
 	const env={file};
 	const tokens=md.parse(source,env);
 	anchor_blocks(tokens,fragments);
-	const lazy=await prepare_math(file,fragments);
 	if(file.p.endsWith("/Undergraduate Algebraic Geometry.md")) book_targets(tokens,file);
 	let html=md.renderer.render(tokens,md.options,env);
 	html=html.replace(/<blockquote([^>]*)>\s*<p>\[!(\w+)\]([-+]?) *([^\n]*?)(?:<\/p>|\n)/gi,(m,attrs,type,fold,title)=>
@@ -344,12 +343,19 @@ async function render_note(file)
 		const head='<div class="call-title">'+(title||name)+'</div>';
 		return '<blockquote'+attrs+' class="call '+name+(fold==="-"?' folded':'')+'">'+head+(m.endsWith("\n")?'<p>':'');
 	});
-	html=restore(html,fragments,"html").replace(/<p><\/p>/g,"").replace(/<table\b/g,'<div class="table-wrap"><table').replaceAll("</table>","</table></div>");
 	const data=file.data;
+	const {refs,search,saved}=index_note(restore(html,fragments,"html"),data);
+	if(saved.length) bookmarks[data.id]=saved;
+	const lazy=await prepare_math(file,fragments);
+	html=restore(html,fragments,"html").replace(/<p><\/p>/g,"").replace(/<table\b/g,'<div class="table-wrap"><table').replaceAll("</table>","</table></div>");
 	file.anchors=new Set([...html.matchAll(/data-(?:block|heading|alt)="([^"]+)"/g)].map(m=>m[1].toLowerCase()));
 	data.links=[...file.edges];
-	const urls=citations(html);
-	data.out=data.links.filter(id=>urls.has(note_url(notes[id].p)));
+	data.out=data.links.filter(id=>refs.has(note_url(notes[id].p)));
+	for(const id of data.out)
+	{
+		const at=refs.get(note_url(notes[id].p));
+		if(at && file.anchors.has(escape(at).toLowerCase())) (uses[data.id]??={})[id]=at;
+	}
 	data.in=[];
 	if(!data.seq)
 	{
@@ -359,8 +365,7 @@ async function render_note(file)
 	data.title=label(data.title);
 	write("notes/"+data.id+".html",html);
 	build_previews(data,html,lazy,(slot,pack)=>json("previews/"+rev+"-"+data.id+"-"+slot,pack));
-	return file.body.replace(/!?\[\[([^\n]*?)\]\]/g,(_,s)=>s.split("|").at(-1))
-		.replace(/(?:^|\s)\^[a-zA-Z0-9-]+(?=\n|$)/g,"").replace(/^> *\[!\w+\][-+]?/gm,"").replace(/[\s*#]+/g," ").trim();
+	return search;
 }
 
 function layout(subset)
@@ -388,8 +393,8 @@ await MathJax.init({
 const search=[];
 for(const n of notes) search.push(await render_note(files.get(n.p)));
 for(const n of notes) for(const id of n.out) notes[id].in.push(n.id);
-const styles=MathJax.startup.adaptor.textContent(MathJax.chtmlStylesheet());
-write("formulas.css",styles.replaceAll("@mathjax/mathjax-newcm-font/","./mathjax-newcm/"));
+const styles=MathJax.startup.adaptor.textContent(MathJax.chtmlStylesheet()).replaceAll("@mathjax/mathjax-newcm-font/","./mathjax-newcm/");
+write("formulas.css",styles);
 console.log({equations:equations.size});
 const knowledge=notes.filter(n=>n.kind);
 const membership=new Set(knowledge.map(n=>n.id));
@@ -402,10 +407,23 @@ for(const [src,dest,part] of unmatched.slice(0,6)) console.warn(src.p+" -> "+des
 if(!knowledge.length||!edge_count) throw Error("Empty knowledge graph");
 json("library",{rev,notes});
 json("search",search);
-json("graph",{core:layout(knowledge),all:layout(notes)});
-write("index.html",fs.readFileSync("index.html","utf8").replaceAll("__REV__",rev));
-for(const asset of ["app.js","peek.js","preview.js","recent.js","favorites.js","graph.js","atlas.js","routes.js","paths.js","common.js","reading.js","style.css","logo.svg","site.webmanifest"])
+json("bookmarks",{rev,bookmarks});
+json("graph",{core:layout(knowledge),all:layout(notes),uses});
+// A saved reader must load exactly the modules and indexes of its release.
+// Derive preload, import and worker URLs from the same list of assets.
+const modules=["app","peek","preview","recent","favorites","graph","atlas","routes","paths","common","reading","usage","search","offline"];
+const version=file=>file+"?v="+rev;
+const shell=[...modules.map(name=>name+".js"),"style.css","formulas.css","library.json","graph.json","search.json","bookmarks.json"].map(version);
+for(const file of ["index.html",...modules.map(name=>name+".js")])
+{
+	const src=fs.readFileSync(file,"utf8").replaceAll("__REV__",rev)
+		.replace(/"\.\/([\w-]+)\.js"/g,(match,name)=>modules.includes(name)?'"./'+version(name+".js")+'"':match);
+	write(file,src);
+}
+for(const asset of ["style.css","logo.svg","site.webmanifest","sw.js"])
 	fs.copyFileSync(asset,output+asset);
+const fonts=Array.from(styles.matchAll(/url\("(\.\/mathjax-newcm\/[^"]+)"\)/g),m=>m[1]);
+json("offline",{rev,assets:[...shell,...new Set(fonts),"logo.svg?v=2","site.webmanifest",...fs.readdirSync("icons").map(name=>"icons/"+name)]});
 fs.cpSync("icons",output+"icons",{recursive:true});
 for(const file of ["tex-chtml.js","input","output","a11y","ui","sre"])
 	fs.cpSync("node_modules/mathjax/"+file,output+"mathjax/"+file,{recursive:true});

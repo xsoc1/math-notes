@@ -106,7 +106,7 @@ function shorten(ctx,title,room)
 
 // Keep skipped levels clear of the intermediate notes, including a direct
 // citation alongside an indirect route through a lemma.
-export function draw_bundle(ctx,bundle,hover,row,zoom,direction,color,labels)
+export function draw_bundle(ctx,bundle,hover,row,zoom,direction,color,labels,lit_wire)
 {
 	const {width,height}=ctx.canvas;
 	const view=ctx.getTransform(),w=width/view.a,h=height/view.d;
@@ -135,9 +135,10 @@ export function draw_bundle(ctx,bundle,hover,row,zoom,direction,color,labels)
 		return (points.indexOf(q)/(points.length-1)-.5)*Math.min((vertical?p.rx:p.ry)*1.28,10*(points.length-1));
 	}
 	let offset=0;
-	for(const [a,b] of bundle.edges)
+	for(const edge of bundle.edges)
 	{
-		const lit=!paths || paths.some(r=>r[r.indexOf(b)-1]===a);
+		const [a,b]=edge;
+		const lit=lit_wire?edge===lit_wire:!paths || paths.some(r=>r[r.indexOf(b)-1]===a);
 		ctx.globalAlpha=lit?1:.67;
 		ctx.strokeStyle=ctx.fillStyle=lit?accent:muted;
 		ctx.lineWidth=lit?1.9:1.2;
@@ -148,7 +149,7 @@ export function draw_bundle(ctx,bundle,hover,row,zoom,direction,color,labels)
 		const tail=port(start,end,start===a?a.children:b.parents);
 		const x=start.sx+(vertical?tail:start.rx+2),y=start.sy+(vertical?start.ry+2:tail);
 		const u=end.sx+(vertical?head:-end.rx-3),v=end.sy+(vertical?-end.ry-3:head);
-		ctx.beginPath();
+		const curve=edge.curve=new Path2D();
 		if(skip)
 		{
 			const side=offset++%2?1:-1;
@@ -159,27 +160,27 @@ export function draw_bundle(ctx,bundle,hover,row,zoom,direction,color,labels)
 			const midline=vertical?w/2:h/2;
 			const arc=Math.max(8,Math.min(midline*2-8,limit(edge+side*16,midline+lane)));
 			const d=vertical?(v-y)*.22:(u-x)*.22;
-			ctx.moveTo(x,y);
+			curve.moveTo(x,y);
 			if(vertical)
 			{
-				ctx.bezierCurveTo(x,y+d,arc,y,arc,y+d);
-				ctx.lineTo(arc,v-d);
-				ctx.bezierCurveTo(arc,v,u,v-d,u,v);
+				curve.bezierCurveTo(x,y+d,arc,y,arc,y+d);
+				curve.lineTo(arc,v-d);
+				curve.bezierCurveTo(arc,v,u,v-d,u,v);
 			}
 			else
 			{
-				ctx.bezierCurveTo(x+d,y,x,arc,x+d,arc);
-				ctx.lineTo(u-d,arc);
-				ctx.bezierCurveTo(u,arc,u-d,v,u,v);
+				curve.bezierCurveTo(x+d,y,x,arc,x+d,arc);
+				curve.lineTo(u-d,arc);
+				curve.bezierCurveTo(u,arc,u-d,v,u,v);
 			}
 		}
 		else
 		{
-			ctx.moveTo(x,y);
-			if(vertical) ctx.bezierCurveTo(x,(y+v)/2,u,(y+v)/2,u,v);
-			else ctx.bezierCurveTo((x+u)/2,y,(x+u)/2,v,u,v);
+			curve.moveTo(x,y);
+			if(vertical) curve.bezierCurveTo(x,(y+v)/2,u,(y+v)/2,u,v);
+			else curve.bezierCurveTo((x+u)/2,y,(x+u)/2,v,u,v);
 		}
-		ctx.stroke();
+		ctx.stroke(curve);
 		if(direction==="both") continue;
 		ctx.beginPath();ctx.moveTo(u,v);
 		if(vertical) {ctx.lineTo(u-3.7,v-7);ctx.lineTo(u+3.7,v-7);}
@@ -208,9 +209,9 @@ export function draw_bundle(ctx,bundle,hover,row,zoom,direction,color,labels)
 	ctx.globalAlpha=1;
 }
 
-// Blend the night palette into the panel once, not at every crossing. Opaque
+// Blend each palette into the panel once, not at every crossing. Opaque
 // strokes keep the same ceiling even where different batches overlap.
-export function night_lines(color,count,zoom,ratio=1,dim=0)
+export function map_lines(color,count,zoom,ratio=1,dim=0)
 {
 	const near=color("map-near");
 	if(!near) return null;
@@ -228,7 +229,9 @@ export function night_lines(color,count,zoom,ratio=1,dim=0)
 		return Math.round(base+strength*(wire-base));
 	});
 	const thin=Math.max(.6,.84/ratio);
-	return {stroke:"rgb("+rgb.join(",")+")",width:.9+(thin-.9)*far+.27*close};
+	const middle=Number(color("map-width"))||.9;
+	const width=middle+(thin-middle)*far+((Number(color("map-local"))||1.17)-middle)*close;
+	return {stroke:"rgb("+rgb.join(",")+")",width};
 }
 
 // A bounded, low-cost world tile for live gestures. Keep the display canvas
@@ -243,10 +246,10 @@ export function motion_tile(cache,points,edges,width,height,zoom,ox,oy,color,cen
 	bitmap.width=Math.ceil(width*1.6);bitmap.height=Math.ceil(height*1.6);
 	const x=ox+width*.3,y=oy+height*.3,ctx=bitmap.getContext("2d");
 	ctx.translate(width*.3,height*.3);
-	const night=night_lines(color,points.length,zoom,ratio);
-	ctx.strokeStyle=night?.stroke||color("wire");
-	ctx.lineWidth=night?.width??.8;
-	ctx.globalAlpha=night?1:.5;
+	const lines=map_lines(color,points.length,zoom,ratio);
+	ctx.strokeStyle=lines?.stroke||color("wire");
+	ctx.lineWidth=lines?.width??.8;
+	ctx.globalAlpha=lines?1:.5;
 	ctx.beginPath();
 	let n=0;
 	for(const [p,q] of edges)

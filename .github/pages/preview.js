@@ -1,4 +1,5 @@
 import {anchor_key} from "./common.js";
+import {citation_target} from "./usage.js";
 
 export const preview_key=at=>anchor_key(at || "").toLowerCase();
 
@@ -25,6 +26,7 @@ export function* anchors(root)
 
 export function target(root,at)
 {
+	if(at.startsWith("引用:")) return citation_target(root,at);
 	const key=preview_key(at);
 	for(const [name,node] of anchors(root)) if(key===name) return node;
 }

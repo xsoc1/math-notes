@@ -2,6 +2,35 @@ import {normalize,note_url} from "./common.js";
 
 const $=id=>document.getElementById(id);
 const key="math-notes:favorites:v1";
+const format="math-notes/favorites";
+const valid=item=>typeof item?.p==="string" && typeof item.at==="string" && typeof item.text==="string";
+
+export function backup(items)
+{
+	return JSON.stringify({format,version:1,items},null,2);
+}
+
+// Trust only paths and anchor IDs from the file. In particular, never pass an
+// imported title to MathJax. Reconstruct every label from the current library.
+export function merge_favorites(data,items,by_path,index,label)
+{
+	if(data?.format!==format || data.version!==1 || !Array.isArray(data.items) ||
+		!data.items.every(x=>valid(x) && x.p.endsWith(".md"))) throw Error("invalid backup");
+	const id=x=>JSON.stringify([x.p,x.at]);
+	const seen=new Set(items.map(id)),added=[];
+	let missing=0,repeated=0;
+	for(const {p,at} of data.items)
+	{
+		const k=id({p,at});
+		if(seen.has(k)) {repeated++;continue;}
+		const note=by_path.get(p);
+		const entry=note && at && index[note.id]?.find(x=>x[0]===at);
+		if(!note || at && !entry) {missing++;continue;}
+		added.push(at?{p,at,text:entry[1],primary:entry[2]}:{p,at,text:label(note)});
+		seen.add(k);
+	}
+	return {merged:items.concat(added),count:added.length,missing,repeated};
+}
 const statement=/定义|定理|命题|引理|推论|公理|判据|原理|不等式|结论|性质|\b(?:definition|theorem|proposition|lemma|corollary|axiom)\b/i;
 const mathematical=/^\^(?:def(?:inition)?|thm|theorem|lemma|prop(?:osition)?|corollary|axiom|formula)-/i;
 
@@ -57,7 +86,7 @@ export function* statements(paper,n)
 	}
 }
 
-export function favorites({by_path,el,icon,label,notify,math_ready})
+export function favorites({by_path,el,icon,label,notify,math_ready,entries_index})
 {
 	const panel=$("favorites"),list=$("saved-items"),filter=$("filter-favorites"),whole=$("favorite-note");
 	const peek=$("peek-save"),targets=new WeakMap();
@@ -71,7 +100,7 @@ export function favorites({by_path,el,icon,label,notify,math_ready})
 		catch {storage=null;return;}
 		let data;
 		try {data=JSON.parse(raw);} catch {}
-		items=Array.isArray(data)?data.filter(x=>typeof x?.p==="string" && typeof x.at==="string" && typeof x.text==="string"):[];
+		items=Array.isArray(data)?data.filter(valid):[];
 	}
 	function update(button)
 	{
@@ -84,11 +113,11 @@ export function favorites({by_path,el,icon,label,notify,math_ready})
 		button.setAttribute("aria-pressed",saved);
 		button.title=(saved?"取消收藏":"收藏")+(at?"："+text:"整篇笔记");
 		button.setAttribute("aria-label",button.title);
-		if(button===whole || button===peek) button.querySelector("span").textContent=saved?"已收藏":"收藏"+scope;
+		if(button===whole || button===peek || button.id==="side-save") button.querySelector("span").textContent=saved?"已收藏":"收藏"+scope;
 	}
 	function sync()
 	{
-		for(const button of document.querySelectorAll("#favorite-note,#peek-save,.save-item")) update(button);
+		for(const button of document.querySelectorAll("#favorite-note,#peek-save,#side-save,.save-item")) update(button);
 	}
 	function bind(button,n,entry)
 	{
@@ -127,11 +156,11 @@ export function favorites({by_path,el,icon,label,notify,math_ready})
 		if(panel.open) render();
 		else notify(!storage?"浏览器无法保存更改，仅本页有效":index>=0?"已取消收藏":item.at?"已收藏此条目":"已收藏整篇笔记");
 	}
-	function mount(n,paper,cached)
+	function mount(n,paper,cached,button=whole)
 	{
 		read();
-		whole.disabled=false;
-		bind(whole,n);
+		button.disabled=false;
+		bind(button,n);
 		if(cached) paper.querySelectorAll(".save-item").forEach(update);
 		else for(const entry of statements(paper,n)) inline(n,entry);
 	}
@@ -205,6 +234,7 @@ export function favorites({by_path,el,icon,label,notify,math_ready})
 		$("no-favorites").hidden=!!items.length;
 		filter.hidden=!items.length;
 		$("saved-count").textContent=items.length+" 项收藏";
+		$("export-favorites").disabled=!items.length;
 		$("saved-storage").textContent=storage?"仅保存在此浏览器":"本地存储不可用，仅本页有效";
 		search();
 		formulas(math);
@@ -214,9 +244,58 @@ export function favorites({by_path,el,icon,label,notify,math_ready})
 	{
 		read();
 		filter.value="";
+		$("transfer-status").hidden=true;
 		render();
 		panel.showModal();
 		list.scrollTop=0;
+	};
+	function result(text)
+	{
+		$("transfer-status").hidden=false;
+		$("transfer-status").textContent=text;
+	}
+	$("export-favorites").onclick=()=>
+	{
+		read();
+		const file=new Blob([backup(items)],{type:"application/json"});
+		const a=el("a");
+		a.download="数学笔记收藏-"+new Date().toISOString().slice(0,10)+".json";
+		a.href=URL.createObjectURL(file);
+		a.click();
+		setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+	};
+	const picker=$("favorites-file"),restore=$("import-favorites");
+	restore.onclick=()=>picker.click();
+	picker.onchange=async ()=>
+	{
+		const file=picker.files[0];
+		if(!file) return;
+		picker.value="";
+		if(file.size>16*1024*1024) return result("文件过大，请选择从本站导出的收藏 JSON。");
+		restore.disabled=true;
+		try
+		{
+			let data,index,next;
+			try {data=JSON.parse((await file.text()).replace(/^\uFEFF/,""));}
+			catch {return result("无法读取 JSON，原收藏已保留。");}
+			try {index=await entries_index();}
+			catch {return result("无法核对收藏位置，请联网后重试。");}
+			read();
+			try {next=merge_favorites(data,items,by_path,index,label);}
+			catch {return result("请选择从本站导出的收藏 JSON，原收藏已保留。");}
+			const {merged,count,missing,repeated}=next;
+			if(count)
+			{
+				try {storage.setItem(key,JSON.stringify(merged));}
+				catch {return result("浏览器无法写入，导入已取消，原收藏已保留。");}
+				items=merged;
+				filter.value="";
+				sync();
+				render();
+			}
+			result("新增 "+count+" 项"+(repeated?"，跳过 "+repeated+" 项重复收藏":"")+(missing?"，"+missing+" 项原位置已变更，未导入":"")+"。");
+		}
+		finally {restore.disabled=false;}
 	};
 	filter.oninput=search;
 	$("close-favorites").onclick=()=>panel.close();

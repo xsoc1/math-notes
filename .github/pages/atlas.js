@@ -137,7 +137,7 @@ export function draw_bundle(ctx,bundle,hover,row,zoom,direction,color,labels)
 	for(const [a,b] of bundle.edges)
 	{
 		const lit=!paths || paths.some(r=>r[r.indexOf(b)-1]===a);
-		ctx.globalAlpha=lit?1:.16;
+		ctx.globalAlpha=lit?1:.67;
 		ctx.strokeStyle=ctx.fillStyle=lit?accent:color("muted");
 		ctx.lineWidth=lit?1.9:1.2;
 		const skip=b.level-a.level>1;
@@ -191,10 +191,10 @@ export function draw_bundle(ctx,bundle,hover,row,zoom,direction,color,labels)
 		if(x+rx<0 || x-rx>w || y+ry<0 || y-ry>h) continue;
 		const source=direction==="in"?last:first,target=source===first?last:first;
 		const solid=p===target,outline=p===source||p===hover;
-		ctx.globalAlpha=active && !active.has(p) ? .32 : 1;
+		ctx.globalAlpha=active && !active.has(p) ? .67 : 1;
 		const tone=color(p.n.kind==="定义"?"blue":p.n.kind?"gold":"other");
 		ctx.beginPath();ctx.roundRect(x-rx,y-ry,2*rx,2*ry,ry);
-		ctx.fillStyle=solid?accent:p.caption?color("bg"):tone;ctx.fill();
+		ctx.fillStyle=solid?accent:p.caption?color("panel"):tone;ctx.fill();
 		ctx.strokeStyle=outline||solid?accent:color("wire");
 		ctx.lineWidth=outline?1.8:1;ctx.stroke();
 		if(!p.caption) continue;

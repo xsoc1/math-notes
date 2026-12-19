@@ -1,6 +1,6 @@
 import {title as course_title} from "./reading.js?catalog=3";
 import {note_url} from "./common.js";
-import {route_bundle} from "./atlas.js?motion=1";
+import {route_bundle} from "./atlas.js?intent=1";
 
 const $=id=>document.getElementById(id);
 
@@ -58,8 +58,7 @@ export function path_panel(map,link,previews)
 			button.textContent="通路 "+(offset+i+1);
 			steps.textContent=nodes.length===2?"直接相连":(nodes.length-1)+" 步";
 			button.append(steps);
-			row.onpointerenter=e=>{if(e.pointerType==="mouse" && group) map.emphasize(group.indexOf(nodes));};
-			row.onpointerleave=()=>map.emphasize(null);
+			map.follow(row,active=>map.emphasize(active && group?group.indexOf(nodes):null));
 			row.append(button);
 			for(const [j,p] of nodes.entries())
 			{

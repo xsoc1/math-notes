@@ -16,10 +16,10 @@
 	<link rel="manifest" href="./site.webmanifest">
 	<link id="library" rel="preload" as="fetch" href="./library.json?v=__REV__" crossorigin>
 	<link rel="modulepreload" href="./common.js">
-	<link rel="modulepreload" href="./graph.js?hold=3">
-	<link rel="modulepreload" href="./atlas.js?motion=1">
+	<link rel="modulepreload" href="./graph.js?intent=1">
+	<link rel="modulepreload" href="./atlas.js?intent=1">
 	<link rel="modulepreload" href="./reading.js?catalog=3">
-	<link rel="modulepreload" href="./peek.js?math=1">
+	<link rel="modulepreload" href="./peek.js?intent=1">
 	<link rel="modulepreload" href="./recent.js">
 	<link rel="modulepreload" href="./favorites.js?math=1">
 	<link rel="stylesheet" href="./style.css?v=__REV__">
@@ -145,6 +145,7 @@
 			</aside>
 			<div id="viewport">
 				<canvas id="map" aria-label="笔记关系图谱，可拖动，滚轮或双指缩放"></canvas>
+				<span id="aim" hidden aria-hidden="true"></span>
 				<div id="empty" hidden></div>
 				<div id="zoom"><button data-icon="plus" title="放大"></button><button data-icon="minus" title="缩小"></button><button data-icon="fit" title="显示全图"></button></div>
 				<div id="stats"><div class="legend"><span>定义</span><span>结论</span><span>其他</span></div><div id="count"></div></div>
@@ -191,14 +192,13 @@
 	</dialog>
 	<section id="peek" aria-labelledby="peek-title" hidden>
 		<div class="peek-head">
-			<div class="peek-tools">
-				<div id="peek-course" data-icon="book"></div>
-				<button type="button" id="peek-save" data-icon="bookmark" hidden><span></span></button>
-				<button type="button" id="peek-close" aria-label="关闭预览" data-icon="x"></button>
-			</div>
+			<span id="peek-kind" hidden></span>
 			<a id="peek-open"><span id="peek-title"></span><span data-icon="external"></span></a>
+			<button type="button" id="peek-save" data-icon="bookmark" hidden><span></span></button>
+			<button type="button" id="peek-close" aria-label="关闭预览" data-icon="x"></button>
 		</div>
 		<div id="peek-body" tabindex="0"></div>
+		<div id="peek-course" data-icon="book"></div>
 	</section>
 	<div id="toast" role="status" hidden></div>
 </body>

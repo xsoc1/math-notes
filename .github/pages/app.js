@@ -1,7 +1,7 @@
 import {normalize,note_url,anchor_key} from "./common.js";
-import {local_graph,full_graph,direction_controls} from "./graph.js?hold=3";
+import {local_graph,full_graph,direction_controls} from "./graph.js?intent=1";
 import {tracks,subjects,title,entry_title,reading_list} from "./reading.js?catalog=3";
-import {link_previews} from "./peek.js?math=1";
+import {link_previews} from "./peek.js?intent=1";
 import {reading_history} from "./recent.js";
 import {favorites,statements,source_text} from "./favorites.js?math=1";
 
@@ -220,21 +220,16 @@ function linked_note(hash)
 	const [path]=hash.slice(6).split("?");
 	return by_path.get(decodeURIComponent(path)+".md");
 }
-// Warm one intended destination, not every link in the chapter.
-let intent;
+function warm_note(n)
+{
+	if(!n || navigator.connection?.saveData || n===current || recent.has(n.id) || sources.has(n.id)) return;
+	content(n.id).catch(()=>{});
+}
 function warm_link(e)
 {
-	clearTimeout(intent);
 	const a=e.target.closest('a[href^="#note/"]');
-	if(!a || navigator.connection?.saveData) return;
-	const n=linked_note(a.getAttribute("href"));
-	if(!n || n===current || recent.has(n.id) || sources.has(n.id)) return;
-	const load=()=>content(n.id).catch(()=>{});
-	if(e.type==="pointerover") intent=setTimeout(load,75);
-	else load();
+	if(a) warm_note(linked_note(a.getAttribute("href")));
 }
-document.addEventListener("pointerover",warm_link);
-document.addEventListener("pointerout",()=>clearTimeout(intent));
 document.addEventListener("pointerdown",warm_link);
 document.addEventListener("focusin",warm_link);
 
@@ -835,7 +830,7 @@ async function route(restore=false)
 }
 const modal=$("modal"),query=$("query"),results=$("results");
 const bookmarks=favorites({by_path,el,icon,label:n=>pretty(entry_title(n)),notify,math_ready});
-const previews=link_previews({linked_note,preview_content,bookmarks,fill_math,pretty,icon});
+const previews=link_previews({linked_note,preview_content,warm_note,bookmarks,fill_math,pretty,icon});
 let full,indexing,search_timer,highlight=0,shown=0;
 function paint(text,word)
 {

@@ -1,7 +1,8 @@
 import {note_url,normalize} from "./common.js";
 import {course_key,title as course_title} from "./reading.js?catalog=3";
-import {path_panel} from "./routes.js?motion=1";
-import {arrange_bundle,draw_bundle,label_position,motion_tile,outside} from "./atlas.js?motion=1";
+import {path_panel} from "./routes.js?intent=1";
+import {arrange_bundle,draw_bundle,label_position,motion_tile,outside} from "./atlas.js?intent=1";
+import {pointer_intent} from "./peek.js?intent=1";
 
 const $=id=>document.getElementById(id);
 const tone=n=>n.kind==="定义"?"blue":n.kind?"gold":"other";
@@ -347,7 +348,7 @@ function branch_angles(center,edges)
 	return angles;
 }
 
-function gestures(canvas,pan,scale,hit,hover,hold,click)
+function gestures(canvas,{pan,zoom_at,finish,hit,hover,hold,click})
 {
 	const fingers=new Map();
 	let tap;
@@ -357,11 +358,6 @@ function gestures(canvas,pan,scale,hit,hover,hold,click)
 		return {x:e.clientX-box.left,y:e.clientY-box.top};
 	}
 	const distance=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
-	canvas.onwheel=e=>
-	{
-		e.preventDefault();
-		scale(Math.exp(-e.deltaY*.0016),e.offsetX,e.offsetY);
-	};
 	canvas.onpointerdown=e=>
 	{
 		if(e.button!==0) return;
@@ -398,19 +394,25 @@ function gestures(canvas,pan,scale,hit,hover,hold,click)
 		// Anchor the world point under the old midpoint to the new midpoint.
 		const other=[...fingers.values()].find(p=>p!==b);
 		const before=distance(a,other),after=distance(b,other);
-		if(before>1 && after>1) scale(after/before,(a.x+other.x)/2,(a.y+other.y)/2);
+		if(before>1 && after>1) zoom_at(after/before,(a.x+other.x)/2,(a.y+other.y)/2);
 		pan((b.x-a.x)/2,(b.y-a.y)/2);
 	};
+	function release(e)
+	{
+		if(!fingers.delete(e.pointerId)) return false;
+		if(!fingers.size) finish();
+		return true;
+	}
 	// A touch pointer leaves automatically on lift. Its held path stays
 	// visible while the reader uses the preview or saves the note.
 	canvas.onpointerleave=e=>{if(e.pointerType!=="touch") hover(null);};
 	canvas.onpointercancel=canvas.onlostpointercapture=e=>
 	{
-		if(fingers.delete(e.pointerId)) tap=null;
+		if(release(e)) tap=null;
 	};
 	canvas.onpointerup=e=>
 	{
-		if(!fingers.delete(e.pointerId)) return;
+		if(!release(e)) return;
 		const end=location(e);
 		if(tap && !tap.held && distance(tap,end)<5) click(tap.target);
 		tap=null;
@@ -432,10 +434,24 @@ export function begin_frame(ctx,width,height,ratio)
 function graph_canvas(select,previews)
 {
 	const canvas=$("map"),ctx=canvas.getContext("2d");
+	const aim=$("aim"),overlay=document.createElement("canvas");
+	overlay.className="map-fade";
+	overlay.setAttribute("aria-hidden","true");
 	const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 	let width,height,zoom,ox,oy,hover,frame,center,rings,angles,names,columns;
 	let ordered=[],edges=[],labels=[],pins=[],path,picking,direction,trace,trail;
-	let bundle,row,home,camera,motion,glow,overlay,tile,settle,preferred;
+	let bundle,row,home,camera,motion,glow,fade,tile,settle,preferred;
+	let pointed,href,active_row;
+	const node_pause=pointer_intent(110,p=>
+	{
+		aim.hidden=true;
+		highlight(p);
+	});
+	const row_pause=pointer_intent(110,apply=>
+	{
+		active_row=apply;
+		apply(true);
+	});
 	function redraw()
 	{
 		if(!frame) frame=requestAnimationFrame(draw);
@@ -534,29 +550,48 @@ function graph_canvas(select,previews)
 		}
 		settle=tile=null;
 	}
-	function interact()
+	function finish()
+	{
+		if(!settle) return;
+		clearTimeout(settle);
+		settle=null;
+		redraw();
+	}
+	function interact(dragging=false)
 	{
 		motion=glow=null;
-		overlay?.remove();
+		stop_fade();
 		if(ordered.length>240 && !columns && !names && !path && !bundle)
 		{
 			clearTimeout(settle);
-			settle=setTimeout(()=>{settle=null;redraw();},110);
+			// A slow touch frame is not the end of a pinch. Restore detail on
+			// release, or if the reader holds still without lifting a finger.
+			settle=setTimeout(finish,dragging?350:110);
 		}
 		redraw();
 	}
-	// Cross-fade a dense map once on the compositor, rather than redrawing
-	// thousands of old edges on each animation frame.
-	function dissolve()
+	// Reuse one snapshot at CSS resolution instead of redrawing thousands of
+	// edges each frame. Its opaque, aligned backdrop prevents a mid-fade flash.
+	function stop_fade()
 	{
-		const copy=overlay=document.createElement("canvas");
-		copy.width=width;copy.height=height;
-		copy.getContext("2d").drawImage(canvas,0,0,width,height);
-		copy.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
-		copy.setAttribute("aria-hidden","true");
-		canvas.after(copy);
-		const effect=copy.animate([{opacity:1},{opacity:0}],{duration:190,easing:"ease-out"});
-		effect.onfinish=()=>{copy.remove();if(overlay===copy) overlay=null;};
+		if(!fade) return;
+		fade.cancel();
+		fade=null;
+		overlay.remove();
+	}
+	function dissolve(duration=190)
+	{
+		stop_fade();
+		if(overlay.width!==width) overlay.width=width;
+		if(overlay.height!==height) overlay.height=height;
+		const snapshot=overlay.getContext("2d");
+		snapshot.clearRect(0,0,width,height);
+		snapshot.drawImage(canvas,0,0,width,height);
+		const viewport=canvas.parentElement;
+		overlay.style.backgroundPosition=-viewport.offsetLeft+"px "+(-viewport.offsetTop)+"px";
+		canvas.after(overlay);
+		fade=overlay.animate([{opacity:1},{opacity:0}],{duration,easing:"ease-out",fill:"forwards"});
+		fade.onfinish=stop_fade;
 	}
 	function draw(now)
 	{
@@ -568,7 +603,7 @@ function graph_canvas(select,previews)
 		const radius=Math.min(2.7,Math.sqrt(zoom))*(ordered.length<100?1.35:Math.min(1,Math.max(.62,width/800)))*(dense ? .78 : 1);
 		const progress=motion?Math.min(1,Math.max(0,(now-motion.start)/motion.duration)):1;
 		const t=1-(1-progress)**3;
-		const light=glow?Math.min(1,Math.max(0,(now-glow.start)/180)):1;
+		const light=glow?Math.min(1,Math.max(0,(now-glow.start)/135)):1;
 		const dim=glow?glow.from+(Number(!!hover)-glow.from)*light:Number(!!hover);
 		if(progress<1 || light<1) redraw();
 		if(light===1) glow=null;
@@ -626,7 +661,7 @@ function graph_canvas(select,previews)
 			const cells=new Set(),sizeHint=Math.max(10,26/zoom);
 			const opacity=dense?Math.min(.65,.36*zoom):ordered.length<150 ? .91 : .63;
 			ctx.strokeStyle=active || path?accent:color("wire");
-			ctx.globalAlpha=strong?1:(active||path) ? .88 : opacity*(1-.8*dim);
+			ctx.globalAlpha=strong?1:(active||path) ? .88 : opacity*(1-.33*dim);
 			ctx.lineWidth=strong?2.5:active?1.75:ordered.length<150?1.2:.85;
 			let lines=0;
 			ctx.beginPath();
@@ -682,13 +717,13 @@ function graph_canvas(select,previews)
 		const visible=ordered.filter(p=>p.sx>=-20 && p.sx<width+20 && p.sy>=-20 && p.sy<height+20);
 		for(const p of visible)
 		{
-			ctx.globalAlpha=p.active ? 1 : 1-(trail ? .8 : .72)*dim;
+			ctx.globalAlpha=p.active ? 1 : 1-.33*dim;
 			const marked=p===focus || p===center || pins.includes(p);
 			ctx.fillStyle=marked?accent:colors[p.tone];
 			ctx.beginPath();ctx.arc(p.sx,p.sy,p.r,0,Math.PI*2);ctx.fill();
 			if(marked || trail && p.active)
 			{
-				ctx.globalAlpha=.22;ctx.beginPath();ctx.arc(p.sx,p.sy,p.r+(marked?7:5),0,Math.PI*2);ctx.fill();
+				ctx.globalAlpha=.15;ctx.beginPath();ctx.arc(p.sx,p.sy,p.r+(marked?6:4),0,Math.PI*2);ctx.fill();
 			}
 		}
 		ctx.globalAlpha=1;
@@ -733,7 +768,8 @@ function graph_canvas(select,previews)
 			}
 			ctx.fillStyle=color("ink");
 		}
-		ctx.font=(width<550?"12":"13")+"px system-ui, sans-serif";
+		const font=(width<550?"12":"13")+"px system-ui, sans-serif";
+		ctx.font=font;
 		if(focus || pins.length) visible.sort((a,b)=>Number(b===hover)-Number(a===hover)||Number(b===center)-Number(a===center)||Number(pins.includes(b))-Number(pins.includes(a))||Number(b.active)-Number(a.active));
 		const reserved=[];
 		const box=canvas.getBoundingClientRect();
@@ -749,7 +785,7 @@ function graph_canvas(select,previews)
 		const limit=dense?Math.max(4,Math.round(width*height/99000*Math.min(4,zoom))):width*height/34000*radius;
 		for(const p of visible)
 		{
-			if(!p.active && !trail) continue;
+			if(!p.active && dense) continue;
 			if((!hover || !p.active) && !columns && ordered.length>25 && labels.length>=limit) break;
 			const title=p.n.title;
 			if(columns)
@@ -764,28 +800,31 @@ function graph_canvas(select,previews)
 				const text=len===title.length?title:title.slice(0,len-1)+"…";
 				const w=ctx.measureText(text).width;
 				labels.push({p,left,x:x+(left?-w:w)/2,y,w});
+				ctx.globalAlpha=p.active?1:1-.33*dim;
+				ctx.fillStyle=p===hover?accent:ink;
 				ctx.fillText(text,x,y);
 				continue;
 			}
 			const text=title.length>20?title.slice(0,19)+"…":title;
-			const w=ctx.measureText(text).width+16;
 			const key=p===focus || p===center || pins.includes(p);
 			const important=key || hover && p.active;
+			const emphasis=key || trail && p.active;
+			ctx.font=emphasis?"600 "+font:font;
+			const w=ctx.measureText(text).width+16;
 			const above=directed && center && p.sy<center.sy-15;
 			const label=names?{p,x:Math.max(w/2,Math.min(width-w/2,p.sx)),y:p.sy+p.r+17,w}:
 				label_position(p,w,above,screen,labels,avoid,important,p===hover?preferred:null);
 			if(!label || names && labels.some(b=>Math.abs(b.x-label.x)<(w+b.w)/2 && Math.abs(b.y-label.y)<40)) continue;
 			const {x,y}=label;
 			labels.push(label);
-			ctx.globalAlpha=(trail && !p.active?1-.74*dim:1)*(motion?Math.min(1,(t-.72)/.28):1);
-			if(key || dense || trail && p.active)
+			ctx.globalAlpha=(p.active?1:1-.33*dim)*(motion?Math.min(1,(t-.72)/.28):1);
+			if(p===center)
 			{
 				ctx.beginPath();ctx.roundRect(x-w/2,y-15,w,23,11);
-				ctx.fillStyle=p===center?accent:color("bg");ctx.fill();
-				ctx.strokeStyle=key?accent:color("border");ctx.lineWidth=1;ctx.stroke();
+				ctx.fillStyle=accent;ctx.fill();
 			}
-			else {ctx.strokeStyle=color("panel");ctx.lineWidth=4;ctx.strokeText(text,x,y);}
-			ctx.fillStyle=p===center?color("bg"):key?accent:ink;
+			else {ctx.strokeStyle=color("panel");ctx.lineWidth=3;ctx.strokeText(text,x,y);}
+			ctx.fillStyle=p===center?color("bg"):emphasis?accent:ink;
 			ctx.fillText(text,x,y);
 			if(names)
 			{
@@ -796,14 +835,24 @@ function graph_canvas(select,previews)
 		}
 		ctx.globalAlpha=1;
 	}
+	function zoom_at(k,x,y)
+	{
+		const next=Math.max(.35,Math.min(24,k*zoom));
+		ox=x-(x-ox)*next/zoom;oy=y-(y-oy)*next/zoom;zoom=next;
+	}
 	function scale(k,x=width/2,y=height/2)
 	{
 		previews.dismiss();
-		highlight(null);
-		const next=Math.max(.35,Math.min(24,k*zoom));
-		ox=x-(x-ox)*next/zoom;oy=y-(y-oy)*next/zoom;zoom=next;
+		clear_point();
+		highlight(null,null,false);
+		zoom_at(k,x,y);
 		interact();
 	}
+	canvas.onwheel=e=>
+	{
+		e.preventDefault();
+		scale(Math.exp(-e.deltaY*.0016),e.offsetX,e.offsetY);
+	};
 	function hit({x,y})
 	{
 		const label=labels.find(b=>Math.abs(b.x-x)<=b.w/2 && (b.half?Math.abs(y-b.y+4)<=b.half:y>=b.y-13 && y<=b.y+(names?22:4)));
@@ -816,13 +865,16 @@ function graph_canvas(select,previews)
 		}
 		return best || label?.p;
 	}
-	function highlight(p,paths=trace)
+	function highlight(p,paths=trace,smooth=true)
 	{
 		if(p===hover) return;
 		preferred=p && labels.find(b=>b.p===p);
-		glow=!reduced.matches && !bundle && !path && ordered.length<=240?{from:Number(!!hover),start:performance.now()}:null;
+		const animate=smooth && !reduced.matches && !motion && !settle;
+		if(animate && ordered.length>240) dissolve(135);
+		glow=animate && !bundle && !path && ordered.length<=240?{from:Number(!!hover),start:performance.now()}:null;
 		trail=paths && p && p!==center?paths(p):null;
-		hover=p;canvas.style.cursor=p?"pointer":"grab";redraw();
+		hover=p;
+		redraw();
 	}
 	function anchor(p,event)
 	{
@@ -849,33 +901,79 @@ function graph_canvas(select,previews)
 		}
 		return new DOMRect(box.left+left,box.top+top,right-left,bottom-top);
 	}
+	function clear_point()
+	{
+		node_pause.clear();
+		pointed=null;
+		aim.hidden=true;
+		canvas.style.cursor="grab";
+	}
 	function hover_node(p,event)
 	{
-		if(p===hover) return;
-		highlight(p);
-		if(!event) return;
-		if(!p) return previews.point(canvas,null);
-		previews.point(canvas,note_url(p.n.p),anchor(p,event),trail?trail_bounds:null);
+		if(!event)
+		{
+			clear_point();
+			return highlight(null,null,false);
+		}
+		if(!previews.moving(event)) return;
+		if(hover && hover!==p) highlight(null);
+		if(p!==pointed)
+		{
+			if(p)
+			{
+				// A quick pass moves only this small ring, not the canvas.
+				if(!pointed) canvas.style.cursor="pointer";
+				pointed=p;
+				href=note_url(p.n.p);
+				aim.style.transform="translate("+(p.sx-9)+"px,"+(p.sy-9)+"px)";
+				aim.hidden=false;
+			}
+			else clear_point();
+		}
+		node_pause.move(p,event);
+		previews.point(canvas,p && href,event,p && (()=>anchor(p,event)),trail_bounds);
 	}
+	function clear_row()
+	{
+		row_pause.clear();
+		active_row?.(false);
+		active_row=null;
+	}
+	function follow(element,apply)
+	{
+		element.onpointermove=e=>{if(previews.moving(e)) row_pause.move(apply,e);};
+		element.onpointerleave=element.onpointerdown=clear_row;
+	}
+	$("pairs").addEventListener("scroll",clear_row);
+	$("path-list").addEventListener("scroll",clear_row);
+	window.addEventListener("blur",()=>{
+		clear_row();
+		if(pointed) hover_node(null);
+	});
 	function hold_node(p,event,consume)
 	{
 		const focus=center && p!==center?active=>
 		{
 			if(active) highlight(p,trace || path_highlighter(center,edges,direction));
-			else if(hover===p) highlight(null);
+			else if(hover===p) highlight(null,null,false);
 		}:null;
 		previews.hold(event,canvas,note_url(p.n.p),anchor(p,event),{consume,focus,avoid:focus?trail_bounds:null});
 	}
-	gestures(canvas,(dx,dy)=>{ox+=dx;oy+=dy;interact();},scale,hit,hover_node,hold_node,p=>
-	{
-		if(!p && trail) return highlight(null);
-		if(p && p===center) window.location.hash=note_url(p.n.p);
-		else select(p);
+	gestures(canvas,{
+		zoom_at,finish,hit,hover:hover_node,hold:hold_node,
+		pan(dx,dy){ox+=dx;oy+=dy;interact(true);},
+		click(p)
+		{
+			if(!p && trail) return highlight(null);
+			if(p && p===center) window.location.hash=note_url(p.n.p);
+			else select(p);
+		}
 	});
 	const [plus,minus,reset]=$("zoom").children;
 	plus.onclick=()=>scale(1.4);minus.onclick=()=>scale(1/1.4);
 	reset.onclick=()=>
 	{
+		clear_point();
 		clear_tile();
 		motion=null;
 		if(path || bundle || picking) return resize();
@@ -885,6 +983,7 @@ function graph_canvas(select,previews)
 	canvas.addEventListener("contextrestored",redraw);
 	new ResizeObserver(()=>
 	{
+		clear_point();
 		if(!canvas.clientWidth || !canvas.clientHeight) return;
 		if(canvas.clientWidth===width && canvas.clientHeight===height) return redraw();
 		remember();
@@ -898,7 +997,9 @@ function graph_canvas(select,previews)
 		const keep=picking && marked && ordered===nodes || center && next && center.id===next.id;
 		remember();
 		clear_tile();
-		overlay?.remove();
+		clear_point();
+		clear_row();
+		stop_fade();
 		motion=glow=preferred=null;
 		if(width && canvas.clientWidth && ordered.length && !reduced.matches)
 		{
@@ -959,7 +1060,7 @@ function graph_canvas(select,previews)
 		if(!bundle) return;
 		row=bundle.paths[index];redraw();
 	}
-	return {redraw,display,highlight,emphasize};
+	return {redraw,display,follow,highlight,emphasize};
 }
 
 export function full_graph(notes,layouts,link,icon,previews)
@@ -1086,8 +1187,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 					subject.textContent=course_title(p.key);
 					row.append(title,subject);
 					row.onclick=()=>select(p);
-					row.onpointerenter=e=>{if(!chosen && e.pointerType==="mouse") map.highlight(p);};
-					row.onpointerleave=()=>map.highlight(null);
+					map.follow(row,active=>{if(!chosen) map.highlight(active?p:null);});
 					box.append(row);
 				}
 				pairs.append(box);

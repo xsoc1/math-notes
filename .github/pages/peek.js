@@ -1,37 +1,75 @@
 const $=id=>document.getElementById(id);
+const tolerance=5,preview_delay=240;
+
+// Measure from the start of a pause, not from the last event. A slow sweep
+// in small steps must not look like a stationary pointer with a little jitter.
+export function pointer_intent(delay,fire)
+{
+	let target,x,y,timer;
+	function clear()
+	{
+		clearTimeout(timer);
+		target=timer=null;
+	}
+	function move(item,e)
+	{
+		if(!item || e.buttons || e.pointerType==="touch") return clear();
+		if(target===item && (timer===null || Math.hypot(e.clientX-x,e.clientY-y)<tolerance)) return;
+		clear();
+		target=item;
+		x=e.clientX;y=e.clientY;
+		timer=setTimeout(()=>{timer=null;fire(item);},delay);
+	}
+	return {move,clear};
+}
 
 function place(card,{link,y,point,touch,avoid})
 {
+	if(typeof point==="function") point=point();
 	let rect=point || [...link.getClientRects()].find(r=>r.top<=y && y<=r.bottom) || link.getBoundingClientRect();
 	const edge=12;
 	// Leave the preview switch reachable unless a modal already covers the header.
-	const top=edge+(card.closest("dialog")?0:document.querySelector("header").offsetHeight);
-	const panel=link.closest(".collection,#comparison,#routes")?.getBoundingClientRect();
+	const header=document.querySelector("header").offsetHeight;
+	const top=edge+(card.closest("dialog")?0:point && innerHeight>500?link.getBoundingClientRect().top:header);
+	const panel=link.closest("dialog,#comparison,#routes")?.getBoundingClientRect();
 	const space=panel && innerWidth-panel.right-(touch?16:9)-edge,beside=space>=320;
 	// On narrow screens leave no intervening row to trigger while moving into the card.
 	const gap=touch?16:panel && !beside?0:9;
 	// The highlighted graph branches and their labels finish painting after hover.
 	const trail=avoid?.();
+	const box=!point && link.closest("#paper .call")?.getBoundingClientRect();
+	// Leave the statement in view when the whole preview fits beside it.
+	if(box && Math.max(box.top-top,innerHeight-edge-box.bottom)>=Math.min(350,card.offsetHeight)+gap)
+		rect=box;
 	const bounds=panel || trail || rect;
 	const leftSpace=bounds.left-gap-edge,rightSpace=innerWidth-bounds.right-gap-edge;
-	const vertical=trail && Math.max(trail.top-gap-top,innerHeight-trail.bottom-gap-edge)>=210;
-	if(vertical) rect=trail;
+	const spaceY=trail && Math.max(trail.top-gap-top,innerHeight-trail.bottom-gap-edge);
 	// A slightly narrower side card keeps the whole path visible on a tablet.
 	const sideWidth=Math.max(leftSpace,rightSpace);
-	if((touch && innerHeight<500 || trail && !vertical) && sideWidth>=(touch && trail?268:300))
+	if((touch && innerHeight<500 || trail && spaceY<card.offsetHeight) && sideWidth>=(touch && trail?268:300))
 	{
-		const start=trail?Math.max(top,Math.min(rect.top-32,innerHeight-edge-400)):top;
 		card.style.maxWidth=sideWidth+"px";
-		card.style.left=(rightSpace>=leftSpace?bounds.right+gap:bounds.left-gap-card.offsetWidth)+"px";
+		const left=rightSpace>=leftSpace?bounds.right+gap:bounds.left-gap-card.offsetWidth;
+		// Keep the map controls accessible when there is room above them.
+		let bottom=innerHeight-edge;
+		if(trail) for(const id of ["zoom","selection","stats"])
+		{
+			const control=$(id).getBoundingClientRect();
+			if(left+card.offsetWidth>control.left && left<control.right && control.top-top>320)
+				bottom=Math.min(bottom,control.top-edge);
+		}
+		const start=trail?Math.max(top,Math.min(rect.top-32,bottom-Math.min(480,card.offsetHeight))):top;
+		card.style.left=left+"px";
 		card.style.top=start+"px";
 		card.style.bottom="auto";
-		card.style.setProperty("--room",(innerHeight-start-edge)+"px");
+		card.style.setProperty("--room",(bottom-start)+"px");
 		return;
 	}
-	card.style.maxWidth=beside?space+"px":"";
+	if(trail && spaceY>=180) rect=trail;
+	card.style.maxWidth=beside?space+"px":rect===box && box.width>=310?box.width+"px":"";
 	const width=card.offsetWidth;
 	const above=rect.top-gap-top,below=innerHeight-rect.bottom-gap-edge;
-	let left=point?Math.max(link.getBoundingClientRect().left+edge,point.left-width+90):rect.left-22,room;
+	let left=point?Math.max(link.getBoundingClientRect().left+edge,point.left-width+90):rect===box?rect.left:rect.left-22,room;
 	card.style.top=card.style.bottom="auto";
 	const sidebar=link.closest("#tree") && rect.right+gap+width+edge<=innerWidth;
 	const outline=link.closest("#toc,#matches") && rect.left-gap>=width+edge;
@@ -83,12 +121,19 @@ function excerpt(part,href)
 	}
 }
 
-export function link_previews({linked_note,preview_content,bookmarks,fill_math,pretty,icon})
+export function link_previews({linked_note,preview_content,warm_note,bookmarks,fill_math,pretty,icon})
 {
 	const card=$("peek"),body=$("peek-body"),open=$("peek-open");
+	const kind=$("peek-kind"),save=$("peek-save"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
 	const course=document.createTextNode("");
 	$("peek-course").append(course);
-	let active,pending,timer,blocked;
+	const warm=pointer_intent(90,warm_note),preview=pointer_intent(preview_delay,show);
+	let active,pending,timer,blocked,effect,leaving;
+	let mouseX,mouseY,paused=false;
+	function moving(e)
+	{
+		return !paused && !e.buttons && e.pointerType!=="touch";
+	}
 	const watch=new MutationObserver(()=>
 	{
 		if(active && (!active.link.isConnected || active.link.closest("[hidden]"))) dismiss();
@@ -115,30 +160,84 @@ export function link_previews({linked_note,preview_content,bookmarks,fill_math,p
 		if(e.key===key || e.key===null) set_enabled(e.newValue!=="off");
 	});
 
-	function stay()
+	function cancel_pending()
 	{
+		warm.clear();
+		preview.clear();
 		clearTimeout(timer);
 		pending=null;
 	}
+	function stay()
+	{
+		cancel_pending();
+		clearTimeout(leaving?.timer);
+		leaving=null;
+	}
+	function hide()
+	{
+		if(effect)
+		{
+			effect.onfinish=null;
+			effect.cancel();
+		}
+		effect=null;
+		card.hidden=true;
+		card.classList.remove("sizing");
+		card.inert=false;
+		save.hidden=true;
+		body.replaceChildren();
+	}
 	function dismiss()
 	{
-		stay();
-		if(!active) return;
+		cancel_pending();
+		retire(false);
+	}
+	function retire(fade)
+	{
+		clearTimeout(leaving?.timer);
+		leaving=null;
+		if(!active)
+		{
+			if(!card.hidden && !fade) hide();
+			return;
+		}
 		watch.disconnect();
 		const {link,title,focus}=active;
 		if(title) link.setAttribute("title",title);
 		link.removeAttribute("aria-details");
 		active=null;
 		focus?.(false);
-		card.hidden=true;
-		$("peek-save").hidden=true;
-		body.removeAttribute("aria-busy");
-		body.replaceChildren();
+		if(!fade || card.hidden || reduced.matches) return hide();
+		// No click or drag should land on a departing card.
+		card.inert=true;
+		const {opacity,transform}=getComputedStyle(card);
+		effect?.cancel();
+		effect=card.animate([{opacity,transform},{opacity:0,transform}],{duration:80,easing:"ease-out",fill:"forwards"});
+		effect.onfinish=hide;
 	}
-	function schedule_close()
+	function leave(e)
 	{
-		stay();
-		if(active) timer=setTimeout(dismiss,active.graph || active.link.closest(".shelf")?280:180);
+		if(!active) return;
+		// An unfinished request loses its right to display immediately. Once
+		// visible, allow the pointer to cross the gap to the bookmark button.
+		if(card.hidden) return retire(false);
+		const rect=leaving?.rect || card.getBoundingClientRect();
+		const distance=(x,y)=>Math.hypot(Math.max(0,rect.left-x,x-rect.right),Math.max(0,rect.top-y,y-rect.bottom));
+		if(!leaving)
+		{
+			leaving={rect,distance:active.x==null?Infinity:distance(active.x,active.y)};
+			leaving.timer=setTimeout(()=>retire(true),active.graph || active.link.closest(".shelf")?280:180);
+		}
+		if(e?.clientX===undefined) return;
+		const next=distance(e.clientX,e.clientY);
+		if(next>leaving.distance+tolerance) return retire(true);
+		if(next<leaving.distance)
+		{
+			// Approaching a card beside a long path can take several hundred ms.
+			clearTimeout(leaving.timer);
+			leaving.timer=setTimeout(()=>retire(true),180);
+			leaving.distance=next;
+		}
 	}
 	async function show(job)
 	{
@@ -156,20 +255,12 @@ export function link_previews({linked_note,preview_content,bookmarks,fill_math,p
 		const section=new URLSearchParams(hash.split("?")[1]).get("at");
 		(link.closest("dialog") || document.body).append(card);
 		course.data=note.course;
+		kind.hidden=true;
 		$("peek-title").textContent=pretty(note.title);
 		open.href=hash;
-		link.setAttribute("aria-details","peek");
 		card.classList.toggle("held",Boolean(job.touch));
-		// Until the first finger lifts, the map must receive both fingers of a pinch.
-		card.classList.toggle("holding-map",Boolean(job.touch && job.point));
-		card.hidden=false;
-		body.setAttribute("aria-busy","true");
-		place(card,job);
-		if(job.touch && job.avoid) requestAnimationFrame(()=>
-		{
-			// The highlighted labels now have their final positions.
-			if(active===job) place(card,job);
-		});
+		card.style.maxWidth="";
+		card.style.removeProperty("--room");
 		try
 		{
 			const {part,entries,selected}=await preview_content(note,section);
@@ -177,41 +268,105 @@ export function link_previews({linked_note,preview_content,bookmarks,fill_math,p
 			excerpt(part,hash);
 			if(!part.textContent.trim()) throw Error("Empty preview");
 			bookmarks.preview(note,part,entries,selected);
+			// Keep a mathematical title intact. Only move plain source references
+			// from a structured note's primary callout to the compact footer.
+			const caption=selected?.primary && selected.host;
+			if(caption && !caption.childElementCount)
+			{
+				const match=caption.textContent.trim().match(/^(定义|定理|引理|命题|推论)\s*·\s*(?:对照原书\s*)?(§.+)$/);
+				if(match)
+				{
+					kind.textContent=match[1];
+					kind.classList.toggle("gold",note.kind!=="定义");
+					kind.hidden=false;
+					course.data+=" · "+match[2];
+					caption.remove();
+				}
+			}
 			for(const label of part.querySelectorAll(".call-title")) label.insertAdjacentHTML("afterbegin",icon("gem"));
+			// fill_math needs connected fields. Keep the entire panel hidden
+			// while resolving the excerpt, including any lazy equation batches.
 			body.replaceChildren(part);
 			await fill_math(body.querySelectorAll("[data-eq]"));
+			if(active!==job) return;
+			// On a cold graph visit the math fonts may not yet be requested.
+			// Lay out invisibly so a font swap cannot resize an open card.
+			if(body.querySelector("mjx-container"))
+			{
+				card.classList.add("sizing");
+				void card.offsetHeight;
+				await document.fonts.ready;
+			}
 		}
 		catch
 		{
-			if(active===job)
-			{
-				$("peek-save").hidden=true;
-				body.textContent="预览未能加载，请点标题查看原文。";
-			}
+			if(active!==job) return;
+			save.hidden=kind.hidden=true;
+			body.textContent="预览未能加载，请点标题查看原文。";
 		}
-		finally
+		if(active!==job) return;
+		if(!link.isConnected || link.closest("[hidden]")) return dismiss();
+		link.setAttribute("aria-details","peek");
+		card.classList.remove("sizing");
+		// The map must receive both fingers of a pinch until the first lifts.
+		card.classList.toggle("holding-map",Boolean(job.pointer!=null && job.point));
+		card.hidden=false;
+		body.scrollTop=0;
+		place(card,job);
+		if(job.touch && job.avoid) requestAnimationFrame(()=>
 		{
-			if(active===job)
+			if(active===job) place(card,job);
+		});
+		if(!reduced.matches)
+			effect=card.animate([{opacity:0,transform:"translateY(3px)"},{opacity:1,transform:"none"}],
+				{duration:135,easing:"cubic-bezier(.2,.72,.32,1)"});
+	}
+	function request(link,hash,e,point,avoid)
+	{
+		if(pending?.touch || active?.touch) return;
+		const same=job=>job?.link===link && job.hash===hash;
+		if(same(active))
+		{
+			// The pointer may resume sweeping a long link during a slow fetch.
+			if(card.hidden && !active.keyboard && Math.hypot(active.x-e.clientX,active.y-e.clientY)>=tolerance)
+				retire(false);
+			else
 			{
-				body.removeAttribute("aria-busy");
-				body.scrollTop=0;
+				if(leaving || pending) stay();
+				if(!card.hidden) {active.x=e.clientX;active.y=e.clientY;}
+				return;
 			}
 		}
-	}
-	function request(link,hash,y,point,avoid)
-	{
-		if(!enabled || pending?.touch || active?.touch) return;
-		const same=job=>job?.link===link && job.hash===hash;
-		if(same(active)) return stay();
-		if(same(pending)) return;
-		const note=linked_note(hash);
-		if(!note) return;
-		const graph=Boolean(point || link.dataset.preview);
-		// Crossing another point on the way to the bookmark must not replace the card.
-		if(graph && active?.graph) stay();
-		else dismiss();
-		const job=pending={link,note,hash,y,point,graph,avoid};
-		timer=setTimeout(()=>show(job),240);
+		if(!same(pending))
+		{
+			if(pending) cancel_pending();
+			const note=linked_note(hash);
+			if(!note) return;
+			if(!enabled)
+			{
+				if(!point && !link.dataset.preview) warm.move(note,e);
+				return;
+			}
+			pending={link,note,hash,graph:Boolean(point || link.dataset.preview),avoid};
+		}
+		if(active) leave(e);
+		if(e.type==="focusin")
+		{
+			if(!pending.keyboard)
+			{
+				const job=pending;
+				job.keyboard=true;
+				preview.clear();
+				timer=setTimeout(()=>show(job),preview_delay);
+			}
+			return;
+		}
+		if(pending.keyboard) return;
+		pending.x=e.clientX;
+		pending.y=e.clientY;
+		pending.point=point;
+		warm.move(pending.note,e);
+		preview.move(pending,e);
 	}
 	function source(target)
 	{
@@ -220,25 +375,40 @@ export function link_previews({linked_note,preview_content,bookmarks,fill_math,p
 	}
 	function enter(e)
 	{
-		if(e.pointerType==="touch" || e.buttons) return;
+		if(e.type==="pointermove" && !moving(e)) return;
+		if(e.target.id==="map" || pending?.touch || active?.touch) return;
 		if(card.contains(e.target)) return stay();
 		const link=source(e.target);
-		if(!link) return;
+		if(!link)
+		{
+			if(leaving) leave(e);
+			return;
+		}
 		if(e.type==="focusin" && !link.matches(":focus-visible")) return;
-		request(link,link.dataset.preview || link.getAttribute("href"),e.clientY);
+		request(link,link.dataset.preview || link.getAttribute("href"),e);
 	}
 	function exit(e)
 	{
 		if(e.pointerType==="touch" || (pending || active)?.touch) return;
+		if(card.contains(e.relatedTarget)) return stay();
 		const link=(pending || active)?.link;
-		if(!link || card.contains(e.relatedTarget) || link.contains(e.relatedTarget)) return;
-		if(link.contains(e.target) || card.contains(e.target)) schedule_close();
+		if(!link) return warm.clear();
+		if(link.contains(e.relatedTarget)) return;
+		if(link.contains(e.target) || card.contains(e.target))
+		{
+			cancel_pending();
+			leave(e);
+		}
 	}
-	function point(canvas,hash,rect,avoid)
+	function point(canvas,hash,e,rect,avoid)
 	{
-		if((pending || active)?.touch) return;
-		if(hash) request(canvas,hash,rect.y,rect,avoid);
-		else if((pending || active)?.link===canvas) schedule_close();
+		if((pending || active)?.touch || !enabled) return;
+		if(hash) request(canvas,hash,e,rect,avoid);
+		else
+		{
+			if(pending?.link===canvas) cancel_pending();
+			if(active?.link===canvas) leave(e);
+		}
 	}
 	// Only a completed hold consumes the tap. Scrolling and multi-touch stay native.
 	function hold(e,link,hash,point,{consume,focus,avoid}={})
@@ -265,6 +435,14 @@ export function link_previews({linked_note,preview_content,bookmarks,fill_math,p
 	},true);
 	document.addEventListener("pointermove",e=>
 	{
+		if(e.pointerType!=="touch")
+		{
+			// WebKit sends pointermove at the old coordinates when scrolling
+			// puts a different row under the pointer. Ignore it after a drag too.
+			if(mouseX!==e.clientX || mouseY!==e.clientY) paused=Boolean(e.buttons);
+			mouseX=e.clientX;mouseY=e.clientY;
+			return;
+		}
 		const job=pending || active;
 		if(job?.pointer===e.pointerId && Math.hypot(e.clientX-job.x,e.clientY-job.y)>=(job.point?5:9)) dismiss();
 	},true);
@@ -298,16 +476,24 @@ export function link_previews({linked_note,preview_content,bookmarks,fill_math,p
 		e.preventDefault();
 		e.stopPropagation();
 	},true);
-	document.addEventListener("pointerover",enter);
+	// A wheel scroll can put a new row under an unmoved pointer and generate
+	// pointerover. Only actual movement or keyboard focus starts a new pause.
+	document.addEventListener("pointermove",enter);
 	document.addEventListener("pointerout",exit);
 	document.addEventListener("focusin",enter);
 	document.addEventListener("focusout",exit);
-	document.addEventListener("scroll",e=>
+	function scroll(e)
 	{
+		if(card.contains(e.target)) return;
+		paused=true;
+		if(e.type==="wheel") {mouseX=e.clientX;mouseY=e.clientY;}
+		warm.clear();
 		// Tab can scroll a newly focused link into view before the delay expires.
 		const job=pending || active;
-		if(job && (active || job.y!==undefined) && e.target.contains(job.link)) dismiss();
-	},true);
+		if(job && !pending?.keyboard && (e.type==="wheel" || e.target.contains(job.link))) dismiss();
+	}
+	document.addEventListener("wheel",scroll,{capture:true,passive:true});
+	document.addEventListener("scroll",scroll,true);
 	document.addEventListener("keydown",e=>
 	{
 		if(e.key==="Escape" && (active || pending))
@@ -336,5 +522,5 @@ export function link_previews({linked_note,preview_content,bookmarks,fill_math,p
 		else panel.close();
 	};
 	$("peek-close").onclick=dismiss;
-	return {dismiss,point,hold};
+	return {dismiss,point,hold,moving};
 }

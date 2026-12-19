@@ -1,7 +1,7 @@
 import {note_url,normalize} from "./common.js";
 import {course_key,title as course_title} from "./reading.js?catalog=3";
-import {path_panel} from "./routes.js?intent=1";
-import {arrange_bundle,draw_bundle,label_position,motion_tile,outside} from "./atlas.js?intent=1";
+import {path_panel} from "./routes.js?night=1";
+import {arrange_bundle,draw_bundle,label_position,motion_tile,night_lines,outside} from "./atlas.js?night=1";
 import {pointer_intent} from "./peek.js?intent=4";
 
 const $=id=>document.getElementById(id);
@@ -620,9 +620,10 @@ function graph_canvas(select,previews)
 			p.r=(2+Math.min(5,Math.sqrt(p.near.size)*.75))*radius*(from?.fresh ? .3+.7*t : 1);
 		}
 		labels=[];
+		const ratio=Math.min(devicePixelRatio,2);
 		if(settle)
 		{
-			tile=motion_tile(tile,ordered,edges,width,height,zoom,ox,oy,color,center);
+			tile=motion_tile(tile,ordered,edges,width,height,zoom,ox,oy,color,center,ratio);
 			const {bitmap,k,dx,dy}=tile;
 			if(!bitmap.isConnected)
 			{
@@ -635,13 +636,14 @@ function graph_canvas(select,previews)
 			return;
 		}
 		if(tile) clear_tile();
-		begin_frame(ctx,width,height,Math.min(devicePixelRatio,2));
+		begin_frame(ctx,width,height,ratio);
 		if(progress===1) motion=null;
 		if(bundle) return draw_bundle(ctx,bundle,hover,row,zoom,direction,color,labels);
+		const night=night_lines(color,ordered.length,zoom,ratio,dim);
 		if(motion?.leaving.length)
 		{
 			ctx.globalAlpha=1-t;
-			ctx.strokeStyle=color("wire");ctx.lineWidth=1;
+			ctx.strokeStyle=night?.stroke||color("wire");ctx.lineWidth=night?.width??1;
 			for(const {x,y,parent,r,kind} of motion.leaving)
 			{
 				const u=x+(parent.sx-x)*t,v=y+(parent.sy-y)*t;
@@ -660,9 +662,11 @@ function graph_canvas(select,previews)
 			const sparse=dense && !active && zoom<2.5;
 			const cells=new Set(),sizeHint=Math.max(10,26/zoom);
 			const opacity=dense?Math.min(.65,.36*zoom):ordered.length<150 ? .91 : .63;
-			ctx.strokeStyle=active || path?accent:color("wire");
-			ctx.globalAlpha=strong?1:(active||path) ? .88 : opacity*(1-.33*dim);
-			ctx.lineWidth=strong?2.5:active?1.75:ordered.length<150?1.2:.85;
+			const wire=active||path?null:night;
+			const alpha=strong?1:(active||path) ? .88 : opacity*(1-.33*dim);
+			ctx.strokeStyle=active||path?accent:wire?.stroke||color("wire");
+			ctx.globalAlpha=wire?1:alpha;
+			ctx.lineWidth=wire?.width??(strong?2.5:active?1.75:ordered.length<150?1.2:.85);
 			let lines=0;
 			ctx.beginPath();
 			for(const [a,b] of edges)
@@ -704,6 +708,8 @@ function graph_canvas(select,previews)
 			}
 			ctx.stroke();
 			if(!arrows.length) continue;
+			// Arrowheads keep their own contrast on top of the night lines.
+			ctx.globalAlpha=alpha;
 			ctx.fillStyle=active||path?accent:color("muted");
 			if(!prominent) ctx.globalAlpha*=Math.min(1,zoom*.85);
 			ctx.beginPath();
@@ -1060,7 +1066,14 @@ function graph_canvas(select,previews)
 		if(!bundle) return;
 		row=bundle.paths[index];redraw();
 	}
-	return {redraw,display,follow,highlight,emphasize};
+	// A theme change must not leave a cached gesture or dissolve in the old colors.
+	function refresh()
+	{
+		stop_fade();
+		clear_tile();
+		redraw();
+	}
+	return {redraw:refresh,display,follow,highlight,emphasize};
 }
 
 export function full_graph(notes,layouts,link,icon,previews)

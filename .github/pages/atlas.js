@@ -111,6 +111,7 @@ export function draw_bundle(ctx,bundle,hover,row,zoom,direction,color,labels)
 	const {width,height}=ctx.canvas;
 	const view=ctx.getTransform(),w=width/view.a,h=height/view.d;
 	const small=w<500,vertical=bundle.vertical,accent=color("accent");
+	const muted=color("map-near")||color("muted");
 	const paths=row?[row]:hover?bundle.paths.filter(r=>r.includes(hover)):null;
 	const active=paths && new Set(paths.flat());
 	const [first,last]=[bundle.nodes[0],bundle.nodes.at(-1)];
@@ -138,7 +139,7 @@ export function draw_bundle(ctx,bundle,hover,row,zoom,direction,color,labels)
 	{
 		const lit=!paths || paths.some(r=>r[r.indexOf(b)-1]===a);
 		ctx.globalAlpha=lit?1:.67;
-		ctx.strokeStyle=ctx.fillStyle=lit?accent:color("muted");
+		ctx.strokeStyle=ctx.fillStyle=lit?accent:muted;
 		ctx.lineWidth=lit?1.9:1.2;
 		const skip=b.level-a.level>1;
 		const start=direction==="in"?b:a,end=start===a?b:a;
@@ -207,9 +208,32 @@ export function draw_bundle(ctx,bundle,hover,row,zoom,direction,color,labels)
 	ctx.globalAlpha=1;
 }
 
+// Blend the night palette into the panel once, not at every crossing. Opaque
+// strokes keep the same ceiling even where different batches overlap.
+export function night_lines(color,count,zoom,ratio=1,dim=0)
+{
+	const near=color("map-near");
+	if(!near) return null;
+	// A large overview reaches the mid tone at 3.5x, then the same ink
+	// as a small neighborhood at 8x. Never scale the line with the map.
+	const far=count>240?Math.max(0,Math.min(1,(3.5-zoom)/2.5)):0;
+	const close=count<150?1:Math.max(0,Math.min(1,(zoom-3.5)/4.5));
+	const strength=(1-.33*dim)*Math.min(1,.55+.45*zoom);
+	const panel=color("panel"),mid=color("map-mid"),end=far?color("map-far"):near;
+	const channel=(hex,i)=>parseInt(hex.slice(i,i+2),16);
+	const rgb=[1,3,5].map(i=>
+	{
+		const base=channel(panel,i),m=channel(mid,i);
+		const wire=m+(channel(end,i)-m)*(far+close);
+		return Math.round(base+strength*(wire-base));
+	});
+	const thin=Math.max(.6,.84/ratio);
+	return {stroke:"rgb("+rgb.join(",")+")",width:.9+(thin-.9)*far+.27*close};
+}
+
 // A bounded, low-cost world tile for live gestures. Keep the display canvas
 // at full device resolution; redraw vectors and labels as soon as input rests.
-export function motion_tile(cache,points,edges,width,height,zoom,ox,oy,color,center)
+export function motion_tile(cache,points,edges,width,height,zoom,ox,oy,color,center,ratio)
 {
 	const k=zoom/(cache?.zoom||1);
 	const dx=cache?ox-cache.x*k:0,dy=cache?oy-cache.y*k:0;
@@ -219,7 +243,10 @@ export function motion_tile(cache,points,edges,width,height,zoom,ox,oy,color,cen
 	bitmap.width=Math.ceil(width*1.6);bitmap.height=Math.ceil(height*1.6);
 	const x=ox+width*.3,y=oy+height*.3,ctx=bitmap.getContext("2d");
 	ctx.translate(width*.3,height*.3);
-	ctx.strokeStyle=color("wire");ctx.lineWidth=.8;ctx.globalAlpha=.5;
+	const night=night_lines(color,points.length,zoom,ratio);
+	ctx.strokeStyle=night?.stroke||color("wire");
+	ctx.lineWidth=night?.width??.8;
+	ctx.globalAlpha=night?1:.5;
 	ctx.beginPath();
 	let n=0;
 	for(const [p,q] of edges)

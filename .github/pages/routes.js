@@ -1,6 +1,6 @@
 import {title as course_title} from "./reading.js?catalog=3";
 import {note_url} from "./common.js";
-import {route_bundle} from "./atlas.js?intent=1";
+import {route_bundle} from "./atlas.js?night=1";
 
 const $=id=>document.getElementById(id);
 

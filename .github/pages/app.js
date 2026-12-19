@@ -1,5 +1,5 @@
 import {normalize,note_url} from "./common.js";
-import {local_graph,full_graph,direction_controls} from "./graph.js?intent=4";
+import {local_graph,full_graph,direction_controls} from "./graph.js?night=1";
 import {tracks,subjects,title,entry_title,reading_list} from "./reading.js?catalog=3";
 import {link_previews} from "./peek.js?intent=4";
 import {preview_key,preview_slot,target,section_nodes,excerpt,unpack} from "./preview.js";

@@ -1,5 +1,11 @@
 # AGENTS.md - 数学笔记仓库（math-notes）
 
+## 2026-12-19 · 关系图谱夜蓝细线
+
+- 用户选定「夜蓝细线」而非「按需显线」：夜览保留所有连接，撤掉背景点阵，保留柔和高亮、停稳预览和日间样式，测试后上线。原版灰线分批半透明叠画，在密集处越叠越亮。夜间先按缩放、节点规模与高亮状态算出线色，再用同一实色画各批，交叉处也有亮度上限。全图在 2 倍像素比下用 0.6 CSS 像素的 #2a334d，放大到 3.5 倍用 #394666，到 8 倍用与小图相同的 #5a6484。正文局部图、过渡画面和拖动缩放的缓存画布同步适配，切换主题清掉旧图层。README 只更新「浏览全图」的读法。
+- 在 .github/pages 用 Node 24 检查 app.js、graph.js、atlas.js 和 routes.js，node --test graph.test.mjs peek.test.mjs preview.test.mjs 共 25 项通过，含夜间线色和手势图层复用。库根令 $q="$env:TEMP/math-night-3c7f149"，Node 可加载 Playwright、sharp，$env:PLAYWRIGHT_BROWSERS_PATH="$env:TEMP/math-intent-33fb86d/platform"。node "$q/check.cjs" dev chrome visual desktop 与 dev webkit visual tablet 对照 3c7f149（old）的全图、全部笔记有向图、放大、向内三层和正文小图：日间五组截图逐像素相同。夜间结构化笔记 1,319 个节点、3,353 条无向连线；在 2 倍像素比下，节点和文字落笔前取连线层与底色合成，非背景像素的加权灰度（0–255）第 95 百分位在两种浏览器中均由 73 降至 51。
+- 同入口 graph dark、touch dark 或 dark-port、extras dark、layers 复查快速扫过、停稳、长按、预览收藏、关窗保留、轻点空白、跨课、查通路及明暗切换。Baire 纲定理向内三层到开球与邻域仍亮起 8 点 10 边。perf dark 与 perf dark-port 模拟平板横竖屏，在 1,710 篇全部笔记图连续双指缩放和平移，松手恢复高清，空闲停止重绘。Windows WebKit 26.5 用合成触摸指针，Chrome 用触屏模拟；未测 iPad 真机。发布使用提交后 npm run build 产物，核对 main 的 Pages 工作流及线上 library.json，设置 EXPECT_REV 为短提交号后以 live 代替 dev 检查正式站。
+
 ## 2026-12-19 · 公式浮窗按段取用
 
 - 发布复查：aadbe78 的 Pages 构建和部署通过。正式站已核对图谱、触屏、键盘与收藏。直达李代数第十四讲 §5.2，刚打开就停在「标准商正负部的生成方式」时曾漏弹一次。延迟上方公式后复现：阅读区为对齐原段落，滚动位置从 7604 调到 7572 像素，链接只移动约 0.3 像素，原先却当作读者在滚动。改为仅在阅读位置仍由页面保持且鼠标仍命中同一链接时保留预览，滚轮等真实输入照常取消。用下述脚本的 dist chrome pin before 复现，dev chrome pin pending、fetching、visible 分别在停稳前、请求中和显示后放行公式，dev webkit pin fetching 复测，均只发一个预览请求、显示 36 处公式且实际滚动后关闭。重新构建后用 live chrome pin fetching 和 live chrome packet source 核对线上目标与收藏。

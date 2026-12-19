@@ -178,8 +178,14 @@ small{color:var(--muted);flex:none;font-size:12px}
 #rail b .i,#rail>button .i{color:var(--muted);width:17px}
 #mini{margin:12px 0 10px;border-radius:10px;border:1px solid var(--border);overflow:hidden}
 #mini,#graph,.map-fade{background-color:var(--panel);background-image:radial-gradient(var(--border) 1.15px,transparent 1.15px);background-size:15px 15px}
+:root[data-theme=dark] :is(#mini,#graph,.map-fade){
+	background-image:none;
+	/* Like --panel, these are six-digit sRGB stops for the canvas. */
+	--map-far:#2a334d;--map-mid:#394666;--map-near:#5a6484
+}
 #mini svg{width:100%;display:block}
-#mini line{stroke:var(--wire);stroke-width:1.3}
+#mini line{stroke:var(--map-near,var(--wire));stroke-width:1.3}
+:root[data-theme=dark] #mini line:not(.spoke){stroke-width:1.17}
 #mini .spoke{stroke:var(--accent);opacity:.55}
 #mini polygon{fill:var(--accent)}
 #mini:not(:has(svg)){padding:20px 6px;color:var(--muted);font-size:13px;text-align:center}

@@ -108,7 +108,7 @@ function clean_excerpt(part,href,more)
 	}
 }
 
-export function link_previews({linked_note,preview_content,prepare_preview,warm_note,bookmarks,fill_math,pretty,icon})
+export function link_previews({linked_note,preview_content,prepare_preview,warm_note,bookmarks,fill_math,pretty,icon,pinned})
 {
 	const card=$("peek"),body=$("peek-body"),open=$("peek-open");
 	const kind=$("peek-kind"),save=$("peek-save"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
@@ -499,11 +499,15 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	function scroll(e)
 	{
 		if(card.contains(e.target)) return;
+		const job=pending || active;
+		// A late equation above a deep link can change scrollTop while the
+		// same link stays under the mouse. Real input releases the reading pin.
+		if(e.type==="scroll" && job && !job.touch && !job.keyboard && pinned(e.target) &&
+			e.target.contains(job.link) && job.link.contains(document.elementFromPoint(job.x,job.y))) return;
 		paused=true;
 		if(e.type==="wheel") {mouseX=e.clientX;mouseY=e.clientY;}
 		warm.clear();
 		// Tab can scroll a newly focused link into view before the delay expires.
-		const job=pending || active;
 		if(job && !pending?.keyboard && (e.type==="wheel" || e.target.contains(job.link))) dismiss();
 	}
 	document.addEventListener("wheel",scroll,{capture:true,passive:true});

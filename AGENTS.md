@@ -2,6 +2,7 @@
 
 ## 2026-12-19 · 公式浮窗按段取用
 
+- 发布复查：aadbe78 的 Pages 构建和部署通过。正式站已核对图谱、触屏、键盘与收藏。直达李代数第十四讲 §5.2，刚打开就停在「标准商正负部的生成方式」时曾漏弹一次。延迟上方公式后复现：阅读区为对齐原段落，滚动位置从 7604 调到 7572 像素，链接只移动约 0.3 像素，原先却当作读者在滚动。改为仅在阅读位置仍由页面保持且鼠标仍命中同一链接时保留预览，滚轮等真实输入照常取消。用下述脚本的 dist chrome pin before 复现，dev chrome pin pending、fetching、visible 分别在停稳前、请求中和显示后放行公式，dev webkit pin fetching 复测，均只发一个预览请求、显示 36 处公式且实际滚动后关闭。重新构建后用 live chrome pin fetching 和 live chrome packet source 核对线上目标与收藏。
 - 用户要求加快浮窗，保留停稳预览和柔和高亮。原来跨篇预览先取整篇 HTML，再等公式分块和字体。构建时用 jsdom 读取 181 篇分批排版的长文，按正文同一套标题、块、自动收藏锚点和段落边界生成 5,200 个预览。每个预览带已排好的公式和收藏目标，同一文件内仍按完整锚点区分。短篇沿用正文，已备齐的正文和公式分块也直接复用。jsdom 只用于构建，笔记原文和 README 的操作说明不变。
 - 鼠标停留 90 ms 后并行取内容和字体；仍从停稳起算 240 ms，等公式和字体就绪后显示。触屏 120 ms 后准备、460 ms 长按显示。省流量模式不提前请求。按站点版本在内存中缓存至多 16 个预览文件，请求失败回到原文和公式分块；原分块失败仍可用 MathJax。浮窗留在固定分组内，只在对话框和普通页面之间切换时移动。图谱仍停稳 110 ms 高亮，开关、关闭浮窗后保留通路及轻点空白清除的规则不变。
 - 在 .github/pages 用 Node 24 执行 npm ci --ignore-scripts --offline --no-audit --no-fund、node --check 检查改动脚本、node --test graph.test.mjs peek.test.mjs preview.test.mjs（23 项）和 npm run build。库根令 $t="$env:TEMP/math-peek-2efa317"，Node 可加载 Playwright，$env:PLAYWRIGHT_BROWSERS_PATH="$env:TEMP/math-intent-33fb86d/platform"。node "$t/check.cjs" dist chrome equivalent 对照 2efa317 正文、公式分块和原截取规则，修正扫描教材表格前的文字位置，去掉浮窗内重复的公式 ID。全部长文预览的 96,247 处公式（含重叠摘录）、收藏和截断位置均相符；同入口 short 核对另 1,529 篇默认预览，node "$t/inventory.cjs" 检查预览文件和字体。

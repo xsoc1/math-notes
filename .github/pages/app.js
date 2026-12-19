@@ -1,7 +1,7 @@
 import {normalize,note_url} from "./common.js";
-import {local_graph,full_graph,direction_controls} from "./graph.js?intent=3";
+import {local_graph,full_graph,direction_controls} from "./graph.js?intent=4";
 import {tracks,subjects,title,entry_title,reading_list} from "./reading.js?catalog=3";
-import {link_previews} from "./peek.js?intent=3";
+import {link_previews} from "./peek.js?intent=4";
 import {preview_key,preview_slot,target,section_nodes,excerpt,unpack} from "./preview.js";
 import {reading_history} from "./recent.js";
 import {favorites,statements,source_text} from "./favorites.js?math=1";
@@ -837,7 +837,10 @@ async function route(restore=false)
 }
 const modal=$("modal"),query=$("query"),results=$("results");
 const bookmarks=favorites({by_path,el,icon,label:n=>pretty(entry_title(n)),notify,math_ready});
-const previews=link_previews({linked_note,preview_content,prepare_preview,warm_note,bookmarks,fill_math,pretty,icon});
+const previews=link_previews({
+	linked_note,preview_content,prepare_preview,warm_note,bookmarks,fill_math,pretty,icon,
+	pinned:node=>node===scroll && Boolean(pin)
+});
 let full,indexing,search_timer,highlight=0;
 function paint(text,word)
 {

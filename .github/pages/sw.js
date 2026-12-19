@@ -36,6 +36,8 @@ self.addEventListener("fetch",event=>
 	}
 	// Article numbers can move between releases. The app retrieves saved HTML
 	// by vault path, and only asks the worker for versioned equation batches.
-	if(file.endsWith(".html") || file.startsWith("previews/") || file==="offline.json") return;
+	// The app stores individual snapshots and the merged search index, never
+	// the transfer packs or row patches. Let pause cancel those requests directly.
+	if(file.endsWith(".html") || /^(previews|packs|rows)\//.test(file) || file==="offline.json") return;
 	event.respondWith(caches.match(r,{cacheName:prefix+"assets"}).catch(()=>null).then(hit=>hit || fetch(r)));
 });

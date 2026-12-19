@@ -61,7 +61,7 @@ export function build_previews(note,html,lazy,write)
 			/<span class="formula(?: display)?" data-eq="([^"]+)">[^<]*<\/span>/g,(_,id)=>
 			{
 				const field=lazy.get(id);
-				batches.add(field.index);
+				batches.add(field.batch);
 				return field.html;
 			});
 		if(body.includes(' data-eq="')) throw Error("Unresolved preview formula: "+note.p+"#"+key);

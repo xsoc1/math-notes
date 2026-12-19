@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import {hash} from "node:crypto";
 import path from "node:path/posix";
 import {execFileSync} from "node:child_process";
 import {createRequire} from "node:module";
@@ -11,12 +12,18 @@ import {note_url,anchor_key} from "./common.js";
 import {index_note} from "./citations.mjs";
 import {title_math} from "./favorites.js";
 import {build_previews} from "./preview-build.mjs";
+import {reading_list} from "./reading.js";
+import {files_of} from "./downloads.js";
 
 const output = "dist/", root = "https://github.com/xsoc1/math-notes/blob/main/";
 const escape = s => md.utils.escapeHtml(String(s));
 const md = new MarkdownIt({html:false,linkify:false}).use(footnote);
 const write = (name, data) => fs.writeFileSync(output+name, data);
 const json = (name, data) => write(name+".json",JSON.stringify(data));
+// Synchronization keys follow the published contents, not the Git revision
+// or a note's position in the tree. Adding a note can renumber every ID.
+const version = text=>hash("blake2s256",text,"hex").slice(0,24);
+const sizes = new Map();
 const git = (args,input) => execFileSync("git",args,{input,maxBuffer:128*1024*1024});
 const rev = git(["rev-parse","--short","HEAD"]).toString().trim();
 const anchors=[],uses={},bookmarks={},bookmark_math={};
@@ -72,7 +79,7 @@ function read_tree()
 	}
 	const buf = git(["cat-file","--batch"],items.map(([id])=>id+"\n").join(""));
 	let offset=0;
-	for(const [,file] of items)
+	for(const [oid,file] of items)
 	{
 		const nl=buf.indexOf(10,offset);
 		const len=Number(buf.toString("utf8",offset,nl).split(" ")[2]);
@@ -82,7 +89,8 @@ function read_tree()
 		const p=file.p;
 		if(!p.endsWith(".md"))
 		{
-			file.image="media/"+encode(p);
+			file.image="media/"+encode(p)+"?v="+oid;
+			sizes.set(file.image,len);
 			fs.mkdirSync(output+"media/"+path.dirname(p),{recursive:true});
 			write("media/"+p,bytes);
 			continue;
@@ -182,7 +190,8 @@ function wikilink(file,inside,embed)
 		const width=alias.match(/^\d{2,4}/)?.[0];
 		return '<img loading="lazy" alt="'+escape(basename(dest.p))+'" src="'+escape(dest.image)+'"'+(width?' width="'+width+'"':'')+'>';
 	}
-	const attr=embed&&dest.data?' class="embed" data-doc="'+dest.data.id+'" data-section="'+escape(part)+'"':'';
+	if(embed && dest.data) (file.embeds??=new Set()).add(dest);
+	const attr=embed&&dest.data?' class="embed" data-section="'+escape(part)+'"':'';
 	return '<a href="'+escape(url)+'"'+attr+'>'+text+'</a>';
 }
 
@@ -294,13 +303,19 @@ async function prepare_math(file,fragments)
 	const fields=fragments.filter(part=>part.math);
 	const eager=file.data.kind || fields.length<=96;
 	const lazy=new Map();
-	let batch=[],index=0;
-	// Do not substitute another edition's formulas in an already open tab.
-	const name=()=>rev+"-"+file.data.id+"-"+index;
+	let batch=[];
 	function flush()
 	{
-		json("notes/"+name(),batch);
-		batch=[];index++;
+		const raw=JSON.stringify(batch.map(x=>x.markup)),name="eq-"+version(raw);
+		write("notes/"+name+".json",raw);
+		sizes.set("notes/"+name+".json",Buffer.byteLength(raw));
+		for(const [i,{part,markup}] of batch.entries())
+		{
+			const id=name+":"+i,{body,block}=part.math;
+			part.html=formula(body,block,' data-eq="'+id+'"');
+			lazy.set(id,{batch:name,html:formula(markup,block,' data-source="'+body+'"')});
+		}
+		batch=[];
 	}
 	for(const [i,part] of fields.entries())
 	{
@@ -320,10 +335,7 @@ async function prepare_math(file,fragments)
 		}
 		else
 		{
-			const id=name()+':'+batch.length;
-			part.html=formula(body,block,' data-eq="'+id+'"');
-			lazy.set(id,{index,html:formula(markup,block,' data-source="'+body+'"')});
-			batch.push(markup);
+			batch.push({part,markup});
 			if(batch.length===128) flush();
 		}
 	}
@@ -375,9 +387,49 @@ async function render_note(file)
 		if(number) data.seq=Number(number[1])*1e5+Number(number[2])*100+Number(number[3]||0);
 	}
 	data.title=label(data.title);
-	write("notes/"+data.id+".html",html);
+	file.html=html;
+	file.bodyVersion=version(html);
+	data.bytes=Buffer.byteLength(html)+files_of(html).reduce((sum,f)=>sum+(sizes.get(f)||0),0);
 	build_previews(data,html,lazy,(slot,pack)=>json("previews/"+rev+"-"+data.id+"-"+slot,pack));
 	return search;
+}
+
+// A pack saves round trips on a first download. Each article is still saved
+// separately. A partially present pack is never fetched for a small update.
+function publish_notes()
+{
+	for(const n of notes)
+	{
+		const file=files.get(n.p);
+		// A snapshot expands exactly one level of embedded notes, not links.
+		n.version=file.embeds?version([file.bodyVersion,...[...file.embeds].map(f=>f.bodyVersion)].join(":")):file.bodyVersion;
+		write("notes/"+n.id+".html",file.html+"<!--"+n.version+"-->");
+	}
+	const packs=[];
+	const {courses}=reading_list(notes.map(n=>({...n})));
+	for(const pair of courses.values())
+	{
+		let rows=[],bytes=0;
+		function flush()
+		{
+			if(rows.length>1)
+			{
+				const data=JSON.stringify(rows.map(n=>[n.version,files.get(n.p).html]));
+				const name="packs/"+version(data)+".json";
+				write(name,data);
+				packs.push([name,rows.map(n=>n.id)]);
+			}
+			rows=[];bytes=0;
+		}
+		for(const n of [...pair[0].sections.values()].flat())
+		{
+			if(files.get(n.p).embeds) continue;
+			if(rows.length>=24 || bytes+n.bytes>512*1024) flush();
+			rows.push(n);bytes+=n.bytes;
+		}
+		flush();
+	}
+	return packs;
 }
 
 function layout(subset)
@@ -397,6 +449,8 @@ function layout(subset)
 
 fs.mkdirSync(output+"notes",{recursive:true});
 fs.mkdirSync(output+"previews",{recursive:true});
+fs.mkdirSync(output+"packs",{recursive:true});
+fs.mkdirSync(output+"rows",{recursive:true});
 read_tree();
 await MathJax.init({
 	loader:{require:createRequire(import.meta.url),load:["input/tex","output/chtml","ui/safe"]},
@@ -417,25 +471,40 @@ const unmatched=anchors.filter(([,dest,part])=>!dest.anchors.has(escape(anchor_k
 console.log({anchor_links:anchors.length,unmatched:unmatched.length});
 for(const [src,dest,part] of unmatched.slice(0,6)) console.warn(src.p+" -> "+dest.p+"#"+part);
 if(!knowledge.length||!edge_count) throw Error("Empty knowledge graph");
-json("library",{rev,notes});
-json("search",search);
-json("bookmarks",{rev,bookmarks,math:bookmark_math});
-json("graph",{core:layout(knowledge),all:layout(notes),uses});
+const packs=publish_notes();
+const rows=search.map(row=>
+{
+	const raw=JSON.stringify(row),key=version(raw);
+	write("rows/"+key+".json",raw);
+	return key;
+});
+const indexes={};
+for(const [name,data] of Object.entries({search,bookmarks:{bookmarks,math:bookmark_math},graph:{core:layout(knowledge),all:layout(notes),uses}}))
+{
+	const key=version(JSON.stringify(data));
+	indexes[name+".json"]=key;
+	if(name==="bookmarks") Object.assign(data,{rev,version:key});
+	json(name,data);
+}
+json("library",{rev,notes,indexes});
 // A saved reader must load exactly the modules and indexes of its release.
 // Derive preload, import and worker URLs from the same list of assets.
-const modules=["app","peek","preview","recent","favorites","graph","atlas","routes","paths","common","reading","usage","search","offline"];
-const version=file=>file+"?v="+rev;
-const shell=[...modules.map(name=>name+".js"),"style.css","formulas.css","library.json","graph.json","search.json","bookmarks.json"].map(version);
-for(const file of ["index.html",...modules.map(name=>name+".js")])
+const modules=["app","peek","preview","recent","favorites","graph","atlas","routes","paths","common","reading","usage","search","offline","downloads"];
+const scripts=modules.map(name=>name+".js");
+const code=version(scripts.map(f=>fs.readFileSync(f,"utf8")).join("\0"));
+const keys={...indexes,"style.css":version(fs.readFileSync("style.css")),"formulas.css":version(styles),"library.json":rev};
+const asset_url=file=>file+"?v="+(keys[file]||code);
+const shell=[...scripts,...Object.keys(keys)].map(asset_url);
+for(const file of ["index.html",...scripts])
 {
-	const src=fs.readFileSync(file,"utf8").replaceAll("__REV__",rev)
-		.replace(/"\.\/([\w-]+)\.js"/g,(match,name)=>modules.includes(name)?'"./'+version(name+".js")+'"':match);
+	const src=fs.readFileSync(file,"utf8").replace(/([\w-]+\.(?:json|css))\?v=__REV__/g,(_,name)=>asset_url(name))
+		.replace(/"\.\/([\w-]+)\.js"/g,(match,name)=>modules.includes(name)?'"./'+asset_url(name+".js")+'"':match);
 	write(file,src);
 }
 for(const asset of ["style.css","logo.svg","site.webmanifest","sw.js"])
 	fs.copyFileSync(asset,output+asset);
 const fonts=Array.from(styles.matchAll(/url\("(\.\/mathjax-newcm\/[^"]+)"\)/g),m=>m[1]);
-json("offline",{rev,assets:[...shell,...new Set(fonts),"logo.svg?v=2","site.webmanifest",...fs.readdirSync("icons").map(name=>"icons/"+name)]});
+json("offline",{rev,packs,rows,assets:[...shell,...new Set(fonts),"logo.svg?v=2","site.webmanifest",...fs.readdirSync("icons").map(name=>"icons/"+name)]});
 fs.cpSync("icons",output+"icons",{recursive:true});
 for(const file of ["tex-chtml.js","input","output","a11y","ui","sre"])
 	fs.cpSync("node_modules/mathjax/"+file,output+"mathjax/"+file,{recursive:true});

@@ -5,8 +5,8 @@ import {build_previews} from "./preview-build.mjs";
 import {excerpt,preview_key,preview_slot,section_nodes,target,unpack} from "./preview.js";
 
 const document=new JSDOM("").window.document;
-const lazy=new Map([["rev-3-7:2",{index:7,html:'<span class="formula" data-source="x"><mjx-container class="NCM-N">x</mjx-container></span>'}]]);
-const field='<span class="formula" data-eq="rev-3-7:2">x</span>';
+const lazy=new Map([["eq-existing:2",{batch:"eq-existing",html:'<span class="formula" data-source="x"><mjx-container class="NCM-N">x</mjx-container></span>'}]]);
+const field='<span class="formula" data-eq="eq-existing:2">x</span>';
 function packets(html)
 {
 	const note={},packs=[];
@@ -33,7 +33,7 @@ test("a lecture and its heading aliases have ready formulas and full-article boo
 		assert.equal(part.querySelector("mjx-container").textContent,"x");
 		assert(!part.querySelector("[data-eq],[data-peek-save]"));
 		assert(!part.textContent.includes("乙"));
-		assert.deepEqual(hint,["N",7]);
+		assert.deepEqual(hint,["N","eq-existing"]);
 	}
 });
 

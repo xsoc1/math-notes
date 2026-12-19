@@ -1,194 +1,357 @@
-// Publish each snapshot only after all its dependencies have been saved.
-// Unlike the numeric IDs in the build, the vault path survives a reindex.
+import {tracks as labels,subjects,title,entry_title} from "./reading.js";
+import {available,changes,chosen,current_copy,download_tracks,offline_store,saved_info,track_id} from "./downloads.js";
+
 const $=id=>document.getElementById(id);
-const base=new URL("./",location.href).href,prefix="math-notes:"+base;
-const home=base+"index.html",entry=p=>base+"saved/"+encodeURIComponent(p);
-const available=()=>isSecureContext && "serviceWorker" in navigator && "caches" in window;
-const meta=response=>response && JSON.parse(decodeURIComponent(response.headers.get("X-Note")));
-const page=(html,data)=>new Response(html,{headers:{
-	"Content-Type":"text/html; charset=utf-8","X-Note":encodeURIComponent(JSON.stringify(data))
-}});
-const lookup=p=>caches.match(entry(p),{cacheName:prefix+"pages"});
+const date=time=>new Date(time).toLocaleDateString("zh-CN");
+const label=track=>title(track.key)+" · "+labels[track.index];
+const size=bytes=>bytes<1048576?Math.ceil(bytes/1024)+" KB":(bytes/1048576).toFixed(1)+" MB";
+const reopen="math-notes:offline-reopen:"+location.pathname;
+const error_text=e=>e.name==="QuotaExceededError"?"存储空间不足，请先移除不需要的离线副本。":
+	e.message==="changed"?"站点已更新，请刷新后继续。":"保存未完成，请检查网络和浏览器存储后重试。";
 
-export async function saved_html(p)
+export function offline_library({rev,by_path,courses,groups,el,icon,link,notify,snapshot,removed})
 {
-	if(!available()) return;
-	const item=await lookup(p);
-	return item?.text();
-}
-
-async function download(file)
-{
-	const res=await fetch(file);
-	if(!res.ok) throw Error(file+" "+res.status);
-	return res;
-}
-
-async function collect(cache,files)
-{
-	const queue=[...new Set(files)];
-	for(let i=0;i<queue.length;i+=6)
-	{
-		const done=await Promise.allSettled(queue.slice(i,i+6).map(async file=>
-		{
-			if(!new URL(file,base).href.startsWith(base)) throw Error("external resource");
-			if(!await cache.match(file)) await cache.put(file,await download(file));
-		}));
-		const failure=done.find(r=>r.status==="rejected");
-		if(failure) throw failure.reason;
-	}
-}
-const files_of=html=>
-{
-	const files=new Set();
-	for(const [,name] of html.matchAll(/ data-eq="([\w-]+):\d+"/g)) files.add("notes/"+name+".json");
-	for(const [,src] of html.matchAll(/<img [^>]*?\bsrc="([^"]+)"/g)) files.add(src.replaceAll("&amp;","&"));
-	if(html.includes('class="mermaid"')) files.add("mermaid.min.js");
-	return [...files];
-};
-async function catalogue(cache)
-{
-	const keys=await cache.keys();
-	const entries=await Promise.all(keys.map(async k=>meta(await cache.match(k))));
-	return entries.filter(Boolean);
-}
-async function prune(pages,assets)
-{
-	const current=await catalogue(pages);
-	if(!current.some(x=>x.p)) await pages.delete(home);
-	const keep=new Set(current.filter(x=>x.p || current.length>1).flatMap(x=>x.files).map(f=>new URL(f,base).href));
-	for(const req of await assets.keys()) if(!keep.has(req.url)) await assets.delete(req);
-}
-async function store(note,rev,html,pages,assets)
-{
-	const existing=meta(await pages.match(home));
-	let shell;
-	if(existing?.rev!==rev)
-	{
-		const [manifest,response]=await Promise.all([
-			download("offline.json?v="+rev).then(r=>r.json()),download("index.html?v="+rev)
-		]);
-		const index=await response.text();
-		if(manifest.rev!==rev || !index.includes("library.json?v="+rev+'"')) throw Error("changed");
-		await collect(assets,manifest.assets);
-		const library=await assets.match("library.json?v="+rev);
-		if((await library.json()).rev!==rev) throw Error("changed");
-		shell=page(index.replace("<html ","<html data-offline=\"1\" "),{rev,files:manifest.assets});
-	}
-	const files=files_of(html);
-	await collect(assets,files);
-	if(shell) await pages.put(home,shell);
-	await pages.put(entry(note.p),page(html,{p:note.p,title:note.title,rev,files,time:Date.now()}));
-}
-
-export function offline_library({rev,by_path,el,icon,link,notify,snapshot,removed})
-{
-	const button=$("save-offline"),panel=$("offline"),list=$("offline-items"),status=$("offline-status");
-	let busy=false,current,saved;
-	const date=time=>new Date(time).toLocaleDateString("zh-CN");
+	const tracks=download_tracks(courses,groups),owner=new Map();
+	for(const t of tracks.values()) for(const n of t.notes) owner.set(n.p,t);
+	const store=offline_store({rev,by_path,tracks,snapshot,removed});
+	const panel=$("offline"),button=$("save-offline"),list=$("offline-items"),status=$("offline-status");
+	const choices=$("offline-choices"),pick=$("offline-pick"),shelf=$("offline-saved");
+	const action=$("offline-action"),update=$("offline-update"),bar=$("offline-progress");
+	const filter=$("offline-filter"),query=$("offline-query"),remove=$("offline-remove");
+	const selected=new Set();
+	let current,saved,state,downloading,busy=false,browsing=false,stale=false,message="",retry,loadID=0;
+	let rows=[],cursor=0,finished;
 	async function show(note=current)
 	{
 		current=note;
 		if(!note) return;
 		button.disabled=true;
 		const ready=available();
-		const data=ready?meta(await lookup(note.p).catch(()=>null)):null;
+		const data=ready?await saved_info(note.p).catch(()=>null):null;
 		if(note!==current) return;
 		saved=data;
 		button.disabled=busy || !ready;
 		const text=!ready?"此浏览器不支持离线阅读":busy?"正在保存…":!data?"保存离线副本":
-			data.rev===rev?"已保存 · 查看离线阅读":"更新离线副本（保存于 "+date(data.time)+"）";
+			current_copy(note,data)?"已保存 · 查看离线阅读":"更新离线副本（保存于 "+date(data.time)+"）";
 		button.title=text;
 		button.setAttribute("aria-label",text);
 		button.setAttribute("aria-pressed",Boolean(data));
 		button.setAttribute("aria-busy",busy);
-		button.innerHTML=icon(data && data.rev===rev?"check":"download");
+		button.innerHTML=icon(current_copy(note,data)?"check":"download");
 	}
-	async function change(operation)
+
+	function more()
 	{
-		const pages=await caches.open(prefix+"pages"),assets=await caches.open(prefix+"assets");
-		const action=async ()=>
+		const fragment=document.createDocumentFragment();
+		for(const item of rows.slice(cursor,cursor+40))
 		{
-			try {await operation(pages,assets);}
-			finally {await prune(pages,assets);}
-		};
-		if(navigator.locks) await navigator.locks.request(prefix,action);
-		else await action();
+			const row=el("li"),n=by_path.get(item.p),track=owner.get(item.p);
+			const a=n?link(n,""):el("div","","saved-entry");
+			const info=track?label(track):n?.course;
+			a.append(el("b",n?entry_title(n):item.title),el("time",date(item.time)),
+				el("small",n?info+(current_copy(n,item)?"":" · 待更新"):"原笔记已移动"));
+			a.onclick=e=>{if(!e.ctrlKey && !e.metaKey) panel.close();};
+			const drop=el("button");
+			drop.innerHTML=icon("x");
+			drop.title="移除离线副本";
+			drop.disabled=busy;
+			drop.setAttribute("aria-label","移除离线副本："+item.title);
+			drop.onclick=()=>discard([item.p]);
+			row.append(a,drop);
+			fragment.append(row);
+			cursor++;
+		}
+		list.append(fragment);
 	}
-	async function render()
+	list.onscroll=()=>
 	{
+		if(cursor<rows.length && list.scrollHeight-list.scrollTop<list.clientHeight+300) more();
+	};
+	function entries()
+	{
+		const track=tracks.get(filter.value);
+		const ordered=t=>t.notes.map(n=>state.items.get(n.p)).filter(Boolean);
+		if(track) rows=ordered(track);
+		else
+		{
+			// Parallel transfer order is not a reading order. Keep individual
+			// saves by date and course downloads in their chapter sequence.
+			rows=[...state.items.values()].filter(item=>!state.tracked.has(owner.get(item.p)?.id)).sort((a,b)=>b.time-a.time);
+			for(const t of tracks.values()) if(state.tracked.has(t.id)) rows.push(...ordered(t));
+		}
+		const term=query.value.trim().toLowerCase();
+		if(term) rows=rows.filter(x=>((by_path.get(x.p)?.title||x.title)+" "+x.p).toLowerCase().includes(term));
 		list.replaceChildren();
-		let items=[];
+		list.scrollTop=cursor=0;
+		more();
+		list.hidden=!rows.length;
+		$("offline-empty").hidden=!!rows.length;
+		$("offline-empty").replaceChildren(el("b",state.items.size?"没有匹配的笔记":"还没有离线笔记"),
+			state.items.size?"换个关键词或课程试试。":"在「按课程下载」中选择课程，或在笔记上方点下载。");
+	}
+	function filters(id)
+	{
+		filter.replaceChildren(new Option("全部笔记",""));
+		for(const t of tracks.values())
+		{
+			const count=t.notes.filter(n=>state.items.has(n.p)).length;
+			if(count) filter.add(new Option(label(t)+"（"+count+"）",t.id));
+		}
+		filter.value=id||"";
+		if(filter.selectedIndex<0) filter.selectedIndex=0;
+	}
+	const plan=selection=>changes(chosen(selection,tracks,state,by_path),state.items);
+	const needs_shell=()=>state.shell?.rev!==rev || state.shell.damaged;
+	function controls()
+	{
+		const picking=!browsing,ids=[...selected];
+		action.hidden=browsing && !downloading && !retry;
+		remove.hidden=picking || !filter.value || !!query.value || busy;
+		update.disabled=busy || !state;
+		update.hidden=!state?.items.size && !stale;
+		choices.querySelectorAll("input").forEach(input=>input.disabled=busy);
+		list.querySelectorAll("button").forEach(b=>b.disabled=busy);
+		pick.disabled=shelf.disabled=!state;
+		bar.hidden=!downloading;
+		if(busy || !state)
+		{
+			action.disabled=!downloading || downloading.signal.aborted;
+			action.textContent=downloading?"暂停":"下载所选";
+			return;
+		}
+		const total=plan({all:true}).pending.length;
+		const refresh=needs_shell();
+		update.textContent=stale?"刷新查看更新":total?"更新全部 · "+total:refresh?"更新目录":"检查更新";
+		update.classList.toggle("has-update",!!(total || refresh || stale));
+		const {pending,changed,missing,bytes}=plan({ids});
+		const view=finished && !ids.length && !retry;
+		action.disabled=stale || (!ids.length && !retry && !view);
+		action.textContent=view?"查看已下载":retry?"继续下载":ids.length && !pending.length?"纳入更新":
+			!missing && changed?"更新所选":"下载所选";
+		const count=[missing && "新增 "+missing+" 篇",changed && "更新 "+changed+" 篇"].filter(Boolean).join("，");
+		status.textContent=message || (browsing?"仅保存在此浏览器，清除网站数据会移除副本。":
+			count?count+(changed?"":" · 正文约 "+size(bytes)):
+			ids.length?"已有全部副本，可将后续新增篇目纳入更新。":
+			choices.querySelector("input")?"勾选要下载的课程与类型，可多选。":"所有课程都已下载。");
+	}
+	function select_tab(saved_tab,group)
+	{
+		browsing=saved_tab;
+		pick.setAttribute("aria-pressed",!browsing);
+		shelf.setAttribute("aria-pressed",browsing);
+		$("offline-courses").hidden=browsing;
+		$("offline-shelf").hidden=!browsing;
+		if(browsing)
+		{
+			if(group) {filter.value=group;query.value="";}
+			entries();
+		}
+		controls();
+	}
+	function cell(t)
+	{
+		if(!t) return el("span","—","not-offered");
+		const {pending,changed,missing}=changes(t.notes,state.items),count=t.notes.length;
+		if(!pending.length && state.tracked.has(t.id))
+		{
+			selected.delete(t.id);
+			const done=el("button","已下载 "+count,"track-saved");
+			done.insertAdjacentHTML("afterbegin",icon("check"));
+			done.title="查看"+label(t);
+			done.onclick=()=>{message="";select_tab(true,t.id);};
+			return done;
+		}
+		const box=el("label"),input=el("input"),text=el("span",count+" 篇");
+		const hint=changed?changed+" 篇待更新":missing<count?"已存 "+(count-missing)+" 篇":"";
+		if(hint) text.append(el("small",hint));
+		input.type="checkbox";
+		input.value=t.id;
+		input.checked=selected.has(t.id);
+		input.setAttribute("aria-label",label(t)+"，"+count+" 篇"+(hint?"，"+hint:""));
+		input.onchange=()=>
+		{
+			if(input.checked) selected.add(t.id);
+			else selected.delete(t.id);
+			message="";retry=null;finished=null;controls();
+		};
+		box.append(input,text);
+		return box;
+	}
+	function render()
+	{
+		const top=choices.scrollTop;
+		choices.replaceChildren();
+		for(const key of groups.flatMap(g=>g.keys))
+		{
+			const row=el("div","","track-row"),name=el("b",title(key));
+			name.prepend(el("span",subjects[key]?.[0]||"·","sign"));
+			row.append(name,...labels.map((_,i)=>cell(tracks.get(track_id(key,i)))));
+			choices.append(row);
+		}
+		choices.scrollTop=top;
+		$("offline-count").textContent=state.items.size;
+		panel.style.setProperty("--saved-rows",Math.min(state.items.size,8));
+		if(!choices.querySelector("input")) finished=true;
+		filters(filter.value);
+		select_tab(browsing);
+	}
+	async function refresh(auto=false,preset)
+	{
+		const id=++loadID;
+		panel.setAttribute("aria-busy","true");
+		pick.disabled=shelf.disabled=update.disabled=action.disabled=true;
+		$("offline-courses").inert=$("offline-shelf").inert=true;
 		try
 		{
 			if(!available()) throw Error();
-			items=(await catalogue(await caches.open(prefix+"pages"))).filter(item=>item.p).sort((a,b)=>b.time-a.time);
-			status.textContent=items.length?items.length+" 篇 · 保存在此浏览器，清除网站数据会移除副本":"仅保存选中的笔记及阅读所需的资源。";
-		}
-		catch {status.textContent="此浏览器无法访问离线存储。";}
-		$("offline-empty").hidden=!!items.length;
-		list.hidden=!items.length;
-		for(const item of items)
-		{
-			const row=el("li"),n=by_path.get(item.p);
-			const a=n?link(n,""):el("div","","saved-entry");
-			a.append(el("b",item.title),el("time",date(item.time)),el("small",n?n.course+(item.rev===rev?"":" · 打开后可更新副本"):"原笔记已移动"));
-			a.onclick=e=>{if(!e.ctrlKey && !e.metaKey) panel.close();};
-			const remove=el("button");
-			remove.innerHTML=icon("x");
-			remove.title="移除离线副本";
-			remove.setAttribute("aria-label","移除离线副本："+item.title);
-			remove.onclick=async ()=>
+			const data=await store.read();
+			if(id!==loadID) return;
+			state=data;
+			if(auto) browsing=!!state.items.size;
+			render();
+			if(preset)
 			{
-				remove.disabled=true;
-				try
-				{
-					await change(pages=>pages.delete(entry(item.p)));
-					if(n) removed(n);
-					await show();
-					await render();
-				}
-				catch {status.textContent="移除失败，请重试。";remove.disabled=false;}
-			};
-			row.append(a,remove);
-			list.append(row);
+				const input=Array.from(choices.querySelectorAll("input")).find(el=>el.value===preset);
+				if(input) input.scrollIntoView({block:"nearest"});
+				else select_tab(true,preset);
+			}
+		}
+		catch
+		{
+			if(id!==loadID) return;
+			state=null;
+			status.textContent="此浏览器无法访问离线存储。";
+			controls();
+		}
+		finally
+		{
+			if(id===loadID)
+			{
+				panel.removeAttribute("aria-busy");
+				$("offline-courses").inert=$("offline-shelf").inert=!state;
+			}
 		}
 	}
-	function open()
+	async function discard(paths)
+	{
+		if(busy) return;
+		busy=true;message="";retry=null;finished=null;controls();
+		try {await store.remove(new Set(paths));}
+		catch {message="移除失败，请重试。";}
+		finally {busy=false;show();await refresh();}
+	}
+	remove.onclick=()=>
+	{
+		const track=tracks.get(filter.value);
+		if(track && !query.value && confirm("移除「"+label(track)+"」的 "+rows.length+" 篇离线副本？"))
+			discard(rows.map(item=>item.p));
+	};
+	let last=0;
+	function progress(done,total,preparing,item)
+	{
+		if(state && item) state.items.set(item.p,item);
+		if(!preparing && done && done<total && performance.now()-last<100) return;
+		last=performance.now();
+		if(state) $("offline-count").textContent=state.items.size;
+		status.textContent=preparing?"正在准备离线目录和阅读资源…":"已保存 "+done+" / "+total+" 篇";
+		if(preparing) bar.removeAttribute("value");
+		else {bar.max=total||1;bar.value=done;}
+		$("open-offline").setAttribute("aria-busy","true");
+	}
+	async function download(selection)
+	{
+		if(busy) return;
+		busy=true;retry=null;finished=null;
+		downloading=new AbortController();
+		show();controls();
+		progress(0,0,true);
+		if(!panel.open) notify("正在保存笔记和公式…");
+		try
+		{
+			const done=await store.save(selection,downloading.signal,progress);
+			message=selection.single?"已保存《"+selection.single.title+"》，可在「离线阅读」中打开":
+				done?"已保存 "+done+" 篇，可在「已下载」中阅读。":"离线目录已更新。";
+			if(!selection.single)
+			{
+				selected.clear();
+				finished=selection.ids?.length===1?selection.ids[0]:true;
+			}
+		}
+		catch(e)
+		{
+			stale=e.message==="changed";
+			message=downloading.signal.aborted?"已暂停。已完成的笔记可以离线阅读。":error_text(e);
+			if(!selection.single && !stale) retry=selection;
+		}
+		finally
+		{
+			downloading=null;busy=false;
+			$("open-offline").removeAttribute("aria-busy");
+			show();
+			if(panel.open) await refresh();
+			else notify(message);
+		}
+	}
+	action.onclick=()=>
+	{
+		if(downloading) {downloading.abort();action.disabled=true;return;}
+		if(finished && !selected.size && !retry)
+		{
+			message="";query.value="";
+			filter.value=finished===true?"":finished;
+			return select_tab(true);
+		}
+		download(retry||{ids:[...selected]});
+	};
+	update.onclick=async ()=>
+	{
+		if(stale)
+		{
+			try {sessionStorage.setItem(reopen,"1");} catch {}
+			location.reload();
+			return;
+		}
+		if(plan({all:true}).pending.length || needs_shell()) return download({all:true});
+		update.disabled=true;
+		try
+		{
+			const res=await fetch("offline.json",{cache:"no-cache"});
+			if(!res.ok) throw Error();
+			stale=(await res.json()).rev!==rev;
+			message=stale?"发现新版本，刷新后可查看变动。":"已下载的笔记均为最新。";
+		}
+		catch {message="未能检查更新，请联网后重试。";}
+		controls();
+	};
+	function open(key,index)
 	{
 		$("recent").close();
 		document.body.classList.remove("drawer");
 		panel.showModal();
-		render();
+		if(busy) return;
+		message="";finished=null;
+		filter.value=query.value="";
+		if(key)
+		{
+			selected.clear();selected.add(track_id(key,index));
+			retry=null;browsing=false;
+		}
+		status.textContent="正在读取离线目录…";
+		refresh(!key && !retry,key && track_id(key,index));
 	}
-	$("open-offline").onclick=$("recent-offline").onclick=open;
+	pick.onclick=()=>{message="";select_tab(false);};
+	shelf.onclick=()=>{message="";select_tab(true);};
+	filter.onchange=query.oninput=()=>{message="";entries();controls();};
+	$("open-offline").onclick=$("recent-offline").onclick=()=>open();
 	$("offline-close").onclick=()=>panel.close();
 	panel.onclick=e=>{if(e.target===panel) panel.close();};
-	button.onclick=async ()=>
+	button.onclick=()=>
 	{
 		if(!current || busy) return;
-		if(saved?.rev===rev) return open();
-		const note=current;
-		busy=true;
-		show();
-		notify("正在保存笔记和公式…");
-		try
-		{
-			await navigator.serviceWorker.register("./sw.js",{scope:"./"});
-			const worker=await navigator.serviceWorker.ready;
-			if(worker.scope!==base) throw Error("scope");
-			const html=await snapshot(note);
-			await change((pages,assets)=>store(note,rev,html,pages,assets));
-			notify("已保存《"+note.title+"》，可在「离线阅读」中打开");
-			if(panel.open) render();
-		}
-		catch(e)
-		{
-			notify(e.name==="QuotaExceededError"?"空间不足，未保存。可先移除旧的离线副本。":
-				e.message==="changed"?"站点已更新，请刷新后重新保存":"保存未完成，请检查网络和浏览器存储后重试");
-		}
-		finally {busy=false;show();}
+		if(current_copy(current,saved)) return open();
+		download({single:current});
 	};
 	addEventListener("pageshow",()=>show());
+	try {if(sessionStorage.getItem(reopen)) {sessionStorage.removeItem(reopen);open();}} catch {}
 	return {show,open};
 }

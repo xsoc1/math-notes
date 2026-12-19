@@ -18,6 +18,7 @@
 	<link rel="modulepreload" href="./common.js">
 	<link rel="modulepreload" href="./search.js">
 	<link rel="modulepreload" href="./offline.js">
+	<link rel="modulepreload" href="./downloads.js">
 	<link rel="modulepreload" href="./usage.js">
 	<link rel="modulepreload" href="./graph.js">
 	<link rel="modulepreload" href="./atlas.js">
@@ -204,12 +205,31 @@
 			<h2 id="offline-title" data-icon="download">离线阅读</h2>
 			<button id="offline-close" aria-label="关闭离线阅读" data-icon="x" autofocus></button>
 		</div>
-		<ol id="offline-items" class="shelf"></ol>
-		<div id="offline-empty" class="empty">
-			<b>还没有离线笔记</b>
-			打开一篇笔记，点顶部的下载按钮即可保存。
+		<div class="offline-tabs">
+			<button id="offline-pick" aria-controls="offline-courses" aria-pressed="true">按课程下载</button>
+			<button id="offline-saved" aria-controls="offline-shelf" aria-pressed="false">已下载 <span id="offline-count">0</span></button>
+			<button id="offline-update" hidden>检查更新</button>
 		</div>
-		<div class="row"><span role="status" id="offline-status"></span></div>
+		<div id="offline-courses">
+			<div class="track-row track-head"><span>课程</span><span>结构化笔记</span><span>讲义</span></div>
+			<div id="offline-choices"></div>
+		</div>
+		<div id="offline-shelf" hidden>
+			<div class="offline-filter">
+				<select id="offline-filter" aria-label="按课程和类型筛选"></select>
+				<input id="offline-query" type="search" aria-label="搜索已下载的笔记" placeholder="搜索已下载" autocomplete="off">
+			</div>
+			<ol id="offline-items" class="shelf"></ol>
+			<div id="offline-empty" class="empty" hidden></div>
+		</div>
+		<div class="row">
+			<div id="offline-feedback">
+				<span role="status" id="offline-status"></span>
+				<progress id="offline-progress" aria-label="下载进度" hidden></progress>
+			</div>
+			<button id="offline-remove" hidden>移除本组</button>
+			<button id="offline-action" disabled>下载所选</button>
+		</div>
 	</dialog>
 	<dialog id="favorites" class="collection" aria-labelledby="favorites-title">
 		<div class="row">

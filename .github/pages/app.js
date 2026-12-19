@@ -1,7 +1,8 @@
 import {normalize,note_url} from "./common.js";
 import {ranked,search_row,snippet} from "./search.js";
 import {is_citation} from "./usage.js";
-import {offline_library,saved_html} from "./offline.js";
+import {offline_library} from "./offline.js";
+import {saved_html} from "./downloads.js";
 import {local_graph,full_graph,direction_controls} from "./graph.js";
 import {tracks,subjects,title,entry_title,reading_list} from "./reading.js";
 import {link_previews} from "./peek.js";
@@ -65,9 +66,9 @@ $("theme").onclick=()=>
 	sync_theme();
 	graph?.redraw();
 };
-const request=async url=>
+const request=async (url,signal)=>
 {
-	const r=await fetch(url);
+	const r=await fetch(url,{signal});
 	if(!r.ok) throw Error(url+" "+r.status);
 	return r;
 };
@@ -79,7 +80,7 @@ function notify(message)
 	clearTimeout(timer);
 	timer=setTimeout(()=>$("toast").hidden=true,2800);
 }
-let notes,rev,graph,current,offline,route_id=0;
+let notes,rev,indexes,graph,current,offline,route_id=0;
 const sources=new Map(),by_path=new Map();
 const pretty=s=>s.replace(/([a-zA-Z])(?=[\u3400-\u9fff])/g,"$1 ").replace(/([\u3400-\u9fff])(?=[a-zA-Z])/g,"$1 ");
 const tree=$("tree");
@@ -212,9 +213,17 @@ $("copy").onclick=async()=>
 };
 const scroll=$("scroll"),side_scroll=$("side-scroll"),toc=$("toc");
 let paper=$("paper");
-const load_json=async path=>(await request(path+"?v="+rev)).json();
+const load_json=async path=>(await request(path+"?v="+indexes[path])).json();
 const snapshots=new Set();
 class Unavailable extends Error {}
+async function fetch_body(n,signal)
+{
+	const text=await (await request("notes/"+n.id+".html?v="+rev,signal)).text();
+	// An old tab can outlive a deployment that renumbers the articles.
+	const marker="<!--"+n.version+"-->";
+	if(!text.endsWith(marker)) throw Error("changed");
+	return text.slice(0,-marker.length);
+}
 async function load_body(n)
 {
 	const read=async ()=>
@@ -228,12 +237,17 @@ async function load_body(n)
 		const saved=await read();
 		if(saved) return saved;
 	}
-	try {return await (await request("notes/"+n.id+".html?v="+rev)).text();}
-	catch
+	else if(navigator.serviceWorker?.controller)
+	{
+		const local=await saved_html(n.p,n.version).catch(()=>null);
+		if(local) return local;
+	}
+	try {return await fetch_body(n);}
+	catch(error)
 	{
 		const saved=await read();
 		if(saved) return saved;
-		throw new Unavailable(n.title);
+		throw new Unavailable(n.title,{cause:error});
 	}
 }
 function content(id)
@@ -344,7 +358,7 @@ function preview_pack(id,slot,needed)
 	if(!packs.has(name))
 	{
 		// No new request for sections already loaded by the reader.
-		if(sources.has(id) && needed.every(i=>batches.has(prefix+i))) return;
+		if(snapshots.has(id) || !navigator.onLine || sources.has(id) && needed.every(name=>batches.has(name))) return;
 		if(packs.size>=16) packs.delete(packs.keys().next().value);
 		const loading=request("previews/"+name+".json").then(r=>r.json()).catch(()=>
 		{
@@ -383,7 +397,9 @@ async function preview_content(note,section,packet)
 }
 async function preview(a)
 {
-	const root=await note_body(Number(a.dataset.doc)),section=a.dataset.section;
+	const note=linked_note(a.hash);
+	if(!note) return;
+	const root=await note_body(note.id),section=a.dataset.section;
 	const nodes=section?[...section_nodes(target(root,section))]:[...root.childNodes];
 	if(!nodes.length) return;
 	const box=el("div","","preview");
@@ -391,16 +407,17 @@ async function preview(a)
 	a.after(box);
 	a.dataset.ready="1";
 }
-async function snapshot(n)
+async function snapshot(n,signal)
 {
-	const html=await content(n.id);
-	if(snapshots.has(n.id)) throw Error("offline");
+	// Bulk downloads should not fill or evict the reader's hot article cache.
+	let html=sources.has(n.id)?await sources.get(n.id):null;
+	if(!html || snapshots.has(n.id)) html=await fetch_body(n,signal);
 	if(!html.includes('class="embed"')) return html;
 	const tmp=el("template");
 	tmp.innerHTML=html;
-	const links=[...tmp.content.querySelectorAll("a.embed")];
+	const links=[...tmp.content.querySelectorAll("a.embed:not([data-ready])")];
 	await Promise.all(links.map(preview));
-	if(links.some(a=>!a.dataset.ready || snapshots.has(Number(a.dataset.doc)))) throw Error("missing embed");
+	if(links.some(a=>!a.dataset.ready || snapshots.has(linked_note(a.hash)?.id))) throw Error("missing embed");
 	return tmp.innerHTML;
 }
 function forget_snapshot(n)
@@ -951,18 +968,13 @@ function show_catalog(saved)
 		path.insertAdjacentHTML("beforeend",icon("arrow"));
 		path.append(el("span",title(key)));
 	}
-	else
-	{
-		path.append(link(by_path.get("README.md"),"仓库说明"));
-		if(!navigator.onLine || document.documentElement.dataset.offline)
-		{
-			const saved=el("button","离线阅读");
-			saved.id="browse-offline";
-			saved.insertAdjacentHTML("afterbegin",icon("download"));
-			saved.onclick=offline.open;
-			path.append(saved);
-		}
-	}
+	else path.append(link(by_path.get("README.md"),"仓库说明"));
+	const download=el("button",selected?"离线下载":"离线阅读");
+	download.id="browse-offline";
+	download.setAttribute("aria-haspopup","dialog");
+	download.insertAdjacentHTML("afterbegin",icon("download"));
+	download.onclick=()=>selected?offline.open(key,index):offline.open();
+	path.append(download);
 	const reuse=selected && catalog_hash===location.hash;
 	if(!reuse)
 	{
@@ -1046,11 +1058,13 @@ async function route(restore=false)
 		$("sheet").hidden=$("rail").hidden=true;
 		$("reader").classList.add("browsing");
 		const root=$("catalog"),saved=el("button","查看离线笔记"),retry=el("button","重试"),buttons=el("div","","recovery");
-		saved.onclick=offline.open;
-		retry.onclick=()=>route();
+		saved.onclick=()=>offline.open();
+		const outdated=e.cause?.message==="changed";
+		if(outdated) retry.textContent="刷新阅读站";
+		retry.onclick=()=>outdated?location.reload():route();
 		buttons.append(saved,retry);
 		root.hidden=false;
-		root.replaceChildren(el("h1",e.message),el("p","暂时无法连接阅读站，这篇笔记也没有离线副本。"),buttons);
+		root.replaceChildren(el("h1",e.message),el("p",outdated?"站点内容已更新，请刷新后打开这篇笔记。":"暂时无法连接阅读站，这篇笔记也没有离线副本。"),buttons);
 		scroll.scrollTop=0;
 		document.title=e.message+" · 暂时无法打开";
 	}
@@ -1061,7 +1075,7 @@ const bookmarks=favorites({by_path,el,icon,label:n=>pretty(entry_title(n)),notif
 {
 	if(bookmark_index) return bookmark_index;
 	const data=await load_json("bookmarks.json");
-	if(data.rev!==rev) throw Error("bookmarks revision");
+	if(data.version!==indexes["bookmarks.json"]) throw Error("bookmarks revision");
 	bookmark_index=data;
 	return data;
 }});
@@ -1225,7 +1239,7 @@ async function start()
 	const lib=await (await request($("library").href)).json();
 	rev=lib.rev;
 	notes=lib.notes;
-	offline=offline_library({rev,by_path,el,icon,link,notify,snapshot,removed:forget_snapshot});
+	indexes=lib.indexes;
 	addEventListener("online",()=>{for(const id of snapshots) forget_snapshot(notes[id]);});
 	for(const n of notes)
 	{
@@ -1245,6 +1259,7 @@ async function start()
 		if(!$("graph").hidden) graph?.set_direction(direction);
 	});
 	({courses,groups,extras}=reading_list(notes));
+	offline=offline_library({rev,by_path,courses,groups,el,icon,link,notify,snapshot,removed:forget_snapshot});
 	directory();
 	journal=reading_history({by_path,position,el,icon,link,label:n=>pretty(entry_title(n))});
 	$("show-favorites").disabled=false;

@@ -19,7 +19,9 @@ properties:
   formula.status_icon:
     displayName: 审阅
   note.lecture_chapter:
-    displayName: 新版章号
+    displayName: 章号
+  note.title:
+    displayName: 章名
   file.name:
     displayName: 阅读副本
 views:
@@ -29,7 +31,7 @@ views:
   order:
   - note.lecture_chapter
   - file.name
-  - formula.status_icon
+  - note.title
   sort:
   - property: note.lecture_chapter
     direction: ASC
@@ -56,6 +58,27 @@ views:
   - file.name
   - note.status
   - note.stage_type
+  sort:
+  - property: note.lecture_chapter
+    direction: ASC
+- type: table
+  name: 点值与预解算子
+  filters:
+    or:
+    - lecture_chapter == 4
+    - lecture_chapter == 5
+    - lecture_chapter == 6
+    - lecture_chapter == 8
+    - lecture_chapter == 9
+    - lecture_chapter == 11
+    - lecture_chapter == 12
+    - lecture_chapter == 13
+    - lecture_chapter == 16
+    - lecture_chapter == 20
+  order:
+  - note.lecture_chapter
+  - file.name
+  - note.title
   sort:
   - property: note.lecture_chapter
     direction: ASC

@@ -17,4 +17,6 @@ source_chapter: "第 1–3 章"
 
 ^chapters
 
+**相位与内积.** 对照[[Liouville标准形#^liouville-unitary|换元的酉性]]和[[Sturm比较定理与零点交错#^sturm-form|比较中的二次型]], 再读[[完备性与Fourier收敛#^dirichlet-oscillation|从全谱序号到零点数]].
+
 **旧讲次对照**　[[杆的弯曲问题与Euler-Bernoulli梁|杆的弯曲问题与Euler-Bernoulli梁]]　·　[[Pruefer变换与特征值存在性|Pruefer变换与特征值存在性]]

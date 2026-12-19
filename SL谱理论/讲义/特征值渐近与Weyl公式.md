@@ -25,9 +25,9 @@ lecture_chapter: 9
 > [[SL · 正交展开与谱理论|正交展开与谱理论]] · [[#习题解答|本章解答]]　·　[[SL谱理论讲义总览#章节逻辑与阅读路线|返回选读路线]]
 
 > [!abstract] 本章目标
-> 由右端相位求出计数函数 $N(\lambda)$ 与特征值 $\lambda_n$ 的 Weyl 主项, 再用变分原理和相位考察边界条件与区间长度对各阶特征值的影响.
+> 由右端相位求出 Weyl 主项, 由型域的余维控制改变端点或接口条件造成的计数差, 再用相位追踪移动的零点.
 >
-> **基本问题.** 不超过给定阈值的特征值有多少个? 改变一个端点的条件, 这些特征值怎样移动?
+> **基本问题.** 把一根弦在若干内点固定, 特征值不超过给定阈值的模态会少多少个? 若两列谱交错, 能否有重合的项?
 
 > [!note] 注 9.1. 物理动机: 圆膜振动与听音辨鼓
 
@@ -163,6 +163,25 @@ $$
 
 在 $x=b$ 处作同样的计算得到 $\beta'$. 两个角只由原来的边界角和端点处的 $F,F'$ 决定, 与 $\lambda$ 无关. $\square$
 
+记 $A$ 为原问题的自伴算子. Liouville 变换把 $L^2_r$ 范数化为通常的 $L^2$ 范数. 记 $U:L^2_r(a,b)\to L^2(0,c)$, $Uy=z$, 则
+
+$$
+\int_0^c |z(s)|^2\,ds
+=\int_a^b F(s(x))^2|y(x)|^2\sqrt{r(x)/p(x)}\,dx
+=\int_a^b r(x)|y(x)|^2\,dx.
+$$
+
+由 $y(x)=z(s(x))/F(s(x))$ 知 $U$ 满射, 故为酉算子. 换元和逆换元的一阶导数都有正下界, 两个方向上用到的系数及其前两阶导数都有界. 对函数及一阶导数的绝对连续代表用链式法则, 可见 $U$ 将 $H^2(a,b)$ 双射到 $H^2(0,c)$. 由[[Liouville标准形#^liouville-explicit|第 2 章的微分计算]]及 [[#^eq-bc-transformed|(9.7)]],
+
+$$
+\begin{aligned}
+UAU^{-1}z&=-z''-Qz,\\
+D(UAU^{-1})&=\{z\in H^2(0,c):z\text{ 满足变换后的两端条件}\}.
+\end{aligned}
+$$
+
+因此可以在新空间中比较特征值. 比较时必须同时带上变换后的边界角.
+
 ## 9.2 Prüfer 相位与相位比较
 
 ### 9.2.1 相位方程与左端初值
@@ -214,7 +233,7 @@ $$
 并且对一切 $s\in[0,c]$,
 
 $$
-\bigl|\theta(s,\lambda)-\kappa s\bigr|\le C_0:=|\alpha'|+\pi.
+\bigl|\theta(s,\lambda)-\kappa s\bigr|\le C_\theta:=|\alpha'|+\pi.
 \tag{9.15}
 $$
 
@@ -329,9 +348,17 @@ $$
 
 因为指数因子为正且 $b\ge0$. 所以 $\theta(s,1)\ge\theta(s,0)$, 即 [[#^eq-phase-cmp|(9.22)]]. $\square$
 
-> [!note] 注 9.3. 与 Zettl 的比较
+> [!note] 注 9.3. 固定端点条件后的特征值夹逼
 
-相位比较可对照 Zettl, *Sturm–Liouville Theory*, Ch. 4 §4.5. 这里比较的是标准形中 $\lambda+Q$ 的大小. 例如固定 $p,r$ 时, 增大原方程的势 $q$ 会使 [[#^eq-stdform|(9.5)]] 中的 $Q$ 减小, 因而同一 $\lambda$ 对应的右端相位不增.
+^transformed-bracket
+
+相位比较用的是 $\lambda+Q$. 例如固定 $p,r$ 时, 增大原势 $q$ 会使 [[#^eq-stdform|(9.5)]] 中的 $Q$ 减小, 同一 $\lambda$ 对应的右端相位不增. 改从算子看, 变换后的势是 $-Q$. 记 $\tau_n$ 为 $-z''$ 在 $[0,c]$ 上配以[[#^eq-bc-transformed|变换后的两端条件]]的第 $n$ 个特征值. 由 $-M\le -Q\le -m$ 和[[特征值的变分刻画与单调性#^type-monotone|型序比较]],
+
+$$
+\tau_n-M\le\lambda_n\le\tau_n-m\qquad(n\ge1).
+$$
+
+事实上, 三个型的端点项完全相同. 对同一个试探函数, 势从零变成 $-Q$ 时, 商增加了 $-\int_0^c Q|z|^2\,ds/\int_0^c |z|^2\,ds$, 而常势 $-M,-m$ 分别使整列特征值平移 $-M,-m$. 特别地, 两端 Dirichlet 时 $\tau_n=(n\pi/c)^2$, 误差对所有 $n$ 都有界. 换成其他条件后, 即使 $Q=0$, $\tau_n$ 也未必与 $(n\pi/c)^2$ 只差一个有界量.
 
 ### 9.2.4 相位的一致估计
 
@@ -348,7 +375,7 @@ $$
 只要 $\lambda+m>0$, 取 $s=c$, 对两端的常势相位用 [[#^eq-const-bound|(9.15)]] 即得
 
 $$
-\sqrt{\lambda+m}\,c-C_0\le\theta(c,\lambda)\le\sqrt{\lambda+M}\,c+C_0.
+\sqrt{\lambda+m}\,c-C_\theta\le\theta(c,\lambda)\le\sqrt{\lambda+M}\,c+C_\theta.
 \tag{9.27}
 $$
 
@@ -369,7 +396,7 @@ $$
 $$
 \bigl|\theta(c,\lambda)-c\sqrt\lambda\bigr|\le C_1
 \quad(\lambda\ge\lambda_*),\qquad
-C_1:=C_0+c\max\{|m|,|M|\}.
+C_1:=C_\theta+c\max\{|m|,|M|\}.
 \tag{9.29}
 $$
 
@@ -391,6 +418,8 @@ $$
 ^counting
 
 谱排序从 $n=1$ 开始, 并按重数计数. 在本章的分离边界条件下谱单重, 所以 $N(\lambda_n)=n$. 对重特征值, $N$ 在该点一次计入整个特征空间的维数; 此时 $N(\lambda_n)$ 等于该重特征值最后一次出现的序号, 未必等于 $n$.
+
+等价地, $N(\lambda)=\dim\operatorname{ran}\Pi_{(-\infty,\lambda]}$, 其中 $\Pi$ 是[[完备性与Fourier收敛#^sl-projection|第 7 章的谱投影]]. 在阈值处取闭端点, 就不会截断一个重特征值的特征空间.
 
 > [!note] 命题 9.1. 计数函数与右端相位的对应
 
@@ -609,7 +638,7 @@ $$
 \end{aligned}
 $$
 
-常势只贡献同一个常数, 边界条件却可能引入与 $n$ 成正比的项. 因此 [[#^eq-weyl-eig2|(9.37)]] 中的 $O(n)$ 一般不能换成 $O(1)$.
+这与[[#^transformed-bracket|固定端点条件时的夹逼]]相符: 常势只贡献同一个常数, 边界条件却可能引入与 $n$ 成正比的项. 因此 [[#^eq-weyl-eig2|(9.37)]] 中的 $O(n)$ 一般不能换成 $O(1)$.
 
 > [!example] 例 9.2. $p=r=1$, $q=0$ 的两种边界条件
 
@@ -653,17 +682,41 @@ $$
 
 两种边界条件都满足假设 (A). 两个问题有相同的 Liouville 长度 $c$ 和相同的 $Q$, 只有端点角 $\alpha',\beta'$ 不同. 分别应用 [[#^eq-weyl-count|(9.34)]] 得到 [[#^eq-dn|(9.47)]]. 两式首项相同, 余项分别有界, 相减即得 [[#^eq-dn-diff|(9.48)]]. $\square$
 
+> [!note] 推论 9.3. 型域约束与阈值计数
+
+^form-count-constraint
+
+设两个问题在同一 $H$ 中都有[[特征值的变分刻画与单调性#^form-parseval|型域的本征展开]], 特征值按重数排列且趋于 $+\infty$. 设 $E$ 是第一个问题的型域, 第二个问题的型域 $E_0$ 是 $E$ 中余维为 $d<\infty$ 的闭子空间. 若 $E_0$ 上的型是 $E$ 上的型 $\mathfrak q$ 的限制, 则
+
+$$
+\lambda_n(E)\le\lambda_n(E_0)\le\lambda_{n+d}(E),\qquad
+0\le N_E(\lambda)-N_{E_0}(\lambda)\le d
+$$
+
+对每个 $n\ge1$ 和每个 $\lambda\in\mathbb R$ 成立.
+
+**证明.**
+
+固定 $\lambda$. 计数 $N_E(\lambda)$ 恰好是使
+
+$$
+\mathfrak q(u,u)-\lambda\|u\|_H^2\le0\qquad(u\in L)
+$$
+
+成立的线性子空间 $L\subset E$ 的最大维数. 事实上, [[完备性与Fourier收敛#^sl-projection|谱投影]] $\Pi_{(-\infty,\lambda]}$ 的值域符合要求. 若维数更大, 就有非零向量与这个值域正交. 它的展开中只剩特征值严格大于 $\lambda$ 的项, 故上式左端严格为正. 这里必须允许等号, 才能把恰好等于阈值的模态也计入.
+
+把试探空间限于 $E_0$ 不会增加最大维数. 反过来, 取上面的谱投影值域与 $E_0$ 的交, 至多损失 $d$ 维, 不等式仍成立. 这就证明了计数差的界. 分别在 $\lambda=\lambda_n(E_0)$ 和 $\lambda=\lambda_{n+d}(E)$ 处应用它, 得到两侧的特征值比较. $\square$
+
 > [!note] 注 9.5. 由型域余维得到的比较
 
-还可以把计数差限制在一个具体的范围内. 两个问题的型分别定义在 $H_0^1(a,b)$ 和 $H^1(a,b)$ 上, 在较小的空间上取值相同. 由[[特征值的变分刻画与单调性#^courant-fischer|极小极大原理]]得
+由[[自伴边界条件与Hilbert空间框架#^sobolev-traces|端点迹的连续性]]及仿射插值, $u\mapsto(u(a),u(b))$ 将 $H^1(a,b)$ 映满 $\mathbb C^2$, 核为 $H_0^1(a,b)$. 两端 Dirichlet 的型就是 Neumann 型在这个核上的限制. 由[[#^form-count-constraint|余维与计数差的关系]],
 
 $$
-\lambda_n^N\le\lambda_n^D\le\lambda_{n+2}^N.
+\lambda_n^N\le\lambda_n^D\le\lambda_{n+2}^N,\qquad
+0\le N_N(\lambda)-N_D(\lambda)\le2.
 $$
 
-左侧不等式来自型域包含. 对右侧, 任意 $(n+2)$ 维 Neumann 试探空间与 $H_0^1$ 的交至少有 $n$ 维, 因为只有两个端点值约束. 从交中选取 $n$ 维子空间, 其 Rayleigh 商的最大值不超过原试探空间上的最大值. 对原试探空间取极小值就得到右侧不等式.
-
-因此对每个实数 $\lambda$ 都有 $0\le N_N(\lambda)-N_D(\lambda)\le2$. 事实上, 若 $N_N(\lambda)=k\ge3$, 则 $\lambda_{k-2}^D\le\lambda_k^N\le\lambda$; 若 $k\le2$, 上界自动成立. 偏移 $2$ 来自两个独立约束, 单凭这一步不能把 $n+2$ 改成 $n+1$.
+也可直接由[[特征值的变分刻画与单调性#^courant-fischer|极小极大原理]]读出偏移量: 任取 $(n+2)$ 维 Neumann 试探空间, 与 $H_0^1$ 的交至少有 $n$ 维, 在交中选取 $n$ 维子空间不会增大 Rayleigh 商的最大值. 对原空间取极小就得到右侧的特征值不等式. 两个独立约束只能保证留下 $n$ 维, 单凭这一步不能把 $n+2$ 改成 $n+1$.
 
 ### 9.5.2 Neumann 的零特征值与一般分离边界
 
@@ -723,7 +776,7 @@ $$
 (Tf,g)_\rho=(S(\rho f),\rho g)_{L^2}
 $$
 
-可见 $T$ 自伴, 且 $f\ne0$ 时 $(Tf,f)_\rho>0$. 因此 $T$ 有趋于零的正特征值列, 其倒数正是弦的全部特征值.
+可见 $T$ 自伴, 且 $f\ne0$ 时 $(Tf,f)_\rho>0$. 由[[完备性与Fourier收敛#^compact-spectral|紧自伴谱定理]], $T$ 有趋于零的正特征值列. 由 $Tf=\mu f$, $\mu>0$, 得 $f=\mu^{-1}S(\rho f)\in H^2\cap H_0^1$, 且 $-f''=\mu^{-1}\rho f$. 反过来, 弦的特征值由能量恒等式知为正, 对方程作用 $S$ 即得 $Tf=\lambda^{-1}f$.
 
 左端值为零的解由初始斜率唯一确定. 事实上, 两个同初值解之差 $w$ 满足 $w(x)=-\lambda\int_a^x(x-t)\rho(t)w(t)\,dt$. 在长度为 $h$ 的首段上, $\max|w|\le|\lambda|A_0h^2\max|w|/2$. 取 $h$ 使系数小于 $1$, 再逐段重复, 得 $w=0$. 所以谱单重, 每个相邻比值都大于 $1$.
 
@@ -734,6 +787,8 @@ $$
 ### 9.7.1 有限个光滑段
 
 > [!note] 命题 9.2. 有限分段的 Weyl 公式
+
+^piecewise-weyl
 
 把 $[a,b]$ 分成有限段. 在每个开段上, $p,r$ 可延拓为相应闭段上的 $C^2$ 函数且各有正下界, $q$ 可连续延拓到两端. 同一分点处的左右极限可以不同. 要求 $y,py'$ 在各内接口连续, 外端取实分离条件. 则
 
@@ -755,21 +810,38 @@ $$
 
 其中只保留 Robin 外端的边界项. 在 $W$ 中要求每个接口左右两侧的值相等, 得到 $V$; 再要求这些共同值都为零, 得到 $V_D$. 三个空间在分段 $H^1$ 范数下都闭, 因为各段的端点迹连续. 它们都包含 $\bigoplus_j C_c^\infty(I_j)$, 因而在 $H$ 中稠密. 逐段使用[[自伴边界条件与Hilbert空间框架#^sobolev-traces|迹估计]], 按[[自伴边界条件与Hilbert空间框架#^form-lower|型下界的证明]]取足够低的共同平移量 $\zeta$, 则 $\mathfrak a_\zeta=\mathfrak q-\zeta(\cdot,\cdot)_r$ 在三个空间上都是内积, 其范数与分段 $H^1$ 范数等价.
 
-以下用 $E$ 表示 $W,V,V_D$ 中任意一个空间. 对 $h\in H$, 在 $E$ 上对 $v\mapsto(v,h)_r$ 用[[特征函数正交性与广义Fourier级数#^riesz-representation|Riesz 表示定理]], 取共轭后得到唯一的 $u=B_Eh\in E$, 使
+对三个空间只需构造一次嵌入. 记 $J:(W,\mathfrak a_\zeta)\to H$ 为包含映射. 它单射且紧: 在每段上用[[自伴边界条件与Hilbert空间框架#^sobolev-compact|一维紧嵌入]], 有限次抽取子列即可. 对 $E=W,V,V_D$, 令 $P_E$ 为 $W$ 中到 $E$ 的 $\mathfrak a_\zeta$ 正交投影, $J_E=J|_E$. 由伴随的定义,
 
 $$
-\mathfrak a_\zeta(B_Eh,v)=(h,v)_r\qquad(v\in E).
+\mathfrak a_\zeta(P_EJ^*h,v)=\mathfrak a_\zeta(J^*h,v)=(h,J_Ev)_r
+\qquad(h\in H,\ v\in E).
 $$
 
-唯一性保证 $B_E$ 线性. 取 $v=B_Eh$, 由 Cauchy–Schwarz 不等式和 $E$ 到 $H$ 的连续嵌入得 $\|B_Eh\|_{\mathfrak a_\zeta}\le C\|h\|_r$. 各段到 $L^2$ 的嵌入紧, 段数又有限, 所以把 $B_E$ 看成 $H$ 上的算子时, 它是紧的. 由 $E$ 稠密知 $B_E$ 单射. 对 $h,k\in H$, 取 $v=B_Ek$ 并交换 $h,k$, 得
+所以 $J_E^*h=P_EJ^*h$. 仿照[[Green函数预解式与紧性#^form-resolvent|第 6 章的型分解]], 令
 
 $$
-(h,B_Ek)_r=\mathfrak a_\zeta(B_Eh,B_Ek)=(B_Eh,k)_r.
+B_E=J_EJ_E^*=JP_EJ^*:H\to H.
 $$
 
-故 $B_E$ 自伴且正, 并且 $(\operatorname{ran}B_E)^\perp=\ker B_E=\{0\}$.
+这就给出了上面弱方程的唯一解在 $H$ 中的像. $B_E$ 紧且自伴, 并且
 
-在稠密域 $\operatorname{ran}B_E$ 上令 $A_E=B_E^{-1}+\zeta I$. 对 $u=B_Eh$, $v=B_Ek$, 上式给出 $(A_Eu,v)_r=(u,A_Ev)_r$. 又 $A_E-\zeta I$ 映满 $H$, 故由[[Green函数预解式与紧性#6.4 一个实满射点足以证明自伴|实满射点判据]]知 $A_E$ 自伴. 对 $B_E$ 用[[完备性与Fourier收敛#7.2 完整的紧自伴谱定理|紧自伴谱定理]]得到 $H$ 的正交规范基 $(e_n)$. 若 $B_Ee_n=\mu_ne_n$, 则 $\mu_n>0$, $A_Ee_n=\lambda_ne_n$, 其中 $\lambda_n=\zeta+\mu_n^{-1}$. 与[[特征值的变分刻画与单调性#^form-parseval|型 Parseval 恒等式的证明]]相同, $e_n/\sqrt{\lambda_n-\zeta}$ 构成 $E$ 的正交规范基, 所以[[特征值的变分刻画与单调性#^courant-fischer|极小极大公式]]仍成立.
+$$
+(B_Eh,h)_r=\|J_E^*h\|_{\mathfrak a_\zeta}^2.
+$$
+
+若右端为零, 则 $h\perp_r J_E(E)$, 由稠密性得 $h=0$. 因此 $B_E$ 单射, 且 $(\operatorname{ran}B_E)^\perp=\ker B_E=\{0\}$.
+
+在稠密域 $\operatorname{ran}B_E$ 上令 $A_E=B_E^{-1}+\zeta I$. 由 $B_E$ 自伴, 对 $u=B_Eh$, $v=B_Ek$ 有 $(A_Eu,v)_r=(u,A_Ev)_r$. 又 $A_E-\zeta I$ 映满 $H$, 由[[Green函数预解式与紧性#^real-surjectivity|实满射点判据]]知 $A_E$ 自伴, $B_E$ 正是它在 $\zeta$ 处的预解算子. 把 $E$ 中的函数与其在 $H$ 中的像等同, 则
+
+$$
+u\in D(A_E),\quad A_Eu=f
+\quad\Longleftrightarrow\quad
+u\in E,\quad\mathfrak q(u,v)=(f,v)_r\quad(v\in E).
+$$
+
+事实上, 两侧都等价于 $u=J_E^*(f-\zeta u)$ 在 $E$ 中成立.
+
+由[[完备性与Fourier收敛#^compact-spectral|紧自伴谱定理]], $B_E$ 的正交规范本征基 $(e_n)$ 满足 $B_Ee_n=\mu_ne_n$, $\mu_n>0$, $\mu_n\downarrow0$. 于是 $A_Ee_n=\lambda_ne_n$, 其中 $\lambda_n=\zeta+\mu_n^{-1}$. 将[[特征值的变分刻画与单调性#^form-parseval|型 Parseval 恒等式的证明]]用于 $J_E$, 得 $e_n/\sqrt{\lambda_n-\zeta}$ 是 $E$ 中的正交规范基. 因而[[特征值的变分刻画与单调性#^courant-fischer|极小极大公式]]及[[#^form-count-constraint|余维计数估计]]都适用.
 
 现在辨认各个算子的边界条件. 对 $u\in D(A_V)$, 在每段内部用紧支撑光滑函数测试, 得 $-(pu')'+qu=rA_Vu$. 于是每段上 $pu'\in H^1$, 再乘以 $1/p$ 得 $u'|_{I_j}\in H^1(I_j)$, 即 $u|_{I_j}\in H^2(I_j)$. 逐段分部积分时, 内接口 $x_j$ 留下
 
@@ -781,13 +853,67 @@ $$
 
 若 $E=W$, 接口两侧的测试值能独立选取, 故两侧分别满足 Neumann 条件. 若 $E=V_D$, 这些值都为零, 两侧分别取 Dirichlet 条件. 两种情形的外端条件都不变.
 
-由于 $V_D\subset V\subset W$, 限制型域使各阶特征值不减, 因而
+最后数约束. 从 $W$ 到 $V$ 要使 $m-1$ 个接口的左右值之差为零, 从 $V$ 到 $V_D$ 要使 $m-1$ 个共同值为零. 两组条件各自独立, 因为分段仿射插值可以任意指定这些差或共同值, 同时令外端值为零. 由[[#^form-count-constraint|余维计数估计]], 对每个实数 $\lambda$,
 
 $$
-N_{V_D}(\lambda)\le N_V(\lambda)\le N_W(\lambda).
+0\le N_W(\lambda)-N_V(\lambda)\le m-1,\qquad
+0\le N_V(\lambda)-N_{V_D}(\lambda)\le m-1.
 $$
 
-从 $W$ 到 $V$, 再从 $V$ 到 $V_D$, 每次只增加 $m-1$ 个线性约束. 如前面比较 Dirichlet 与 Neumann 计数时一样, 相邻两个计数之差至多为 $m-1$. 两端的计数函数又都是各段计数函数之和, 重合的特征值按重数相加. 对每段用 [[#^eq-weyl-count|(9.34)]], 各段 Liouville 长度之和就是 $\int_a^b\sqrt{r/p}\,dx$, 余项之和仍有界. 夹逼即得结论. $\square$
+两个断开问题都是有限个区间问题的正交直和, 各段特征函数向外补零就构成相应的本征基. 因而计数逐段相加, 重合的特征值按重数计入. 每段都满足假设 (A), 由 [[#^eq-weyl-count|(9.34)]], 两个断开问题的计数首项都是
+
+$$
+\frac{\sqrt\lambda}{\pi}\sum_{j=1}^m\int_{I_j}\sqrt{r/p}\,dx
+=\frac{\sqrt\lambda}{\pi}\int_a^b\sqrt{r/p}\,dx.
+$$
+
+段数固定, 各段的有界余项之和仍有界. 由 $N_{V_D}\le N_V\le N_W$ 即得结论. $\square$
+
+> [!note] 命题 9.3. 接口约束使预解算子改变多少个方向
+
+^resolvent-cuts
+
+沿用[[#^piecewise-weyl|分段问题]]的记号, 在同一个充分低的实预解点 $\zeta$ 处, $B_W-B_V$ 和 $B_V-B_{V_D}$ 都是非负算子, 秩都恰为 $m-1$.
+
+**证明.**
+
+对上述两次限制中的任意一次, 记原空间为 $E$, 限制后为 $E_0$. 由于 $E_0\subset E$, $P_E-P_{E_0}$ 是 $W$ 中到 $E\cap E_0^\perp$ 的正交投影, 正交性按 $\mathfrak a_\zeta$ 计算. 因此
+
+$$
+B_E-B_{E_0}=J(P_E-P_{E_0})J^*,\qquad
+((B_E-B_{E_0})h,h)_r=\|(P_E-P_{E_0})J^*h\|_{\mathfrak a_\zeta}^2.
+$$
+
+投影的秩为 $m-1$. 乘上 $J^*$ 后会不会少掉某些方向? 因为 $(\operatorname{ran}J^*)^\perp=\ker J=\{0\}$, $J^*H$ 在 $W$ 中稠密. 它的投影在 $E\cap E_0^\perp$ 中稠密, 又是有限维子空间, 所以等于整个 $E\cap E_0^\perp$. 最后乘上单射 $J$ 仍保持维数. $\square$
+
+> [!note] 推论 9.4. 固定一个内点后的 Green 核
+
+^one-point-cut
+
+设全区间满足[[自伴边界条件与Hilbert空间框架#^regular-coefficients|正则系数条件]], 两端取实分离条件. 在内点 $t$ 加上 $u(t)=0$, 两段在该点各取 Dirichlet 条件. 令 $C_0$ 为原问题在[[自伴边界条件与Hilbert空间框架#^form-lower|第 5 章型下界]]中的常数. 若 $\zeta<-C_0$, 则新问题的 Green 核为
+
+$$
+G_\zeta^D(x,y)=G_\zeta(x,y)-
+\frac{G_\zeta(x,t)G_\zeta(t,y)}{G_\zeta(t,t)}.
+$$
+
+**证明.**
+
+这次在原型域 $V$ 中直接投影到 $V_D=\{v\in V:v(t)=0\}$. 只需 $\mathfrak a_\zeta$ 在 $V$ 中给出等价范数, 不必在断开的 Neumann 型域上另取下界. 由[[特征值的变分刻画与单调性#^green-evaluation|点值表示]], $V_D$ 正是 $g_t=G_\zeta(\cdot,t)$ 在 $V$ 中的正交补, 且[[特征值的变分刻画与单调性#^point-energy-min|分母严格为正]]. 设原解为 $u=R_\zeta f$. 按[[#^resolvent-cuts|上面的投影方法]], 只需减去沿 $g_t$ 的分量:
+
+$$
+u_D=u-\frac{u(t)}{G_\zeta(t,t)}g_t.
+$$
+
+事实上, 右边在 $t$ 处为零, 对任意 $v\in V_D$ 仍有 $\mathfrak a_\zeta(u_D,v)=(f,v)_r$. 将 $u(x)$ 和 $u(t)$ 分别写成[[Green函数预解式与紧性#^green-resolvent|带权积分]]就得到所列的核. $\square$
+
+例如在 $[0,1]$ 上取 $p=r=1$, $q=0$, 两端 Dirichlet, 固定中点 $t=1/2$. 此时由[[特征值的变分刻画与单调性#习题 8.1 的解答|Poincaré 不等式]], $\int_0^1|u'|^2\,dx$ 在 $V=H_0^1(0,1)$ 上已经给出等价范数的平方, 上面的投影计算可取 $\zeta=0$. 对 $x\le1/2\le y$, 代入[[Green函数预解式与紧性#^dirichlet-kernel|第 6 章的 Dirichlet 核]]得
+
+$$
+G_0^D(x,y)=x(1-y)-\frac{(x/2)((1-y)/2)}{1/4}=0.
+$$
+
+所以一侧的载荷在另一侧不产生位移. 原谱是 $(n\pi)^2$, 固定中点后的两段各有谱 $(2n\pi)^2$. 阈值为 $\pi^2$ 时, 计数从 $1$ 降到 $0$; 阈值为 $4\pi^2$ 时, 两个计数都是 $2$. 预解算子之差的秩为 $1$, 计数差却不必处处为 $1$. 原来的偶数号模态恰在中点为零, 所以两列谱有公共值.
 
 ### 9.7.2 一般系数与奇异端点的阅读边界
 
@@ -832,11 +958,11 @@ $$
 
 **证明.**
 
-固定 $t,h$. 设右 Robin 问题的型域为 $V$, 则右 Dirichlet 问题的型域是 $V_0=\{u\in V:u(t)=0\}$. 仿射函数 $u(x)=(x-a)/(t-a)$ 在左端为零, 不论原左端条件是哪一种, 都属于 $V$. 又 $u(t)=1$, 故 $V_0$ 在 $V$ 中的余维恰为 $1$. 在 $V_0$ 上, [[自伴边界条件与Hilbert空间框架#^sl-form|边界能量]]中的 $h|u(t)|^2$ 消失, 两个 Rayleigh 商相同.
+固定 $t,h$. 设右 Robin 问题的型域为 $V$, 则右 Dirichlet 问题的型域是 $V_0=\{u\in V:u(t)=0\}$. 仿射函数 $u(x)=(x-a)/(t-a)$ 在左端为零, 不论原左端条件是哪一种, 都属于 $V$. 又 $u(t)=1$, 故 $V_0$ 在 $V$ 中的余维恰为 $1$. 在 $V_0$ 上, [[自伴边界条件与Hilbert空间框架#^sl-form|边界能量]]中的 $h|u(t)|^2$ 消失, 两个 Rayleigh 商相同. 从预解算子看, 这就是[[Green函数预解式与紧性#^form-resolvent-ex|第 6 章的单端秩一修正]].
 
-由[[特征值的变分刻画与单调性#^courant-fischer|极小极大原理]], 限制试探空间给出 $\nu_n(t;h)\le\delta_n(t)$. 反过来, 右 Robin 问题前 $n+1$ 个本征函数的线性包与 $V_0$ 的交至少有 $n$ 维. 在交中取一个 $n$ 维子空间, 其上的 Rayleigh 商不超过 $\nu_{n+1}(t;h)$, 故 $\delta_n(t)\le\nu_{n+1}(t;h)$.
+由[[#^form-count-constraint|余维为一的型域比较]]可得两侧的非严格不等式. 具体地, 由[[特征值的变分刻画与单调性#^courant-fischer|极小极大原理]], 限制试探空间给出 $\nu_n(t;h)\le\delta_n(t)$. 反过来, 右 Robin 问题前 $n+1$ 个本征函数的线性包与 $V_0$ 的交至少有 $n$ 维. 在交中取一个 $n$ 维子空间, 其上的 Rayleigh 商不超过 $\nu_{n+1}(t;h)$, 故 $\delta_n(t)\le\nu_{n+1}(t;h)$.
 
-要排除等号, 关键是左端条件相同. 在同一个谱参数下, 满足左端条件的解由一维初值空间确定, 任意两个非零解成比例. 若两列谱有公共值, 就有同一个非零解同时满足两种右端条件, 从而 $y(t)=p(t)y'(t)=0$, 与初值唯一性矛盾. 这就把两侧都改成了严格不等式.
+为什么[[#^one-point-cut|固定中点时的重合]]在这里不会发生? 关键是两列问题在同一区间上有相同的左端条件. 在同一个谱参数下, 满足左端条件的解由一维初值空间确定, 任意两个非零解成比例. 若两列谱有公共值, 就有同一个非零解同时满足两种右端条件, 从而 $y(t)=p(t)y'(t)=0$, 与初值唯一性矛盾. 这就把两侧都改成了严格不等式.
 
 若 $h_1<h_2$, 两个 Robin 问题的型域相同, 型值之差为 $(h_2-h_1)|u(t)|^2\ge0$, 故 $\nu_n(t;h_1)\le\nu_n(t;h_2)$. 若有公共特征值, 将同一个非零解的两条右端条件相减, 得 $(h_2-h_1)y(t)=0$, 进而 $p(t)y'(t)=0$, 仍与唯一性矛盾. 所以 $\nu_n(t;h_1)<\nu_n(t;h_2)$. 分别对 $h_1,h_2$ 用刚证明的交错关系即得第二组比较. $\square$
 
@@ -1032,9 +1158,9 @@ $$
 
 ## 本章小结
 
-Liouville 长度 $c=\int_a^b\sqrt{r/p}\,dx$ 决定 Weyl 主项. 计数时, 右端相位每达到一个新的水平 $\beta'+k\pi$ 就计入一个特征值, 因而 $N(\lambda)=c\sqrt\lambda/\pi+O(1)$. 反过来, $\lambda_n=(n\pi/c)^2+O(n)$. 在正谱上, 相邻特征值的比值趋于 $1$, 下确界是 $1$ 且不取到.
+Liouville 变换保留带权范数, 把问题化到长度为 $c=\int_a^b\sqrt{r/p}\,dx$ 的区间上. 右端相位每达到一个新的水平 $\beta'+k\pi$ 就计入一个特征值, 因而 $N(\lambda)=c\sqrt\lambda/\pi+O(1)$, $\lambda_n=(n\pi/c)^2+O(n)$. 在正谱上, 相邻特征值的比值趋于 $1$, 下确界是 $1$ 且不取到.
 
-有限分段且满足接口条件时, 逐段计数仍给出同样的主项和余项界. 奇异端点的例子见[[正交多项式与Krein-Sobolev系#^bessel-legendre-endpoints|第 13 章]]. 单端交错和移动零点的公式对每个谱序号都成立, 包括非正特征值所在的各阶.
+在 $m$ 个光滑段之间接合函数值或固定接口值, 每次加上 $m-1$ 个约束. 预解算子之差的秩等于这个数, 计数差不超过这个数. 因而段数固定时仍有同样的 Weyl 主项和有界计数余项. 奇异端点的例子见[[正交多项式与Krein-Sobolev系#^bessel-legendre-endpoints|第 13 章]]. 只改一端条件时, 初值唯一性排除了谱的重合. 单端交错和移动零点的公式也包括非正特征值所在的各阶.
 
 ## 标准参考与延伸阅读
 
@@ -1097,6 +1223,12 @@ N(\lambda)\sim\frac{3}{2\pi}\sqrt\lambda,\qquad
 \lambda_n\sim\left(\frac{2n\pi}{3}\right)^2.
 $$
 
+还可用[[#^transformed-bracket|固定边界条件的夹逼]]检查误差. 由 $s=x+x^2/2$ 得 $F(s)=(1+2s)^{1/4}$, 故 $Q=-F''/F=3/[4(1+2s)^2]$. 在 $0\le s\le3/2$ 上, $3/64\le Q\le3/4$. 两端变换后仍为 Dirichlet 条件, 因此
+
+$$
+-\frac34\le\lambda_n-\left(\frac{2n\pi}{3}\right)^2\le-\frac3{64}.
+$$
+
 #### 习题 9.4 的解答
 
 [[#习题 9.4|返回题目]]
@@ -1137,7 +1269,7 @@ $$
 
 [[#习题 9.6|返回题目]]
 
-**[拓展]** 由 [[#^eq-dn|(9.47)]], 两个计数函数的首项相同, 相减得 $N_D-N_N=O(1)$. 因 $H_0^1\subset H^1$ 且两个型在 $H_0^1$ 上相同, 有 $\lambda_n^N\le\lambda_n^D$. 取前 $n+2$ 个 Neumann 本征函数的线性包 $E$. 两端的值约束至多使维数减少 $2$, 所以 $\dim(E\cap H_0^1)\ge n$. 从交中取一个 $n$ 维子空间, 其上 Rayleigh 商的最大值不超过 $\lambda_{n+2}^N$. 对 Dirichlet 问题用[[特征值的变分刻画与单调性#^courant-fischer|极小极大公式]]即得 $\lambda_n^D\le\lambda_{n+2}^N$.
+**[拓展]** 由 [[#^eq-dn|(9.47)]], 两个计数函数的首项相同, 相减得 $N_D-N_N=O(1)$. 因 $H_0^1\subset H^1$ 且两个型在 $H_0^1$ 上相同, 有 $\lambda_n^N\le\lambda_n^D$. 取前 $n+2$ 个 Neumann 本征函数的线性包 $E$. 两端的值约束至多使维数减少 $2$, 所以 $\dim(E\cap H_0^1)\ge n$. 从交中取一个 $n$ 维子空间, 其上 Rayleigh 商的最大值不超过 $\lambda_{n+2}^N$. 对 Dirichlet 问题用[[特征值的变分刻画与单调性#^courant-fischer|极小极大公式]]即得 $\lambda_n^D\le\lambda_{n+2}^N$. 若 $N_N(\lambda)=k\ge3$, 则 $\lambda_{k-2}^D\le\lambda_k^N\le\lambda$, 故 $N_D(\lambda)\ge k-2$. 当 $k\le2$ 时这个界自动成立. 所以在每个实阈值上都有 $0\le N_N-N_D\le2$, 与[[#^form-count-constraint|余维估计]]一致.
 
 #### 习题 9.7 的解答
 

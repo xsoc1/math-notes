@@ -25,17 +25,17 @@ lecture_chapter: 7
 > [[SL · 正交展开与谱理论|正交展开与谱理论]] · [[#习题解答|本章解答]]　·　[[SL谱理论讲义总览#章节逻辑与阅读路线|返回选读路线]]
 
 > [!abstract] 本章目标
-> 用紧自伴谱定理证明正则 SL 特征函数系完备, 由谱序号确定零点数, 再比较几种展开的收敛方式.
+> 从一个实预解算子的谱分解读出正则 SL 算子的谱和定义域, 估计预解展开的误差, 再把 Dirichlet 谱序号同零点数对应起来.
 >
-> **基本问题.** 逐个选取特征向量后, 怎样判断是否还有与它们都正交的非零向量?
+> **基本问题.** 在特征值附近解 $(A-zI)u=f$ 时, 哪些模态会被放大? 截断级数后, 函数和方程的误差是否一起变小?
 
-由[[特征函数正交性与广义Fourier级数#^orthogonal-completeness|第 4 章的完备性判据]], 只要证明所选特征向量的正交补为零. 对[[Green函数预解式与紧性#^resolvent-compact-positive|第 6 章的预解算子]] $T=(A-\zeta I)^{-1}$, 紧性和自伴性使我们能把这个正交补确定为 $\ker T$, 单射性再给出 $\ker T=\{0\}$.
+先看[[Green函数预解式与紧性#^neumann-kernel|第 6 章的 Neumann 问题]] $-u''+\varepsilon u=1$, $\varepsilon>0$. 解 $u=1/\varepsilon$ 随 $\varepsilon\downarrow0$ 发散. 若将右端换成平均值为零的函数, 解还会这样增长吗? 要回答这个问题, 须把右端沿常数方向和其正交补分开.
+
+[[Green函数预解式与紧性#^resolvent-compact-positive|第 6 章的预解算子]] $T=(A-\zeta I)^{-1}$ 在实数 $\zeta$ 低于型下界时紧, 自伴且单射. 对它直接用[[#^compact-spectral|紧自伴谱定理]], 非零特征值对应的特征向量的闭线性包就是 $(\ker T)^\perp=H$. 熟悉这一定理可从[[#^sl-spectral|正则 SL 谱定理]]读起. 前两节保留一个证明, 其中对剩余子空间的范数估计也能用来计算截断误差.
 
 ## 7.1 自伴算子范数与极值特征向量
 
-> [!note] 定义 7.1. 有界算子的范数
-
-设 $T:H\to H$ 是有界线性算子. 它的范数为 $\|T\|=\sup_{\|u\|=1}\|Tu\|$. 若 $H=\{0\}$, 本定义和下一引理中的上确界均约定为零. 因 $T$ 定义在整个空间上, 它自伴等价于 $(Tu,v)=(u,Tv)$ 对所有 $u,v\in H$ 成立.
+设 $T$ 是 Hilbert 空间 $H$ 上的有界自伴算子. 要在 $T$ 非零且紧时找出模等于 $\|T\|$ 的特征值, 先把范数写成只涉及一个向量的极值.
 
 > [!note] 引理 7.1. 自伴算子的范数由二次型决定
 
@@ -50,31 +50,35 @@ $$
 
 **证明.**
 
-当 $H=\{0\}$ 时两边均为零. 以下设 $H\ne\{0\}$. 记右端为 $M$, 由 Cauchy–Schwarz 不等式有 $M\le\|T\|$. 反过来, 要从二次型估计 $\|Tu\|$, 对满足 $Tu\ne0$ 的单位向量 $u$ 取 $v=Tu/\|Tu\|$. 这时 $(Tu,v)=\|Tu\|$ 为实数, $(Tv,u)=\overline{(Tu,v)}$, 故
+记右端为 $M$, 当 $H=\{0\}$ 时约定 $M=0$. 由 Cauchy–Schwarz 不等式知 $M\le\|T\|$. 对 $Tu\ne0$ 的单位向量 $u$, 取 $v=Tu/\|Tu\|$. 由自伴性及平行四边形恒等式,
 
 $$
-4\|Tu\|=(T(u+v),u+v)-(T(u-v),u-v).
+\begin{aligned}
+4\|Tu\|&=(T(u+v),u+v)-(T(u-v),u-v)\\
+&\le M(\|u+v\|^2+\|u-v\|^2)=4M.
+\end{aligned}
 $$
 
-用 $|(Tx,x)|\le M\|x\|^2$ 及平行四边形恒等式, 得 $4\|Tu\|\le M(\|u+v\|^2+\|u-v\|^2)=4M$. 对 $Tu=0$ 不等式也成立, 取上确界即得结论. $\square$
+故 $\|T\|\le M$. $\square$
 
 > [!note] 引理 7.2. 非零紧自伴算子有极值特征向量
+
+^extreme-eigenvector
 
 若 $T\ne0$ 紧且自伴, 则存在单位向量 $e$ 和实数 $\mu$ 使 $Te=\mu e$, $|\mu|=\|T\|$.
 
 **证明.**
 
-记 $M=\|T\|>0$. 由 [[#^selfadjoint-norm|(7.1)]], 可取单位向量 $u_k$ 使 $|(Tu_k,u_k)|\to M$. 这些内积是实数. 取同号子列, 选定 $s\in\{1,-1\}$ 使 $S=sT$ 满足 $(Su_k,u_k)\to M$. 为从像列回到原列, 估计 $Su_k-Mu_k$:
+记 $M=\|T\|>0$. 由 [[#^selfadjoint-norm|(7.1)]], 取单位向量列使 $|(Tu_k,u_k)|\to M$. 取子列并固定符号 $s\in\{1,-1\}$, 使 $S=sT$ 满足 $(Su_k,u_k)\to M$. 因为这些内积为实数,
 
 $$
 \begin{aligned}
-\|Su_k-Mu_k\|^2
-&=\|Su_k\|^2-2M(Su_k,u_k)+M^2\\
-&\le2M\bigl(M-(Su_k,u_k)\bigr)\longrightarrow0.
+\|Su_k-Mu_k\|^2&=\|Su_k\|^2-2M(Su_k,u_k)+M^2\\
+&\le2M\bigl(M-(Su_k,u_k)\bigr)\to0.
 \end{aligned}
 $$
 
-由紧性, 取子列使 $Su_k$ 收敛. 沿这条子列, $Mu_k$ 有相同的极限. 因 $M>0$, $u_k$ 收敛到某个单位向量 $e$. 由 $S$ 连续, $Se=Me$, 即 $Te=sMe$. $\square$
+紧性使 $Su_k$ 有收敛子列. 沿该子列 $Mu_k$ 有相同的极限, 故 $u_k$ 收敛到单位向量 $e$ 且 $Te=sMe$. $\square$
 
 ## 7.2 完整的紧自伴谱定理
 
@@ -96,39 +100,22 @@ $$
 
 **证明.**
 
-先在整个空间中选取特征向量, 此后每次只在已选向量的正交补中寻找. 关键是估计 $T$ 限制在这个正交补上的范数.
-
-若 $Te=\mu e$ 且 $e\ne0$, 则 $\mu\|e\|^2=(Te,e)$ 为实数, 故 $\mu$ 实. 若另有 $Tf=\nu f$, 则 $\mu(e,f)=(Te,f)=(e,Tf)=\bar\nu(e,f)$. 因此不同特征值的特征向量正交.
-
-令 $H_0=H$. 若 $T=0$, 则 $H=\ker T$, 展开式中的和为空. 否则由上一引理选单位特征向量 $e_1$, 使 $|\mu_1|=\|T\|$.
-
-选定 $e_1,\ldots,e_N$ 后, 令 $H_N=\operatorname{span}\{e_1,\ldots,e_N\}^\perp$. 对 $f\in H_N$ 和 $j\le N$, 有 $(Tf,e_j)=(f,Te_j)=0$, 所以 $T$ 将 $H_N$ 映入自身. 因 $H_N$ 闭, 像列的收敛子列在 $H_N$ 中仍收敛. 限制算子仍紧, 也仍满足自伴恒等式. 若它为零就停止; 否则在 $H_N$ 内选单位特征向量 $e_{N+1}$, 使
+自伴性给出特征值为实数, 不同特征空间正交. 令 $H_0=H$. 选出 $e_1,\ldots,e_N$ 后, 令 $P_N$ 为到它们的线性包的正交投影, $H_N=(I-P_N)H$, 约定 $P_0=0$. 由 $(Tf,e_j)=(f,Te_j)$ 知 $H_N$ 不变, 故 $T|_{H_N}$ 仍紧且自伴. 若限制算子为零便停止; 否则由[[#^extreme-eigenvector|极值特征向量引理]]在 $H_N$ 内选取单位向量 $e_{N+1}$, 使
 
 $$
-|\mu_{N+1}|=\|T|_{H_N}\|\le\|T|_{H_{N-1}}\|=|\mu_N|.
+Te_{N+1}=\mu_{N+1}e_{N+1},\qquad
+|\mu_{N+1}|=\|T|_{H_N}\|=\|T-TP_N\|.
 $$
 
-若过程无限, 则 $\mu_n\to0$. 否则有 $\varepsilon>0$ 和无限多个指标满足 $|\mu_n|\ge\varepsilon$. 从中任选不同的 $n,m$, 有
+最后一个等号用到 $I-P_N$ 把单位球映满 $H_N$ 的单位球. 这些范数随 $N$ 不增.
 
-$$
-\|Te_n-Te_m\|^2=|\mu_n|^2+|\mu_m|^2\ge2\varepsilon^2\quad(n\ne m),
-$$
+若过程无限, 则由 Bessel 不等式知 $e_n$ 弱收敛到零, 故紧性给出 $|\mu_n|=\|Te_n\|\to0$. 同理, 非零特征值的特征空间不能含有无穷个正交的单位向量, 因而维数有限. 无论是否停步, 有限和 $TP_Nf$ 都在单位球上一致逼近 $Tf$ (停步时已相等).
 
-所以对应的像列没有收敛子列, 与紧性矛盾. 同理, 若某个非零特征值的特征空间无限维, 可在其中逐次正交化, 得到无限个正交的单位向量. 它们的像也没有收敛子列, 故非零特征值的重数有限.
-
-令 $M=\overline{\operatorname{span}\{e_n\}}$. 若 $f\in M^\perp$, 则 $f$ 属于每个 $H_N$. 在无限过程中, 对每个 $N$ 都有
-
-$$
-\|Tf\|\le\|T|_{H_N}\|\|f\|=|\mu_{N+1}|\|f\|.
-$$
-
-令 $N\to\infty$ 即得 $Tf=0$. 若过程有限, 停止条件也给出 $Tf=0$. 反过来, 若 $Tf=0$, 则 $\mu_n(f,e_n)=(f,Te_n)=(Tf,e_n)=0$. 因 $\mu_n\ne0$, $f$ 与全部 $e_n$ 正交. 这就证明了 $M^\perp=\ker T$.
-
-由[[特征函数正交性与广义Fourier级数#^orthogonal-projection|投影定理]], $f=P_Mf+g$, 其中 $g\in\ker T$. 由[[特征函数正交性与广义Fourier级数#^orthogonal-completeness|正交级数的收敛性]], $P_Mf=\sum_n(f,e_n)e_n$. 对部分和作用 $T$ 再取极限, 便得 [[#^compact-decomposition|(7.2)]]. 若 $Tf=\mu f$ 且 $\mu\ne0$, 比较分量可知 $g=0$, 且只有 $\mu_n=\mu$ 的项可以非零. 因此每个非零特征值的特征空间都已列全. $\square$
+记 $M=\overline{\operatorname{span}\{e_n\}}$. 若 $f\in M^\perp$, 则每个 $TP_Nf=0$, 故 $Tf=0$. 反之, 若 $Tf=0$, 则 $\mu_n(f,e_n)=(Tf,e_n)=0$, 故 $f\in M^\perp$. 由[[特征函数正交性与广义Fourier级数#^orthogonal-projection|正交分解]]即得 [[#^compact-decomposition|(7.2)]]. 若 $Tf=\mu f$ 且 $\mu\ne0$, 则 $f\in M$, 只有 $\mu_n=\mu$ 的分量能非零, 所以每个非零特征空间都已列全. $\square$
 
 > [!example] 例 7.1. 紧性与零空间各有作用
 
-在 $\ell^2$ 中, $T(x_1,x_2,\ldots)=(x_1,x_2/2,x_3/3,\ldots)$ 是有限截断的算子范数极限, 因而紧, 标准基就是特征基. 若把第一个输出坐标改成零, 非零特征值对应的特征向量的闭线性包就成了 $e_1^\perp$, 还须补上 $\ker T=\operatorname{span}\{e_1\}$. 反过来, 恒等算子自伴且单射, 却因 $\|e_n-e_m\|=\sqrt2$ ($n\ne m$) 而不紧.
+在 $\ell^2$ 中, $T(x_1,x_2,\ldots)=(x_1,x_2/2,x_3/3,\ldots)$ 是有限截断的算子范数极限, 因而紧, 标准基就是特征基. 前 $N$ 项的截断误差是 $1/(N+1)$. 若把第一个输出坐标改成零, 非零特征值对应的特征向量的闭线性包就成了 $e_1^\perp$, 还须补上 $\ker T=\operatorname{span}\{e_1\}$. 反过来, 恒等算子自伴且单射, 却因 $\|e_n-e_m\|=\sqrt2$ ($n\ne m$) 而不紧.
 
 ## 7.3 SL 完备性, 谱与算子域
 
@@ -172,7 +159,7 @@ $$
 
 故 $T$ 自伴. 取 $g=f\ne0$, 型下界又给出 $(Tf,f)_r=Q[u]-\zeta\|u\|_r^2>0$.
 
-应用[[#^compact-spectral|紧自伴谱定理]]. 因 $\ker T=\{0\}$, 所选的 $e_n$ 构成 $H$ 的正交规范基. 又因 $H$ 无限维, 基向量有无穷多个. 相应的特征值 $\mu_n=(Te_n,e_n)_r$ 都为正, 依次排成 $\mu_n\downarrow0$.
+由[[#^compact-spectral|紧自伴谱定理]], 残留的正交补是 $\ker T=\{0\}$. 按[[特征函数正交性与广义Fourier级数#^orthogonal-completeness|第 4 章的完备性判据]], 所得的 $e_n$ 构成 $H$ 的正交规范基. 又因 $H$ 无限维, 基向量有无穷多个. 相应的特征值 $\mu_n=(Te_n,e_n)_r$ 都为正, 依次排成 $\mu_n\downarrow0$.
 
 由 $e_n=\mu_n^{-1}Te_n$ 可知 $e_n\in D(A)$. 对 $Te_n=\mu_ne_n$ 两边作用 $A-\zeta I$, 得
 
@@ -186,7 +173,9 @@ $$
 
 反过来, 设 $\sum_n\lambda_n^2|c_n|^2<\infty$. 有限和 $f_N=\sum_{n=1}^Nc_ne_n$ 属于 $D(A)$ 且在 $H$ 中收敛到 $f$. 同时 $Af_N=\sum_{n=1}^N\lambda_nc_ne_n$ 在 $H$ 中是 Cauchy 列, 记极限为 $g$. 由[[自伴边界条件与Hilbert空间框架#^elliptic-closed|算子的闭性]], $f\in D(A)$ 且 $Af=g$. $\square$
 
-> [!note] 推论 7.1. 没有遗漏的连续谱
+> [!note] 推论 7.1. 预解集与预解算子的范数
+
+^resolvent-distance
 
 $\sigma(A)=\{\lambda_n:n\ge1\}$. 对不等于任何特征值的 $z\in\mathbb C$,
 
@@ -197,11 +186,59 @@ $$
 
 ^spectral-resolvent
 
+并且 $\|R_z\|_{H\to H}=1/\operatorname{dist}(z,\sigma(A))$.
+
 **证明.**
 
-固定 $z\notin\{\lambda_n\}$. 由 $\lambda_n\to+\infty$, 有 $d=\inf_n|\lambda_n-z|>0$. 记 [[#^spectral-resolvent|(7.5)]] 右端为 $u$. 由 Parseval 恒等式, $\|u\|_r\le d^{-1}\|f\|_r$. 又因为 $|\lambda_n/(\lambda_n-z)|\le1+|z|/d$, 由 [[#^spectral-domain|(7.4)]] 知 $u\in D(A)$. 逐项相乘得到 $(A-zI)u=f$, 且每个系数都由 $f$ 唯一确定. 因此 $z\in\rho(A)$. 反之, 每个 $\lambda_n$ 都使 $A-\lambda_n I$ 有非零核. $\square$
+固定 $z\notin\{\lambda_n\}$. 因 $\lambda_n\to+\infty$, 有 $d=\min_n|\lambda_n-z|>0$. 记 [[#^spectral-resolvent|(7.5)]] 右端为 $u$. 由 Parseval 恒等式, $\|u\|_r\le d^{-1}\|f\|_r$. 又因 $|\lambda_n/(\lambda_n-z)|\le1+|z|/d$, 由 [[#^spectral-domain|(7.4)]] 知 $u\in D(A)$. 逐项相乘得到 $(A-zI)u=f$, 且每个系数都由 $f$ 唯一确定. 因此 $z\in\rho(A)$. 反之, 每个 $\lambda_n$ 都使 $A-\lambda_n I$ 有非零核. 在达到最小距离的指标 $j$ 取 $f=e_j$, 上面的范数估计就取等号. $\square$
 
-取 $z=\zeta<\lambda_1$, 用 [[#^spectral-resolvent|(7.5)]] 的前 $N$ 项逼近 $R_\zeta f$. 对 $\|f\|_r\le1$, 由 Parseval 恒等式, 误差的平方不超过 $(\lambda_{N+1}-\zeta)^{-2}\sum_{n>N}|c_n|^2$. 取 $f=e_{N+1}$ 即知最大的 $L^2_r$ 误差恰为 $1/(\lambda_{N+1}-\zeta)$. [[谱逼近与最优子空间#^spectral-width|第 19 章]]将用同样的尾和估计, 在左定空间中比较不同的逼近子空间.
+这里要分清两个谱. 由 [[#^spectral-resolvent|(7.5)]], $R_z$ 的对角元趋于零, 故
+
+$$
+\sigma(R_z)=\{0\}\cup\{(\lambda_n-z)^{-1}:n\ge1\}.
+$$
+
+事实上, 在这个闭集之外, 到所有对角元的距离有正下界, 逐项求逆就得到有界逆. 零不是 $R_z$ 的特征值, 却是谱点: 若有有界逆, 就与 $\|R_ze_n\|_r\to0$ 矛盾. $R_z$ 的值域 $D(A)$ 稠密, 却不等于 $H$, 否则由有界逆定理又会得到有界逆.
+
+> [!note] 定义 7.1. 谱投影与按项截断
+
+^sl-projection
+
+对 $\Delta\subset\mathbb R$, 记 $\Pi_\Delta$ 为到特征值落在 $\Delta$ 中的全部特征函数的闭线性包的正交投影. 另记 $P_N$ 为只取前 $N$ 项的投影, $P_0=0$. 即
+
+$$
+\Pi_\Delta f=\sum_{\lambda_n\in\Delta}c_ne_n,\qquad
+P_Nf=\sum_{n=1}^N c_ne_n.
+$$
+
+$\Pi_\Delta$ 保留或去掉整个特征空间, 不依赖于其中的基. 若 $\lambda_N<\lambda_{N+1}$, 则 $P_N=\Pi_{(-\infty,\lambda_N]}$. 若在重特征值中间截断, $P_N$ 就依赖于所选的基.
+
+对每个 $f\in H$, 有 $P_Nf\to f$ 于 $H$, 即 $P_N$ 强收敛到 $I$. 但 $I-P_N$ 是非零正交投影, 所以 $\|I-P_N\|=1$. 若先解方程再截断, 情形就不同了.
+
+> [!note] 命题 7.1. 预解展开的截断误差与谱投影
+
+^spectral-pole
+
+取 $z\in\rho(A)$, 令 $\delta_N(z)=\min_{n>N}|\lambda_n-z|$. 则
+
+$$
+\|(I-P_N)R_z\|_{H\to H}=\frac1{\delta_N(z)}\longrightarrow0.
+$$
+
+对任一特征值 $\lambda$, 设 $\gamma=\min_{\lambda_n\ne\lambda}|\lambda_n-\lambda|$. 当 $0<|z-\lambda|<\gamma$ 时,
+
+$$
+\|(\lambda-z)R_z-\Pi_{\{\lambda\}}\|_{H\to H}
+\le\frac{|z-\lambda|}{\gamma-|z-\lambda|}.
+$$
+
+**证明.**
+
+对角算子的范数是对角元模的上确界: 用 Parseval 恒等式得上界, 在各个 $e_n$ 上测试得下界. 由 [[#^spectral-resolvent|(7.5)]], 第一式只需在 $n>N$ 上取最大值. 第二式中, $\lambda$ 的整个特征空间上的分量恰好抵消, 其余分量的乘子为 $(\lambda-z)/(\lambda_n-z)$, 分母的模至少为 $\gamma-|z-\lambda|$. $\square$
+
+第二式说明, 让 $z$ 从实轴上或复平面内趋近 $\lambda$, 都有 $(\lambda-z)R_z\to\Pi_{\{\lambda\}}$ 于算子范数. 这里的符号来自 $R_z=(A-zI)^{-1}$.
+
+第一式中若 $z=\zeta<\lambda_1$, 最坏误差是 $1/(\lambda_{N+1}-\zeta)$, 由 $f=e_{N+1}$ 取到. [[谱逼近与最优子空间#^spectral-width|第 19 章]]还将比较同维数的不同试探空间. 对一般的 $z$, 最靠近它的被舍去的特征值未必是第 $N+1$ 个.
 
 > [!example] 例 7.2. 正弦基与含常数的余弦基
 
@@ -222,6 +259,17 @@ e_{k+1}(x)=\sqrt{2/\ell}\cos\frac{k\pi(x-a)}\ell,\qquad
 $$
 
 事实上, 能量非负排除了负特征值. 当 $\lambda=0$ 时, 解为仿射函数, Dirichlet 条件只允许零解, Neumann 条件留下常数. 当 $\lambda>0$ 时, 左端条件分别选出正弦和余弦, 右端条件都给出 $\sin(\sqrt\lambda\,\ell)=0$. 直接积分即可归一化. 由[[#^sl-spectral|正则 SL 谱定理]], 两组函数各自构成 $L^2$ 的正交规范基. 若删去 Neumann 的常数模态, 余下的函数只在零均值子空间中完备.
+
+例如在 $(0,\pi)$ 上取 Dirichlet 条件, 只保留第一项. 若 $z=9+i\varepsilon$, $\varepsilon>0$, 离 $z$ 最近的是第三个特征值 $9$. 由[[#^spectral-pole|截断误差公式]], 最大误差为 $1/\varepsilon$, 由 $f=e_3$ 而非 $e_2$ 取到.
+
+再回到开头的 Neumann 问题. 记 $m=\ell^{-1}\int_a^b f(x)\,dx$, 则 $\Pi_{\{0\}}f=m$ (常数函数). 由 [[#^spectral-resolvent|(7.5)]],
+
+$$
+R_{-\varepsilon}f=\frac m\varepsilon+R_{-\varepsilon}(f-m),\qquad
+\|R_{-\varepsilon}(f-m)\|_2\le\frac{\|f-m\|_2}{(\pi/\ell)^2+\varepsilon}.
+$$
+
+所以解保持有界当且仅当 $m=0$. 此时令 $\varepsilon\downarrow0$, 在各个非零模态上把乘子换成 $1/\lambda_n$ 的误差至多为 $\varepsilon/\lambda_2^2$. 由 [[#^spectral-domain|(7.4)]], 极限是 $-u''=f$ 的唯一零均值 Neumann 解. 若 $m\ne0$, 对方程积分就知道零参数下无解.
 
 ![[fig_spectrum.svg|490]]
 
@@ -386,15 +434,45 @@ $$
 
 > [!example] 例 7.3. 负特征值与零特征值也按同一次序计数
 
-在 $[0,\pi]$ 上取 $p=r=1$, $q=-4$ 及两端 Dirichlet 条件. 则 $\lambda_n=n^2-4$, 可取特征函数 $\sin(nx)$. 第一特征值为 $-3$, 对应的特征函数没有内部零点; 第二特征值为 $0$, 对应的特征函数有一个内部零点. 谱序号从最低特征值算起, 经过零时不重新编号. 本例中 $Q=4$, 仍有 $\lambda_n+Q=n^2>0$. 上面的振荡定理则不要求第 2 章用过的这一正性条件.
+在 $[0,\pi]$ 上取 $p=r=1$, $q=-4$ 和两端 Dirichlet 条件, 则 $\lambda_n=n^2-4$, 可取本征函数 $\sin(nx)$. $\lambda_1=-3$ 时无内部零点, $\lambda_2=0$ 时恰有一个. 排序从最低特征值开始, 经过零时不重新编号. 本例有 $\lambda_n+Q=n^2>0$, 而上面的振荡定理并不要求这一正性条件.
 
 ## 7.5 范数收敛, 端点与一致收敛
 
-> [!note] 定义 7.2. 三种收敛
+> [!note] 定义 7.2. 部分和的积分核
 
-$S_N\to f$ 于 $L^2_r$ 指 $\int_a^b r|S_N-f|^2\,dx\to0$. 选定 $[a,b]$ 上的代表后, 逐点收敛指对每个 $x$ 都有 $S_N(x)\to f(x)$, 一致收敛指 $\sup_{x\in[a,b]}|S_N(x)-f(x)|\to0$. $L^2_r$ 等价类本身不指定端点值.
+^projection-kernel
+
+对[[#^sl-projection|按项截断]]所得的部分和 $S_N=P_Nf$, 记
+
+$$
+K_N(x,t)=\sum_{n=1}^N e_n(x)\overline{e_n(t)},\qquad
+S_N(x)=\int_a^b K_N(x,t)f(t)r(t)\,dt.
+$$
+
+这里 $S_N$ 取连续代表, 而 $f\in H$ 本身只确定到几乎处处相等.
+
+$S_N\to f$ 于 $H$ 时, 在一个固定内点 $x$ 处, 连数列 $(S_N(x))$ 有界也未必能保证. 事实上, 泛函 $f\mapsto S_N(x)$ 在 $H$ 中的[[特征函数正交性与广义Fourier级数#^riesz-representation|表示向量]]是 $K_N(\cdot,x)$, 所以
+
+$$
+\sup_{\|f\|_r\le1}|S_N(x)|^2
+=\|K_N(\cdot,x)\|_r^2
+=\sum_{n=1}^N|e_n(x)|^2=K_N(x,x).
+$$
+
+在 $(0,\pi)$ 的[[#^sine-cosine-bases|正弦基]]下取 $x=\pi/2$, 每个奇数项贡献 $2/\pi$, 偶数项为零. 泛函范数无界, 故由一致有界原理, 存在同一个 $f\in L^2$ 使 $\sup_N|S_N(\pi/2)|=\infty$. 改动 $f$ 在该点的值也无济于事.
+
+同一计算还说明一个点值约束在闭包中会怎样变化. 记 $x_0=\pi/2$, $D$ 为有限正弦和构成的空间. 对每个 $N\ge1$,
+
+$$
+v_N=\frac{K_N(\cdot,x_0)}{K_N(x_0,x_0)}\in D,\qquad
+v_N(x_0)=1,\qquad \|v_N\|_2^2=\frac1{K_N(x_0,x_0)}\to0.
+$$
+
+故 $u\mapsto u(x_0)$ 在 $D$ 上关于 $L^2$ 范数无界. 由[[特征函数正交性与广义Fourier级数#^kernel-dichotomy|第 4 章的单泛函闭包定理]], 满足 $u(x_0)=0$ 的有限正弦和仍在 $L^2$ 中稠密. [[特征值的变分刻画与单调性#^projection-point-error|第 8 章]]将用型范数重新计算同一点的误差.
 
 > [!note] 定理 7.4. 算子域上的一致收敛
+
+^sl-graph-convergence
 
 若 $f\in D(A)$, 则 $S_N=\sum_{n=1}^N(f,e_n)_re_n$ 在 $H^2$ 中收敛到 $f$. 因而 $S_N,S_N'$ 在 $[a,b]$ 上分别一致收敛到连续代表 $f,f'$.
 
@@ -408,6 +486,15 @@ $$
 $$
 
 由[[自伴边界条件与Hilbert空间框架#^graph-h2|图范数估计]], $S_N\to f$ 于 $H^2$. 所以 $f-S_N$ 和 $f'-S_N'$ 都在 $H^1$ 中趋于零. 分别用[[自伴边界条件与Hilbert空间框架#^sobolev-compact|一维连续嵌入]]即得一致收敛. $\square$
+
+固定 $z\in\rho(A)$. 将这个定理用于 $u=R_zf$, 对每个固定的 $f\in H$, $P_Nu$ 在图范数下收敛到 $u$. 若要求对所有 $\|f\|_r\le1$ 一致, 则由 [[#^spectral-domain|(7.4)]] 和 [[#^spectral-resolvent|(7.5)]] 得
+
+$$
+\sup_{\|f\|_r\le1}\|u-P_Nu\|_A
+=\sup_{n>N}\frac{\sqrt{1+\lambda_n^2}}{|\lambda_n-z|}\longrightarrow1.
+$$
+
+这里用 Parseval 恒等式求上界, 再依次取 $f=e_n$ 求下界. 原因也可从方程看出: $(A-zI)P_Nu=P_Nf$, 故残量是 $(I-P_N)f$. 对 $f=e_{N+1}$, 截断误差在 $H$ 中只有 $1/|\lambda_{N+1}-z|$, 残量的范数却始终等于 $1$.
 
 > [!note] 注 7.1. 较弱假设下的逐点展开另需证明
 
@@ -482,7 +569,9 @@ $$
 
 ## 本章小结
 
-对紧自伴算子 $T$, 逐次选取模最大的非零特征值所对应的单位特征向量, 剩下的正交补恰为 $\ker T$. 预解算子单射, 所以正则 SL 特征函数在 $L^2_r$ 中完备. 对 Dirichlet 问题, 右端相位随参数严格递增, 第 $n$ 个特征值对应 $n\pi$, 由单向穿越得到 $n-1$ 个内部零点. 对 $f\in D(A)$, 特征函数部分和 $S_N$ 及其导数 $S_N'$ 分别一致收敛到 $f$ 和 $f'$.
+对 $T=R_\zeta$, 紧自伴谱定理把非零特征向量的正交补确定为 $\ker T=\{0\}$. 因而正则 SL 特征函数在 $H$ 中完备. 谱投影取出整个特征空间, 预解算子在各个方向上乘以 $(\lambda_n-z)^{-1}$. 在 $H$ 的单位球上, 预解展开可按算子范数截断, 而方程残量只能保证对每个固定的右端趋于零.
+
+Dirichlet 问题从最低特征值起编号. 右端相位在 $\lambda_n$ 处为 $n\pi$, 第 $n$ 个实本征函数有 $n-1$ 个内部零点. 对一般 $L^2_r$ 函数, 部分和在一个内点也可能无界; 对 $f\in D(A)$, 部分和及其导数分别一致收敛到 $f,f'$.
 
 ## 标准参考与延伸阅读
 
@@ -519,13 +608,14 @@ $$
 
 [[#习题 7.4|返回题目]]
 
-**[主线]** 对 $f\in D(A)$,
+**[主线]** 由 [[#^spectral-domain|(7.4)]], 对 $f\in D(A)$ 有 $Af_N=P_NAf$. 因此 $f_N$ 与 $Af_N$ 分别逼近 $f$ 与 $Af$, 且
 
 $$
-\|f-f_N\|_A^2=\sum_{n>N}(1+\lambda_n^2)|c_n|^2\longrightarrow0.
+\|f-f_N\|_A^2=\|f-P_Nf\|_r^2+\|Af-P_NAf\|_r^2
+=\sum_{n>N}(1+\lambda_n^2)|c_n|^2\longrightarrow0.
 $$
 
-若只知 $f\in H$, 则 $\sum_n|c_n|^2<\infty$, 但乘上权 $\lambda_n^2$ 后未必仍收敛. 例如 $[0,\pi]$ 上 $-u''$ 的 Dirichlet 问题取 $c_n=1/n$, 则 $f=\sum_n c_ne_n\in L^2$, 而 $\lambda_n=n^2$ 给出 $\sum_n\lambda_n^2|c_n|^2=\sum_n n^2=\infty$. 逐项作用 $A$ 所得级数不在 $L^2$ 中收敛.
+若只知 $f\in H$, 则 $\sum_n|c_n|^2<\infty$, 但乘上权 $\lambda_n^2$ 后未必仍收敛. 例如 $[0,\pi]$ 上 $-u''$ 的 Dirichlet 问题取 $c_n=1/n$, 则 $f=\sum_n c_ne_n\in L^2$, 而 $\lambda_n=n^2$ 给出 $\sum_n\lambda_n^2|c_n|^2=\sum_n n^2=\infty$. 这里 $\|Af_N\|_2^2=\sum_{n\le N}n^2\to\infty$, 逐项作用 $A$ 所得级数不在 $L^2$ 中收敛.
 
 #### 习题 7.5 的解答
 
@@ -538,7 +628,7 @@ b_n=-\frac2{\pi n^2}\int_0^\pi f''(x)\sin(nx)\,dx,
 \qquad |b_n|\le\frac{2\|f''\|_{L^1}}{\pi n^2}.
 $$
 
-Weierstrass 一致收敛判别法给出绝对一致收敛到某连续 $g$. 完备性又给出 $L^2$ 收敛到 $f$, 故 $g=f$ 几乎处处. 两者连续, 所以在闭区间上处处相等.
+Weierstrass 一致收敛判别法给出绝对一致收敛到某连续 $g$. [[#^sine-cosine-bases|正弦基的完备性]]又给出 $L^2$ 收敛到 $f$, 故 $g=f$ 几乎处处. 两者连续, 所以在闭区间上处处相等.
 
 #### 习题 7.6 的解答
 

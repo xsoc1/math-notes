@@ -2,6 +2,7 @@
 
 ## 2026-12-19 · 阅读站停稳预览与图谱柔和高亮
 
+- 发布复查：b24a00e 的 Pages 构建通过，1,710 篇、14,453 处锚点引用均有目标，正式站图谱及触屏模拟通过。在线搜索「开映射定理」时复现正文索引迟到使预览消失：列表从 1 条增至 18 条时首项被替换。改为保留顺序和内容没变的前几行，只重建变化部分。下述测试目录中，用 node "$t/check.cjs" dev chrome index、dev chrome index touch、dev webkit index ready 分别在鼠标停留、长按及浮窗打开后放行索引，复查公式、收藏、换词和键盘跳转。dev chrome search 检查「空间」加载到 60 行后索引到达，焦点和滚动位置不变，可继续加载到 90 行；dev webkit search change 验证换词期间返回的索引不覆盖新结果。
 - 用户选定两套方案一起上线，保留原功能，尤其注意 iPad 流畅度。鼠标移动以停留起点为准，累计移动 5px 或换目标重新计时。图谱扫过只移动细圈，停稳 110ms 高亮，其他节点、连线保留原强度的 67%，取消白底标题。全站从同一次停留算起，240ms 后等正文、公式与字体就绪再显示浮窗；移开时丢弃迟到的响应。保留预览开关、键盘、460ms 长按和独立通路高亮。README 只更新读法。
 - WebKit 滚动后会在原坐标发出移动事件；改为等指针真正移动再预览。全部笔记图拖动时，模拟环境的事件间隔曾达 130–225ms，旧的 110ms 停手判断过早恢复全图。拖动和双指操作共用轻量图层，最后一指抬起或按住静止 350ms 后恢复高清，滚轮仍为 110ms。大图过渡复用一个带同款背景的临时画布，避免反复绘制和中途闪亮。
 - 在 .github/pages 用 Node 24 执行 node --check 检查 app.js、peek.js、graph.js、atlas.js、routes.js，node --test graph.test.mjs peek.test.mjs 通过 17 项。库根令 $t="$env:TEMP/math-intent-33fb86d"，Node 可加载 Playwright，WebKit 使用 $env:PLAYWRIGHT_BROWSERS_PATH="$t/platform"。用 node "$t/check.cjs" dev chrome reader 和同入口 graph 对照 33fb86d 旧构建（old）：连续划过「第一纲与第二纲」不再显示加载框；1,319 节点全图同一路线 52 步扫过，主画布重绘从 36 次降至 0 次。另用 extras、math、race、narrow 核对跨课对照、查通路、收藏、搜索、目录、迟到请求、公式分块失败回退、减少动态效果及窄屏。

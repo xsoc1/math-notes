@@ -250,7 +250,7 @@ export function link_previews({linked_note,preview_content,warm_note,bookmarks,f
 		if(!enabled) return;
 		job.title=link.getAttribute("title");
 		link.removeAttribute("title");
-		const shelf=link.closest(".shelf,#pairs,#matches,#routes");
+		const shelf=link.closest(".shelf,#results,#pairs,#matches,#routes");
 		if(shelf) watch.observe(shelf,{childList:true,subtree:true,attributeFilter:["hidden"]});
 		const section=new URLSearchParams(hash.split("?")[1]).get("at");
 		(link.closest("dialog") || document.body).append(card);

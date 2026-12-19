@@ -1,7 +1,7 @@
 import {normalize,note_url,anchor_key} from "./common.js";
-import {local_graph,full_graph,direction_controls} from "./graph.js?intent=1";
+import {local_graph,full_graph,direction_controls} from "./graph.js?intent=2";
 import {tracks,subjects,title,entry_title,reading_list} from "./reading.js?catalog=3";
-import {link_previews} from "./peek.js?intent=1";
+import {link_previews} from "./peek.js?intent=2";
 import {reading_history} from "./recent.js";
 import {favorites,statements,source_text} from "./favorites.js?math=1";
 
@@ -831,7 +831,7 @@ async function route(restore=false)
 const modal=$("modal"),query=$("query"),results=$("results");
 const bookmarks=favorites({by_path,el,icon,label:n=>pretty(entry_title(n)),notify,math_ready});
 const previews=link_previews({linked_note,preview_content,warm_note,bookmarks,fill_math,pretty,icon});
-let full,indexing,search_timer,highlight=0,shown=0;
+let full,indexing,search_timer,highlight=0;
 function paint(text,word)
 {
 	const span=el("span");
@@ -840,9 +840,11 @@ function paint(text,word)
 	else span.append(text.slice(0,pos),el("mark",text.slice(pos,pos+word.length)),text.slice(pos+word.length));
 	return span;
 }
-function search()
+function search(extend=false)
 {
-	if(modal.open) previews.dismiss();
+	clearTimeout(search_timer);
+	search_timer=null;
+	if(modal.open && !extend) previews.dismiss();
 	const terms=normalize(query.value).trim().split(" ").filter(Boolean);
 	const hits=[];
 	if(terms.length)
@@ -866,17 +868,40 @@ function search()
 	else for(const n of [by_path.get("README.md"),by_path.get("跨主题阅读索引.md"),...notes.filter(n=>n.nav && n.title.includes("总览")).slice(0,4)])
 		if(n) hits.push({n});
 	$("hint").textContent=terms.length?(hits.length?hits.length+" 篇笔记":"没有匹配的笔记，试试更短的关键词")+(full?"":indexing?" · 正在检索正文…":" · 正文索引未加载"):"快速访问";
-	results.replaceChildren();
-	highlight=shown=0;
-	function more()
+	// Title hits are usable before the full-text index arrives. Leave the
+	// unchanged prefix in place so a pending hover or long press survives.
+	const snippet=n=>terms.find(t=>!n.name.includes(t) && full?.[n.id]?.includes(t));
+	const initial=extend?Math.max(30,results.childElementCount):30;
+	let shown=0;
+	if(extend) for(const row of results.children)
 	{
-		for(const {n} of hits.slice(shown,shown+30))
+		const n=hits[shown]?.n;
+		if(!n || row.hash!==note_url(n.p) || snippet(n)) break;
+		shown++;
+	}
+	if(!shown)
+	{
+		results.replaceChildren();
+		results.scrollTop=highlight=0;
+	}
+	else
+	{
+		while(results.childElementCount>shown) results.lastElementChild.remove();
+		if(highlight>=shown)
+		{
+			highlight=0;
+			results.firstElementChild.classList.add("focused");
+		}
+	}
+	function more(end=shown+30)
+	{
+		for(const {n} of hits.slice(shown,end))
 		{
 			const row=link(n,""),title=el("b");
 			title.append(paint(n.p==="README.md"?"仓库说明":n.title,terms.find(t=>n.name.includes(t))));
 			row.append(title,el("small",n.trail.join(" › ")));
 			const body=full?.[n.id];
-			const word=terms.find(t=>body?.includes(t)&&!n.name.includes(t));
+			const word=snippet(n);
 			if(word)
 			{
 				const pos=body.indexOf(word),line=el("div","","snippet");
@@ -894,8 +919,7 @@ function search()
 			results.append(row);
 		}
 	}
-	results.scrollTop=0;
-	more();
+	more(initial);
 	results.onscroll=()=>{if(results.scrollTop+results.clientHeight>results.scrollHeight-120) more();};
 }
 function open_search()
@@ -907,7 +931,11 @@ function open_search()
 	modal.showModal();query.select();query.focus();
 	if(!full && !indexing)
 	{
-		indexing=load_json("search.json").then(rows=>full=rows.map(normalize)).catch(()=>notify("正文索引加载失败，请重新搜索")).finally(()=>{indexing=null;search();});
+		indexing=load_json("search.json").then(rows=>full=rows.map(normalize)).catch(()=>notify("正文索引加载失败，请重新搜索")).finally(()=>
+		{
+			indexing=null;
+			if(modal.open && !search_timer) search(true);
+		});
 	}
 	search();
 }

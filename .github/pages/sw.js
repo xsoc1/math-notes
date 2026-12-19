@@ -16,7 +16,9 @@ async function navigate(request)
 	let response;
 	try
 	{
-		response=await fetch(request);
+		// The browser may have a fresh but older index than the saved shell.
+		// Revalidate only the entry page, not the versioned reader assets.
+		response=await fetch(request,{cache:"no-cache"});
 		if(response.ok) return response;
 	}
 	catch {}

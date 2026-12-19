@@ -117,7 +117,16 @@ test("cold offline deep links use the scoped shell, not the path of the previous
 		assert.equal(url,scope+"index.html");
 		return "offline shell";
 	}};
-	const fetch=async ()=>{throw Error("disconnected");};
+	// During a release the browser can have an older, still fresh HTML response
+	// for the root than the reader the user just saved from a different URL.
+	let online=false;
+	const stale={ok:true},latest={ok:true};
+	const fetch=async (request,options)=>
+	{
+		if(options?.cache!=="no-cache") return stale;
+		if(online) return latest;
+		throw Error("disconnected");
+	};
 	runInNewContext(readFileSync(new URL("./sw.js",import.meta.url),"utf8"),{self,caches,fetch});
 	function open(url)
 	{
@@ -127,6 +136,10 @@ test("cold offline deep links use the scoped shell, not the path of the previous
 	}
 	for(const path of ["","#home","#note/analysis/result?at=%5Edefinition","index.html#graph","?v=1#course/A"])
 		assert.equal(await open(scope+path),"offline shell");
+	online=true;
+	assert.equal(await open(scope),latest);
+	self.navigator.onLine=false;
+	assert.equal(await open(scope),"offline shell");
 	assert.equal(open(scope+"media/book.pdf"),undefined);
 	assert.equal(open("https://example.test/other/"),undefined);
 });

@@ -4,6 +4,7 @@ import {classify,course_roots} from "./catalog.mjs";
 import {reading_list,course_key,subject,note_tone} from "./reading.js";
 import {download_tracks,changes,chosen} from "./downloads.js";
 import {network} from "./graph.js";
+import {index_note} from "./citations.mjs";
 
 function catalog(rows)
 {
@@ -119,4 +120,15 @@ test("a lecture is not a theorem and a mathematical index is not a course index"
 	assert.deepEqual(tracks.get("计算/0").notes.map(n=>n.title),["逻辑索引"]);
 	assert.equal(tracks.get("计算/1").notes.length,2);
 	assert.deepEqual([...graph.points.keys()],[1]);
+});
+
+test("a mixed course overview stays out of the tracks but retains its saved headings",()=>
+{
+	const entry=classify("分析/讲义/学习总览.md",{note_type:"overview"},"");
+	const html='<h2 data-heading="前两章·定义与定理">前两章 · 定义与定理</h2><p>沿证明查阅。</p>';
+	assert.equal(entry.lecture,undefined);
+	assert.equal(entry.kind,"");
+	assert.equal(index_note(html,entry).saved[0][0],"前两章·定义与定理");
+	const nav=classify("分析/讲义/学习总览.md",{tags:["navigation"]},"");
+	assert.deepEqual(index_note(html,nav).saved,[]);
 });

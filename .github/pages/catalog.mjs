@@ -114,14 +114,17 @@ export function classify(p,props,body,roots)
 	// Preserve the existing summer-school deep links and offline IDs.
 	const course=declared||(parts[0]==="2026浙大暑期学校"?parts[0]:root)||"仓库";
 	const subfolders=parts.filter((_,i)=>i>=start && i!==mark);
-	const nav=tags.some(t=>guide.test(t)||t.startsWith("navigation/")) || labels.some(t=>guide.test(t)) ||
+	// Only explicit navigation tags suppress statement bookmarks. A course
+	// overview can still contain mathematics worth bookmarking and searching.
+	const nav=tags.some(t=>t==="navigation"||t.startsWith("navigation/"));
+	const isGuide=tags.some(t=>guide.test(t)) || labels.some(t=>guide.test(t)) ||
 		guide.test(unnumbered(name)) || guide.test(plain(props.title)) || subfolders.some(d=>guide.test(unnumbered(d)));
 	const entry={course,nav,kind:""};
 	const excluded=parts.some(d=>support.test(unnumbered(d))) || support.test(unnumbered(name)) ||
 		labels.some(t=>support.test(t)||/作业|测验|习题集|题解/.test(t)) ||
 		tags.some(t=>support.test(t.split("/").at(-1))) ||
 		/^(?:第[一二三四五六七八九十\d]+[次周章])?(?:作业|习题集|测验|配套习题|试卷|备课说明|课后练习|quiz\b|homework\b)|(?:习题集|习题册|参考映射|文档映射表)$|^符号表$/i.test(unnumbered(name));
-	if((!root && !declared) || nav || excluded) return entry;
+	if((!root && !declared) || nav || isGuide || excluded) return entry;
 	// The MATLAB mirror tags tools, reference sheets and exam prep as
 	// lectures too. Keep those separate from its regular course stream.
 	if(p.startsWith("MATLAB/期末备考/") || p.startsWith("MATLAB/课程讲义/") && /^(工具|补充)_/.test(name)) return entry;

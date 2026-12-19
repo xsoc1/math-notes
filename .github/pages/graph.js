@@ -2,7 +2,7 @@ import {note_url,normalize} from "./common.js";
 import {course_key,title as course_title} from "./reading.js?catalog=3";
 import {path_panel} from "./routes.js?intent=1";
 import {arrange_bundle,draw_bundle,label_position,motion_tile,outside} from "./atlas.js?intent=1";
-import {pointer_intent} from "./peek.js?intent=2";
+import {pointer_intent} from "./peek.js?intent=3";
 
 const $=id=>document.getElementById(id);
 const tone=n=>n.kind==="定义"?"blue":n.kind?"gold":"other";

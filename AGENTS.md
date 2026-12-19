@@ -1,5 +1,13 @@
 # AGENTS.md - 数学笔记仓库（math-notes）
 
+## 2026-12-19 · 公式浮窗按段取用
+
+- 用户要求加快浮窗，保留停稳预览和柔和高亮。原来跨篇预览先取整篇 HTML，再等公式分块和字体。构建时用 jsdom 读取 181 篇分批排版的长文，按正文同一套标题、块、自动收藏锚点和段落边界生成 5,200 个预览。每个预览带已排好的公式和收藏目标，同一文件内仍按完整锚点区分。短篇沿用正文，已备齐的正文和公式分块也直接复用。jsdom 只用于构建，笔记原文和 README 的操作说明不变。
+- 鼠标停留 90 ms 后并行取内容和字体；仍从停稳起算 240 ms，等公式和字体就绪后显示。触屏 120 ms 后准备、460 ms 长按显示。省流量模式不提前请求。按站点版本在内存中缓存至多 16 个预览文件，请求失败回到原文和公式分块；原分块失败仍可用 MathJax。浮窗留在固定分组内，只在对话框和普通页面之间切换时移动。图谱仍停稳 110 ms 高亮，开关、关闭浮窗后保留通路及轻点空白清除的规则不变。
+- 在 .github/pages 用 Node 24 执行 npm ci --ignore-scripts --offline --no-audit --no-fund、node --check 检查改动脚本、node --test graph.test.mjs peek.test.mjs preview.test.mjs（23 项）和 npm run build。库根令 $t="$env:TEMP/math-peek-2efa317"，Node 可加载 Playwright，$env:PLAYWRIGHT_BROWSERS_PATH="$env:TEMP/math-intent-33fb86d/platform"。node "$t/check.cjs" dist chrome equivalent 对照 2efa317 正文、公式分块和原截取规则，修正扫描教材表格前的文字位置，去掉浮窗内重复的公式 ID。全部长文预览的 96,247 处公式（含重叠摘录）、收藏和截断位置均相符；同入口 short 核对另 1,529 篇默认预览，node "$t/inventory.cjs" 检查预览文件和字体。
+- 同入口 packet、warm、late、math bad-reduced-dark、race 检查跨篇定义、长按与键盘、收藏后跳转、缓存、迟到响应及预览文件和公式分块的失败回退；reader、index、graph、extras、touch、perf 查阅读、搜索、全图快速扫过、跨课与通路、拖动与双指缩放。Chrome 模拟触屏、Windows WebKit 26.5 合成触摸指针，非 iPad 真机。Baire 纲定理向内三层至开球与邻域仍亮起 8 个节点、10 条边。
+- 库根令 $env:ROUNDS="5"，运行 node "$t/check.cjs" old chrome bench paired 与 dev chrome bench paired、node "$t/summary.cjs" paired chrome 140 dev。本地每轮用全新浏览器上下文，对笔记、公式、预览和字体请求模拟 140 ms 固定延迟，并按 10 Mbit/s 计每个响应的传输时间。从鼠标停稳或触屏按下到浮窗显示公式首帧的中位数（含交互等待）：李代数第二讲 §2.4 从 618 到 291 ms，整合讲义 §20.5 从 657 到 301 ms，第十四讲 §5.2 跨篇引用的定义 11.2（36 处公式）从 863 到 315 ms，图谱选中项 Cartan 配对的不变延拓定理从 686 到 339 ms，模拟长按从 926 到 497 ms。定义 11.2 的正文与公式压缩传输量从 213,413 到 4,254 字节，未计字体。另将 $env:CASES 设为 inside，单轮 bench tracecpu 连续预览 5 次。候选版分组前后，Chrome 无障碍树序列化（SerializeLifecycleStage）最长一次从约 470 到 27 ms。layer 检查键盘焦点、关联属性和对话框切换。提交后重新构建，发布核对 main 的 Pages 工作流、线上 library.json 及 EXPECT_REV 短提交号，以 live chrome packet、graph、touch 复查正式站。
+
 ## 2026-12-19 · 阅读站停稳预览与图谱柔和高亮
 
 - 发布复查：b24a00e 的 Pages 构建通过，1,710 篇、14,453 处锚点引用均有目标，正式站图谱及触屏模拟通过。在线搜索「开映射定理」时复现正文索引迟到使预览消失：列表从 1 条增至 18 条时首项被替换。改为保留顺序和内容没变的前几行，只重建变化部分。下述测试目录中，用 node "$t/check.cjs" dev chrome index、dev chrome index touch、dev webkit index ready 分别在鼠标停留、长按及浮窗打开后放行索引，复查公式、收藏、换词和键盘跳转。dev chrome search 检查「空间」加载到 60 行后索引到达，焦点和滚动位置不变，可继续加载到 90 行；dev webkit search change 验证换词期间返回的索引不覆盖新结果。

@@ -1,7 +1,8 @@
-import {normalize,note_url,anchor_key} from "./common.js";
-import {local_graph,full_graph,direction_controls} from "./graph.js?intent=2";
+import {normalize,note_url} from "./common.js";
+import {local_graph,full_graph,direction_controls} from "./graph.js?intent=3";
 import {tracks,subjects,title,entry_title,reading_list} from "./reading.js?catalog=3";
-import {link_previews} from "./peek.js?intent=2";
+import {link_previews} from "./peek.js?intent=3";
+import {preview_key,preview_slot,target,section_nodes,excerpt,unpack} from "./preview.js";
 import {reading_history} from "./recent.js";
 import {favorites,statements,source_text} from "./favorites.js?math=1";
 
@@ -228,7 +229,10 @@ function warm_note(n)
 function warm_link(e)
 {
 	const a=e.target.closest('a[href^="#note/"]');
-	if(a) warm_note(linked_note(a.getAttribute("href")));
+	if(!a) return;
+	const note=linked_note(a.getAttribute("href"));
+	// Tab and a possible touch hold should not download a whole lecture.
+	if(!note?.previews || e.type==="pointerdown" && e.pointerType!=="touch") warm_note(note);
 }
 document.addEventListener("pointerdown",warm_link);
 document.addEventListener("focusin",warm_link);
@@ -284,12 +288,6 @@ function align_block(block,offset)
 	pin=new ResizeObserver(align);
 	pin.observe($("sheet"));
 }
-function target(root,at)
-{
-	const key=anchor_key(at);
-	return [...root.querySelectorAll("[data-heading],[data-block],[data-alt]")].find(e=>!e.closest(".preview") &&
-		(e.dataset.heading===key || e.dataset.alt===key || e.dataset.block?.toLowerCase()===key.toLowerCase()));
-}
 function jump(node)
 {
 	if(!node) return notify("没有找到该段落，已打开笔记");
@@ -304,50 +302,59 @@ async function note_body(id)
 	tmp.innerHTML=await content(id);
 	return tmp.content;
 }
-// Generate the same anchors as the article before cutting out the visible excerpt.
-async function preview_content(note,section)
+// Overlap the math font cascade and the one excerpt request with the pause.
+// Leave DOM creation until the user has actually settled on this target.
+const packs=new Map();
+function preview_pack(id,slot,needed)
 {
+	const prefix=rev+"-"+id+"-",name=prefix+slot;
+	if(!packs.has(name))
+	{
+		// No new request for sections already loaded by the reader.
+		if(sources.has(id) && needed.every(i=>batches.has(prefix+i))) return;
+		if(packs.size>=16) packs.delete(packs.keys().next().value);
+		const loading=request("previews/"+name+".json").then(r=>r.json()).catch(()=>
+		{
+			if(packs.get(name)===loading) packs.delete(name);
+			return null;
+		});
+		packs.set(name,loading);
+	}
+	return packs.get(name);
+}
+async function prepare_preview(note,section)
+{
+	const key=preview_key(section);
+	const slot=note.previews && preview_slot(key,note.previews.length);
+	const hint=note.previews?.[slot];
+	const [fonts,...needed]=hint || [note.fonts];
+	const pack=hint?preview_pack(note.id,slot,needed):warm_note(note);
+	if(fonts && !navigator.connection?.saveData)
+		for(const face of [...fonts.split(" ").map(code=>"NCM-"+code),"NCM-ZERO","BRK"])
+			document.fonts.load("16px MJX-"+face).catch(()=>{});
+	return (await pack)?.[key];
+}
+async function preview_content(note,section,packet)
+{
+	if(packet?.html)
+	{
+		try {return unpack(el("template"),packet);}
+		catch {} // A missing or damaged excerpt can still use the normal reader.
+	}
 	const root=await note_body(note.id);
 	const entries=[...statements(root,note)];
-	const start=section?target(root,section):entries.find(entry=>entry.primary)?.node;
-	if(!section && !start)
-	{
-		if(root.firstElementChild?.matches("h1")) root.firstElementChild.remove();
-		return {part:root,entries};
-	}
-	const selected=start && entries.findLast(entry=>entry.node.contains(start));
-	return {part:fragment(start,true),entries,selected};
-}
-function fragment(start,peek=false)
-{
-	const box=document.createDocumentFragment();
-	if(!start) return box;
-	let end=start.nextElementSibling;
-	box.append(start);
-	const heading="h1,h2,h3,h4,h5,h6";
-	// A standalone bold label can introduce several paragraphs, equations and a list of axioms.
-	const bold=peek && start.matches("p") && start.childNodes.length===1 && start.firstChild.nodeName==="STRONG";
-	if(start.matches(heading) || bold)
-	{
-		while(end)
-		{
-			if(bold && (!end.matches("p,ol,ul,.table-wrap") || end.firstChild?.nodeName==="STRONG")) break;
-			if(end.matches(heading) && end.tagName<=start.tagName) break;
-			const next=end.nextElementSibling;
-			box.append(end);
-			end=next;
-		}
-	}
-	else if(peek && start.matches("p") && end?.matches("p:has(> .formula.display:only-child)")) box.append(end);
-	return box;
+	const {nodes,selected,more}=excerpt(root,entries,section,section && target(root,section));
+	const part=document.createDocumentFragment();
+	part.append(...nodes);
+	return {part,entries,selected,more};
 }
 async function preview(a)
 {
 	const root=await note_body(Number(a.dataset.doc)),section=a.dataset.section;
-	const part=section?fragment(target(root,section)):root;
-	if(!part.childNodes.length) return;
+	const nodes=section?[...section_nodes(target(root,section))]:[...root.childNodes];
+	if(!nodes.length) return;
 	const box=el("div","","preview");
-	box.append(part);
+	box.append(...nodes);
 	a.after(box);
 }
 let diagram;
@@ -830,7 +837,7 @@ async function route(restore=false)
 }
 const modal=$("modal"),query=$("query"),results=$("results");
 const bookmarks=favorites({by_path,el,icon,label:n=>pretty(entry_title(n)),notify,math_ready});
-const previews=link_previews({linked_note,preview_content,warm_note,bookmarks,fill_math,pretty,icon});
+const previews=link_previews({linked_note,preview_content,prepare_preview,warm_note,bookmarks,fill_math,pretty,icon});
 let full,indexing,search_timer,highlight=0;
 function paint(text,word)
 {

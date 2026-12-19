@@ -95,40 +95,27 @@ function place(card,{link,y,point,touch,avoid})
 	card.style.setProperty("--room",room+"px");
 }
 
-// A lecture section can span hundreds of equations. Keep its first complete paragraphs.
-function excerpt(part,href)
+function clean_excerpt(part,href,more)
 {
-	let count=0,fields=0;
-	const size=part.childElementCount;
-	for(const node of [...part.children])
-	{
-		if(count>=12 || fields>=48) node.remove();
-		else
-		{
-			count++;
-			fields+=node.querySelectorAll(".formula").length;
-		}
-	}
-	for(const node of part.querySelectorAll("[id]")) node.removeAttribute("id");
 	for(const node of part.querySelectorAll(".folded")) node.classList.remove("folded");
 	for(const node of part.querySelectorAll("pre.mermaid")) node.remove();
-	if(count<size && part.textContent.trim())
+	if(more && part.textContent.trim())
 	{
-		const more=document.createElement("a");
-		more.href=href;
-		more.textContent="查看完整内容 →";
-		part.append(more);
+		const link=document.createElement("a");
+		link.href=href;
+		link.textContent="查看完整内容 →";
+		part.append(link);
 	}
 }
 
-export function link_previews({linked_note,preview_content,warm_note,bookmarks,fill_math,pretty,icon})
+export function link_previews({linked_note,preview_content,prepare_preview,warm_note,bookmarks,fill_math,pretty,icon})
 {
 	const card=$("peek"),body=$("peek-body"),open=$("peek-open");
 	const kind=$("peek-kind"),save=$("peek-save"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
 	const course=document.createTextNode("");
 	$("peek-course").append(course);
-	const warm=pointer_intent(90,warm_note),preview=pointer_intent(preview_delay,show);
-	let active,pending,timer,blocked,effect,leaving;
+	const warm=pointer_intent(90,item=>enabled?preload(item):warm_note(item)),preview=pointer_intent(preview_delay,show);
+	let active,pending,timer,holdWarm,blocked,effect,leaving;
 	let mouseX,mouseY,paused=false;
 	function moving(e)
 	{
@@ -160,11 +147,25 @@ export function link_previews({linked_note,preview_content,warm_note,bookmarks,f
 		if(e.key===key || e.key===null) set_enabled(e.newValue!=="off");
 	});
 
+	function prepare(job)
+	{
+		if(!job.ready)
+		{
+			job.section=new URLSearchParams(job.hash.split("?")[1]).get("at");
+			job.ready=prepare_preview(job.note,job.section);
+		}
+		return job.ready;
+	}
+	function preload(job)
+	{
+		if(job===pending && enabled && !navigator.connection?.saveData) prepare(job);
+	}
 	function cancel_pending()
 	{
 		warm.clear();
 		preview.clear();
 		clearTimeout(timer);
+		clearTimeout(holdWarm);
 		pending=null;
 	}
 	function stay()
@@ -252,8 +253,10 @@ export function link_previews({linked_note,preview_content,warm_note,bookmarks,f
 		link.removeAttribute("title");
 		const shelf=link.closest(".shelf,#results,#pairs,#matches,#routes");
 		if(shelf) watch.observe(shelf,{childList:true,subtree:true,attributeFilter:["hidden"]});
-		const section=new URLSearchParams(hash.split("?")[1]).get("at");
-		(link.closest("dialog") || document.body).append(card);
+		// A stable group keeps Chrome from serializing the entire lecture's
+		// accessibility tree on every reveal. Modal links need the dialog's layer.
+		const host=link.closest("dialog") || $("peek-layer");
+		if(card.parentElement!==host) host.append(card);
 		course.data=note.course;
 		kind.hidden=true;
 		$("peek-title").textContent=pretty(note.title);
@@ -263,9 +266,11 @@ export function link_previews({linked_note,preview_content,warm_note,bookmarks,f
 		card.style.removeProperty("--room");
 		try
 		{
-			const {part,entries,selected}=await preview_content(note,section);
+			const packet=await prepare(job);
 			if(active!==job) return;
-			excerpt(part,hash);
+			const {part,entries,selected,more}=await preview_content(note,job.section,packet);
+			if(active!==job) return;
+			clean_excerpt(part,hash,more);
 			if(!part.textContent.trim()) throw Error("Empty preview");
 			bookmarks.preview(note,part,entries,selected);
 			// Keep a mathematical title intact. Only move plain source references
@@ -287,8 +292,14 @@ export function link_previews({linked_note,preview_content,warm_note,bookmarks,f
 			// fill_math needs connected fields. Keep the entire panel hidden
 			// while resolving the excerpt, including any lazy equation batches.
 			body.replaceChildren(part);
-			await fill_math(body.querySelectorAll("[data-eq]"));
-			if(active!==job) return;
+			const lazy=body.querySelectorAll("[data-eq]");
+			if(lazy.length)
+			{
+				await fill_math(lazy);
+				if(active!==job) return;
+			}
+			// A tagged equation can also be present in the open article.
+			for(const node of body.querySelectorAll("[id]")) node.removeAttribute("id");
 			// On a cold graph visit the math fonts may not yet be requested.
 			// Lay out invisibly so a font swap cannot resize an open card.
 			if(body.querySelector("mjx-container"))
@@ -357,6 +368,7 @@ export function link_previews({linked_note,preview_content,warm_note,bookmarks,f
 				const job=pending;
 				job.keyboard=true;
 				preview.clear();
+				preload(job);
 				timer=setTimeout(()=>show(job),preview_delay);
 			}
 			return;
@@ -365,7 +377,7 @@ export function link_previews({linked_note,preview_content,warm_note,bookmarks,f
 		pending.x=e.clientX;
 		pending.y=e.clientY;
 		pending.point=point;
-		warm.move(pending.note,e);
+		warm.move(pending,e);
 		preview.move(pending,e);
 	}
 	function source(target)
@@ -417,6 +429,8 @@ export function link_previews({linked_note,preview_content,warm_note,bookmarks,f
 		const note=linked_note(hash);
 		if(!note) return;
 		const job=pending={link,note,hash,point,focus,avoid,x:e.clientX,y:e.clientY,touch:true,pointer:e.pointerId};
+		// A drag, pinch or quick tap gets a chance to cancel before any preview I/O.
+		if(enabled) holdWarm=setTimeout(()=>preload(job),120);
 		timer=setTimeout(()=>
 		{
 			consume?.();

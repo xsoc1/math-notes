@@ -16,10 +16,11 @@
 	<link rel="manifest" href="./site.webmanifest">
 	<link id="library" rel="preload" as="fetch" href="./library.json?v=__REV__" crossorigin>
 	<link rel="modulepreload" href="./common.js">
-	<link rel="modulepreload" href="./graph.js?intent=2">
+	<link rel="modulepreload" href="./graph.js?intent=3">
 	<link rel="modulepreload" href="./atlas.js?intent=1">
 	<link rel="modulepreload" href="./reading.js?catalog=3">
-	<link rel="modulepreload" href="./peek.js?intent=2">
+	<link rel="modulepreload" href="./peek.js?intent=3">
+	<link rel="modulepreload" href="./preview.js">
 	<link rel="modulepreload" href="./recent.js">
 	<link rel="modulepreload" href="./favorites.js?math=1">
 	<link rel="stylesheet" href="./style.css?v=__REV__">
@@ -190,16 +191,18 @@
 			<span id="saved-storage"></span>
 		</div>
 	</dialog>
-	<section id="peek" aria-labelledby="peek-title" hidden>
-		<div class="peek-head">
-			<span id="peek-kind" hidden></span>
-			<a id="peek-open"><span id="peek-title"></span><span data-icon="external"></span></a>
-			<button type="button" id="peek-save" data-icon="bookmark" hidden><span></span></button>
-			<button type="button" id="peek-close" aria-label="关闭预览" data-icon="x"></button>
-		</div>
-		<div id="peek-body" tabindex="0"></div>
-		<div id="peek-course" data-icon="book"></div>
-	</section>
+	<div id="peek-layer" role="group">
+		<section id="peek" aria-labelledby="peek-title" hidden>
+			<div class="peek-head">
+				<span id="peek-kind" hidden></span>
+				<a id="peek-open"><span id="peek-title"></span><span data-icon="external"></span></a>
+				<button type="button" id="peek-save" data-icon="bookmark" hidden><span></span></button>
+				<button type="button" id="peek-close" aria-label="关闭预览" data-icon="x"></button>
+			</div>
+			<div id="peek-body" tabindex="0"></div>
+			<div id="peek-course" data-icon="book"></div>
+		</section>
+	</div>
 	<div id="toast" role="status" hidden></div>
 </body>
 </html>

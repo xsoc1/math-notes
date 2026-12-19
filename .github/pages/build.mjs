@@ -9,6 +9,7 @@ import {parse} from "yaml";
 import {forceSimulation,forceManyBody,forceLink,forceX,forceY,forceCollide} from "d3-force";
 import {note_url,anchor_key} from "./common.js";
 import {citations} from "./citations.mjs";
+import {build_previews} from "./preview-build.mjs";
 
 const output = "dist/", root = "https://github.com/xsoc1/math-notes/blob/main/";
 const escape = s => md.utils.escapeHtml(String(s));
@@ -291,6 +292,7 @@ async function prepare_math(file,fragments)
 {
 	const fields=fragments.filter(part=>part.math);
 	const eager=file.data.kind || fields.length<=96;
+	const lazy=new Map();
 	let batch=[],index=0;
 	// Do not substitute another edition's formulas in an already open tab.
 	const name=()=>rev+"-"+file.data.id+"-"+index;
@@ -317,12 +319,15 @@ async function prepare_math(file,fragments)
 		}
 		else
 		{
-			part.html=formula(body,block,' data-eq="'+name()+':'+batch.length+'"');
+			const id=name()+':'+batch.length;
+			part.html=formula(body,block,' data-eq="'+id+'"');
+			lazy.set(id,{index,html:formula(markup,block,' data-source="'+body+'"')});
 			batch.push(markup);
 			if(batch.length===128) flush();
 		}
 	}
 	if(batch.length) flush();
+	return lazy;
 }
 async function render_note(file)
 {
@@ -330,7 +335,7 @@ async function render_note(file)
 	const env={file};
 	const tokens=md.parse(source,env);
 	anchor_blocks(tokens,fragments);
-	await prepare_math(file,fragments);
+	const lazy=await prepare_math(file,fragments);
 	if(file.p.endsWith("/Undergraduate Algebraic Geometry.md")) book_targets(tokens,file);
 	let html=md.renderer.render(tokens,md.options,env);
 	html=html.replace(/<blockquote([^>]*)>\s*<p>\[!(\w+)\]([-+]?) *([^\n]*?)(?:<\/p>|\n)/gi,(m,attrs,type,fold,title)=>
@@ -353,6 +358,7 @@ async function render_note(file)
 	}
 	data.title=label(data.title);
 	write("notes/"+data.id+".html",html);
+	build_previews(data,html,lazy,(slot,pack)=>json("previews/"+rev+"-"+data.id+"-"+slot,pack));
 	return file.body.replace(/!?\[\[([^\n]*?)\]\]/g,(_,s)=>s.split("|").at(-1))
 		.replace(/(?:^|\s)\^[a-zA-Z0-9-]+(?=\n|$)/g,"").replace(/^> *\[!\w+\][-+]?/gm,"").replace(/[\s*#]+/g," ").trim();
 }
@@ -373,6 +379,7 @@ function layout(subset)
 }
 
 fs.mkdirSync(output+"notes",{recursive:true});
+fs.mkdirSync(output+"previews",{recursive:true});
 read_tree();
 await MathJax.init({
 	loader:{require:createRequire(import.meta.url),load:["input/tex","output/chtml","ui/safe"]},
@@ -397,7 +404,7 @@ json("library",{rev,notes});
 json("search",search);
 json("graph",{core:layout(knowledge),all:layout(notes)});
 write("index.html",fs.readFileSync("index.html","utf8").replaceAll("__REV__",rev));
-for(const asset of ["app.js","peek.js","recent.js","favorites.js","graph.js","atlas.js","routes.js","paths.js","common.js","reading.js","style.css","logo.svg","site.webmanifest"])
+for(const asset of ["app.js","peek.js","preview.js","recent.js","favorites.js","graph.js","atlas.js","routes.js","paths.js","common.js","reading.js","style.css","logo.svg","site.webmanifest"])
 	fs.copyFileSync(asset,output+asset);
 fs.cpSync("icons",output+"icons",{recursive:true});
 for(const file of ["tex-chtml.js","input","output","a11y","ui","sre"])

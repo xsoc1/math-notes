@@ -162,6 +162,7 @@ views:
       - file.name
       - note_type
       - source_chapter
+      - status
       - source_check
       - exercise_range
       - writing_skill
@@ -174,6 +175,7 @@ views:
       - file.name
       - note_type
       - source_chapter
+      - status
       - source_check
       - exercise_range
       - writing_skill
@@ -186,13 +188,14 @@ views:
       - file.name
       - note_type
       - source_chapter
+      - status
       - source_check
       - exercise_range
       - writing_skill
   - type: table
     name: 第十四讲讲义与作业
     filters: 'lecture_number == 14'
-    order: [file.name, note_type, source_chapter, source_check, exercise_range, writing_skill]
+    order: [file.name, note_type, source_chapter, status, source_check, exercise_range, writing_skill]
   - type: table
     name: 第十四讲推导要点
     filters: 'file.hasTag("lie-structured") && !file.hasTag("navigation") && source_chapter.startsWith("§20.")'

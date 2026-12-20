@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="418" height="95" viewBox="0 0 418 95" role="img">
+  <title>Cℓ⁽¹⁾：圆内为顶点编号，圆外为标数</title>
+  <style>
+    path, circle { stroke: #29475c; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round }
+    circle { fill: #fff }
+    text { font: 17px "Cambria", "Times New Roman", serif; fill: #18344b; text-anchor: middle }
+    .mark { fill: #086b60; font: bold 16px "Segoe UI", sans-serif }
+    .arrow { stroke: #086b60; stroke-width: 2.8 }
+  </style>
+  <rect width="100%" height="100%" fill="#f4f8fa" rx="9"/>
+  <path d="M44 31 h110"/>
+  <path d="M44 37 h110"/>
+  <path d="M93 24 L106 34 l-13 10" class="arrow"/>
+  <path d="M154 34 H188 M230 34 H264"/>
+  <text x="209" y="40" style="font-size:23px">⋯</text>
+  <path d="M264 31 h110"/>
+  <path d="M264 37 h110"/>
+  <path d="M325 24 L312 34 l13 10" class="arrow"/>
+  <circle cx="44" cy="34" r="19"/>
+  <text x="44" y="39">0</text>
+  <text class="mark" x="44" y="74">1</text>
+  <circle cx="154" cy="34" r="19"/>
+  <text x="154" y="39">1</text>
+  <text class="mark" x="154" y="74">2</text>
+  <circle cx="264" cy="34" r="19"/>
+  <text x="264" y="39">ℓ−1</text>
+  <text class="mark" x="264" y="74">2</text>
+  <circle cx="374" cy="34" r="19"/>
+  <text x="374" y="39">ℓ</text>
+  <text class="mark" x="374" y="74">1</text>
+</svg>

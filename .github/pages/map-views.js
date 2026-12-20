@@ -4,6 +4,7 @@ import {citation_url} from "./usage.js";
 import {locate_titles} from "./search.js";
 import {star_model,course_view} from "./star-model.js";
 import {star_canvas} from "./star-canvas.js";
+import {graph_rail} from "./graph-rail.js";
 import {lineage} from "./lineage.js";
 import {animate,middle,reduced} from "./map-motion.js";
 
@@ -19,14 +20,16 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 	const input=$("sky-query"),hits=$("sky-results"),tabs=$("map-views");
 	let model,view,controlsView,selected,entry,free,freeKey,direction="both",mode="stars",history=[];
 	let lens=blank(-1);
-	const canvas=star_canvas(previews,choose_item,held_detail);
+	const canvas=star_canvas(previews,choose_item,held_detail,icon);
 	const theory=lineage({link,el,icon,button,quote,select:(p,card)=>pick(p,false,middle(card)),back,change});
+	const rail=graph_rail({previews,el,icon,indicate:canvas.indicate,locate:p=>mode==="stars"?pick(p):change("stars",p)});
 	function catalog()
 	{
 		for(const [id,refs] of Object.entries(layouts.uses)) notes[id].uses=refs;
 		model=star_model(notes,layouts.stars.outline);
 		controlsView=null;
 		canvas.colors(model);
+		rail.catalog(model,notes);
 	}
 	catalog();
 
@@ -76,7 +79,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 	}
 	function close()
 	{
-		previews.dismiss();panel.hidden=hits.hidden=true;
+		previews.interrupt();panel.hidden=hits.hidden=true;
 		panel.replaceChildren();input.value="";
 		if(document.activeElement===input) input.blur();
 	}
@@ -229,7 +232,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 		const title=model.courses[lens.home]?.name;
 		const heading=scope.meeting?junction_name(scope.meeting.count)+" · "+model.nodes[scope.meeting.id].title:
 			title?(model.units[lens.chapter]?.name||title)+" · "+(lens.direction==="in"?"本课引用":"引用本课"):"全库 "+model.ids.length+" 篇笔记";
-		view.description="知识星图 · "+heading+(lens.peer<0?"":" · "+model.bands[lens.peer].name)+" · "+scope.rows.length+" 条引用";
+		view.description="知识星图 · "+heading+(lens.peer<0?"":" · "+model.bands[lens.peer].name)+" · "+scope.rows.length+(lens.home<0?" 条跨课引用":" 条引用");
 	}
 	function rebuild({edge,keep=false,reset=true,locate=null,animate=true}={})
 	{
@@ -297,11 +300,12 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 		legend.replaceChildren();
 		if(!c)
 		{
-			left.append(button("全部课程","library",courses),el("span",model.courses.length+" 门课 · "+model.units.length+" 章","sky-tally"));
+			left.append(button("全部课程","library",courses),el("span",model.courses.length+" 门课 · "+number(model.ids.length)+" 篇 · "+number(model.edges.length)+" 条引用","sky-tally"));
 			if(model.cross.length) right.append(button("跨课引用 "+model.cross.length,"compare",cross_list));
 			legend.append(el("span","定义","sky-definition"),el("span","结论","sky-result"));
 			if(model.ids.some(id=>!["定义","定理"].includes(model.nodes[id].n.kind))) legend.append(el("span","条目","sky-other"));
-			legend.append(el("span",number(model.ids.length)+" 篇结构化笔记","sky-tally"));
+			legend.append(el("span","星点越大，被引越多","sky-tally"));
+			legend.append(el("span","光点从依据流向引用处","sky-tally"));
 			return;
 		}
 		const full=button(u?"本课":"全图","back",()=>open_course(u?home:-1));
@@ -415,6 +419,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 		else controls();
 		footer();
 		canvas.update(model,layouts.stars,view,opts);
+		rail.open(selected?.n||model.nodes[model.leaders[0]].n,true);
 		if(!move) return;
 		if(!keep)
 		{
@@ -432,7 +437,11 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 	function render_theory(move)
 	{
 		if(!selected) selected=model.nodes[model.order[0]];
-		if(selected) theory(model,selected,history.length>0,move);
+		if(selected)
+		{
+			theory(model,selected,history.length>0,move);
+			rail.open(selected.n,true);
+		}
 	}
 	function change(next,p,force=false,original=null)
 	{
@@ -489,6 +498,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 	function redraw()
 	{
 		canvas.colors(model);
+		rail.catalog(model,notes);
 		if(mode==="free") free.redraw();
 		if(mode==="stars"&&model.ids.length){controls();footer();canvas.refresh();}
 		if(mode==="theory") render_theory();

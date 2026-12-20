@@ -62,55 +62,23 @@ export function preview_margin(field,width,height,job,source,keep=[])
 	return best;
 }
 
-function margin_preview(card,job,rect,trail,box)
+function margin_preview(card,job,rect,box)
 {
-	const {link}=job,graph=link.closest("#graph");
-	if(job.touch||job.keyboard||!Number.isFinite(job.x)||!graph&&!link.closest("#paper,#reference")) return;
-	const viewport=graph?.querySelector("#star:not([hidden]) #star-window,#lineage:not([hidden]) #theory-field,#scene:not([hidden]) #viewport");
-	const bounds=viewport?.getBoundingClientRect();
+	const {link}=job;
+	if(job.touch||job.keyboard||!Number.isFinite(job.x)||!link.closest("#paper,#reference")) return;
+	// Preserve the whole line, since adjacent links often occur in the same proof.
+	const column=link.closest("p,li,td,#paper,#reference").getBoundingClientRect();
+	const lane=new DOMRect(column.left,rect.top-9,column.width,rect.height+18);
 	const field={left:16,right:innerWidth-16,top:document.querySelector("header").getBoundingClientRect().bottom+12,bottom:innerHeight-14};
-	const keep=[trail,box].filter(Boolean);
-	let lane=trail;
-	if(!graph)
-	{
-		// A line of proof may contain several adjacent links. Keep the line
-		// clear even when a margin is narrower than the full preview.
-		const column=link.closest("p,li,td,#paper,#reference").getBoundingClientRect();
-		lane=new DOMRect(column.left,rect.top-9,column.width,rect.height+18);
-		keep.push(lane);
-	}
-	if(bounds)
-	{
-		field.left=Math.max(field.left,bounds.left+16);
-		field.right=Math.min(field.right,bounds.right-16);
-		field.top=Math.max(field.top,bounds.top+10);
-		field.bottom=Math.min(field.bottom,bounds.bottom-10);
-		for(const el of viewport.querySelectorAll("#star-tools,#star-zoom,#star-legend,#zoom,#stats,#selection,.wing-head"))
-		{
-			const r=el.getBoundingClientRect();
-			if(!r.width) continue;
-			if(r.top<field.top+32) field.top=Math.max(field.top,r.bottom+10);
-			else if(r.bottom>field.bottom-35) field.bottom=Math.min(field.bottom,r.top-10);
-			else keep.push(r);
-		}
-		for(const el of graph.querySelectorAll("#star-list,#sky-results,.theory-center,#theory-field section"))
-			if(el.offsetWidth) keep.push(el.getBoundingClientRect());
-	}
 	if(field.bottom-field.top<195||field.right-field.left<560) return;
-	let width=clamp(Math.floor((field.right-field.left)*(graph ? .285 : .32)),300,graph?392:448);
-	let room=field.bottom-field.top;
-	if(lane)
-	{
-		// A row may span both margins. In that case put a scrollable
-		// excerpt above or below it, leaving both endpoint titles readable.
-		const side=Math.max(lane.left-field.left,field.right-lane.right)-1;
-		const vertical=Math.max(lane.top-field.top,field.bottom-lane.bottom)-1;
-		if(side>=300) width=Math.min(width,Math.floor(side));
-		else if(vertical>=195) room=Math.min(room,Math.floor(vertical));
-	}
+	let width=clamp(Math.floor((field.right-field.left)*.32),300,448),room=field.bottom-field.top;
+	const side=Math.max(lane.left-field.left,field.right-lane.right)-1;
+	const vertical=Math.max(lane.top-field.top,field.bottom-lane.bottom)-1;
+	if(side>=300) width=Math.min(width,Math.floor(side));
+	else if(vertical>=195) room=Math.min(room,Math.floor(vertical));
 	card.style.maxWidth=width+"px";
 	card.style.setProperty("--room",room+"px");
-	const margin=preview_margin(field,card.offsetWidth,card.offsetHeight,job,rect,keep);
+	const margin=preview_margin(field,card.offsetWidth,card.offsetHeight,job,rect,box?[lane,box]:[lane]);
 	if(!margin)
 	{
 		card.style.maxWidth="";
@@ -123,58 +91,40 @@ function margin_preview(card,job,rect,trail,box)
 	return true;
 }
 
+// Only the reader, saved items and search results use a floating card.
+// Graph previews occupy a reserved region and never need pointer positioning.
 function place(card,job)
 {
-	let {link,y,point,touch,avoid}=job;
-	if(typeof point==="function") point=point();
-	let rect=point || [...link.getClientRects()].find(r=>r.top<=y && y<=r.bottom) || link.getBoundingClientRect();
+	const {link,y,touch}=job;
+	let rect=[...link.getClientRects()].find(r=>r.top<=y && y<=r.bottom) || link.getBoundingClientRect();
 	const edge=12;
-	// Leave the preview switch reachable unless a modal already covers the header.
-	const header=document.querySelector("header").offsetHeight;
-	const top=edge+(card.closest("dialog")?0:point && innerHeight>500?link.getBoundingClientRect().top:header);
-	const panel=link.closest("dialog,#comparison,#routes")?.getBoundingClientRect();
+	const top=edge+(card.closest("dialog")?0:document.querySelector("header").offsetHeight);
+	const panel=link.closest("dialog")?.getBoundingClientRect();
 	const space=panel && innerWidth-panel.right-(touch?16:9)-edge,beside=space>=320;
-	// On narrow screens leave no intervening row to trigger while moving into the card.
 	const gap=touch?16:panel && !beside?0:9;
-	// The highlighted graph branches and their labels finish painting after hover.
-	const trail=avoid?.();
-	const box=!point && link.closest("#paper .call")?.getBoundingClientRect();
-	if(margin_preview(card,job,rect,trail,box)) return;
-	// Leave the statement in view when the whole preview fits beside it.
+	const box=link.closest("#paper .call")?.getBoundingClientRect();
+	if(margin_preview(card,job,rect,box)) return;
 	if(box && Math.max(box.top-top,innerHeight-edge-box.bottom)>=Math.min(350,card.offsetHeight)+gap)
 		rect=box;
-	const bounds=panel || trail || rect;
+	const bounds=panel||rect;
 	const leftSpace=bounds.left-gap-edge,rightSpace=innerWidth-bounds.right-gap-edge;
-	const spaceY=trail && Math.max(trail.top-gap-top,innerHeight-trail.bottom-gap-edge);
-	// A slightly narrower side card keeps the whole path visible on a tablet.
 	const sideWidth=Math.max(leftSpace,rightSpace);
-	if((touch && innerHeight<500 || trail && spaceY<card.offsetHeight) && sideWidth>=(touch && trail?268:300))
+	if(touch&&innerHeight<500&&sideWidth>=300)
 	{
 		card.style.maxWidth=sideWidth+"px";
-		const left=rightSpace>=leftSpace?bounds.right+gap:bounds.left-gap-card.offsetWidth;
-		// Keep the map controls accessible when there is room above them.
-		let bottom=innerHeight-edge;
-		if(trail) for(const id of ["zoom","selection","stats"])
-		{
-			const control=$(id).getBoundingClientRect();
-			if(left+card.offsetWidth>control.left && left<control.right && control.top-top>320)
-				bottom=Math.min(bottom,control.top-edge);
-		}
-		const start=trail?Math.max(top,Math.min(rect.top-32,bottom-Math.min(480,card.offsetHeight))):top;
-		card.style.left=left+"px";
-		card.style.top=start+"px";
+		card.style.left=(rightSpace>=leftSpace?bounds.right+gap:bounds.left-gap-card.offsetWidth)+"px";
+		card.style.top=top+"px";
 		card.style.bottom="auto";
-		card.style.setProperty("--room",(bottom-start)+"px");
+		card.style.setProperty("--room",(innerHeight-edge-top)+"px");
 		return;
 	}
-	if(trail && spaceY>=180) rect=trail;
 	card.style.maxWidth=beside?space+"px":rect===box && box.width>=310?box.width+"px":"";
 	const width=card.offsetWidth;
 	const above=rect.top-gap-top,below=innerHeight-rect.bottom-gap-edge;
-	let left=point?Math.max(link.getBoundingClientRect().left+edge,point.left-width+90):rect===box?rect.left:rect.left-22,room;
+	let left=rect===box?rect.left:rect.left-22,room;
 	card.style.top=card.style.bottom="auto";
 	const sidebar=link.closest("#tree") && rect.right+gap+width+edge<=innerWidth;
-	const outline=link.closest("#toc,#matches") && rect.left-gap>=width+edge;
+	const outline=link.closest("#toc") && rect.left-gap>=width+edge;
 	if(beside || sidebar || outline)
 	{
 		left=beside?panel.right+gap:sidebar?rect.right+gap:rect.left-gap-width;
@@ -217,7 +167,8 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	const course=document.createTextNode("");
 	$("peek-course").append(course);
 	const warm=pointer_intent(90,item=>enabled?preload(item):warm_note(item)),preview=pointer_intent(preview_delay,show);
-	let active,pending,timer,holdWarm,blocked,effect,leaving;
+	const rail=$("graph-rail"),slot=$("rail-slot");
+	let active,pending,timer,holdWarm,blocked,effect,leaving,inspector;
 	let mouseX,mouseY,heading,lastMove=0,paused=false;
 	function moving(e)
 	{
@@ -230,11 +181,20 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 
 	const toggle=$("preview-toggle"),key="math-notes:previews:v1";
 	let enabled=true;
+	function mode(graph)
+	{
+		const label=graph?"预览侧栏":"浮窗预览";
+		toggle.firstElementChild.firstChild.data=label.slice(0,2);
+		toggle.firstElementChild.lastElementChild.textContent=label.slice(2);
+		toggle.setAttribute("aria-label",label);
+		toggle.title=(enabled?"关闭":"开启")+label;
+	}
 	function set_enabled(value)
 	{
 		enabled=value;
 		toggle.setAttribute("aria-checked",enabled);
-		toggle.title=enabled?"关闭浮窗预览":"开启浮窗预览";
+		mode(!$("graph").hidden);
+		rail.hidden=!enabled;
 		if(!enabled) dismiss();
 	}
 	try {enabled=localStorage.getItem(key)!=="off";} catch {}
@@ -285,7 +245,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		}
 		effect=null;
 		card.hidden=true;
-		card.classList.remove("sizing");
+		if(card.parentElement===slot) inspector?.clear();
 		card.inert=false;
 		save.hidden=true;
 		body.replaceChildren();
@@ -295,7 +255,14 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		cancel_pending();
 		retire(false);
 	}
-	function retire(fade)
+	// Adjusting a map or crossing a gap cancels an unconfirmed hover,
+	// not the excerpt the reader is using in the fixed column.
+	function interrupt()
+	{
+		if(active?.docked&&active.pointer==null) stay();
+		else dismiss();
+	}
+	function retire(fade,keep=false)
 	{
 		clearTimeout(leaving?.timer);
 		leaving=null;
@@ -305,11 +272,13 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 			return;
 		}
 		watch.disconnect();
-		const {link,title,focus}=active;
+		const {link,title,focus,stage}=active;
+		stage?.remove();
 		if(title) link.setAttribute("title",title);
 		link.removeAttribute("aria-details");
 		active=null;
 		focus?.(false);
+		if(keep) return;
 		if(!fade || card.hidden || reduced.matches) return hide();
 		// No click or drag should land on a departing card.
 		card.inert=true;
@@ -320,7 +289,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	}
 	function leave(e)
 	{
-		if(!active) return;
+		if(!active||active.docked) return;
 		// An unfinished request loses its right to display immediately. Once
 		// visible, allow the pointer to cross the gap to the bookmark button.
 		if(card.hidden) return retire(false);
@@ -328,7 +297,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		if(!leaving)
 		{
 			leaving={rect,distance:active.x==null?Infinity:distance(rect,active.x,active.y)};
-			leaving.timer=setTimeout(()=>retire(true),active.graph || active.link.closest(".shelf")?280:180);
+			leaving.timer=setTimeout(()=>retire(true),active.link.closest(".shelf")?280:180);
 		}
 		if(e?.clientX===undefined) return;
 		const next=distance(rect,e.clientX,e.clientY);
@@ -343,117 +312,122 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 			leaving.distance=next;
 		}
 	}
+	// Keep the current title, favorite target and equations together until the
+	// next excerpt is complete. A superseded request never owns the visible UI.
 	async function show(job)
 	{
-		dismiss();
 		const {link,note,hash}=job;
-		if(!link.isConnected || link.closest("[hidden]")) return;
+		if(!link.isConnected||link.closest("[hidden]")) return;
+		const docked=job.docked=Boolean(link.closest("#graph"));
+		stay();
+		retire(false,docked&&card.parentElement===slot);
 		active=job;
-		// A held path also works without the preview card.
 		job.focus?.(true);
 		if(!enabled) return;
 		job.title=link.getAttribute("title");
 		link.removeAttribute("title");
-		const shelf=link.closest(".shelf,#results,#pairs,#matches,#routes,.sky-links");
+		const shelf=!docked&&link.closest(".shelf,#results");
 		if(shelf) watch.observe(shelf,{childList:true,subtree:true,attributeFilter:["hidden"]});
-		// A stable group keeps Chrome from serializing the entire lecture's
-		// accessibility tree on every reveal. Modal links need the dialog's layer.
-		const host=link.closest("dialog") || $("peek-layer");
-		if(card.parentElement!==host) host.append(card);
-		course.data=note.course;
+		const host=docked?slot:link.closest("dialog")||$("peek-layer");
 		const via=cited_path(hash);
-		if(via) course.data+=" · 引用《"+via.split("/").at(-1).replace(/\.md$/,"")+"》";
-		kind.hidden=true;
-		$("peek-title").textContent=pretty(note.title);
-		open.href=hash;
-		$("peek-parallel").hidden=$("reader").hidden || $("sheet").hidden;
-		card.classList.toggle("held",Boolean(job.touch));
-		card.classList.toggle("map-preview",Boolean(link.closest("#graph")));
-		card.style.maxWidth="";
-		card.style.removeProperty("--room");
+		let subtitle=note.course;
+		if(via) subtitle+=" · 引用《"+via.split("/").at(-1).replace(/\.md$/,"")+"》";
+		let badge=via?"使用处":"",result;
 		try
 		{
 			const packet=await prepare(job);
 			if(active!==job) return;
-			const {part,entries,selected,more}=await preview_content(note,job.section,packet);
+			result=await preview_content(note,job.section,packet);
 			if(active!==job) return;
+			const {part,selected,more}=result;
 			clean_excerpt(part,hash,more);
 			if(!part.textContent.trim()) throw Error("Empty preview");
-			bookmarks.preview(note,part,entries,selected);
-			// Keep a mathematical title intact. Only move plain source references
-			// from a structured note's primary callout to the compact footer.
-			const caption=selected?.primary && selected.host;
-			if(via)
-			{
-				kind.textContent="使用处";
-				kind.classList.remove("gold");
-				kind.hidden=false;
-			}
-			else if(caption && !caption.childElementCount)
+			const caption=selected?.primary&&selected.host;
+			if(!via&&caption&&!caption.childElementCount)
 			{
 				const match=caption.textContent.trim().match(/^(定义|定理|引理|命题|推论)\s*·\s*(?:对照原书\s*)?(§.+)$/);
 				if(match)
 				{
-					kind.textContent=match[1];
-					kind.classList.toggle("gold",note.kind!=="定义");
-					kind.hidden=false;
-					course.data+=" · "+match[2];
+					badge=match[1];
+					subtitle+=" · "+match[2];
 					caption.remove();
 				}
 			}
 			for(const label of part.querySelectorAll(".call-title")) label.insertAdjacentHTML("afterbegin",icon("gem"));
-			// fill_math needs connected fields. Keep the entire panel hidden
-			// while resolving the excerpt, including any lazy equation batches.
-			body.replaceChildren(part);
-			const lazy=body.querySelectorAll("[data-eq]");
-			if(lazy.length)
+			// Equation batches require connected nodes. Lay out in a hidden
+			// sibling rather than temporarily replacing the previous preview.
+			for(const node of part.querySelectorAll("[id]")) node.removeAttribute("id");
+			if(part.querySelector("[data-eq],mjx-container"))
 			{
-				await fill_math(lazy);
+				const stage=job.stage=document.createElement("div");
+				stage.className="peek-stage";
+				stage.inert=true;
+				stage.append(part);
+				host.append(stage);
+				const fields=stage.querySelectorAll("[data-eq]");
+				if(fields.length) await fill_math(fields);
 				if(active!==job) return;
-			}
-			// A tagged equation can also be present in the open article.
-			for(const node of body.querySelectorAll("[id]")) node.removeAttribute("id");
-			// On a cold graph visit the math fonts may not yet be requested.
-			// Lay out invisibly so a font swap cannot resize an open card.
-			if(body.querySelector("mjx-container"))
-			{
-				card.classList.add("sizing");
-				void card.offsetHeight;
+				void stage.offsetHeight;
 				await document.fonts.ready;
+				if(active!==job) return;
+				part.append(...stage.childNodes);
 			}
 		}
 		catch(error)
 		{
 			if(active!==job) return;
-			save.hidden=kind.hidden=true;
+			result=null;
+			badge="";
+			if(job.initial){dismiss();return;}
 			body.textContent=error.cause?.message==="changed"?"笔记目录已变更，请刷新阅读站后重新定位。":
 				!navigator.onLine?"这篇笔记暂时无法离线预览，请联网后再试。":"预览未能加载，请点标题查看原文。";
 		}
+		finally
+		{
+			job.stage?.remove();
+			job.stage=null;
+		}
 		if(active!==job) return;
-		if(!link.isConnected || link.closest("[hidden]")) return dismiss();
+		if(!link.isConnected||link.closest("[hidden]")) return dismiss();
+		if(card.parentElement!==host) host.append(card);
+		if(result)
+		{
+			const {part,entries,selected}=result;
+			bookmarks.preview(note,part,entries,selected);
+			body.replaceChildren(part);
+		}
+		else save.hidden=true;
+		course.data=docked?inspector.caption(note,via,badge,subtitle):subtitle;
+		kind.hidden=docked||!badge;
+		kind.textContent=badge;
+		kind.classList.toggle("gold",!via&&note.kind!=="定义");
+		$("peek-title").textContent=pretty(note.title);
+		open.href=hash;
+		$("peek-parallel").hidden=$("reader").hidden||$("sheet").hidden;
+		card.classList.toggle("held",Boolean(job.touch));
+		card.style.cssText="";
+		$("peek-course").title=docked?course.data:"";
 		link.setAttribute("aria-details","peek");
-		card.classList.remove("sizing");
-		// The map must receive both fingers of a pinch until the first lifts.
-		card.classList.toggle("holding-map",Boolean(job.pointer!=null && job.point));
 		card.hidden=false;
 		body.scrollTop=0;
-		place(card,job);
-		if(job.touch && job.avoid) requestAnimationFrame(()=>
+		if(docked)
 		{
-			if(active===job) place(card,job);
-		});
+			inspector.show(note,via);
+			return;
+		}
+		place(card,job);
 		if(!reduced.matches)
 			effect=card.animate([{opacity:0,transform:"translateY(3px)"},{opacity:1,transform:"none"}],
 				{duration:135,easing:"cubic-bezier(.2,.72,.32,1)"});
 	}
-	function request(link,hash,e,point,avoid)
+	function request(link,hash,e)
 	{
-		if(pending?.touch || active?.touch) return;
+		if(pending?.touch || active?.touch&&!active.docked) return;
 		const same=job=>job?.link===link && job.hash===hash;
 		if(same(active))
 		{
 			// The pointer may resume sweeping a long link during a slow fetch.
-			if(card.hidden && !active.keyboard && Math.hypot(active.x-e.clientX,active.y-e.clientY)>=tolerance)
+			if(card.hidden && !active.docked && !active.keyboard && Math.hypot(active.x-e.clientX,active.y-e.clientY)>=tolerance)
 				retire(false);
 			else
 			{
@@ -469,10 +443,10 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 			if(!note) return;
 			if(!enabled)
 			{
-				if(!point && !link.dataset.preview) warm.move(note,e);
+				if(!link.closest("#graph")&&!link.dataset.preview) warm.move(note,e);
 				return;
 			}
-			pending={link,note,hash,graph:Boolean(point || link.dataset.preview),avoid};
+			pending={link,note,hash};
 		}
 		if(active) leave(e);
 		if(e.type==="focusin")
@@ -491,7 +465,6 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		pending.x=e.clientX;
 		pending.y=e.clientY;
 		pending.heading=heading;
-		pending.point=point;
 		warm.move(pending,e);
 		preview.move(pending,e);
 	}
@@ -503,8 +476,8 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	function enter(e)
 	{
 		if(e.type==="pointermove" && !moving(e)) return;
-		if(e.target.id==="map" || e.target.id==="star-map" || pending?.touch || active?.touch) return;
-		if(card.contains(e.target)) return stay();
+		if(e.target.id==="map" || e.target.id==="star-map" || pending?.touch || active?.touch&&!active.docked) return;
+		if(card.contains(e.target)||rail.contains(e.target)) return stay();
 		const link=source(e.target);
 		if(!link)
 		{
@@ -527,10 +500,10 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 			leave(e);
 		}
 	}
-	function point(canvas,hash,e,rect,avoid)
+	function point(canvas,hash,e)
 	{
-		if((pending || active)?.touch || !enabled) return;
-		if(hash) request(canvas,hash,e,rect,avoid);
+		if(pending?.touch||!enabled) return;
+		if(hash) request(canvas,hash,e);
 		else
 		{
 			if(pending?.link===canvas) cancel_pending();
@@ -538,12 +511,12 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		}
 	}
 	// Only a completed hold consumes the tap. Scrolling and multi-touch stay native.
-	function hold(e,link,hash,point,{consume,focus,avoid}={})
+	function hold(e,link,hash,{consume,focus}={})
 	{
 		if(!e.isPrimary || !enabled && !focus) return;
 		const note=linked_note(hash);
 		if(!note) return;
-		const job=pending={link,note,hash,point,focus,avoid,x:e.clientX,y:e.clientY,touch:true,pointer:e.pointerId};
+		const job=pending={link,note,hash,focus,x:e.clientX,y:e.clientY,touch:true,pointer:e.pointerId};
 		// A drag, pinch or quick tap gets a chance to cancel before any preview I/O.
 		if(enabled) holdWarm=setTimeout(()=>preload(job),120);
 		timer=setTimeout(()=>
@@ -556,8 +529,8 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	document.addEventListener("pointerdown",e=>
 	{
 		blocked=null;
-		if(e.isPrimary && card.contains(e.target)) return;
-		dismiss();
+		if(e.isPrimary&&(card.contains(e.target)||rail.contains(e.target))) return;
+		interrupt();
 		if(e.pointerType!=="touch") return;
 		const link=source(e.target);
 		if(link) hold(e,link,link.dataset.preview || link.getAttribute("href"));
@@ -580,7 +553,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 			return;
 		}
 		const job=pending || active;
-		if(job?.pointer===e.pointerId && Math.hypot(e.clientX-job.x,e.clientY-job.y)>=(job.point?5:9)) dismiss();
+		if(job?.pointer===e.pointerId&&Math.hypot(e.clientX-job.x,e.clientY-job.y)>=(job.link.tagName==="CANVAS"?5:9)) interrupt();
 	},true);
 	document.addEventListener("pointerup",e=>
 	{
@@ -591,12 +564,11 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 			// The graph owns the path after a successful lift. Until then,
 			// cancelling the hold (drag, pinch, pointercancel) clears both.
 			active.focus=null;
-			card.classList.remove("holding-map");
 		}
 	},true);
 	function cancel(e)
 	{
-		if((pending || active)?.pointer===e.pointerId) dismiss();
+		if((pending || active)?.pointer===e.pointerId) interrupt();
 	}
 	document.addEventListener("pointercancel",cancel,true);
 	document.addEventListener("lostpointercapture",cancel,true);
@@ -620,7 +592,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	document.addEventListener("focusout",exit);
 	function scroll(e)
 	{
-		if(card.contains(e.target)) return;
+		if(card.contains(e.target)||rail.contains(e.target)) return;
 		const job=pending || active;
 		// A late equation above a deep link can change scrollTop while the
 		// same link stays under the mouse. Real input releases the reading pin.
@@ -630,7 +602,11 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		if(e.type==="wheel") {mouseX=e.clientX;mouseY=e.clientY;}
 		warm.clear();
 		// Tab can scroll a newly focused link into view before the delay expires.
-		if(job && !pending?.keyboard && (e.type==="wheel" || e.target.contains(job.link))) dismiss();
+		if(job && !pending?.keyboard && (e.type==="wheel" || e.target.contains(job.link)))
+		{
+			if(active?.docked) cancel_pending();
+			else dismiss();
+		}
 	}
 	document.addEventListener("wheel",scroll,{capture:true,passive:true});
 	document.addEventListener("scroll",scroll,true);
@@ -642,8 +618,8 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 			dismiss();
 		}
 	},true);
-	window.addEventListener("resize",dismiss);
-	window.addEventListener("blur",dismiss);
+	window.addEventListener("resize",interrupt);
+	window.addEventListener("blur",interrupt);
 	document.addEventListener("close",e=>
 	{
 		const job=pending || active;
@@ -674,12 +650,13 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		card.closest("dialog")?.close();
 		compare_note(hash);
 	};
-	function inspect(link,hash,point)
+	function inspect(link,hash,initial=false)
 	{
 		const note=linked_note(hash);
 		if(!enabled||!note) return false;
-		show({link,hash,note,point,touch:true,graph:true});
+		if(active?.docked&&!card.hidden&&active.link===link&&active.note===note&&active.hash===hash) return true;
+		show({link,hash,note,initial});
 		return true;
 	}
-	return {dismiss,point,hold,moving,inspect};
+	return {dismiss,interrupt,point,hold,moving,inspect,mode,attach(panel){inspector=panel;}};
 }

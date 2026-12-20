@@ -5,6 +5,7 @@ import {build_stars} from "./star-layout.mjs";
 import {star_model,course_view,edge_key} from "./star-model.js";
 import {star_scene,star_frame} from "./star-drawing.js";
 import {star_transition} from "./star-motion.js";
+import {trace_path,currents} from "./star-flow.js";
 import {ease,mix} from "./map-motion.js";
 import {hit_star} from "./star-canvas.js";
 
@@ -112,18 +113,72 @@ function example_frames()
 		["分析","度量",[]],["拓扑","开集",[3]],["图论","回路",[0]]
 	]);
 	const home=model.nodes[2].c;
-	function frame(c,peer=-1,z=1)
+	function frame(c,peer=-1,z=1,hover=null)
 	{
 		const lens={home:c,chapter:-1,direction:"in",peer};
 		const scope=course_view(model,lens),edge=c<0?null:scope.rows[0];
 		const view={...lens,...scope,edge,endpoints:new Set(scope.rows.flat())};
 		const scene=star_scene(model,atlas,view,1040,650,55,54);
 		const ctx={measureText:text=>({width:text.length*12})};
-		const ink={field:"#f8f8f3",paper:"#fffef9",ink:"#182d29",courses:["#665896","#147051","#4a5787"]};
-		return star_frame(ctx,scene,model,view,{x:.5,y:.5,z},ink,null,[],48);
+		const ink={field:"#f8f8f3",paper:"#fffef9",ink:"#182d29",basis:"#337994",use:"#b46b26",
+			courses:["#665896","#147051","#4a5787"]};
+		return star_frame(ctx,scene,model,view,{x:.5,y:.5,z},ink,hover,[],48);
 	}
-	return {model,sky:frame(-1),course:frame(home),pair:frame(home,model.nodes[3].band),zoom:frame(-1,-1,2)};
+	return {model,frame,sky:frame(-1),course:frame(home),pair:frame(home,model.nodes[3].band),zoom:frame(-1,-1,2)};
 }
+
+test("every visible note is a preview target at 100%, including notes with no cross-course reference",()=>
+{
+	const {model,sky,course,pair}=example_frames();
+	assert(!model.cross.flat().includes(5));
+	assert.deepEqual(new Set(sky.objects.map(p=>p.id)),new Set(model.ids));
+	assert.deepEqual(new Set(pair.objects.map(p=>p.id)),new Set([2,3,4]));
+	for(const f of [sky,course,pair]) for(const p of f.objects)
+	{
+		for(const touch of [true,false]) assert.equal(hit_star(f,p,touch).id,p.id);
+	}
+	const p=sky.objects.find(s=>s.id===5);
+	const box={x:p.x+2,y:p.y-8,w:54,h:16,obj:{id:17,type:"unit"}};
+	assert.equal(hit_star({...sky,boxes:[box]},p,true),p);
+});
+
+test("a local preview exposes actual uses and sources without leaking a hidden course into a filtered pair",()=>
+{
+	const {model,frame}=example_frames();
+	const at=id=>({type:"note",id});
+	const local=frame(-1,-1,1,at(5)),both=frame(-1,-1,1,at(4));
+	assert.deepEqual([...local.rays.keys()],["0/5"]);
+	assert.equal(both.rays.get("3/4").color,"#337994");
+	assert.equal(both.rays.get("4/2").color,"#b46b26");
+	const pair=frame(model.nodes[2].c,model.nodes[3].band,1,at(2));
+	assert.deepEqual([...pair.rays.keys()],["3/2"]);
+});
+
+test("moving lights traverse only real visible citations, in the same direction as their arrows",()=>
+{
+	const {model,sky,pair}=example_frames();
+	const actual=new Set(model.edges.map(edge_key));
+	for(const f of [sky,pair])
+	{
+		const lights=currents(f,1040,650);
+		assert(lights.length>0&&lights.length<=34);
+		for(const line of lights)
+		{
+			assert(actual.has(edge_key(line.path)));
+			const [i,j]=line.path,points=trace_path(f.positions,line);
+			for(const axis of ["x","y"])
+			{
+				assert.equal(points[0][axis],f.positions[i][axis]);
+				assert.equal(points.at(-1)[axis],f.positions[j][axis]);
+			}
+			for(let k=1;k<points.length;k++)
+			{
+				assert(points[k].length>points[k-1].length);
+				assert(Math.abs(points[k].angle-points[k-1].angle)<=Math.PI);
+			}
+		}
+	}
+});
 
 test("the sky moves each note and its attached curves instead of crossfading two graphs",()=>
 {

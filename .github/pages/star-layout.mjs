@@ -1,9 +1,8 @@
-import {forceSimulation,forceX,forceY,forceLink,forceCollide} from "d3-force";
+import {forceSimulation,forceX,forceY,forceCollide,forceLink} from "d3-force";
 import {course_order} from "./reading.js";
 import {star_model} from "./star-model.js";
 
 const width=1000,height=480,golden=Math.PI*(3-Math.sqrt(5));
-const mix=(a,b,t)=>a+(b-a)*t;
 const clamp=(x,min,max)=>Math.min(max,Math.max(min,x));
 
 // The reader supplies both chapter order and volume boundaries.
@@ -26,172 +25,184 @@ function outline_of(catalog)
 	});
 }
 
-// Centrality controls assignment to the inner positions. A focus has a
-// stable center, and courses with the most references get the widest arcs.
-function centers(model,home)
+// Allocate one continuous arm to each course. Place tightly connected
+// subjects next to each other; course names play no role in that order.
+function arms(model)
 {
-	const {courses,cross,nodes}=model;
-	const count=courses.map(()=>0);
+	const {nodes,courses,cross}=model;
+	const weight=courses.map(()=>new Map());
 	for(const [a,b] of cross)
 	{
-		const s=nodes[a].c,t=nodes[b].c;
-		if(home<0||t===home) count[s]++;
-		if(home<0||s===home) count[t]++;
+		const x=nodes[a].c,y=nodes[b].c;
+		weight[x].set(y,(weight[x].get(y)||0)+1);
+		weight[y].set(x,(weight[y].get(x)||0)+1);
 	}
-	const order=courses.filter(c=>c.id!==home).sort((a,b)=>
-		count[b.id]-count[a.id] || b.ids.length-a.ids.length || a.id-b.id);
-	const result=[];
-	if(home>=0) result[home]=[.5,.5];
-	const slots=home<0?[
-		[],[[.5,.5]],[[.28,.44],[.72,.56]],[[.49,.67],[.76,.29],[.21,.31]],
-		[[.31,.66],[.688,.28],[.185,.25],[.792,.714]],
-		[[.355,.59],[.728,.3],[.136,.35],[.56,.785],[.853,.755]]
-	]:[
-		[],[[.16,.47]],[[.19,.72],[.815,.287]],
-		[[.16,.73],[.836,.38],[.16,.22]],
-		[[.156,.748],[.824,.29],[.141,.222],[.767,.826]]
-	];
-	for(const [k,c] of order.entries())
+	const pending=courses.slice().sort((a,b)=>b.ids.length-a.ids.length);
+	const order=[];
+	while(pending.length)
 	{
-		const theta=(home<0?golden:Math.PI*2/order.length)*k+2.55;
-		const radius=home<0?Math.sqrt((k+.3)/order.length):1;
-		result[c.id]=slots[order.length]?.[k]??[.5+.418*radius*Math.cos(theta),.5+.385*radius*Math.sin(theta)];
+		const last=order.at(-1);
+		if(last)
+		{
+			const links=weight[last.id];
+			pending.sort((a,b)=>(links.get(b.id)||0)-(links.get(a.id)||0));
+		}
+		order.push(pending.shift());
+	}
+	const sizes=courses.map(c=>Math.pow(c.ids.length,.68));
+	const total=sizes.reduce((sum,x)=>sum+x,0);
+	let angle=-2.14,previous=0;
+	const result=[];
+	for(const c of order)
+	{
+		const span=2*Math.PI*sizes[c.id]/total;
+		if(previous) angle+=(previous+span)/2;
+		result[c.id]={angle,span};
+		previous=span;
 	}
 	return result;
 }
 
-function chapter_positions(model,home,centers)
+function project(t,r)
 {
-	const {units,nodes,courses,edges}=model;
-	const groups=units.map(u=>
-	{
-		const course=courses[u.c],main=u.c===home || courses.length===1;
-		const a=centers[u.c],k=course.units.indexOf(u.id),n=course.units.length;
-		const angle=golden*k+.58*u.c;
-		const r=Math.sqrt((k+.5)/n);
-		const volume=course.bands.indexOf(u.band);
-		const phase=course.bands.length===1?0:volume/(course.bands.length-1)-.5;
-		const wide=main?1.35:1;
-		return {c:u.c,main,r:(main?7.6:home<0?6.8:5.15)*Math.sqrt(u.ids.length)+4,
-			x:a[0]*width+wide*(115*r*Math.cos(angle)+phase*135),
-			y:a[1]*height+wide*(94*r*Math.sin(angle)+phase*59),peers:[]};
-	});
-	const ties=new Map();
-	for(const [i,j] of edges)
-	{
-		const a=nodes[i].u,b=nodes[j].u;
-		if(a===b) continue;
-		const cross=nodes[i].c!==nodes[j].c;
-		if(cross)
+	return {x:width*(.5+.458*r*Math.cos(t)),y:height*(.5+.443*r*Math.sin(t))};
+}
+const anchor=t=>[.5+.49*Math.cos(t),.5+.493*Math.sin(t)];
+const spread=k=>2*((.61803398875*(k+1))%1)-1;
+const wrap=t=>Math.atan2(Math.sin(t),Math.cos(t));
+
+// External references live at the inner joins. Along an arm, progress
+// toward the rim follows the reading order, not an invented causal chain.
+function galaxy(model)
+{
+	const shape=arms(model),points=[],{nodes,cross,courses}=model;
+	const links=new Map();
+	for(const [a,b] of cross)
+		for(const [i,j] of [[a,b],[b,a]])
 		{
-			groups[a].peers.push(centers[nodes[j].c]);
-			groups[b].peers.push(centers[nodes[i].c]);
+			if(!links.has(i)) links.set(i,[]);
+			links.get(i).push(nodes[j].c);
 		}
-		const key=a<b?a+":"+b:b+":"+a;
-		if(!ties.has(key)) ties.set(key,{source:a,target:b,weight:0,cross});
-		ties.get(key).weight++;
-	}
-	for(const p of groups)
+	const density=Math.min(1,Math.sqrt(1350/model.ids.length));
+	const shared=Math.min(.53,Math.sqrt(links.size/model.ids.length)*.97);
+	for(const c of courses)
 	{
-		const weight=clamp(.07+.052*Math.log2(p.peers.length+1),.09,.29);
-		if(p.peers.length)
+		const {angle,span}=shape[c.id];
+		const local=c.ids.filter(i=>!links.has(i));
+		const joined=c.ids.filter(i=>links.has(i)).sort((a,b)=>links.get(b).length-links.get(a).length||nodes[b].uses.length-nodes[a].uses.length);
+		for(const [k,i] of local.entries())
 		{
-			const mean=k=>p.peers.reduce((s,c)=>s+c[k],0)/p.peers.length;
-			p.x=mix(p.x,width*mean(0),weight);
-			p.y=mix(p.y,height*mean(1),weight);
+			const f=(k+.5)/local.length;
+			const r=Math.sqrt(shared**2*.74+f*(1-shared**2*.74));
+			const width=Math.min(span*.38,1.24)*(.22+.78*Math.sin(f*Math.PI)**.42);
+			const t=angle-2.65*(1-r)+spread(k)*width;
+			points.push({i,...project(t,r),radius:density*(nodes[i].uses.length>6?5.6:4.4)});
 		}
-		p.tx=clamp(p.x,55,width-55);
-		p.ty=clamp(p.y,40,height-40);
+		for(const [k,i] of joined.entries())
+		{
+			const f=(k+.52)/joined.length,r=(shared+.065)*Math.sqrt(f);
+			const peers=links.get(i);
+			const pull=peers.reduce((v,j)=>v+wrap(shape[j].angle-angle),0)/peers.length;
+			const t=angle-2.65*(1-r)+spread(k)*span*.44+pull*.19;
+			points.push({i,...project(t,r),radius:6.25*density});
+		}
 	}
-	forceSimulation(groups).stop().velocityDecay(.55)
-		.force("x",forceX(p=>p.tx).strength(p=>p.main?.27:.14))
-		.force("y",forceY(p=>p.ty).strength(.2))
-		.force("bonds",forceLink([...ties.values()]).strength(e=>(e.cross?.0048:.011)*Math.sqrt(e.weight))
-			.distance(e=>e.source.r+e.target.r+12))
-		.force("collide",forceCollide(p=>p.r).iterations(3).strength(.83)).tick(140);
-	return groups;
+	return settle(model,points,shape.map(s=>anchor(s.angle)));
 }
 
-// Only one full layout. In a course view solve positions for its own notes
-// and their direct neighbors. Background chapters reuse their local shape.
-function layout(model,home)
+// A course spreads out at the center. Its prerequisites and applications
+// sit on the rim facing the notes that actually cite them.
+function subject(model,course)
 {
-	const {nodes,courses,ids,units}=model;
-	const anchors=centers(model,home),groups=chapter_positions(model,home,anchors);
-	const members=new Set(home<0?ids:courses[home].ids);
-	if(home>=0)
+	const {nodes,courses}=model,peers=new Map(),at=new Map();
+	for(const [a,b] of [...course.incoming,...course.outgoing])
 	{
-		for(const [a,b] of courses[home].incoming) members.add(a);
-		for(const [a,b] of courses[home].outgoing) members.add(b);
+		const [local,external]=nodes[a].c===course.id?[a,b]:[b,a];
+		const key=nodes[external].c;
+		if(!peers.has(key)) peers.set(key,new Set());
+		peers.get(key).add(external);
+		if(!at.has(local)) at.set(local,new Set());
+		at.get(local).add(key);
 	}
-	const ties=[],local=[];
-	for(const u of units)
+	const anchors=courses.map(()=>[.5,.05]);
+	const points=[],outside=new Map();
+	const groups=[...peers].sort((a,b)=>b[1].size-a[1].size);
+	// Keep the top free for the name of the course.
+	const widths=groups.map(([,ids])=>Math.sqrt(ids.size+2)),sum=widths.reduce((s,x)=>s+x,0);
+	let angle=-Math.PI/2+.24;
+	for(const [k,[c,ids]] of groups.entries())
 	{
-		const g=groups[u.id];
-		for(const [k,i] of u.ids.entries())
+		const span=(2*Math.PI-.48)*widths[k]/sum;
+		const mid=angle+span/2;
+		outside.set(c,mid);
+		anchors[c]=anchor(mid);
+		const ordered=[...ids].sort((a,b)=>nodes[a].u-nodes[b].u||a-b);
+		for(const [j,i] of ordered.entries())
 		{
-			if(!members.has(i)) continue;
-			const n=nodes[i],main=n.c===home;
-			const t=i*golden+.37*u.id,r=Math.sqrt((k+.6)/u.ids.length)*g.r;
-			let x=g.x+r*Math.cos(t),y=g.y+r*Math.sin(t);
-			const peers=[];
-			for(const j of n.near)
-			{
-				if(!members.has(j)) continue;
-				const cross=n.c!==nodes[j].c;
-				if(cross) peers.push(groups[nodes[j].u]);
-				if(j>i) ties.push({source:i,target:j,cross,unit:n.u===nodes[j].u});
-			}
-			const hot=peers.length>0;
-			if(hot)
-			{
-				const mean=k=>peers.reduce((s,p)=>s+p[k],0)/peers.length;
-				const fraction=home<0?.30:main?.095:.285;
-				x=mix(x,mean("x"),fraction);y=mix(y,mean("y"),fraction);
-			}
-			const radius=home<0?(hot?7.8:4.62):hot?(main?15.45:18.25):6.45;
-			local.push({i,x,y,tx:x,ty:y,hot,radius});
+			const t=mid+((j+.5)/ordered.length-.5)*Math.min(2.4,span*.84);
+			points.push({i,...project(t,.89+spread(j)*.055),radius:10});
 		}
+		angle+=span;
 	}
-	forceSimulation(local).stop().velocityDecay(.5)
-		.force("x",forceX(p=>p.tx).strength(p=>p.hot?.27:.112))
-		.force("y",forceY(p=>p.ty).strength(p=>p.hot?.28:.145))
-		.force("neighbors",forceLink(ties).id(p=>p.i)
-			.strength(e=>e.cross?.038:e.unit?.068:.014).distance(e=>e.cross?85:e.unit?12:44))
-		.force("collision",forceCollide(p=>p.radius).iterations(2).strength(.94))
-		.force("limits",()=>{for(const p of local){p.x=clamp(p.x,14,width-14);p.y=clamp(p.y,14,height-14);}})
-		.tick(128);
-	// In the overview leave cross-course endpoints where the force layout
-	// put them. Arrange the remaining notes around their chapter center;
-	// the busiest notes occupy the inner turns of the spiral.
-	if(home<0)
+	const local=course.ids.filter(i=>!at.has(i));
+	for(const [j,i] of local.entries())
 	{
-		const interiors=units.map(()=>[]);
-		for(const p of local)
-		{
-			p.vx=p.vy=0;
-			if(p.hot){p.fx=p.x;p.fy=p.y;}
-			else interiors[nodes[p.i].u].push(p);
-		}
-		for(const [i,group] of interiors.entries())
-		{
-			group.sort((a,b)=>nodes[b.i].near.size-nodes[a.i].near.size);
-			const {x,y}=groups[i];
-			for(const [k,p] of group.entries())
-			{
-				const t=golden*k+.37*i,r=5.55*Math.sqrt(k+.46);
-				p.x=x+r*Math.cos(t);p.y=y+r*Math.sin(t);
-			}
-		}
-		forceSimulation(local).stop().force("separate",forceCollide(p=>p.hot?6.1:3.7).iterations(2)).tick(9);
+		const f=(j+.5)/local.length;
+		const t=f*Math.PI*2.35+spread(j)*.81;
+		const r=(groups.length?.49:.85)*Math.sqrt(f);
+		points.push({i,...project(t,r),radius:6.9});
 	}
-	const pack=p=>[Math.round(clamp(p.x,8,width-8)*2),Math.round(clamp(p.y,8,height-8)*2)];
-	return {anchors,chapters:groups.map(pack),points:local.map(p=>[p.i,...pack(p)])};
+	for(const [i,keys] of at)
+	{
+		const angles=[...keys].map(k=>outside.get(k));
+		const sum=fn=>angles.reduce((s,t)=>s+fn(t),0);
+		const t=Math.atan2(sum(Math.sin),sum(Math.cos))+.94*spread(i);
+		points.push({i,...project(t,.5+.155*Math.sin((i+1)*golden)),radius:11});
+	}
+	return settle(model,points,anchors);
+}
+
+function settle(model,points,anchors)
+{
+	const groups=model.units.map(()=>[]);
+	const byId=new Map(),ties=[];
+	for(const p of points)
+	{
+		byId.set(p.i,p);
+		groups[model.nodes[p.i].u].push(p);
+		p.tx=p.x;p.ty=p.y;
+	}
+	// Preserve the reading order at large scale. Within each arm, nearby
+	// notes with a real citation pull together, rather than forming a grid.
+	for(const [a,b] of model.links)
+	{
+		const source=byId.get(a),target=byId.get(b);
+		if(!source||!target||model.nodes[a].c!==model.nodes[b].c) continue;
+		const d=Math.hypot(source.x-target.x,source.y-target.y);
+		if(d>170) continue;
+		ties.push({source,target,length:Math.max(source.radius+target.radius,.48*d)});
+	}
+	// Resolve collisions during publication, never under a pointer.
+	forceSimulation(points).stop()
+		.force("x",forceX(p=>p.tx).strength(.12))
+		.force("y",forceY(p=>p.ty).strength(.12))
+		.force("neighbors",forceLink(ties).distance(e=>e.length).strength(.09))
+		.force("space",forceCollide(p=>p.radius).iterations(2))
+		.force("frame",()=>{for(const p of points){p.x=clamp(p.x,12,width-12);p.y=clamp(p.y,12,height-12);}})
+		.tick(96);
+	const pack=p=>[Math.round(clamp(p.x,6,width-6)*2),Math.round(clamp(p.y,6,height-6)*2)];
+	const chapters=groups.map(group=>
+	{
+		if(!group.length) return [width,height];
+		const mean=k=>group.reduce((s,p)=>s+p[k],0)/group.length;
+		return pack({x:mean("x"),y:mean("y")});
+	});
+	return {anchors,chapters,points:points.map(p=>[p.i,...pack(p)])};
 }
 
 export function build_stars(notes,catalog)
 {
 	const outline=outline_of(catalog);
 	const model=star_model(notes,outline);
-	return {outline,sky:layout(model,-1),focus:outline.map((_,id)=>layout(model,id))};
+	return {outline,sky:galaxy(model),focus:model.courses.map(c=>subject(model,c))};
 }

@@ -13,6 +13,7 @@ import {favorites,statements,source_text} from "./favorites.js";
 
 const $=id=>document.getElementById(id);
 const icons={
+	play:"M6 4v16l13-8Z",pause:"M8 5v14M16 5v14",
 	orbit:"M20 9a8.5 8.5 0 1 1-4.5-5M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM21 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM4 15c-5 8 9 3 17-3",
 	branch:"M7 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Zm0 14a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Zm15-7a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM7 5c5 0 3 7 9 7M7 19c5 0 3-7 9-7",
 	target:"M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM12 1v3m0 16v3M1 12h3m16 0h3",
@@ -1096,6 +1097,7 @@ async function route(restore=false)
 	$("read").classList.toggle("active",!show);
 	$("network").classList.toggle("active",show);
 	document.body.classList.toggle("graph-mode",show);
+	previews.mode(show);
 	try
 	{
 		const path=show?(location.hash.startsWith("#graph/")?decodeURIComponent(location.hash.slice(7)):null):
@@ -1345,7 +1347,7 @@ async function start()
 	direction_controls(value=>
 	{
 		direction=value;
-		previews.dismiss();
+		previews.interrupt();
 		if(current) local_graph(current,notes,$("mini"),direction);
 		if(!$("graph").hidden) graph?.set_direction(direction);
 	});

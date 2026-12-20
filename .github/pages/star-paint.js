@@ -18,6 +18,19 @@ function brush(color)
 export function star_painter(ctx,model,colors)
 {
 	const {nodes,ids}=model,ink=colors.courses,stamps=ink.map(brush);
+	// In a dense flight each moving star is a single copy from a small
+	// sheet. Settled stars and every selected point use full-size vectors.
+	const sheet=document.createElement("canvas");
+	sheet.width=48;sheet.height=16*ink.length;
+	const glyph=sheet.getContext("2d");
+	for(const [i,color] of ink.entries())
+	{
+		const y=i*16+8;
+		glyph.fillStyle=color;glyph.strokeStyle=color;glyph.lineWidth=3;
+		glyph.beginPath();glyph.arc(8,y,5.8,0,turn);glyph.stroke();
+		glyph.beginPath();glyph.arc(24,y,6,0,turn);glyph.fill();
+		glyph.beginPath();glyph.moveTo(33,y);glyph.lineTo(40,y+7);glyph.lineTo(47,y);glyph.lineTo(40,y-7);glyph.fill();
+	}
 	const wires=Array.from({length:101},(_,i)=>blend(colors.field,colors.wire,i/100));
 	function glow(p,c,rx,ry,opacity)
 	{
@@ -30,9 +43,16 @@ export function star_painter(ctx,model,colors)
 		if(fill){ctx.fillStyle=fill;ctx.fill();}
 		if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}
 	}
-	function mark(p,node)
+	function mark(p,node,light)
 	{
-		const {x,y,r,halo,ring,symbol}=p,c=node.c,color=ink[c];
+		const {x,y,r,halo,ring}=p,c=node.c,color=ink[c];
+		if(light&&ring<.01&&halo<.01)
+		{
+			const s=r*1.34,type=node.n.kind==="定义"?0:node.n.kind==="定理"?1:2;
+			ctx.globalAlpha=p.opacity;
+			ctx.drawImage(sheet,type*16,c*16,16,16,x-s,y-s,s*2,s*2);
+			return;
+		}
 		if(p.glow>.01)
 		{
 			const radius=r*(halo?3.6:2.8);
@@ -40,15 +60,8 @@ export function star_painter(ctx,model,colors)
 		}
 		if(halo>.002){ctx.globalAlpha=halo;dot(x,y,r+2.5,color);}
 		ctx.globalAlpha=p.opacity;
-		if(symbol<.02) dot(x,y,r,color);
-		else if(node.n.kind==="定义")
-		{
-			// Open the center of a solid point continuously as it becomes a
-			// definition marker, rather than overpainting two different dots.
-			const line=Math.min(2.55,r*.5);
-			dot(x,y,r*(1+symbol)/2,colors.field,color,r+(line-r)*symbol);
-		}
-		else if(node.n.kind==="定理") dot(x,y,r,color,colors.field,symbol);
+		if(node.n.kind==="定义") dot(x,y,r,colors.field,color,Math.min(2.55,r*.5));
+		else if(node.n.kind==="定理") dot(x,y,r,color,colors.field);
 		else
 		{
 			const d=r*1.13;
@@ -61,7 +74,7 @@ export function star_painter(ctx,model,colors)
 			ctx.globalAlpha=ring*.32;dot(x,y,r+6.5,null,color,1.1);
 		}
 	}
-	function ray(positions,line)
+	function ray(positions,line,light=false)
 	{
 		const {path,color,toColor,opacity,tip,emphasis,at}=line;
 		const p=positions[path[0]],q=positions[path[1]];
@@ -72,7 +85,7 @@ export function star_painter(ctx,model,colors)
 			ctx.globalAlpha=emphasis*.15;ctx.strokeStyle=color;ctx.lineWidth=7;ctx.stroke();
 		}
 		ctx.globalAlpha=opacity;
-		if(toColor&&color!==toColor)
+		if(toColor&&color!==toColor&&!light)
 		{
 			const grad=ctx.createLinearGradient(p.x,p.y,q.x,q.y);
 			grad.addColorStop(0,color);grad.addColorStop(.46,color);grad.addColorStop(1,toColor);
@@ -103,13 +116,12 @@ export function star_painter(ctx,model,colors)
 		ctx.globalAlpha=opacity;
 		if(leader)
 		{
-			const p=obj.type==="unit"?frame.mist[obj.id]:frame.positions[obj.id];
+			const p=obj.type==="unit"?frame.centers[obj.id]:frame.positions[obj.id];
 			ctx.beginPath();ctx.moveTo(p.x,p.y);
 			ctx.lineTo(clamp(p.x,x+1,x+w-1),clamp(p.y,y+1,y+h-1));
-			ctx.strokeStyle=leader;ctx.lineWidth=1.12;
-			ctx.setLineDash([2,3]);ctx.stroke();ctx.setLineDash([]);
+			ctx.strokeStyle=leader;ctx.lineWidth=.85;ctx.stroke();
 		}
-		ctx.beginPath();ctx.roundRect(x,y,w,h,content.round?h/2:5);
+		ctx.beginPath();ctx.roundRect(x,y,w,h,5);
 		ctx.fillStyle=fill;ctx.fill();
 		if(border){ctx.strokeStyle=border;ctx.lineWidth=1;ctx.stroke();}
 		if(content.dot) dot(x+13,y+h/2,3.8,content.dot);
@@ -119,21 +131,10 @@ export function star_painter(ctx,model,colors)
 			ctx.fillText(line.text,x+line.x,y+line.y);
 		}
 	}
-	return (frame,width,height,pad)=>
+	return (frame,width,height,pad,light=false)=>
 	{
-		const {positions,mist,lines,rays,labels}=frame;
+		const {positions,lines,rays,labels}=frame;
 		ctx.lineCap=ctx.lineJoin="round";
-		for(const p of mist)
-		{
-			const rx=1.1*p.r,ry=.93*p.r;
-			if(p.x+rx<-pad||p.y+ry<-pad||p.x-rx>width+pad||p.y-ry>height+pad) continue;
-			if(p.opacity>.005) glow(p,p.c,rx,ry,p.opacity);
-			if(p.orbit>.005)
-			{
-				ctx.globalAlpha=p.orbit;
-				dot(p.x,p.y,p.r*.77,null,ink[p.c],.7);
-			}
-		}
 		ctx.globalAlpha=1;
 		for(const batch of lines)
 		{
@@ -152,16 +153,16 @@ export function star_painter(ctx,model,colors)
 			ctx.stroke();
 		}
 		const reach=pad+18;
-		for(const i of ids)
+		for(const i of frame.indices||ids)
 		{
 			const p=positions[i];
-			if(p.halo>.002||p.ring>.002||p.x<-reach||p.y<-reach||p.x>width+reach||p.y>height+reach) continue;
-			mark(p,nodes[i]);
+			if(p.opacity<.01||p.halo>.002||p.ring>.002||p.x<-reach||p.y<-reach||p.x>width+reach||p.y>height+reach) continue;
+			mark(p,nodes[i],light);
 		}
 		// Keep the selected citation above ordinary connections.
-		for(const line of rays.values()) if(line.opacity>.005&&line.emphasis<=.3) ray(positions,line);
+		for(const line of rays.values()) if(line.opacity>.005&&line.emphasis<=.3) ray(positions,line,light);
 		for(const line of rays.values()) if(line.opacity>.005&&line.emphasis>.3) ray(positions,line);
-		for(const i of ids)
+		for(const i of frame.indices||ids)
 		{
 			const p=positions[i];
 			if((p.halo>.002||p.ring>.002)&&p.x>=-reach&&p.y>=-reach&&p.x<=width+reach&&p.y<=height+reach)

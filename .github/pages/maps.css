@@ -41,6 +41,35 @@
 #sky-search .i{width:16px}
 #star,#lineage{min-height:0;min-width:0;flex:1;display:flex;flex-direction:column;background:var(--sky)}
 #star-window{min-height:0;position:relative;overflow:clip;flex:1;user-select:none;-webkit-user-select:none}
+#star-focus,#star-flow{position:absolute;inset:0;pointer-events:none;overflow:clip}
+#star-focus{width:100%;height:100%}
+#star-beacon{
+	position:absolute;top:0;left:0;width:18px;height:18px;border-radius:50%;pointer-events:none;
+	border:1.5px solid currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 17%,transparent)
+}
+.star-lit #star-map{opacity:.44}
+.star-lit #star-beacon{opacity:0}
+.star-lit #star-flow .base{opacity:.12}
+@media(prefers-reduced-motion:no-preference){
+	#star-map:not(.sliding){transition:opacity .17s ease}
+}
+#star-flow i{
+	position:absolute;left:0;top:0;width:var(--tail);height:2.2px;border-radius:100% 2px 2px 100%;
+	transform-origin:right center;background:linear-gradient(90deg,transparent,currentColor);opacity:0
+}
+#star-flow i::after{
+	content:"";position:absolute;top:50%;right:-2.5px;width:5px;height:5px;transform:translateY(-50%);
+	border-radius:50%;background:currentColor;box-shadow:0 0 4px currentColor,0 0 10px currentColor
+}
+:root[data-theme=dark] #star-flow i::after{background:#f8faff}
+:root[data-theme=dark] #star-flow i::before{
+	content:"";position:absolute;top:50%;right:-1px;transform:translateY(-50%);
+	width:2px;height:13px;background:linear-gradient(transparent,currentColor,transparent)
+}
+#star-flow[hidden]{display:none}
+#star-pause{border-right:1px solid var(--border);border-radius:7px 0 0 7px}
+#star-pause .i{height:15px;width:15px;stroke-width:2.1}
+#star-pause .play{fill:currentColor}
 #star-map{position:absolute;display:block;cursor:grab;touch-action:none;transform-origin:0 0;-webkit-touch-callout:none}
 #star-map:active,#star-map.sliding{cursor:grabbing}
 #star-map.sliding{will-change:transform}
@@ -90,10 +119,6 @@
 #star-zoom #star-scale{width:48px;color:var(--muted)}
 #star-zoom button:last-child{border-left:1px solid var(--border);border-radius:0 9px 9px 0}
 #star-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);padding:16px}
-#star-tip{
-	position:absolute;z-index:1;pointer-events:none;max-width:min(92%,335px);background:var(--bg);color:var(--ink);
-	padding:6px 10px;font-size:13px;border:1px solid var(--border);box-shadow:var(--sky-shadow);border-radius:9px
-}
 #star-dock,#theory-dock{
 	background:var(--bg);border-top:1px solid var(--border);padding:10px var(--sky-gap);
 	display:flex;align-items:center;gap:14px;min-height:74px;flex:none
@@ -345,7 +370,7 @@
 
 /* Daylight: a warm chart, ink labels and a single dark selection.
    The reading header and the night palette remain independent. */
-:root:not([data-theme=dark]) :is(#graph,#peek.map-preview){
+:root:not([data-theme=dark]) #graph{
 	--panel:#f8f8f3;--sky:#f8f8f3;--bg:#fffef9;--ink:#182d29;--text:#2e443f;--muted:#586a65;
 	--hover:#edf2ea;--border:#d8ded4;--active:#dfefe7;--violet:#eef6ef;--accent:#146356;
 	--wire:#a7b9b0;--blue:#337998;--gold:#bc722d;--other:#7a9292;
@@ -388,9 +413,141 @@
 	border-color:color-mix(in srgb,var(--tone) 24%,var(--bg));border-radius:9px
 }
 :root:not([data-theme=dark]) .theory-card:is(:hover,:focus-within){border-color:var(--tone)}
-:root:not([data-theme=dark]) #peek.map-preview{
-	background:#fffef9;border-color:#cbd7ca;box-shadow:0 8px 26px #203b311a,0 1px 4px #273f3212
-}
 @media(max-width:580px){
 	:root:not([data-theme=dark]) #map-views button{padding:0 2px}
+}
+
+/* The space belongs to the map even before the first preview arrives. */
+#graph{--preview-width:clamp(304px,26vw,400px);--preview-height:clamp(192px,25dvh,314px)}
+#graph:has(#graph-rail:not([hidden])){padding-right:var(--preview-width)}
+#graph-rail{
+	position:absolute;inset:0 0 0 auto;width:var(--preview-width);display:flex;flex-direction:column;
+	border-left:1px solid var(--border);background:var(--bg);min-height:0;z-index:3
+}
+#rail-header{
+	flex:none;height:var(--map-head);display:flex;align-items:center;justify-content:space-between;
+	border-bottom:1px solid var(--border);padding:0 19px;color:var(--muted);font-size:12px
+}
+#rail-header b{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px}
+#rail-header .i{width:17px;color:var(--accent)}
+#rail-scroll{min-height:0;flex:auto;overflow:auto;overscroll-behavior:contain}
+#rail-slot{min-width:0}
+#rail-slot #peek{
+	position:relative;display:flex;width:100%;max-height:none;overflow:visible;border:0;
+	box-shadow:none;border-radius:0;background:transparent;z-index:auto
+}
+#rail-slot .peek-head{align-items:flex-start;gap:2px;padding:16px 10px 8px 19px}
+#rail-slot #peek-open{line-height:1.45;padding-top:3px;font-size:18px}
+#rail-slot #peek-title{-webkit-line-clamp:4}
+#rail-slot #peek-kind{padding-top:7px}
+#rail-slot #peek-body{padding:8px 19px 14px;overflow:visible;line-height:1.82}
+#rail-slot #peek-body :is(mjx-container[display],pre,table){max-width:100%;overflow-x:auto}
+#rail-slot #peek-course{display:block;order:-1;padding:17px 19px 0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rail-slot #peek-course .i{display:none}
+#rail-slot #peek-save[aria-pressed=true]{color:var(--accent)}
+#rail-links,#rail-idle{padding:0 18px 16px;min-width:0}
+#rail-idle h3{font-size:14px;margin:18px 0 8px}
+.rail-tabs{display:flex;gap:16px;align-items:center;padding-top:3px;border-block:1px solid var(--border)}
+.rail-tabs button{position:relative;width:auto;height:42px;gap:6px;white-space:nowrap;font-size:13px}
+.rail-tabs button[aria-pressed=true]{color:var(--accent);font-weight:650}
+.rail-tabs button[aria-pressed=true]::after{content:"";position:absolute;inset:auto 0 -1px;height:2px;background:currentColor}
+.rail-tabs span{font-variant-numeric:tabular-nums}
+.rail-tabs button::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--basis)}
+.rail-tabs button:last-child::before{background:var(--use)}
+.rail-row{display:flex;align-items:center;min-width:0;gap:4px;border-bottom:1px solid color-mix(in srgb,var(--border) 72%,transparent)}
+.rail-row button:first-child{width:auto;flex:1;min-width:0;text-align:left;justify-content:flex-start;height:auto;padding:10px 3px;gap:9px}
+.rail-row .sky-dot{width:7px;height:7px;align-self:flex-start;margin-top:8px}
+.rail-row span{min-width:0}
+.rail-row strong{font-size:13.5px;display:block;font-weight:560;line-height:1.56;overflow-wrap:anywhere}
+.rail-row small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail-row button:hover strong,.rail-quote{color:var(--accent)}
+.rail-quote .i{width:16px}
+.rail-neighbors{max-height:max(30dvh,246px);overflow:auto}
+.rail-locate{width:100%;height:39px;color:var(--accent);background:var(--active);margin:14px 0 2px;font-weight:550}
+@media(min-width:960px){
+	#rail-scroll,#rail-links{display:flex;flex-direction:column}
+	#rail-slot,.rail-tabs{flex:none}
+	#rail-slot #peek-body{max-height:min(42dvh,435px);overflow:auto}
+	#rail-links{flex:1;min-height:210px}
+	.rail-neighbors{flex:1;min-height:0;max-height:none}
+}
+@media(any-pointer:coarse){
+	#rail-slot :is(#peek-save,#peek-close),.rail-quote{width:40px;height:40px}
+	#rail-slot .peek-head{padding-right:4px}
+	.rail-locate{height:44px}
+}
+@media(min-width:960px) and (max-width:1550px){
+	#graph:has(#graph-rail:not([hidden])) .toolbar{
+		display:grid;grid-template-columns:auto auto minmax(140px,1fr) minmax(280px,1.4fr);
+		gap:7px;margin:12px 14px 0;font-size:13px
+	}
+	#mode{grid-column:1/3;grid-row:1}
+	#picker{grid-column:3;grid-row:1;min-width:0}
+	.toolbar .direction{grid-column:4;grid-row:1}
+	.toolbar .direction button{padding-inline:6px}
+	#course{min-width:0;max-width:none}
+	.locate{min-width:0;flex:1;width:100%}
+	#depth{justify-content:space-between}
+	#graph .locate input{width:100%;min-width:0}
+	#depth[hidden]+.locate{grid-column:3/-1}
+	#graph :is(#routes,#comparison){width:clamp(255px,22vw,322px);margin:12px 0 16px 14px}
+}
+@media(min-width:960px) and (max-width:1130px){
+	#star-tools button,#star-legend button,.sky-commands button,.sky-quote{padding-inline:7px;font-size:12.5px}
+	#star-dock{gap:8px}
+	#star-dock.has-edge .sky-commands .i{display:none}
+	#star-tools .sky-buttons>button:has(.sky-dot){max-width:154px}
+	#star-legend .band-label{display:none}
+	#star-legend .band-short{display:block}
+	#star-tools .sky-ways button{padding-inline:6px}
+	.sky-pair{gap:7px}
+	.sky-end a{font-size:13px}
+	.theory-card>button{padding-left:9px}
+	.theory-card>button strong{font-size:13.5px}
+}
+@media(max-width:959px){
+	#graph:has(#graph-rail:not([hidden])){padding:0 0 var(--preview-height)}
+	#graph-rail{
+		inset:auto 0 0;width:auto;height:var(--preview-height);border:0;border-top:1px solid var(--border)
+	}
+	#rail-header{display:none}
+	#rail-slot .peek-head{padding:6px 10px 4px 16px}
+	#rail-slot #peek-course{padding:10px 16px 0}
+	#rail-slot #peek-open{font-size:16px}
+	#rail-slot #peek-body{padding:4px 16px 12px}
+}
+@media(min-width:641px) and (max-width:959px){
+	#rail-scroll{display:flex;overflow:hidden}
+	#rail-slot,#rail-idle{flex:1;overflow:auto}
+	#rail-links{width:38%;border-left:1px solid var(--border);overflow:auto}
+	.rail-tabs{border-top:0}
+	.rail-neighbors{max-height:none}
+}
+@media(max-width:640px){
+	#graph{--preview-height:min(24dvh,204px)}
+	#star:has(#star-dock[hidden]) #star-tools{flex-direction:row;align-items:center}
+	#star:has(#star-dock[hidden]) #star-tools .sky-tally{display:none}
+	#star:has(#star-dock[hidden]) #star-zoom{bottom:7px;right:8px;left:auto;transform:none}
+	#star:has(#star-dock[hidden]) #star-legend{max-width:calc(100% - 224px)}
+	#star:has(#star-dock[hidden]) #star-zoom button{width:35px}
+	#star:has(#star-dock[hidden]) #star-zoom #star-scale{width:46px}
+	#rail-header{display:none}
+	#rail-slot #peek-title{-webkit-line-clamp:2}
+	#graph #star-legend .sky-tally{display:none}
+	#graph:has(#graph-rail:not([hidden])) #star-dock.has-edge{
+		grid-template-rows:minmax(19px,auto) 40px;gap:3px 6px;padding-block:5px;min-height:0
+	}
+	#graph:has(#graph-rail:not([hidden])) .has-edge .sky-end small{display:none}
+	#graph #star-dock.has-edge button,#graph #star-dock.has-edge .sky-quote{height:38px}
+	#graph #star-tools{gap:4px}
+	#graph #star-tools button{height:38px}
+	#graph #star-legend button{height:36px}
+	#star-zoom{bottom:50px}
+	#theory-field.stacked{min-height:422px}
+	#lineage{overflow:auto}
+}
+@media(max-height:530px) and (max-width:959px){
+	#graph{--preview-height:min(27dvh,134px)}
+	#rail-slot #peek-course{order:1}
+	#rail-slot #peek-open{font-size:15px}
 }

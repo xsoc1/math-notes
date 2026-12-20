@@ -5,6 +5,7 @@ import {pointer_intent} from "./peek.js";
 import {star_frame,star_scene} from "./star-drawing.js";
 import {star_painter} from "./star-paint.js";
 import {star_transition} from "./star-motion.js";
+import {star_flow} from "./star-flow.js";
 
 const $=id=>document.getElementById(id);
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -12,20 +13,19 @@ const initial=()=>({x:.5,y:.5,z:1});
 
 export function hit_star({boxes,objects,curves},p,touch)
 {
+	let best=Infinity,chosen;
+	for(const s of objects)
+	{
+		const d=(p.x-s.x)**2+(p.y-s.y)**2;
+		if(d<Math.max(touch?16:7,s.r+2)**2&&d<best){chosen=s;best=d;}
+	}
+	// The center of a star always wins, even inside the extended touch
+	// target of a neighboring title. A label wins over a near miss.
+	if(chosen&&best<=(chosen.r+1)**2) return chosen;
 	for(let i=boxes.length-1;i>=0;i--)
 	{
 		const b=boxes[i],d=touch?5:1;
 		if(b.obj && p.x>=b.x-d&&p.y>=b.y-d&&p.x<=b.x+b.w+d&&p.y<=b.y+b.h+d) return b.obj;
-	}
-	let best=Infinity,chosen,far=Infinity,region;
-	for(const s of objects)
-	{
-		const d=(p.x-s.x)**2+(p.y-s.y)**2;
-		if(s.type!=="note")
-		{
-			if(d<(s.r+3)**2&&d<far){region=s;far=d;}
-		}
-		else if(d<Math.max(touch?18:8,s.r+3)**2&&d<best){chosen=s;best=d;}
 	}
 	if(chosen) return chosen;
 	let second=Infinity;
@@ -46,7 +46,7 @@ export function hit_star({boxes,objects,curves},p,touch)
 		}
 	}
 	// Avoid opening an arbitrary paragraph at a crossing.
-	return Math.sqrt(second)-Math.sqrt(best)<1.55?null:chosen||region;
+	return Math.sqrt(second)-Math.sqrt(best)<1.55?null:chosen;
 }
 
 function palette(model)
@@ -54,7 +54,7 @@ function palette(model)
 	const style=getComputedStyle($("star")),dark=document.documentElement.dataset.theme==="dark";
 	const read=k=>style.getPropertyValue("--"+k).trim();
 	const colors={dark,family:style.fontFamily,field:read("sky"),paper:read("bg"),ink:read("ink"),
-		muted:read("muted"),wire:read("map-near")};
+		muted:read("muted"),wire:read("map-near"),basis:read("basis"),use:read("use")};
 	const swatches=read("sky-colors").split(/\s+/);
 	const brush=document.createElement("canvas").getContext("2d");
 	colors.courses=model.courses.map(c=>
@@ -67,33 +67,42 @@ function palette(model)
 	return colors;
 }
 
-export function star_canvas(previews,choose,detail)
+export function star_canvas(previews,choose,detail,icon)
 {
-	const canvas=$("star-map"),ctx=canvas.getContext("2d"),area=$("star-window"),tip=$("star-tip");
-	const [minus,scale,plus,fit]=$("star-zoom").children;
+	const canvas=$("star-map"),ctx=canvas.getContext("2d"),area=$("star-window");
+	const focus=$("star-focus").getContext("2d"),flow=star_flow(icon);
+	const [,minus,scale,plus,fit]=$("star-zoom").children;
 	const reduce=matchMedia("(prefers-reduced-motion: reduce)");
-	let model,layouts,view,scene,geometry,colors,paint;
+	let model,layouts,view,scene,geometry,colors,paint,paintFocus,spot;
 	let w=0,h=0,pad=0,ratio=1,camera=initial();
-	let frame,layer,settle,shown,motion,hover,pointed,href,intentPos,held;
+	let frame,layer,settle,shown,motion,hover,pointed,href,held,afterMove,previewId;
+	const beacon=$("star-beacon");
+	function indicate(id)
+	{
+		previewId=id;
+		const p=scene?.shown.has(id)&&shown?.positions[id];
+		beacon.hidden=!p||motion||layer||p.x<0||p.x>w||p.y<0||p.y>h;
+		if(beacon.hidden) return;
+		beacon.style.color=colors.courses[model.nodes[id].c];
+		beacon.style.transform="translate3d("+(p.x-9)+"px,"+(p.y-9)+"px,0)";
+	}
 	const pause=pointer_intent(110,item=>
 	{
 		hover=item;
-		if(item.type==="unit"||item.type==="band")
-		{
-			const group=item.type==="unit"?model.units[item.id]:model.bands[item.id];
-			tip.textContent=group.name+" · "+group.ids.length+" 篇";
-			tip.hidden=false;
-			tip.style.left=clamp(intentPos.x-tip.offsetWidth/2,6,w-tip.offsetWidth-6)+"px";
-			tip.style.top=(intentPos.y<65?intentPos.y+14:intentPos.y-14-tip.offsetHeight)+"px";
-		}
 		redraw();
 	});
 	function reset_point()
 	{
 		pause.clear();
-		pointed=hover=href=null;
+		pointed=hover=href=afterMove=null;
 		if(held){held=false;detail(null);}
-		tip.hidden=true;canvas.style.cursor="";
+		canvas.style.cursor="";
+		if(spot)
+		{
+			spot=null;
+			area.classList.remove("star-lit");
+			focus.clearRect(0,0,w,h);
+		}
 	}
 	function cancel()
 	{
@@ -103,12 +112,14 @@ export function star_canvas(previews,choose,detail)
 	function stop()
 	{
 		cancel();
+		flow.stop();
+		beacon.hidden=true;
 		clearTimeout(settle);settle=null;
 		layer=null;
 		canvas.style.transform="";
 		canvas.classList.remove("sliding");
 	}
-	function plan()
+	function plan(item=null)
 	{
 		const r=area.getBoundingClientRect();
 		const blocked=[...$("star-tools").children,$("star-legend"),$("star-zoom")].map(el=>
@@ -116,14 +127,19 @@ export function star_canvas(previews,choose,detail)
 			const b=el.getBoundingClientRect();
 			return {x:b.left-r.left-3,y:b.top-r.top-3,w:b.width+6,h:b.height+6};
 		});
-		return star_frame(ctx,scene,model,view,camera,colors,hover,blocked,pad);
+		return star_frame(ctx,scene,model,view,camera,colors,item,blocked,item?0:pad);
 	}
 	function present(sample)
 	{
 		begin_frame(ctx,w+2*pad,h+2*pad,motion?.ratio??ratio);
 		ctx.translate(pad,pad);
-		paint(sample,w,h,pad);
+		paint(sample,w,h,pad,motion?.dense);
 		shown=sample;
+		if(!motion&&!layer)
+		{
+			indicate(previewId);
+			flow.show(sample,w,h);
+		}
 	}
 	function tick(now)
 	{
@@ -132,6 +148,13 @@ export function star_canvas(previews,choose,detail)
 		if(reduce.matches||t>=1)
 		{
 			motion=null;present(geometry);
+			if(afterMove)
+			{
+				const e=afterMove,r=area.getBoundingClientRect();
+				afterMove=null;
+				if(document.elementFromPoint(e.clientX,e.clientY)===canvas)
+					point(hit({x:e.clientX-r.x,y:e.clientY-r.y}),e);
+			}
 			return;
 		}
 		present(motion.sample(t));
@@ -148,10 +171,12 @@ export function star_canvas(previews,choose,detail)
 		// A new choice starts at the pixels on screen, not at the abandoned
 		// destination. The complete target supplies hits once motion settles.
 		const sample=star_transition(shown,geometry,model.ids,trace);
+		flow.stop();
+		beacon.hidden=true;
 		// Reserve the full tablet bitmap for reading. A dense flight only
 		// needs an intermediate raster; all hit coordinates stay in CSS px.
-		const dense=spatial&&[...shown.lines,...geometry.lines].some(batch=>batch.segments.length>600);
-		motion={sample,spatial,start:performance.now(),ms,ratio:dense?Math.min(1.125,ratio):ratio};
+		const dense=spatial&&(!shown.indices||shown.indices.size>240||geometry.indices.size>240);
+		motion={sample,spatial,dense,start:performance.now(),ms,ratio:dense?1:ratio};
 		frame=requestAnimationFrame(tick);
 	}
 	function draw(ms=0,spatial=true)
@@ -177,9 +202,13 @@ export function star_canvas(previews,choose,detail)
 	}
 	function redraw()
 	{
-		if(layer||motion?.spatial||!view) return;
-		cancel();
-		frame=requestAnimationFrame(()=>draw(115,false));
+		if(layer||motion||!view) return;
+		if(!hover) return flow.highlight(null);
+		spot=plan(hover);
+		begin_frame(focus,w,h,ratio);
+		paintFocus(spot,w,h,0);
+		area.classList.add("star-lit");
+		flow.highlight(spot);
 	}
 	function layout()
 	{
@@ -214,7 +243,7 @@ export function star_canvas(previews,choose,detail)
 	function refresh()
 	{
 		if(!model||!view||!area.clientWidth) return;
-		stop();layout();draw();
+		stop();reset_point();layout();draw();
 	}
 	reduce.addEventListener("change",()=>
 	{
@@ -228,7 +257,7 @@ export function star_canvas(previews,choose,detail)
 	{
 		if(layer) return;
 		interrupted=Boolean(motion?.spatial);
-		previews.dismiss();reset_point();cancel();
+		flow.stop();beacon.hidden=true;reset_point();cancel();
 		layer=shown.camera;camera={...layer};
 		lastPaint=performance.now();
 		canvas.classList.add("sliding");
@@ -243,8 +272,9 @@ export function star_canvas(previews,choose,detail)
 			const s=camera.z/layer.z;
 			const x=w/2*(1-s)+(layer.x-camera.x)*w*camera.z;
 			const y=h/2*(1-s)+(layer.y-camera.y)*h*camera.z;
-			const project=p=>{p.x=p.x*s+x;p.y=p.y*s+y;p.r*=s;};
-			shown.positions.forEach(project);shown.mist.forEach(project);
+			const project=p=>{p.x=p.x*s+x;p.y=p.y*s+y;};
+			shown.positions.forEach(p=>{project(p);p.r*=s;});
+			shown.centers.forEach(project);
 			for(const ray of shown.rays.values())
 			{
 				ray.ux*=s;ray.uy*=s;ray.vx*=s;ray.vy*=s;
@@ -299,14 +329,18 @@ export function star_canvas(previews,choose,detail)
 	}
 	function magnify(factor)
 	{
-		previews.dismiss();stop();reset_point();
+		stop();reset_point();
 		camera=factor?{...camera,z:clamp(camera.z*factor,.65,13)}:initial();
 		draw(factor?210:290);
 	}
 	function hit(p,touch)
 	{
 		if(layer||!geometry) return null;
-		if(!motion?.spatial) return hit_star(geometry,p,touch);
+		if(!motion?.spatial)
+		{
+			const item=hit_star(geometry,p,touch);
+			return spot&&item?.type!=="note"?hit_star(spot,p,touch)||item:item;
+		}
 		// Only labels and points which are actually visible are tappable
 		// in flight. Moving curves have no unambiguous hit region yet.
 		const boxes=[],objects=[];
@@ -331,37 +365,7 @@ export function star_canvas(previews,choose,detail)
 			return citation_url(b,a);
 		}
 	}
-	function anchor(e,item)
-	{
-		const b=geometry.labels.get("note:"+item.id);
-		if(item.type==="note"&&b&&e.pointerType!=="touch")
-		{
-			const box=area.getBoundingClientRect(),p=geometry.positions[item.id];
-			const x=Math.min(b.x,p.x-12),y=Math.min(b.y,p.y-12);
-			return new DOMRect(box.left+x,box.top+y,Math.max(b.x+b.content.w,p.x+12)-x,Math.max(b.y+b.content.h,p.y+12)-y);
-		}
-		return new DOMRect(e.clientX-6,e.clientY-13,12,26);
-	}
-	function avoid(item)
-	{
-		const box=area.getBoundingClientRect();
-		const pts=[],ids=new Set(item.path||[item.id]);
-		if(item.type==="note")
-			for(const [a,b] of view.meeting?.rows||view.rows)
-			{
-				if(a===item.id) ids.add(b);
-				if(b===item.id) ids.add(a);
-			}
-		for(const id of ids)
-		{
-			pts.push(geometry.positions[id]);
-			const label=geometry.labels.get("note:"+id);
-			if(label) pts.push(label,{x:label.x+label.content.w,y:label.y+label.content.h});
-		}
-		const x=pts.map(p=>p.x),y=pts.map(p=>p.y);
-		return new DOMRect(box.x+Math.min(...x)-14,box.y+Math.min(...y)-14,
-			Math.max(...x)-Math.min(...x)+28,Math.max(...y)-Math.min(...y)+28);
-	}
+
 	function point(item,e)
 	{
 		if(!e)
@@ -371,7 +375,8 @@ export function star_canvas(previews,choose,detail)
 			if(active) redraw();
 			return;
 		}
-		if(!previews.moving(e)||layer||motion?.spatial) return;
+		if(!previews.moving(e)||layer) return;
+		if(motion){afterMove=e;return;}
 		if(item?.type!==pointed?.type||item?.id!==pointed?.id)
 		{
 			const active=hover;
@@ -380,10 +385,8 @@ export function star_canvas(previews,choose,detail)
 			pointed=item;
 			if(item){canvas.style.cursor="pointer";href=address(item);}
 		}
-		const box=area.getBoundingClientRect();
-		intentPos={x:e.clientX-box.x,y:e.clientY-box.y};
 		pause.move(pointed,e);
-		previews.point(canvas,href,e,href?()=>anchor(e,item):null,href?()=>avoid(item):null);
+		previews.point(canvas,href,e);
 	}
 	gestures(canvas,{
 		bounds:area,pan,zoom_at:zoom,finish,hit,hover:point,
@@ -391,7 +394,7 @@ export function star_canvas(previews,choose,detail)
 		{
 			const hash=address(item);
 			if(!hash) return;
-			previews.hold(e,canvas,hash,anchor(e,item),{consume,avoid:()=>avoid(item),focus:on=>
+			previews.hold(e,canvas,hash,{consume,focus:on=>
 			{
 				held=on;hover=on?item:null;detail(hover);redraw();
 			}});
@@ -416,18 +419,19 @@ export function star_canvas(previews,choose,detail)
 	new ResizeObserver(()=>
 	{
 		if(!view||!area.clientWidth||w===area.clientWidth&&h===area.clientHeight) return;
-		previews.dismiss();reset_point();refresh();
+		refresh();
 	}).observe(area);
 	minus.onclick=()=>magnify(1/1.42);
 	plus.onclick=()=>magnify(1.42);
 	scale.onclick=()=>magnify();
 	fit.onclick=()=>choose({type:"all"});
 	return {
-		update,refresh,arrive,
+		update,refresh,arrive,indicate,
 		colors(data)
 		{
 			colors=palette(data);
 			paint=star_painter(ctx,data,colors);
+			paintFocus=star_painter(focus,data,colors);
 			for(const c of data.courses) c.color=colors.courses[c.id];
 		},
 		anchor(id)

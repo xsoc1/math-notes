@@ -1,10 +1,69 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {pointer_intent,preview_margin} from "./peek.js";
+import {readFileSync} from "node:fs";
+import {setImmediate} from "node:timers/promises";
+import {JSDOM} from "jsdom";
+import {favorites} from "./favorites.js";
+import {link_previews,pointer_intent,preview_margin} from "./peek.js";
 
 const mouse=x=>({clientX:x,clientY:20,pointerType:"mouse",buttons:0});
 
-test("a preview leaves the next stretch of the pointer's route open in either direction",()=>
+test("a late formula cannot change the docked title, excerpt or bookmark after switching nodes",async t=>
+{
+	const {window}=new JSDOM(readFileSync(new URL("index.html",import.meta.url),"utf8"),{url:"https://example.test/"});
+	const {document,MutationObserver}=window;
+	const globals={window,document,MutationObserver,matchMedia:()=>({matches:false}),
+		addEventListener:window.addEventListener.bind(window)};
+	for(const [key,value] of Object.entries(globals))
+	{
+		const before=Object.getOwnPropertyDescriptor(globalThis,key);
+		Object.defineProperty(globalThis,key,{value,configurable:true});
+		t.after(()=>before?Object.defineProperty(globalThis,key,before):delete globalThis[key]);
+	}
+	t.after(()=>window.close());
+	document.fonts={ready:Promise.resolve()};
+	const el=id=>document.getElementById(id);
+	el("graph").hidden=false;
+	const notes=["a","b","c"].map(p=>({p,title:p,course:"拓扑"}));
+	const by_path=new Map(notes.map(n=>[n.p,n]));
+	const bookmarks=favorites({by_path});
+	const batch=Promise.withResolvers();
+	const previews=link_previews({
+		linked_note:hash=>by_path.get(hash),bookmarks,pretty:x=>x,prepare_preview:async()=>null,
+		preview_content:async n=>
+		{
+			const part=document.createDocumentFragment(),field=document.createElement("span");
+			field.textContent=n.p;
+			if(n.p==="b") field.dataset.eq="slow:0";
+			part.append(field);
+			return {part,entries:[],selected:{at:"^"+n.p,text:"定义 "+n.p}};
+		},
+		async fill_math(fields)
+		{
+			assert(fields[0].isConnected);
+			await batch.promise;
+			fields[0].textContent="late";
+		}
+	});
+	previews.attach({caption:n=>n.course,show(){},clear(){}});
+	const card=el("peek"),source=el("star-map");
+	function check(key)
+	{
+		assert.equal(card.parentElement,el("rail-slot"));
+		assert.equal(card.hidden,false);
+		assert.equal(el("peek-title").textContent,key);
+		assert.equal(el("peek-body").textContent,key);
+		assert.equal(el("peek-save").title,"收藏：定义 "+key);
+	}
+	previews.inspect(source,"a");await setImmediate();check("a");
+	previews.inspect(source,"b");await setImmediate();check("a");
+	assert(document.querySelector(".peek-stage"));
+	previews.inspect(source,"c");await setImmediate();check("c");
+	batch.resolve();await setImmediate();check("c");
+	assert.equal(document.querySelector(".peek-stage"),null);
+});
+
+test("a reading preview leaves the line and the next stretch of the pointer's route open",()=>
 {
 	const field={left:16,top:110,right:1184,bottom:720};
 	const source={left:585,right:615,top:348,bottom:372};

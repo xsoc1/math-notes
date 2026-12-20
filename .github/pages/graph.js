@@ -878,7 +878,7 @@ function graph_canvas(select,previews)
 	}
 	function scale(k,x=width/2,y=height/2)
 	{
-		previews.dismiss();
+		previews.interrupt();
 		clear_point();
 		highlight(null,null,false);
 		zoom_at(k,x,y);
@@ -886,7 +886,7 @@ function graph_canvas(select,previews)
 	}
 	function fly(k)
 	{
-		previews.dismiss();
+		previews.interrupt();
 		clear_point();clear_tile();stop_fade();
 		highlight(null,null,false);
 		const from={zoom,x:ox,y:oy},base=flight?.to||from;
@@ -937,38 +937,7 @@ function graph_canvas(select,previews)
 		hover=p;
 		redraw();
 	}
-	function anchor(p,event)
-	{
-		if(Array.isArray(p)) return new DOMRect(event.clientX,event.clientY-6,0,12);
-		const box=canvas.getBoundingClientRect(),top=box.top,y=top+p.sy;
-		const caption=labels.find(b=>b.p===p);
-		if(caption&&event.pointerType!=="touch")
-		{
-			const x=Math.min(caption.x-caption.w/2,p.sx-p.r-4),v=Math.min(caption.y-16,p.sy-p.r-4);
-			return new DOMRect(box.left+x,top+v,Math.max(caption.x+caption.w/2,p.sx+p.r+4)-x,Math.max(caption.y+9,p.sy+p.r+4)-v);
-		}
-		const above=caption?.y<p.sy-5?caption:null;
-		if(above) return new DOMRect(event.clientX,top+above.y-15,0,p.sy-above.y+p.r+18);
-		const label=columns?0:names?40:direction!=="both"&&p===center?36:22;
-		return new DOMRect(event.clientX,y-p.r-3,0,p.r*2+6+label);
-	}
-	function trail_bounds()
-	{
-		if(!trail) return;
-		const box=canvas.getBoundingClientRect();
-		let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
-		for(const p of trail)
-		{
-			left=Math.min(left,p.sx-16);right=Math.max(right,p.sx+16);
-			top=Math.min(top,p.sy-16);bottom=Math.max(bottom,p.sy+16);
-		}
-		for(const {p,x,y,w} of labels) if(trail.has(p))
-		{
-			left=Math.min(left,x-w/2);right=Math.max(right,x+w/2);
-			top=Math.min(top,y-15);bottom=Math.max(bottom,y+5);
-		}
-		return new DOMRect(box.left+left,box.top+top,right-left,bottom-top);
-	}
+
 	function clear_point()
 	{
 		node_pause.clear();
@@ -1002,7 +971,7 @@ function graph_canvas(select,previews)
 			else clear_point();
 		}
 		node_pause.move(p,event);
-		previews.point(canvas,p && href,event,p && (()=>anchor(p,event)),trail_bounds);
+		previews.point(canvas,p && href,event);
 	}
 	function clear_row()
 	{
@@ -1023,13 +992,13 @@ function graph_canvas(select,previews)
 	});
 	function hold_node(p,event,consume)
 	{
-		if(Array.isArray(p)) return previews.hold(event,canvas,citation(p),anchor(p,event),{consume});
+		if(Array.isArray(p)) return previews.hold(event,canvas,citation(p),{consume});
 		const focus=center && p!==center?active=>
 		{
 			if(active) highlight(p,trace || path_highlighter(center,edges,direction));
 			else if(hover===p) highlight(null,null,false);
 		}:null;
-		previews.hold(event,canvas,note_url(p.n.p),anchor(p,event),{consume,focus,avoid:focus?trail_bounds:null});
+		previews.hold(event,canvas,note_url(p.n.p),{consume,focus});
 	}
 	gestures(canvas,{
 		zoom_at,finish,hit,hover:hover_node,hold:hold_node,
@@ -1182,9 +1151,10 @@ export function full_graph(notes,layouts,link,icon,previews)
 	$("close-path").onclick=()=>$("paths").click();
 	function select(p)
 	{
-		previews.dismiss();
-		chosen=p;
+		previews.interrupt();
 		selection.hidden=!p;
+		if(p&&p!==chosen) previews.inspect(selection,note_url(p.n.p),true);
+		chosen=p;
 		let nodes=scope.ordered,edges=scope.edges,rings,names;
 		const split=!p && !panel.hidden && tab==="cross";
 		if(!panel.hidden)

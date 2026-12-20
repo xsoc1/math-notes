@@ -107,76 +107,59 @@ function chapter_view(model,view,points,w,top,h)
 	}
 }
 
-// Inactive chapters are a backdrop. Their geometry is relative to the
-// chapter, so adding another course doesn't require another full point cloud.
+// One coordinate per note in every view. The extra coordinates are for
+// entering/leaving points, not decorations or hit targets in a filtered view.
 export function star_scene(model,layouts,view,w,h,top,bottom)
 {
 	const {ids,nodes,units}=model,{home,peer,chapter,meeting}=view;
 	const chart=layouts.focus[home]||layouts.sky;
-	const compact=w<640&&h>w,inner=Math.max(50,h-top-bottom);
-	const margin=home<0&&!compact?Math.min(33,inner*.09):0;
-	const project=([x,y])=>compact?center(9+(w-18)*y/960,top+inner*x/2000):
-		center(13+(w-26)*x/2000,top+margin+(inner-2*margin)*y/960);
-	const [sx,sy]=compact?[(w-18)/960,inner/2000]:[(w-26)/2000,(inner-2*margin)/960];
-	const scale=Math.min(Math.sqrt(sx*sy),1.08*Math.min(sx,sy));
+	const inner=Math.max(50,h-top-bottom),compact=w<640&&h>w;
+	const rotate=inner>w*1.14;
+	const gutter=home<0?Math.min(28,inner*.08):0;
+	const project=([x,y],title=false)=>
+	{
+		const u=rotate?1-y/960:x/2000,v=rotate?x/2000:y/960;
+		const inset=title?0:gutter;
+		return center(13+(w-26)*u,top+inset+(inner-2*inset)*v);
+	};
 	const points=[];
-	if(home>=0) for(const [id,x,y] of layouts.sky.points)
-	{
-		const u=nodes[id].u;
-		const p=layouts.sky.chapters[u],q=chart.chapters[u];
-		points[id]=project([q[0]+.84*(x-p[0]),q[1]+.84*(y-p[1])]);
-	}
-	for(const [id,x,y] of chart.points) points[id]=project([x,y]);
-	const anchors=chart.anchors.map(([x,y])=>project([x*2000,y*960]));
-	const chapters=units.map(u=>
-	{
-		if(home<0)
-		{
-			const p=project(chart.chapters[u.id]);
-			p.r=(12.3*Math.sqrt(u.ids.length)+4)*scale;
-			return p;
-		}
-		const mean=k=>u.ids.reduce((s,i)=>s+points[i][k],0)/u.ids.length;
-		const p=center(mean("x"),mean("y"));
-		const d=u.ids.map(i=>Math.hypot(points[i].x-p.x,points[i].y-p.y)).sort((a,b)=>a-b);
-		p.r=Math.max(12,d[Math.floor(d.length*.8)]);
-		return p;
-	});
+	for(const [id,x,y] of layouts.sky.points) points[id]=project([x,y]);
+	if(home>=0) for(const [id,x,y] of chart.points) points[id]=project([x,y]);
+	const anchors=chart.anchors.map(([x,y])=>project([x*2000,y*960],true));
 	let pair;
 	if(meeting) junction_view(view,points,w,top,inner);
 	else if(peer>=0&&view.rows.length) pair=pair_view(view,points,w,top,inner);
 	else if(chapter>=0) chapter_view(model,view,points,w,top,inner);
 	const pins=new Set((meeting?meeting.rows:view.rows).flat());
-	if(home<0)
-	{
-		// Project chapter centers to the available sheet, but keep their
-		// interiors round in portrait. Shared references stay at the joins.
-		const gap=Math.min(6,16*scale),shared=Array.from(pins,i=>points[i]);
-		for(const i of ids) if(!pins.has(i))
-		{
-			const p=points[i],c=chapters[nodes[i].u];
-			p.x=c.x+(p.x-c.x)*scale/sx;p.y=c.y+(p.y-c.y)*scale/sy;
-			for(const other of shared)
-			{
-				const dx=p.x-other.x,dy=p.y-other.y;
-				if(dx*dx+dy*dy>=gap*gap) continue;
-				const t=Math.atan2(dy,dx);
-				p.x=other.x+gap*Math.cos(t);p.y=other.y+gap*Math.sin(t);
-			}
-		}
-	}
 	if(chapter>=0&&!pair) for(const i of units[chapter].ids) pins.add(i);
-	if(view.selected!=null && !meeting && !pair && (home<0||nodes[view.selected].c===home)) pins.add(view.selected);
+	if(view.selected!=null&&!meeting&&!pair&&(home<0||nodes[view.selected].c===home)) pins.add(view.selected);
+	const shown=new Set(home<0?ids:meeting||pair||chapter>=0?pins:[...model.courses[home].ids,...pins]);
+	const chapters=units.map(u=>
+	{
+		const members=u.ids.filter(i=>shown.has(i));
+		if(!members.length) return center(0,0);
+		const mean=k=>members.reduce((sum,i)=>sum+points[i][k],0)/members.length;
+		return center(mean("x"),mean("y"));
+	});
 	const degree=new Map();
 	for(const [a,b] of view.rows)
 		for(const i of [a,b]) degree.set(i,(degree.get(i)||0)+1);
-	const ranking=[...pins].sort((a,b)=>(degree.get(b)||0)-(degree.get(a)||0)||nodes[b].near.size-nodes[a].near.size);
-	// Keep a representative of each adjacent area visible at low magnification.
-	const byArea=new Map();
+	const score=i=>nodes[i].uses.length+Math.min(6,(degree.get(i)||0)*2);
+	const ranking=[...shown].sort((a,b)=>score(b)-score(a)||nodes[b].near.size-nodes[a].near.size);
+	const sections=new Map();
 	for(const i of ranking)
-		if(!byArea.has(nodes[i].band)) byArea.set(nodes[i].band,i);
-	const labels=new Set([...(view.edge||[]),...byArea.values(),...ranking]);
-	return {points,anchors,chapters,pins,labels,pair,compact,top,bottom,inner,w,h};
+	{
+		const key=home<0?nodes[i].c:nodes[i].band;
+		if(!sections.has(key)) sections.set(key,[]);
+		sections.get(key).push(i);
+	}
+	const labels=new Set(view.edge||[]);
+	// Give every course a chance at a readable landmark before filling
+	// the remaining space with the next most frequently cited notes.
+	for(let k=0;k<28;k++)
+		for(const group of sections.values()) if(k<group.length) labels.add(group[k]);
+	for(const i of ranking) labels.add(i);
+	return {points,anchors,chapters,pins,shown,labels,pair,compact,top,bottom,inner,w,h};
 }
 
 const rect=(x,y,w,h)=>({x,y,w,h});
@@ -209,22 +192,34 @@ function crosses(a,b,r)
 	return true;
 }
 
-// Plan a settled scene once. Animation uses these same positions, Bézier
-// controls and caption rectangles without running label placement each frame.
+// A hover frame contains just a neighborhood and is painted on a separate
+// layer. The overview's positions, labels and hit regions stay unchanged.
 export function star_frame(ctx,scene,model,view,camera,colors,hover,boxes,pad)
 {
-	const {nodes,ids,courses,units,bands,links}=model;
-	const {home,direction,chapter,peer,meeting,edge,selected}=view;
-	const {w,h,inner,top,pair,pins,compact}=scene,zoom=camera.z;
-	const all=home<0,single=peer>=0||chapter>=0,dark=colors.dark;
-	const objects=[],curves=[],mist=[],segments=[],rays=new Map(),labels=new Map();
+	const {nodes,courses,bands,units}=model;
+	const {home,chapter,meeting,edge,selected}=view;
+	const {w,h,inner,top,pair,pins,shown,compact}=scene,zoom=camera.z;
+	const all=home<0,detail=meeting||pair||chapter>=0,dark=colors.dark;
+	const objects=[],curves=[],segments=[],rays=new Map(),labels=new Map();
+	const strips=new Map();
+	function covers(b,margin)
+	{
+		const left=b.x-margin,right=b.x+b.w+margin,top=b.y-margin,bottom=b.y+b.h+margin;
+		for(let row=Math.floor(top/24);row<=Math.floor(bottom/24);row++)
+		{
+			const points=strips.get(row);
+			if(points) for(const p of points) if(p.x>left&&p.x<right&&p.y>top&&p.y<bottom) return true;
+		}
+		return false;
+	}
 	const ink=c=>colors.courses[c];
-	const screen=p=>({x:w/2+(p.x-w*camera.x)*zoom,y:h/2+(p.y-h*camera.y)*zoom,r:(p.r||0)*zoom});
+	const screen=p=>center(w/2+(p.x-w*camera.x)*zoom,h/2+(p.y-h*camera.y)*zoom);
 	const positions=scene.points.map(screen);
+	const centers=scene.chapters.map(screen);
 	const near=(p,r=0)=>p.x+r>=-pad&&p.y+r>=-pad&&p.x-r<=w+pad&&p.y-r<=h+pad;
-	const visible=(p,d=0)=>p.x>=d&&p.x<=w-d&&p.y>=d&&p.y<=h-d;
-	const blocked=(b,gap=2)=>b.x<4||b.y<4||b.x+b.w>w-4||b.y+b.h>h-4||boxes.some(o=>overlaps(b,o,gap));
-	const font=(size,bold=false)=>{ctx.font=(bold?650:500)+" "+size+"px "+colors.family;};
+	const visible=(p,d=0)=>p.x>=d&&p.x<=w-d&&p.y>=top-2+d&&p.y<=top+inner+2-d;
+	const blocked=(b,gap=2)=>b.x<5||b.y<3||b.x+b.w>w-5||b.y+b.h>h-3||boxes.some(o=>overlaps(b,o,gap));
+	const font=(size,bold=false)=>{ctx.font=(bold?600:500)+" "+size+"px "+colors.family;};
 	function badge(b,obj,fill,border,leader)
 	{
 		const content={fill,border,leader,w:b.w,h:b.h,text:[],obj};
@@ -248,62 +243,38 @@ export function star_frame(ctx,scene,model,view,camera,colors,hover,boxes,pad)
 		}
 		return text.slice(0,lo)+"…";
 	}
-	const titleColor=c=>blend(ink(c),colors.ink,dark?.16:.42);
-	const active=hover?.type==="wire"?hover.path:hover?.type==="note"?null:edge;
-	const lit=new Set(),base=clamp(Math.sqrt(w*h/510000),.72,1.3);
-	function background()
-	{
-		for(const u of units)
-		{
-			const p=screen(scene.chapters[u.id]);
-			const focused=meeting||pair||chapter>=0;
-			const night=focused?.04:all?.13:u.c===home?.15:.08;
-			const day=focused?0:all?.038:u.c===home?.032:.015;
-			mist.push({x:p.x,y:p.y,r:Math.min(140*zoom,p.r*(all?1.34:1.85)),opacity:dark?night:day,c:u.c,
-				orbit:all&&u.ids.length>=6?(dark?.12:.115):0});
-		}
-		if(!meeting&&!pair) for(const link of links)
-		{
-			const [i,j]=link,a=nodes[i],b=nodes[j];
-			if(a.c!==b.c||!all&&a.c!==home) continue;
-			if(chapter>=0&&(a.u!==chapter||b.u!==chapter)) continue;
-			const p=positions[i],q=positions[j];
-			if(!near(p)&&!near(q)) continue;
-			if(a.u!==b.u&&zoom<2&&Math.hypot(p.x-q.x,p.y-q.y)>112*zoom*base) continue;
-			segments.push(link);
-		}
-		for(const i of ids)
-		{
-			if(pins.has(i)) continue;
-			const p=positions[i],n=nodes[i],main=n.c===home&&!single;
-			const rank=n.near.size>=7?2:n.near.size>=3?1:0;
-			const r=(pair?1.44:main?2.6:all?2.25:1.72)*base*Math.min(1.85,Math.sqrt(zoom))*[.8,1,1.18][rank];
-			const strength=meeting||pair||chapter>=0?(dark?.14:.094):all?.89:main?.80:dark?.43:.32;
-			p.r=r;
-			p.opacity=Math.min(1,strength*[.68,.89,1.1][rank])*(all&&hover?.type==="note" ? .73 : 1);
-			p.glow=rank===2&&dark&&(main||all)?.27:0;
-			p.halo=p.ring=0;
-			p.symbol=(main||all)&&r>1.6?1:0;
-		}
-	}
-	function wire(path,primary,bright,dim)
+	const titleColor=c=>blend(ink(c),colors.ink,dark?.15:.48);
+	const lit=new Set(),base=clamp(Math.sqrt(w*h/560000),all?.53:.77,1.25);
+	const rows=meeting?meeting.rows:view.rows;
+	const focus=hover?.type==="note"?nodes[hover.id]:null;
+	const crowded=focus&&focus.near.size>=6&&!detail;
+	const active=hover?.type==="wire"?hover.path:!hover?edge:null;
+	const matches=i=>hover?.type==="course"?nodes[i].c===hover.id:
+		hover?.type==="unit"?nodes[i].u===hover.id:hover?.type==="band"&&nodes[i].band===hover.id;
+	function wire(path,primary,dim,local=false)
 	{
 		const [i,j]=path,p=positions[i],q=positions[j],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
-		if(d<4||!near(p)&&!near(q)) return;
-		const bend=Math.sin((i*31+j)*1.718)*Math.min(44,d*.15);
+		if(primary||hover){lit.add(i);lit.add(j);}
+		if(d<3||!near(p)&&!near(q)) return;
+		// Use the same endpoints and curve for paint, motion and picking.
+		const bend=Math.sin((i*31+j)*1.718)*Math.min(48,d*(local?.26:.17));
 		const x=-dy*bend/d,y=dx*bend/d;
 		const u=pair?center(.38*dx,.07*y):center(.32*dx+x,.32*dy+y);
 		const v=pair?center(-.38*dx,.07*y):center(-.32*dx+x,-.32*dy+y);
-		const opacity=primary ? .98 : dim ? (all&&hover ? .098 : .22) : bright ? (all ? .49 : .84) : .60;
-		const strength=primary?2.55:bright?1.55:dim?.8:1.1;
-		const arrow=d>31&&(!all||zoom>1.23||primary);
+		let opacity=all?(dark?.34:.32):detail?.84:.57;
+		let strength=all?.94:detail?1.44:1.08;
+		if(local){opacity=dark?.27:.24;strength=.8;}
+		if(dim){opacity=.18;strength=.8;}
+		if(primary){opacity=crowded?.78:.98;strength=crowded?1.25:all?1.8:2.15;}
+		const arrow=d>31&&(!all||zoom>1.48||primary);
 		const id=edge_key(path);
 		rays.set(id,{path,ux:u.x,uy:u.y,vx:v.x,vy:v.y,opacity,strength,
-			emphasis:primary?1:0,color:ink(nodes[direction==="out"?j:i].c),
-			toColor:pair&&!dim?ink(nodes[j].c):null,
+			emphasis:primary?(crowded?.16:1):0,
+			color:focus?(j===focus.id?colors.basis:colors.use):ink(nodes[i].c),
+			toColor:local||focus?null:ink(nodes[j].c),
 			at:pair?.52:clamp(1-(primary?24:18)/d,.55,.81),
-			tip:!arrow||dim||!bright&&d<62?0:primary?8.5:bright?7:5.6});
-		if(!arrow) return;
+			tip:!arrow||dim||local&&!primary?0:crowded?5.7:primary?7.8:detail?6.5:5.4});
+		if(!arrow&&!local&&d<46) return;
 		const steps=clamp(Math.ceil(d/13),7,42);
 		const left=center(p.x+u.x,p.y+u.y),right=center(q.x+v.x,q.y+v.y);
 		const points=Array.from({length:steps+1},(_,i)=>bezier(p,left,right,q,i/steps));
@@ -311,116 +282,145 @@ export function star_frame(ctx,scene,model,view,camera,colors,hover,boxes,pad)
 	}
 	function paths()
 	{
-		const visible=new Set(view.rows.map(edge_key)),ordinary=[],strong=[];
-		for(const path of meeting?meeting.rows:view.rows)
+		if(hover)
 		{
-			const [a,b]=path;
-			const primary=active&&a===active[0]&&b===active[1]||
-				hover?.type==="note"&&path.includes(hover.id);
-			if(primary){lit.add(a);lit.add(b);strong.push(path);continue;}
-			const bright=meeting?visible.has(edge_key(path)):hover?.type==="course"?path.some(i=>nodes[i].c===hover.id):
-				hover?.type==="band"?path.some(i=>nodes[i].band===hover.id):single&&!hover;
-			const dim=!bright&&(meeting||all||hover?.type==="note"||hover?.type==="wire"||hover?.type==="band");
-			ordinary.push([path,bright,dim]);
+			if(active) return wire(active,true,false);
+			if(focus)
+			{
+				const id=focus.id;
+				lit.add(id);
+				if(!pair&&!meeting&&(all||focus.c===home))
+				{
+					for(const a of focus.basis) if(shown.has(a)&&nodes[a].c===focus.c) wire([a,id],true,false,true);
+					for(const b of focus.uses) if(shown.has(b)&&nodes[b].c===focus.c) wire([id,b],true,false,true);
+				}
+				for(const path of view.rows) if(path.includes(id)) wire(path,true,false);
+				return;
+			}
+			for(const i of shown) if(matches(i)) lit.add(i);
+			for(const path of rows) if(path.some(matches)) wire(path,false,false);
+			return;
 		}
-		for(const [path,bright,dim] of ordinary) wire(path,false,bright,dim);
-		for(const path of strong) wire(path,true,true,false);
+		if(!detail)
+		{
+			// Long local chords obscure the joins. Show short connections and
+			// a few longer actual citations for orientation along each arm.
+			const used=new Set(),cell=clamp(w/9,68,117);
+			for(const path of model.links)
+			{
+				const [i,j]=path;
+				if(!shown.has(i)||!shown.has(j)||nodes[i].c!==nodes[j].c||!all&&nodes[i].c!==home) continue;
+				const a=positions[i],b=positions[j];
+				if(!near(a)&&!near(b)) continue;
+				const d=Math.hypot(a.x-b.x,a.y-b.y);
+				const k=Math.floor((a.x+b.x)/2/cell)+1024*Math.floor((a.y+b.y)/2/cell);
+				if(d>45&&d<195*base&&!used.has(k))
+				{
+					used.add(k);wire(path,false,false,true);
+				}
+				else if(d<(all?57:87)*base*Math.sqrt(zoom)) segments.push(path);
+			}
+		}
+		else if(chapter>=0&&!pair)
+		{
+			for(const link of model.links)
+				if(link.every(id=>nodes[id].u===chapter)) segments.push(link);
+		}
+		for(const path of rows)
+		{
+			const [i,j]=path;
+			const primary=active&&i===active[0]&&j===active[1];
+			wire(path,primary,meeting&&!view.rows.some(row=>row[0]===i&&row[1]===j));
+		}
 	}
 	function mark()
 	{
-		for(const i of pins)
+		if(!hover) for(const i of model.ids) if(!shown.has(i))
 		{
-			const p=positions[i],n=nodes[i],major=lit.has(i)||hover?.type==="note"&&hover.id===i;
-			const radius=meeting?7.3:all?3.25:single?5.5:w<590?3.9:4.9;
-			const faded=meeting&&!view.endpoints.has(i)||all&&(hover?.type==="course"&&n.c!==hover.id||hover?.type==="note"&&!major);
-			p.r=(major?radius+1.25:radius)*Math.min(1.28,Math.sqrt(zoom));
-			p.opacity=faded?.36:1;
-			p.glow=faded||!dark?0:major?.50:.30;
-			p.halo=faded?0:major?.22:all?.08:.12;
-			p.ring=major||i===selected&&(!edge||all)?1:0;
-			p.symbol=1;
-			if(!near(p,14)) continue;
+			const p=positions[i];
+			p.r=p.opacity=p.halo=p.glow=p.ring=0;
+		}
+		for(const i of hover?lit:shown)
+		{
+			const p=positions[i],n=nodes[i],main=lit.has(i)&&(!hover||hover.type==="note"||active);
+			const hub=pins.has(i),level=Math.sqrt(n.uses.length);
+			const radius=meeting?7.2:pair?5.5:chapter>=0?4.6:
+				all?1.45+level*.66:hub?4.7:2+level*.6;
+			p.r=(main?Math.max(4.35,radius+1):radius)*base*Math.min(1.78,Math.sqrt(zoom));
+			const faded=meeting&&!view.endpoints.has(i);
+			p.opacity=faded?.32:main||hover||detail?1:hub?.96:Math.min(.92,.48+level*.13);
+			p.glow=dark?(main?.38:hub||level>2.6?.35:0):main?.075:0;
+			p.halo=main?(crowded?.1:.22):hub&&!all&&!faded?.12:0;
+			p.ring=(hover?.type==="note"?hover.id===i:main||i===selected&&(!edge||all))?1:0;
+			if(!near(p,12)) continue;
 			objects.push({type:"note",id:i,x:p.x,y:p.y,r:p.r});
-			if(!all&&visible(p,3)&&(meeting||w>=600||edge?.includes(i)))
-				boxes.push(rect(p.x-radius-1,p.y-radius-1,2*radius+2,2*radius+2));
-		}
-		if(meeting||pair||chapter>=0) return;
-		if(zoom>2.25)
-		{
-			for(const i of ids) if(!pins.has(i)&&near(positions[i],7)&&(all||nodes[i].c===home))
-				objects.push({type:"note",id:i,...positions[i],r:3});
-			return;
-		}
-		for(const u of units)
-		{
-			const p=screen(scene.chapters[u.id]);
-			if(!near(p,p.r)) continue;
-			const type=all&&zoom<1.46?"course":all||u.c===home?"unit":"band";
-			const id=type==="course"?u.c:type==="unit"?u.id:u.band;
-			if(type!=="band"||view.groups.has(id)) objects.push({type,id,...p,r:Math.max(17,p.r)});
+			const row=Math.floor(p.y/24);
+			if(!strips.has(row)) strips.set(row,[]);
+			strips.get(row).push(p);
 		}
 	}
 	function heading(p,text,c,obj,count="",main=false)
 	{
-		const size=(w<670?13:15)+(main?1.5:0);
+		if(w<540) count="";
+		const size=(w<620?13.5:16)+(main?1:0);
 		font(size,true);
-		const label=shorten(text,Math.min(238,w*.36));
-		const width=Math.ceil(ctx.measureText(label).width)+39+(count?ctx.measureText(count).width+6:0);
-		const height=size+15;
-		for(const dy of [0,16,-16,33,-33,50,-50])
+		const label=shorten(text,Math.min(248,w*.36));
+		const width=Math.ceil(ctx.measureText(label).width)+35+(count?ctx.measureText(count).width+6:0);
+		const height=size+14;
+		let best,cost=Infinity;
+		for(const dy of [0,16,-16,32,-32,48,-48,64,-64,80,-80])
+		for(const dx of [0,26,-26,54,-54,86,-86])
 		{
-			const b=rect(clamp(p.x-width/2,6,w-width-6),p.y+dy-height/2,width,height);
+			const b=rect(clamp(p.x+dx-width/2,6,w-width-6),clamp(p.y+dy-height/2,4,h-height-4),width,height);
 			if(blocked(b,2)) continue;
-			const active=hover?.type===obj.type&&hover.id===obj.id;
-			const content=badge(b,obj,main&&!dark?titleColor(c):alpha(colors.paper,.98),alpha(ink(c),active||main?.78:.26));
-			content.dot=main&&!dark?blend(ink(c),colors.paper,.66):ink(c);
-			content.round=true;
-			write(content,23,height/2+.3,label,main&&!dark?colors.paper:colors.ink);
-			if(count)
-			{
-				font(size-2,true);
-				write(content,width-12,height/2+.7,count,main&&!dark?colors.paper:titleColor(c),"right");
-			}
-			break;
+			const distance=Math.hypot(b.x+width/2-p.x,b.y+height/2-p.y);
+			const score=distance+(covers(b,4)?140:0);
+			if(score<cost){best=b;cost=score;}
+		}
+		if(!best) return;
+		const content=badge(best,obj,alpha(colors.field,.93),null);
+		content.dot=ink(c);
+		write(content,23,height/2+.3,label,titleColor(c));
+		if(count)
+		{
+			font(size-3);
+			write(content,width-8,height/2+.7,count,colors.muted,"right");
 		}
 	}
 	function headings()
 	{
-		if(zoom>1.38) return;
+		if(zoom>1.45||meeting||compact&&!all) return;
 		if(chapter>=0)
 		{
 			heading(center(w/2,top+18),units[chapter].title,home,{type:"unit",id:chapter});
 			return;
 		}
-		const shown=new Set([...view.groups.keys()].map(i=>bands[i].c));
+		const adjacent=new Set([...view.groups.keys()].map(i=>bands[i].c));
 		for(const c of courses)
 		{
 			const own=c.id===home;
-			if(!all&&!own&&!shown.has(c.id)) continue;
-			const a=scene.anchors[c.id];
+			if(!all&&!own&&!adjacent.has(c.id)) continue;
 			const group=c.bands.filter(g=>view.groups.has(g));
 			const specific=!all&&!own&&group.length===1;
 			const label=specific?bands[group[0]].name:c.name;
 			const target=specific?{type:"band",id:group[0]}:{type:"course",id:c.id};
-			const y=a.y<top+inner/2?top+18:top+inner-18;
-			const origin=own?center(w*.5,top+inner*(meeting?.945:.062)):
-				compact?center(a.x<w/2?w*.175:w*.825,a.y):all?center(a.x,y):center(a.x,top+inner*(a.y<top+inner/2?.085:.925));
+			const origin=own?center(w*.5,top+inner*(meeting?.953:.038)):scene.anchors[c.id];
 			heading(screen(origin),label,c.id,target,all||own?String(c.ids.length):"",own);
 		}
 	}
-	// Labels and their tap regions must stay still when a hover changes.
-	const clear=(meeting?meeting.rows:edge?[edge]:[]).map(([a,b])=>[positions[a],positions[b]]);
+	// Leader lines and captions avoid the active reference wherever possible.
+	const clear=(hover?[...rays.values()].map(r=>r.path):meeting?meeting.rows:edge?[edge]:[]).map(([a,b])=>[positions[a],positions[b]]);
 	function caption(p,text,c,obj,major,limit)
 	{
 		const size=major?(w<600?12:13.5):w<600?11.7:12.5;
 		font(size,major);
 		const value=shorten(text,limit),width=Math.ceil(ctx.measureText(value).width)+15,height=size+10;
 		const sx=p.x>w/2?1:-1,sy=p.y>h/2?1:-1,offsets=[];
-		for(const gap of [11,23,41])
+		for(const gap of [11,23,41,67])
 		{
 			const x=(width/2+gap)*sx,y=(height/2+gap)*sy;
 			offsets.push([x,0],[0,y],[0,-y],[-x,0],[x,y*.75],[x,-y*.75],[-x,y*.75],[-x,-y*.75]);
-			if(!major&&gap>12) break;
+			if(!major&&!all&&gap>12) break;
 		}
 		if(major) for(let j=2;j<=10;j++) for(const sign of [sy,-sy])
 			for(const side of [0,.2,-.2,.38,-.38,.58,-.58]) offsets.push([side*width,sign*j*15]);
@@ -430,16 +430,19 @@ export function star_frame(ctx,scene,model,view,camera,colors,hover,boxes,pad)
 			const b=rect(Math.round(p.x+dx-width/2),Math.round(p.y+dy-height/2),width,height);
 			let score=Math.max(0,Math.abs(dx)-width/2)+Math.max(0,Math.abs(dy)-height/2)+idx*.17;
 			if(score>=cost||blocked(b)) continue;
+			if(covers(b,hover||detail?4:3)) continue;
 			for(const [a,v] of clear) if(crosses(a,v,b)) score+=46;
 			if(score<cost){cost=score;best=b;}
 			if(cost<=11.4) break;
 		}
 		if(!best) return false;
 		const {x,y}=best,anchor=center(clamp(p.x,x+1,x+width-1),clamp(p.y,y+1,y+height-1));
-		const leader=Math.hypot(anchor.x-p.x,anchor.y-p.y)>14?alpha(ink(c),.85):null;
+		const leader=Math.hypot(anchor.x-p.x,anchor.y-p.y)>14?alpha(ink(c),.64):null;
 		const content=badge(best,obj,major?colors.paper:alpha(colors.field,.95),major?alpha(ink(c),.60):null,leader);
 		const dim=meeting&&!view.endpoints.has(obj.id);
-		write(content,width/2,height/2+.3,value,dim?colors.muted:major?titleColor(c):colors.ink,"center");
+		const role=focus&&!major&&(focus.basis.includes(obj.id)?colors.basis:colors.use);
+		const color=role?blend(role,colors.ink,dark?.07:.22):major?titleColor(c):colors.ink;
+		write(content,width/2,height/2+.3,value,dim?colors.muted:color,"center");
 		return true;
 	}
 	function names()
@@ -451,20 +454,26 @@ export function star_frame(ctx,scene,model,view,camera,colors,hover,boxes,pad)
 			if(drawn.has(id)||!visible(p)) return;
 			const limit=Math.min(w*(compact?.55:.34),major?275:185);
 			const item={type:"note",id};
-			if(caption(p,n.title,n.c,item,major,limit)||major&&caption(p,n.title,n.c,item,true,limit*.68)) drawn.add(id);
+			let prefix="";
+			if(focus&&!major)
+				prefix=focus.basis.includes(id)?(focus.uses.includes(id)?"互引":"依据"):"引用处";
+			const label=prefix?prefix+" · "+n.title:n.title;
+			if(caption(p,label,n.c,item,major,limit)||major&&caption(p,label,n.c,item,true,limit*.68)) drawn.add(id);
+		}
+		if(hover)
+		{
+			if(hover.type==="note") note(hover.id,true);
+			if(active) for(const i of active) note(i,true);
+			for(const i of lit)
+			{
+				if(drawn.size>=(compact?4:7)) break;
+				note(i,false);
+			}
+			return;
 		}
 		if(meeting)
 		{
 			for(const i of [meeting.id,...pins]) note(i,true);
-			return;
-		}
-		if(all&&zoom<1.46)
-		{
-			if(hover?.type==="note")
-			{
-				note(hover.id,true);
-				for(const i of lit) if(drawn.size<4) note(i,false);
-			}
 			return;
 		}
 		if(edge) for(const i of edge) note(i,true);
@@ -472,18 +481,24 @@ export function star_frame(ctx,scene,model,view,camera,colors,hover,boxes,pad)
 		if(chapter<0&&(all?zoom>=1.46:zoom>=1.32)&&zoom<2.5)
 		{
 			let count=0;
-			for(const u of units.filter(u=>all||u.c===home).sort((a,b)=>b.ids.length-a.ids.length))
+			for(const u of units.filter(u=>(all||u.c===home)&&u.ids.some(i=>shown.has(i))).sort((a,b)=>b.ids.length-a.ids.length))
 			{
-				const p=screen(scene.chapters[u.id]);
+				const p=centers[u.id];
 				if(visible(p,18)&&caption(p,u.title,u.c,{type:"unit",id:u.id},true,160)) count++;
 				if(count>5) break;
 			}
 		}
-		const limit=chapter>=0?pins.size:all?12:Math.round(clamp(w/105*Math.sqrt(zoom),compact?5:8,36));
+		const limit=chapter>=0?pins.size:Math.round(clamp(w*inner/52000*Math.sqrt(zoom),compact?4:8,27));
+		let attempts=0;
+		const counts=new Map(),quota=Math.max(1,Math.ceil(limit/courses.length));
 		for(const i of scene.labels)
 		{
-			if(drawn.size>=limit) break;
+			if(drawn.size>=limit||(attempts>=150&&zoom<=1.45)) break;
+			const c=nodes[i].c,placed=counts.get(c)||0;
+			if(all&&zoom<1.46&&placed>=quota) continue;
+			attempts++;
 			note(i,false);
+			if(drawn.has(i)) counts.set(c,placed+1);
 		}
 		if(zoom>2.25&&chapter<0)
 		{
@@ -500,10 +515,12 @@ export function star_frame(ctx,scene,model,view,camera,colors,hover,boxes,pad)
 		{
 			const n=nodes[list[0]],band=bands[n.band],c=courses[n.c],gap=pair.distance[side];
 			const same=list.every(i=>nodes[i].band===band.id);
-			if(zoom<1.08) heading(center((side?.815:.185)*w,top+17),same?band.name:c.name,c.id,
+			if(!hover&&zoom<1.08) heading(center((side?.815:.185)*w,top+17),same?band.name:c.name,c.id,
 				{type:"course",id:c.id},w>540?list.length+" 篇":"");
-			for(const id of list)
+			const priority=id=>Number(lit.has(id)||edge?.includes(id));
+			for(const id of list.slice().sort((a,b)=>priority(b)-priority(a)))
 			{
+				if(hover&&!lit.has(id)) continue;
 				const p=positions[id],n=nodes[id];
 				if(!visible(p,4)) continue;
 				const big=lit.has(id)||edge?.includes(id);
@@ -522,7 +539,7 @@ export function star_frame(ctx,scene,model,view,camera,colors,hover,boxes,pad)
 					width=Math.max(width,ctx.measureText(subtitle).width);
 				}
 				width=Math.ceil(width)+12;
-				const height=Math.min(gap-1,sub?43:parts.length>1?32:size+10);
+				const height=Math.max(size+4,Math.min(gap-1,sub?43:parts.length>1?32:size+10));
 				const x=side?p.x+13:p.x-width-13,y=p.y-height/2,b=rect(x,y,width,height);
 				if(blocked(b,0)) continue;
 				const content=badge(b,{type:"note",id},big?colors.paper:alpha(colors.field,.89),big?blend(ink(c.id),colors.paper,.38):null);
@@ -534,13 +551,16 @@ export function star_frame(ctx,scene,model,view,camera,colors,hover,boxes,pad)
 			}
 		}
 	}
-	background();
 	paths();
 	mark();
 	if(pair) bank_labels();
+	else if(hover)
+	{
+		if(hover.type==="note"||active) names();
+	}
 	else{headings();names();}
-	return {boxes,objects,curves,positions,mist,rays,labels,camera:{...camera},
-		lines:segments.length?[{segments,width:chapter>=0?1.1:.68,opacity:chapter>=0?.75:all?.24:.36}]:[]};
+	return {boxes,objects,curves,positions,centers,rays,labels,camera:{...camera},indices:hover?lit:shown,
+		lines:segments.length?[{segments,width:chapter>=0?1.1:.68,opacity:chapter>=0?.75:all?.25:.36}]:[]};
 }
 
 function two_lines(ctx,text,max,wrap,shorten)

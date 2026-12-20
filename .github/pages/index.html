@@ -124,10 +124,13 @@
 		<div id="star" class="sky-links">
 			<div id="star-window">
 				<canvas id="star-map" aria-label="知识星图"></canvas>
+				<canvas id="star-focus" aria-hidden="true"></canvas>
+				<div id="star-flow" aria-hidden="true"></div>
+				<span id="star-beacon" aria-hidden="true" hidden></span>
 				<div id="star-tools"></div>
-				<div id="star-tip" hidden></div>
 				<div id="star-legend" role="group" aria-label="筛选关联课程"></div>
 				<div id="star-zoom">
+					<button id="star-pause" aria-label="暂停星流" title="暂停星流"></button>
 					<button data-icon="minus" aria-label="缩小" title="缩小"></button>
 					<button id="star-scale" aria-label="重置缩放" title="重置缩放">100%</button>
 					<button data-icon="plus" aria-label="放大" title="放大"></button>
@@ -210,6 +213,14 @@
 				<div id="selection" aria-live="polite" hidden></div>
 			</div>
 		</div>
+		<aside id="graph-rail" aria-label="图谱预览">
+			<div id="rail-header"><b data-icon="book">笔记预览</b><span>悬停或长按节点</span></div>
+			<div id="rail-scroll">
+				<div id="rail-idle"></div>
+				<div id="rail-slot"></div>
+				<div id="rail-links" hidden></div>
+			</div>
+		</aside>
 	</section>
 	<dialog id="contents" class="collection" aria-labelledby="contents-title">
 		<div class="row">

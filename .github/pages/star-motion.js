@@ -49,7 +49,7 @@ function caption(track,from,to,frame,t,move)
 	label.content=source.content;
 	label.opacity=start?(a?.opacity||0)*(1-phase(t,0,.29)):(b?.opacity||0)*phase(t,.48,.96);
 	const {id,type}=source.content.obj;
-	const at=f=>type==="note"?f.positions[id]:type==="unit"?f.mist[id]:null;
+	const at=f=>type==="note"?f.positions[id]:type==="unit"?f.centers[id]:null;
 	const p=at(frame),q=at(start?from:to);
 	label.x=source.x+(p?p.x-q.x:0);
 	label.y=source.y+(p?p.y-q.y:0)+(p?0:start?-4*move:8*(1-move));
@@ -67,7 +67,7 @@ function ray_track(a,b)
 export function star_transition(from,to,ids,trace=false)
 {
 	const positions=from.positions.map(p=>({...p}));
-	const mist=from.mist.map(p=>({...p})),lines=split_lines(from.lines,to.lines);
+	const centers=from.centers.map(p=>({...p})),lines=split_lines(from.lines,to.lines);
 	const rays=new Map(),labels=new Map(),paths=[],captions=[];
 	for(const key of new Set([...from.rays.keys(),...to.rays.keys()]))
 	{
@@ -80,7 +80,7 @@ export function star_transition(from,to,ids,trace=false)
 		captions.push(track);labels.set(key,track.label);
 	}
 	const camera={...from.camera};
-	const frame={positions,mist,lines,rays,labels,camera};
+	const frame={positions,centers,lines,rays,labels,camera};
 	return t=>
 	{
 		if(t<=0) return from;
@@ -93,17 +93,16 @@ export function star_transition(from,to,ids,trace=false)
 		for(const id of ids)
 		{
 			const a=from.positions[id],b=to.positions[id],p=positions[id];
+			const f=!b.opacity?exit:!a.opacity?enter:k;
 			p.x=mix(a.x,b.x,k);p.y=mix(a.y,b.y,k);
-			p.r=mix(a.r,b.r,k);p.opacity=mix(a.opacity,b.opacity,k);
-			p.glow=mix(a.glow,b.glow,k);p.halo=mix(a.halo,b.halo,k);
-			p.ring=mix(a.ring,b.ring,k);p.symbol=mix(a.symbol,b.symbol,k);
+			p.r=mix(a.r,b.r,k);p.opacity=mix(a.opacity,b.opacity,f);
+			p.glow=mix(a.glow,b.glow,f);p.halo=mix(a.halo,b.halo,f);
+			p.ring=mix(a.ring,b.ring,f);
 		}
-		for(let i=0;i<mist.length;i++)
+		for(let i=0;i<centers.length;i++)
 		{
-			const a=from.mist[i],b=to.mist[i],p=mist[i];
+			const a=from.centers[i],b=to.centers[i],p=centers[i];
 			p.x=mix(a.x,b.x,k);p.y=mix(a.y,b.y,k);
-			p.r=mix(a.r,b.r,k);p.opacity=mix(a.opacity,b.opacity,k);
-			p.orbit=mix(a.orbit,b.orbit,b.orbit?enter:exit);
 		}
 		for(const batch of lines)
 		{

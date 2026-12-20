@@ -627,7 +627,7 @@ mark{color:var(--accent);background:var(--active)}
 }
 :root[data-theme=dark] #peek{background:#242634;border-color:#414457;box-shadow:0 7px 19px #09081652,0 1px 3px #09081652}
 #peek[inert]{pointer-events:none}
-#peek[hidden].sizing{display:flex!important;visibility:hidden;pointer-events:none;inset:0 auto auto 0!important}
+.peek-stage{position:fixed;left:0;top:0;width:min(448px,100vw);visibility:hidden;pointer-events:none;contain:layout paint;font-size:15px}
 .peek-head{display:flex;align-items:center;gap:5px;padding:9px 10px 3px 17px}
 #peek-kind{color:#3d66a7;font-weight:550;font-size:12px;flex:none;margin-right:2px}
 #peek-kind.gold{color:#9a5a06}
@@ -655,7 +655,6 @@ mark{color:var(--accent);background:var(--active)}
 		-webkit-touch-callout:none;-webkit-user-select:none;user-select:none
 	}
 }
-#peek.holding-map{pointer-events:none}
 #peek.held{max-height:min(480px,var(--room,100dvh))}
 #peek.held :is(#peek-close,#peek-save,#peek-parallel,.save-item){min-width:44px;height:44px}
 #peek.held .save-target{padding-right:39px}

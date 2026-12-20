@@ -17,11 +17,11 @@ export function path_panel(map,link,previews)
 	{
 		worker?.terminate();
 		worker=null;
-		previews.dismiss();
+		previews.interrupt();
 	}
 	function show_page(index)
 	{
-		previews.dismiss();
+		previews.interrupt();
 		page=index;
 		const offset=index*results[0].length;
 		const empty=scope.direction==="both"?"当前范围内两点不连通。可扩大课程范围再试。":"这个方向没有通路。试试反向或无向关联。";
@@ -46,7 +46,7 @@ export function path_panel(map,link,previews)
 		let group;
 		compare.onclick=size.onchange=()=>
 		{
-			previews.dismiss();
+			previews.interrupt();
 			group=rows.filter(r=>!Number(size.value)||r.length===Number(size.value));
 			const bundle=route_bundle(group);
 			for(const b of list.querySelectorAll("button")) b.setAttribute("aria-pressed","false");
@@ -70,7 +70,7 @@ export function path_panel(map,link,previews)
 			}
 			button.onclick=()=>
 			{
-				previews.dismiss();
+				previews.interrupt();
 				compare.setAttribute("aria-pressed","false");
 				for(const b of list.querySelectorAll("button")) b.setAttribute("aria-pressed",b===button);
 				map.display(nodes,nodes.slice(1).map((p,j)=>[nodes[j],p]),{path:true,direction:scope.direction});

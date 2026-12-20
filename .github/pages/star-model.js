@@ -60,8 +60,9 @@ export function star_model(notes,outline)
 		}
 	}
 	const order=ids.slice().sort((a,b)=>nodes[b].near.size-nodes[a].near.size);
+	const leaders=order.slice().sort((a,b)=>nodes[b].uses.length-nodes[a].uses.length);
 	for(const course of courses) course.examples=junctions(nodes,course);
-	return {nodes,courses,units,bands,ids,order,by_path,edges,links,cross};
+	return {nodes,courses,units,bands,ids,order,leaders,by_path,edges,links,cross};
 }
 
 export const edge_key=pair=>pair.join("/");

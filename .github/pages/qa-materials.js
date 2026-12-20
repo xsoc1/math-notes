@@ -193,7 +193,7 @@ export function material_editor(root,{thread,source,save,host,attach,review,back
 	refresh();
 }
 
-export async function local_work(root,{thread,setDraft})
+export async function local_work(root,{setDraft})
 {
 	const expression=el("input"),value=el("input"),result=el("p","","qa-result");
 	expression.value="0 <= k < 1";value.value="1";
@@ -210,14 +210,30 @@ export async function local_work(root,{thread,setDraft})
 		collection("qa-actions",solve,button("试 1/2",()=>{expression.value="0 <= k < 1";value.value="1/2";run();},"qa-secondary"),
 			button("恒等式示例",()=>{expression.value="(x+1)^2 = x^2+2*x+1";value.value="";run();},"qa-secondary")),
 		result,ask);
-	let verify;
+	let verify,requested=false;
 	function run()
 	{
+		if(!verify)
+		{
+			requested=true;
+			result.textContent="正在载入本地核验工具…";
+			return;
+		}
 		try {result.textContent=verify(expression.value,value.value);}
 		catch(e){result.textContent=e.message;}
 		ask.hidden=false;
 	}
-	expression.oninput=value.oninput=()=>{result.textContent="";ask.hidden=true;};
-	try {({verify}=await import(document.getElementById("qa-tools").href));solve.disabled=false;}
-	catch {result.textContent="核验工具未能加载，请联网后重试。";}
+	expression.oninput=value.oninput=()=>{requested=false;result.textContent="";ask.hidden=true;};
+	try
+	{
+		({verify}=await import(document.getElementById("qa-tools").href));
+		solve.disabled=false;
+		if(requested) run();
+	}
+	catch
+	{
+		for(const button of solve.parentElement.children) button.disabled=true;
+		expression.oninput=value.oninput=null;
+		result.textContent="核验工具未能加载，请联网后重试。";
+	}
 }

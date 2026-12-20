@@ -242,7 +242,7 @@ export async function questions(panel,host)
 	}
 	function tools_view()
 	{
-		local_work(page("核验一步"),{thread,setDraft:prefill});
+		local_work(page("核验一步"),{setDraft:prefill});
 	}
 	function review(s,go=room)
 	{

@@ -7,6 +7,7 @@ import {materials,selection_text} from "./qa-sources.js";
 import {submit,prepare,generate} from "./qa-session.js";
 import {render_answer} from "./qa-render.js";
 import {verify,find_math} from "./qa-tools.js";
+import {local_work} from "./qa-materials.js";
 
 const site=new URL("https://xsoc1.github.io/math-notes/");
 test("pairing accepts only complete Worker origins; the upstream key is not a credential here",()=>
@@ -126,4 +127,19 @@ test("local step verification is exact and rejects variable denominators without
 	assert.throws(()=>verify("1/x=1","0"),/分母为 0/);
 	assert.throws(()=>verify("alert(1)"));
 	assert.throws(()=>verify("x^200"));
+});
+
+test("a first tap on an example while the local checker loads is respected",async t=>
+{
+	const {window}=new JSDOM('<link id="qa-tools"><main></main>');
+	globalThis.document=window.document;
+	t.after(()=>{window.close();delete globalThis.document;});
+	document.getElementById("qa-tools").href=new URL("./qa-tools.js",import.meta.url).href;
+	const root=document.querySelector("main");
+	const loading=local_work(root,{setDraft:assert.fail});
+	const example=[...root.querySelectorAll("button")].find(b=>b.textContent==="试 1/2");
+	example.click();
+	assert.match(root.querySelector(".qa-result").textContent,/载入/);
+	await loading;
+	assert.match(root.querySelector(".qa-result").textContent,/1\/2 < 1 成立/);
 });

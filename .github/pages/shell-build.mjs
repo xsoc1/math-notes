@@ -56,13 +56,22 @@ export async function build_shell({output,rev,notes,indexes,version})
 
 	// Bind each lazy entry by its own content URL in the document. Changing
 	// the graph must not evict the reader, offline UI, or search client.
-	const entries=["app.js","offline.js","map-views.js","search-panel.js","paths.js"];
+	const entries=["app.js","offline.js","map-views.js","search-panel.js","paths.js","qa.js","qa-math.js","qa-tools.js"];
 	await build({
 		entryPoints:entries,bundle:true,format:"esm",target:"es2022",
 		outdir:output,minify:true,charset:"utf8"
 	});
 	const keys={...indexes,"library.json":rev};
-	for(const file of ["style.css","maps.css"]) keys[file]=version(fs.readFileSync(file));
+	const math="node_modules/katex/dist/";
+	const css=fs.readFileSync(math+"katex.min.css","utf8");
+	const fonts=fs.readdirSync(math+"fonts").filter(file=>file.endsWith(".woff2"));
+	fs.mkdirSync(path.join(output,"fonts"),{recursive:true});
+	for(const font of fonts) fs.copyFileSync(math+"fonts/"+font,path.join(output,"fonts",font));
+	fs.copyFileSync("node_modules/katex/LICENSE",path.join(output,"katex-license.txt"));
+	fs.writeFileSync(path.join(output,"qa-math.css"),css);
+	keys["qa-math.css"]=version(css);
+	fs.copyFileSync("qa.css",path.join(output,"qa.css"));
+	for(const file of ["style.css","maps.css","qa.css"]) keys[file]=version(fs.readFileSync(file));
 	for(const file of ["formulas.css",...entries]) keys[file]=version(fs.readFileSync(path.join(output,file)));
 	const asset=file=>file+"?v="+keys[file];
 	for(const node of doc.querySelectorAll('[href$="?v=__REV__"],[src$="?v=__REV__"]'))
@@ -74,5 +83,5 @@ export async function build_shell({output,rev,notes,indexes,version})
 	}
 	fs.writeFileSync(path.join(output,"index.html"),dom.serialize());
 	dom.window.close();
-	return Object.keys(keys).map(asset);
+	return [...Object.keys(keys).map(asset),...fonts.map(name=>"fonts/"+name)];
 }

@@ -329,7 +329,8 @@ async function render_note(file)
 		return '<blockquote'+attrs+' class="call '+name+(fold==="-"?' folded':'')+'">'+head+(m.endsWith("\n")?'<p>':'');
 	});
 	const data=file.data;
-	const {refs,search,saved}=index_note(restore(html,fragments,"html"),data);
+	const {refs,search,saved,tex}=index_note(restore(html,fragments,"html"),data);
+	if(tex?.length) file.tex=tex;
 	const lazy=await prepare_math(file,fragments);
 	if(saved.length)
 	{
@@ -379,6 +380,7 @@ function publish_notes()
 		// A snapshot expands exactly one level of embedded notes, not links.
 		n.version=file.embeds?version([file.bodyVersion,...[...file.embeds].map(f=>f.bodyVersion)].join(":")):file.bodyVersion;
 		const body=file.html+"<!--"+n.version+"-->";
+		if(file.tex) json("tex/"+n.version,{version:n.version,formulas:file.tex});
 		write("notes/"+n.version+".html",body);
 		// Previous readers and the published numeric inventory use this URL.
 		write("notes/"+n.id+".html",body);
@@ -427,6 +429,7 @@ function layout(subset)
 }
 
 fs.mkdirSync(output+"notes",{recursive:true});
+fs.mkdirSync(output+"tex",{recursive:true});
 fs.mkdirSync(output+"previews",{recursive:true});
 fs.mkdirSync(output+"packs",{recursive:true});
 fs.mkdirSync(output+"rows",{recursive:true});

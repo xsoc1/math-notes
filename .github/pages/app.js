@@ -4,6 +4,7 @@ import {icon} from "./icons.js";
 import {normalize,note_url} from "./common.js";
 import {reader_data} from "./reader-data.js";
 import {location_of,passage} from "./reading-context.js";
+import {question_entry} from "./qa-host.js";
 import {is_citation} from "./usage.js";
 import {offline_controls,saved_html} from "./saved.js";
 import {local_graph,direction_controls} from "./mini.js";
@@ -43,7 +44,7 @@ function notify(message)
 	clearTimeout(timer);
 	timer=setTimeout(()=>$("toast").hidden=true,2800);
 }
-let library,notes,rev,files,graph,current,offline,route_id=0;
+let library,notes,rev,files,graph,current,offline,questions,route_id=0;
 const sources=new Map(),by_path=new Map();
 const tree=$("tree");
 let courses,groups,menu;
@@ -109,7 +110,7 @@ function note_path(hash)
 }
 const linked_note=hash=>by_path.get(note_path(hash));
 
-// Read-only host interface for a future, explicitly opened study tool.
+// Read-only context for an explicitly opened study tool.
 // Callers pass either a visible pane (and optionally a range), or one link.
 export function reading_context({pane="main",range,hash}={})
 {
@@ -943,7 +944,11 @@ async function route(restore=false)
 		// Explicit citations and normal page turns keep their own destinations.
 		const last=journal.restore(n.p,id===1 && (!at || previous));
 		await open_note(n,at,id,key,saved || last);
-		if(id===route_id) document.title=n.title+" · 数学笔记";
+		if(id===route_id)
+		{
+			document.title=n.title+" · 数学笔记";
+			questions.route();
+		}
 	}
 	catch(e)
 	{
@@ -1034,6 +1039,7 @@ document.addEventListener("keydown",e=>
 {
 	if(e.key==="Escape" && !e.defaultPrevented && !document.querySelector("dialog[open]"))
 	{
+		if(e.target.closest("#qa-panel")) return;
 		if(other && !document.body.classList.contains("drawer")) close_side();
 		else close_tree();
 	}
@@ -1070,6 +1076,30 @@ async function start()
 	});
 	offline=offline_controls({rev,by_path,courses,groups,el,icon,link,notify,snapshot,removed:forget_snapshot,check_edition});
 	journal=reading_history({by_path,position,el,icon,link,label:n=>pretty(entry_title(n))});
+	questions=question_entry({
+		context:reading_context,by_path,notify,compare:compare_note,
+		graph:()=>graph?.reference(),interrupt:()=>previews.interrupt(),
+		async equations()
+		{
+			const rows=await files.index("search.json");
+			return {rows,notes,edition:rev};
+		},
+		async body(n)
+		{
+			const root=await note_body(n);
+			if(snapshots.has(n) || by_path.get(n.p)?.version!==n.version) throw Error("stale");
+			return root;
+		},
+		layout(show)
+		{
+			const top=scroll.getBoundingClientRect().top;
+			const block=current && !paper.closest("[hidden]") && scroll.scrollTop>8 && first_visible(paper,top+inset()+12);
+			const offset=block && block.getBoundingClientRect().top-top;
+			document.body.classList.toggle("qa-open",show);
+			$("qa-panel").hidden=!show;
+			if(block) align_block(block,offset);
+		}
+	});
 	$("show-favorites").disabled=false;
 	addEventListener("hashchange",()=>route(true));
 	await route();

@@ -1,0 +1,536 @@
+import {el,collection,button,small,link,select,field,toggle,tasks,copy} from "./qa-ui.js";
+import {session_store,new_thread,export_thread} from "./qa-store.js";
+import {client,models,message,money,estimate} from "./qa-client.js";
+import {materials,outbound} from "./qa-sources.js";
+import {looks_secret,prepare,submit,generate} from "./qa-session.js";
+import {settings} from "./qa-settings.js";
+import {cited_path} from "./usage.js";
+import {bubble} from "./qa-answers.js";
+import {material_editor,review_source,symbol_notes,local_work} from "./qa-materials.js";
+
+const gear='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4m4 0h8M4 12h9m4 0h3M4 18h3m4 0h9"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg>';
+const errors={stale:"材料版本已变化，请重新打开对应笔记。",tex:"暂时取不到公式原文，请联网后重试。",
+	missing:"这处原文已移动，请重新定位。",empty:"这里没有可用的正文，请直接选择文字。",
+	selection_size:"选中内容太长，请缩小到一个段落。"};
+
+export async function questions(panel,host)
+{
+	const source=materials(host),notify=host.notify;
+	const threads=new Map();
+	let store,connection,thread,opened=false,pinned=false,active,detailBack,held,adding=0,follow=true;
+	let ticket=0,writing,saveError=false;
+	const feed=el("div","","qa-feed"),chat=el("div","","qa-chat"),detail=el("div","","qa-detail");
+	const top=collection("qa-bar"),name=el("strong","AI 答疑");
+	const back=small("返回答疑",()=>detailBack?.(),"back");
+	const history=small("会话与收藏",show_history,"history");
+	const fresh=small("新建会话",()=>start(false),"plus");
+	const setup=small("连接与设置",show_settings,"panel");
+	setup.innerHTML=gear;
+	const close=small("收起答疑",host.close,"x");
+	const expand=small("展开答疑",()=>
+	{
+		const large=panel.classList.toggle("large");
+		expand.title=large?"缩小答疑":"展开答疑";
+		expand.setAttribute("aria-label",expand.title);
+	},"expand");
+	expand.classList.add("qa-expand");
+	top.append(back,name,history,fresh,setup,expand,close);
+	const topic=el("div","","qa-topic");
+	const input=el("textarea");
+	input.id="qa-input";input.rows=2;input.maxLength=6000;
+	input.setAttribute("aria-label","输入数学问题");
+	input.placeholder="选中一行证明，或直接提问…";
+	input.autocomplete="off";
+	const tools=button("核验一步",tools_view,"qa-plain","check");
+	const tray=button("本轮材料",show_materials,"qa-tray","page");
+	const charge=button("",show_settings,"qa-charge");
+	const mode=select("答疑方式",tasks,"explain",v=>{thread.mode=v;save();});
+	const model=select("DeepSeek 模型",models,"deepseek-flash",v=>{thread.model=v;save();sync();});
+	const send=button("发送",deliver,"qa-submit","forward");
+	const buttons=collection("qa-compose-actions",mode,model,send);
+	const composer=collection("qa-compose",input,buttons);
+	const notice=el("div","","qa-notice");
+	notice.setAttribute("role","status");
+	const supplements=collection("qa-attachments",tray,tools);
+	const bottom=collection("qa-footer",notice,supplements,composer,charge);
+	chat.append(topic,feed,bottom);
+	panel.replaceChildren(top,chat,detail);
+	try
+	{
+		store=await session_store();
+		for(const t of await store.all())
+		{
+			for(const turn of t.turns) if(turn.state==="running")
+			{
+				turn.state="unknown";
+				turn.message="上次发送未收到完成状态，请先核对请求。";
+			}
+			threads.set(t.id,t);
+		}
+		const device=await store.device();
+		if(device) connection=client(device);
+	}
+	catch {store=null;}
+	function save(t=thread)
+	{
+		t.updated=Date.now();
+		if(t.temporary) return;
+		if(looks_secret(t.draft) || t.sources.some(s=>looks_secret(s.text)))
+		{
+			notify("内容可能含有密钥，已暂停保存。请立即移除。");
+			return;
+		}
+		threads.set(t.id,t);
+		if(store) store.put(t).catch(()=>
+		{
+			saveError=true;
+			notify("本机保存失败，本次内容暂留当前页面。");
+			sync();
+		});
+	}
+	function flush()
+	{
+		if(!writing) return;
+		clearTimeout(writing);
+		writing=null;
+		if(thread) save();
+	}
+	function later()
+	{
+		clearTimeout(writing);
+		writing=setTimeout(flush,250);
+	}
+	window.addEventListener("pagehide",flush);
+	document.addEventListener("visibilitychange",()=>{if(document.hidden) flush();});
+	function keyboard()
+	{
+		if(panel.hidden || !window.visualViewport) return;
+		const v=window.visualViewport;
+		const keyboard=v.scale===1?Math.max(0,innerHeight-v.height-v.offsetTop):0;
+		document.body.style.setProperty("--qa-keyboard",keyboard+"px");
+	}
+	window.visualViewport?.addEventListener("resize",keyboard);
+	window.visualViewport?.addEventListener("scroll",keyboard);
+	function refresh_topic()
+	{
+		const label=el("span",thread.temporary?"无痕会话":thread.title);
+		label.title=thread.title;
+		const pin=button(pinned?"已固定":"固定",()=>{pinned=!pinned;refresh_topic();},"qa-plain");
+		pin.setAttribute("aria-pressed",pinned);
+		pin.title="跨篇阅读时保留这条会话";
+		topic.replaceChildren(label,pin);
+		if(held) topic.append(button("回到提问处",()=>
+		{
+			const {from,to}=held;
+			held=null;
+			if(location.hash===to) window.history.back();else location.hash=from;
+			refresh_topic();
+		},"qa-plain","back"));
+	}
+	function sync()
+	{
+		if(!thread) return;
+		const number=thread.sources.length,prior=thread.include.length;
+		tray.lastChild.textContent=adding?"读取材料…":"本轮材料"+(number?" · "+number:"")+(prior?" ＋ "+prior+" 轮":"");
+		mode.value=thread.mode;
+		model.value=thread.model;
+		const busy=active?.thread===thread;
+		send.lastChild.textContent=busy?"停止":"发送";
+		send.classList.toggle("stop",busy);
+		send.disabled=!busy && (Boolean(active) || adding>0 || !thread.draft.trim());
+		send.setAttribute("aria-label",busy?"停止生成":"发送问题");
+		const cost=estimate(outbound(thread,""));
+		charge.textContent=(connection?"已连接":"未连接")+"  ·  预估 "+money(cost.expected);
+		charge.title="按输入字节与输出上限估算，实际以账单为准。网关暂时预留 "+money(cost.hold);
+		notice.textContent=active && !busy?"另一条会话正在生成回答。":saveError || !store?"本机存储不可用，请及时导出对话。":
+			!navigator.onLine?"当前离线，可以保存草稿、查看历史和本地核验。":thread.temporary?"无痕会话，收起后清除。":"";
+		notice.hidden=!notice.textContent;
+	}
+	window.addEventListener("online",sync);
+	window.addEventListener("offline",sync);
+	function height()
+	{
+		input.style.height="auto";
+		input.style.height=Math.min(144,Math.max(54,input.scrollHeight+2))+"px";
+	}
+	function reflow()
+	{
+		if(follow && !chat.hidden) feed.scrollTop=feed.scrollHeight;
+	}
+	feed.onscroll=()=>{follow=feed.scrollHeight-feed.scrollTop-feed.clientHeight<56;};
+	function page(title,go=room)
+	{
+		flush();
+		detailBack=go;
+		chat.hidden=true;
+		detail.hidden=back.hidden=false;
+		name.textContent=title;
+		detail.replaceChildren();
+		detail.scrollTop=0;
+		input.blur();
+		return detail;
+	}
+	function room()
+	{
+		detailBack=null;
+		detail.replaceChildren();
+		detail.hidden=back.hidden=true;
+		chat.hidden=false;
+		name.textContent="AI 答疑";
+		input.value=thread.draft;
+		if(!thread.turns.length) feed.replaceChildren(welcome());
+		height();refresh_topic();sync();
+		reflow();
+	}
+	function prefill(text,task)
+	{
+		if(text && thread.draft && text!==thread.draft && !confirm("替换当前草稿？")) return false;
+		thread.draft=text;
+		thread.mode=task;
+		save();room();
+		input.focus({preventScroll:true});
+		return true;
+	}
+	function welcome()
+	{
+		const box=el("div","","qa-welcome");
+		const heading=el("h3",thread.sources.length?"这一步想问什么？":"从一段笔记开始");
+		box.append(heading);
+		if(thread.sources.length)
+		{
+			const s=thread.sources[0];
+			const card=button("",show_materials,"qa-active-source");
+			card.append(el("strong","S1　"+s.title),el("span",s.label || "查看本轮材料"));
+			box.append(card);
+		}
+		else box.append(el("p","选中文字、点公式，或从图谱预览中加入一条定义。"));
+		const actions=[
+			["解释这一步","指出这一步的关键理由，并解释这里的记号。","explain","quote"],
+			["展开中间推导","请从上一步接到结论，展开省略的计算。","derive","branch"],
+			["核对定理条件","这里用了哪条定理？逐项核对它的假设是否满足。","check","check"]
+		];
+		if(host.context({pane:"reference"})) box.append(button("比较两处",async()=>
+		{
+			await attach({pane:"reference",label:"对读栏"});
+			prefill("逐项比较两处的符号、假设和结论。","compare");
+		},"qa-prompt","split"));
+		for(const [name,text,method,glyph] of actions) box.append(button(name,()=>prefill(text,method),"qa-prompt",glyph));
+		if(!connection) box.append(button("连接个人网关",show_settings,"qa-setup-link","link"));
+		return box;
+	}
+	function show_settings()
+	{
+		const root=page("连接与设置");
+		settings({root,thread,store,connection,save:()=>save(),notify,locked:()=>!!active,bind:async(auth,remember)=>
+		{
+			connection=auth;
+			try {await store?.bind(remember?auth.device:null);}
+			catch {notify("未能保存设备授权，请到网关检查或撤销设备。");}
+			room();timeline();
+		}});
+	}
+	function show_materials()
+	{
+		const root=page("本轮材料");
+		material_editor(root,{thread,host,source,save:()=>save(),attach,review:s=>review(s,show_materials),back:room});
+	}
+	function tools_view()
+	{
+		local_work(page("核验一步"),{thread,setDraft:prefill});
+	}
+	function review(s,go=room)
+	{
+		review_source(page("核对原文",go),s,{host,visit:e=>
+		{
+			if(e.ctrlKey || e.metaKey) return;
+			held={from:location.hash||"#home",to:e.currentTarget.hash};
+			room();
+		},compare:hash=>{room();host.compare(hash);}});
+	}
+	function symbols(formula,sources)
+	{
+		symbol_notes(page("核对记号"),formula,sources,s=>review(s,()=>symbols(formula,sources)));
+	}
+	async function attach(item,t=thread)
+	{
+		if(!item) return;
+		adding++;sync();
+		try
+		{
+			const result=await source.read(item);
+			if(!t.temporary && !threads.has(t.id) && t!==thread) return;
+			const existing=t.sources.find(s=>s.href===result.href && s.text===result.text);
+			if(existing) return;
+			if(t.sources.length>=12){notify("每轮至多 12 处材料，请先移除不用的条目。");return;}
+			t.sources.push(result);
+			save(t);
+		}
+		catch(e){notify(errors[e.message]||"未能读到这段笔记，请联网后重试。");}
+		finally {adding--;sync();}
+	}
+
+	function show_history()
+	{
+		const root=page("会话与收藏");
+		const query=el("input");
+		query.type="search";
+		query.placeholder="搜笔记、问题或回答";
+		query.setAttribute("aria-label","查找会话");
+		const list=el("div","","qa-history");
+		const marks=toggle("只看收藏的 AI 回答",false,paint);
+		async function remove(t)
+		{
+			if(active?.thread===t) return notify("请先停止本轮回答。");
+			if(!confirm("删除这条会话及其回答收藏？")) return;
+			try {await store?.remove(t.id);} catch {return notify("删除失败，请重试。");}
+			threads.delete(t.id);
+			if(thread===t) use(new_thread("","新会话"));
+			paint();
+		}
+		function paint()
+		{
+			const text=query.value.trim().toLowerCase();
+			list.replaceChildren();
+			const current=[...threads.values()].sort((a,b)=>Number(b.pinned)-Number(a.pinned)||b.updated-a.updated);
+			for(const t of current)
+			{
+				const turns=marks.input.checked?t.turns.filter(x=>x.star):[null];
+				for(const focus of turns)
+				{
+					const name=focus?.request.question || t.turns[0]?.request.question || t.draft || t.title;
+					if(text && ![name,t.title,...(focus?[focus.answer]:t.turns.flatMap(x=>[x.answer,x.request.question]))]
+						.some(s=>s.toLowerCase().includes(text))) continue;
+					const row=el("div","","qa-session");
+					const enter=button("",()=>
+					{
+						use(t);pinned=false;room();timeline();
+						if(focus) feed.querySelector('[data-turn="'+CSS.escape(focus.id)+'"]')?.scrollIntoView({block:"start"});
+					},"qa-source-name");
+					enter.append(el("b",(t.pinned?"置顶 · ":"")+name),el("small",t.title+" · "+
+						(focus?"AI 生成":t.turns.length+" 轮")+" · "+new Date(t.updated).toLocaleDateString()));
+					const pin=button(t.pinned?"取消置顶":"置顶",()=>{t.pinned=!t.pinned;save(t);paint();},"qa-plain");
+					const download=button("导出",()=>
+					{
+						const a=el("a");
+						a.href=URL.createObjectURL(new Blob([export_thread(t)],{type:"text/markdown;charset=utf-8"}));
+						a.download="数学答疑-"+t.id.slice(0,8)+".md";a.click();
+						setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+					},"qa-plain");
+					row.append(enter,collection("qa-actions",pin,download,button("删除",()=>remove(t),"qa-danger")));
+					list.append(row);
+				}
+			}
+			if(!list.children.length) list.append(el("p",marks.input.checked?"还没有收藏的回答。":"没有符合条件的会话。","qa-hint"));
+		}
+		query.oninput=paint;
+		root.append(button("新建无痕会话",()=>start(true),"qa-secondary","plus"),query,marks.row,list);
+		if(threads.size) root.append(button("清空本机答疑记录",async()=>
+		{
+			if(active) return notify("请先停止生成。");
+			if(!confirm("清空此浏览器中的全部答疑会话、草稿和回答收藏？笔记书签和设备连接仍会保留。")) return;
+			try {await store?.clear();}catch{return notify("清空失败，请重试。");}
+			threads.clear();
+			use(new_thread("","新会话"));room();timeline();
+		},"qa-danger"));
+		paint();
+	}
+	async function status(t,b)
+	{
+		if(!connection) return show_settings();
+		if(connection.device.id!==t.device) return notify("请使用原来的设备授权核对请求。");
+		b.disabled=true;
+		try
+		{
+			const row=await connection.status(t.id);
+			t.message=({complete:"网关已完成请求。截断后未收到的回答无法恢复。",failed:"网关报告本轮未成功。",stopped:"已停止生成。",
+				unknown:"提交状态未确认，请核对供应商用量。",running:"网关仍在生成，请稍后再次查询。"})[row.state];
+			if(row.state!=="running") t.state=row.state;
+			if(row.input!=null) t.usage={input:row.input,output:row.output};
+			t.fee=row.fee;save();timeline(false);
+		}
+		catch(e){notify(message(e.code));}
+		finally {b.disabled=false;}
+	}
+	function timeline(toEnd=true)
+	{
+		const top=feed.scrollTop;
+		feed.replaceChildren();
+		if(!thread.turns.length) feed.append(welcome());
+		for(const t of thread.turns)
+		{
+			const out=bubble(t,{review,symbols,notify,save:()=>save(),temporary:thread.temporary,status,reflow,
+				follow:(t,quote)=>
+				{
+					const next=quote?"关于「"+quote.slice(0,1200)+"」，我想追问：":"请进一步解释上面的这一步：";
+					if(prefill(next,"explain")){thread.include=[t.id];save();sync();}
+				},
+				integrate:t=>
+				{
+					if(prefill("把本次追问和原来的说明整合成一份完整、连贯的证明，沿用原路线并写明条件。","derive"))
+					{
+						thread.include=thread.turns.slice(0,thread.turns.indexOf(t)+1).filter(x=>x.answer).slice(-3).map(x=>x.id);
+						save();sync();
+					}
+				},
+				edit:t=>
+				{
+					if(prefill(t.request.question,t.request.mode))
+					{
+						thread.model=t.request.model;thread.limit=t.request.limit;
+						thread.sources=structuredClone(t.sources);
+						thread.include=thread.turns.filter(row=>t.request.history.some(h=>h.answer===row.answer && h.question===row.request.question)).map(row=>row.id);
+						save();sync();
+					}
+				}
+			});
+			out.turn.dataset.turn=t.id;
+			feed.append(out.turn);
+			if(t===active?.turn) active.stream=out.stream;
+		}
+		if(toEnd){follow=true;reflow();}
+		else feed.scrollTop=top;
+	}
+	function stop()
+	{
+		if(!active) return;
+		active.control.abort();
+		active.connection.stop(active.turn.id).catch(()=>{});
+	}
+	async function deliver()
+	{
+		if(active) return active.thread===thread?stop():notify("另一条会话正在生成。");
+		if(!connection) return show_settings();
+		if(!navigator.onLine) return notify("已保留草稿，请联网后发送。");
+		if(adding) return notify("正在读取材料，请稍候。");
+		let request;
+		try {request=prepare(thread,crypto.randomUUID());}
+		catch(e){return notify(e.message);}
+		flush();
+		const original=thread,turn=submit(original,request);
+		turn.device=connection.device.id;
+		const control=new AbortController();
+		const job=active={thread:original,turn,control,connection};
+		input.value="";
+		height();save();timeline();sync();
+		let frame,checkpoint;
+		await generate(job.connection,original,turn,control,()=>
+		{
+			if(!frame) frame=requestAnimationFrame(()=>
+			{
+				frame=null;
+				if(original===thread && active===job) job.stream?.();
+			});
+			if(!checkpoint) checkpoint=setTimeout(()=>{checkpoint=null;save(original);},1200);
+		});
+		clearTimeout(checkpoint);cancelAnimationFrame(frame);
+		active=null;
+		save(original);
+		if(original===thread)
+		{
+			input.value=thread.draft;
+			height();timeline(follow);sync();
+		}
+		else sync();
+	}
+	function use(t)
+	{
+		flush();
+		thread=t;
+		ticket++;
+		held=null;
+	}
+	function start(temporary)
+	{
+		pinned=false;
+		const path=source.locate(host.current()||{})?.path||"";
+		use(new_thread(path,host.by_path.get(path)?.title || "新会话",temporary));
+		room();timeline();
+		const current=host.current();
+		if(current) attach(current).then(()=>{if(!thread.turns.length) timeline();});
+	}
+	async function open(target,action="open")
+	{
+		const path=target?.path;
+		const ref=source.locate(path?.[0] || target || {});
+		const key=ref?.path||"";
+		// An explicit new excerpt must never silently inherit an unrelated
+		// draft, history, or previously selected material for that note.
+		const explicit=action==="add" && !opened && !pinned;
+		const another=(!opened || action==="visit") && !pinned && thread?.path!==key;
+		if(explicit) use(new_thread(key,host.by_path.get(key)?.title || "新会话"));
+		else if(!thread || another)
+		{
+			const saved=[...threads.values()].filter(t=>t.path===key).sort((a,b)=>b.updated-a.updated)[0];
+			use(saved || new_thread(key,host.by_path.get(key)?.title || "新会话"));
+		}
+		opened=true;
+		const t=thread,id=++ticket;
+		room();timeline();
+		if(action==="path")
+		{
+			if(t.draft && !confirm("用这条通路建立新问题？当前草稿保留在原会话。")) return;
+			const pathThread=new_thread(key,"通路 · "+(host.by_path.get(key)?.title||"逐步解释"),t.temporary);
+			use(pathThread);
+			const sequence=path.map(p=>p.use?" "+p.arrow+" ":host.by_path.get(source.locate(p)?.path)?.title).join("");
+			thread.mode="path";
+			thread.draft="沿「"+sequence+"」逐步核对引用。箭头由被引用的笔记指向使用处。说明每处引用的作用和所需假设，区分引用和逻辑推出。";
+			room();timeline();
+			const list=path.map(item=>
+			{
+				const via=item.use && host.by_path.get(cited_path(item.hash));
+				return {...item,label:via?"引用《"+via.title+"》的原段":"笔记陈述"};
+			});
+			for(const item of list.slice(0,12))
+			{
+				if(thread!==pathThread) return;
+				await attach(item,pathThread);
+			}
+			if(list.length>12) notify("只加入了前 12 处材料，请分段提问。");
+			if(thread===pathThread) show_materials();
+			return;
+		}
+		if(ref && (!t.sources.length && !t.turns.length || action==="add"))
+		{
+			const items=source.expand(target);
+			for(const item of items) await attach(item,t);
+			if(ticket!==id || thread!==t) return;
+			if(target.hash && cited_path(target.hash) && !t.draft)
+			{
+				t.draft="这里具体用了被引结论的哪一部分？逐项核对条件。";
+				t.mode="check";save(t);
+			}
+			if(!t.turns.length) timeline();
+			if(!input.value && t.draft) input.value=t.draft;
+			sync();
+		}
+		keyboard();
+	}
+	input.oninput=()=>{thread.draft=input.value;later();height();sync();};
+	input.onkeydown=e=>
+	{
+		if(e.isComposing || e.keyCode===229 || e.key!=="Enter" || e.shiftKey || e.repeat) return;
+		e.preventDefault();
+		if(!active) deliver();
+	};
+	panel.addEventListener("keydown",e=>
+	{
+		if(e.key!=="Escape" || e.isComposing) return;
+		e.stopPropagation();e.preventDefault();
+		if(detailBack) detailBack();else host.close();
+	});
+	return {open,leave()
+	{
+		flush();opened=false;ticket++;held=null;
+		detail.replaceChildren();detailBack=null;
+		if(thread?.temporary)
+		{
+			if(active?.thread===thread) stop();
+			thread=null;
+			input.value="";feed.replaceChildren();
+		}
+	},visit(target)
+	{
+		if(!opened || held || pinned || active || thread?.temporary || thread?.draft) return;
+		if(target && source.locate(target)?.path!==thread?.path) open(target,"visit");
+	}};
+}

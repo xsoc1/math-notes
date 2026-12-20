@@ -68,6 +68,11 @@ export function path_panel(map,link,previews)
 				const a=link(p.n);
 				row.append(a);
 			}
+			const ask=document.createElement("button");
+			ask.className="qa-path";
+			ask.textContent="逐步解释";
+			ask.setAttribute("aria-label","解释通路 "+(offset+i+1));
+			row.append(ask);
 			button.onclick=()=>
 			{
 				previews.interrupt();

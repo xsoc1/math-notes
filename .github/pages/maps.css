@@ -161,6 +161,41 @@
 #graph .sky-primary:hover{background:#5342be}
 #star-dock .sky-end a:hover{text-decoration:underline;background:transparent}
 /* A theory is read in the same direction as a citation on the canvas. */
+#theory-index{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1}
+.theory-list{max-width:880px;margin:auto;padding:clamp(24px,5vh,64px) clamp(18px,4vw,56px) 70px}
+.theory-intro{display:flex;align-items:baseline;gap:8px 24px;flex-wrap:wrap;justify-content:space-between;margin-bottom:20px}
+.theory-intro h2{font-size:23px;margin:0}
+.theory-intro span{color:var(--muted);font-size:13px}
+.theory-list summary,.theory-list button{
+	display:flex;align-items:center;gap:12px;min-height:44px;width:100%;height:auto;text-align:left;
+	padding:9px;color:var(--text);border-radius:6px;line-height:1.5;overflow-wrap:anywhere
+}
+.theory-course{border-top:1px solid var(--border)}
+.theory-course:last-child{border-bottom:1px solid var(--border)}
+.theory-course>summary{padding:15px 9px;font-size:17px}
+.theory-course summary:hover,.theory-course>summary:focus-visible{background:var(--hover)}
+.theory-course summary i{flex:none;font:italic 24px Georgia,serif;border-radius:10px;width:42px;height:42px;
+	display:grid;place-items:center;background:color-mix(in srgb,var(--subject) 10%,var(--bg));color:var(--subject)}
+.theory-course small:last-of-type:not(:first-child){margin-left:auto;white-space:nowrap;font-size:13px}
+.theory-list summary .i{width:15px;height:15px;color:var(--muted)}
+.theory-list details[open]>summary .i{transform:rotate(90deg)}
+.theory-list h3{font-size:14px;margin:14px 0 6px 14px}
+.theory-chapter{margin:0 0 4px clamp(10px,3vw,44px)}
+.theory-chapter>summary{font-weight:550;font-size:15px}
+.theory-chapter>button{padding-left:20px}
+.theory-chapter>button small:first-child{flex:none;color:var(--muted)}
+.theory-chapter>button small.blue:first-child{color:var(--blue)}
+.theory-chapter>button small.gold:first-child{color:var(--gold)}
+.theory-resume button{background:var(--active);color:var(--accent);margin-bottom:14px}
+@media(max-width:630px){
+	.theory-chapter>button small:last-child{display:none}
+	.theory-chapter>button{padding-left:10px}
+	.theory-course>summary{font-size:15px;padding-inline:0}
+	.theory-course summary i{width:30px;height:36px;font-size:20px}
+	.theory-course small:last-of-type:not(:first-child){font-size:11px}
+	.theory-list summary{gap:8px}
+	#theory-dock button .i{display:none}
+}
 #theory-field{
 	position:relative;flex:1;min-height:0;display:grid;grid-template-columns:30% 1fr 30%;
 	padding:0 clamp(14px,3vw,60px);background:radial-gradient(ellipse closest-side at center,var(--active),transparent);

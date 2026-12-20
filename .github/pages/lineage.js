@@ -1,16 +1,82 @@
 import {note_url} from "./common.js";
-import {note_tone,course_key,title} from "./reading.js";
+import {note_tone,course_key,title,subjects} from "./reading.js";
 import {animate,middle,reduced,travel} from "./map-motion.js";
 
 const $=id=>document.getElementById(id);
 const kind=n=>note_tone(n)==="other"?"条目":n.kind==="定义"?"定义":"结论";
 
-export function lineage({el,link,icon,button,quote,select,back,change})
+export function lineage({el,link,icon,button,quote,select,back,change,directory})
 {
 	const field=$("theory-field"),left=$("premises"),right=$("consequences"),axis=$("theory-axis");
-	const wires=$("theory-wires"),dock=$("theory-dock");
-	let model,center,pages=[0,0],size,last,canBack=false;
+	const wires=$("theory-wires"),dock=$("theory-dock"),index=$("theory-index");
+	let model,center,pages=[0,0],size,last,canBack=false,listed,position=0;
 	const narrow=()=>field.clientWidth<650;
+	function catalog(data,previous)
+	{
+		if(!index.hidden && index.clientHeight) position=index.scrollTop;
+		center=null;
+		field.hidden=dock.hidden=true;
+		index.hidden=false;
+		if(listed!==data)
+		{
+			listed=data;
+			position=0;
+			const root=el("div","","theory-list"),head=el("div","","theory-intro");
+			head.append(el("h2","脉络目录"),el("span","本篇引用 → 所选笔记 → 引用本篇"));
+			root.append(head,el("div","","theory-resume"));
+			for(const c of data.courses)
+			{
+				const course=el("details","","theory-course"),label=el("summary");
+				const sign=el("i",subjects[c.key]?.[0]||c.name[0]);
+				sign.setAttribute("aria-hidden","true");
+				sign.style.setProperty("--subject",c.color);
+				label.append(sign,el("b",c.name),el("small",c.units.length+" 章 · "+c.ids.length+" 篇"));
+				label.insertAdjacentHTML("beforeend",icon("arrow"));
+				course.append(label);
+				course.ontoggle=()=>
+				{
+					if(!course.open) return;
+					course.ontoggle=null;
+					let lastBand;
+					for(const u of c.units)
+					{
+						const unit=data.units[u],band=data.bands[unit.band];
+						if(band.volume && band!==lastBand) course.append(el("h3",band.volume+" · "+band.name));
+						lastBand=band;
+						const chapter=el("details","","theory-chapter"),summary=el("summary");
+						summary.append(el("span",unit.name),el("small",unit.ids.length+" 篇"));
+						summary.insertAdjacentHTML("beforeend",icon("arrow"));
+						chapter.append(summary);
+						chapter.ontoggle=()=>
+						{
+							if(!chapter.open) return;
+							chapter.ontoggle=null;
+							for(const id of unit.ids)
+							{
+								const p=data.nodes[id],b=button("","",()=>select(p,b));
+								b.dataset.preview=note_url(p.n.p);
+								b.append(el("small",kind(p.n),note_tone(p.n)),el("span",p.title),
+									el("small",p.basis.length+" 篇依据 · "+p.uses.length+" 处引用"));
+								chapter.append(b);
+							}
+						};
+						course.append(chapter);
+					}
+				};
+				root.append(course);
+			}
+			index.replaceChildren(root);
+		}
+		const resume=index.querySelector(".theory-resume");
+		resume.replaceChildren();
+		if(previous)
+		{
+			const b=button("查看「"+previous.title+"」的脉络","branch",()=>select(previous,b));
+			b.dataset.preview=note_url(previous.n.p);
+			resume.append(b);
+		}
+		index.scrollTop=position;
+	}
 	function wing(parent,list,side)
 	{
 		const label=side?"引用本篇":"本篇引用",total=Math.ceil(list.length/size);
@@ -69,7 +135,7 @@ export function lineage({el,link,icon,button,quote,select,back,change})
 		const prev=button("返回","back",back,"回到上一个节点");
 		prev.disabled=!canBack;
 		const source=link(n);source.insertAdjacentHTML("beforeend",icon("external"));
-		dock.replaceChildren(prev,source,button("星图定位","target",()=>change("stars",center)));
+		dock.replaceChildren(button("目录","list",directory,"返回脉络目录"),prev,source,button("星图定位","target",()=>change("stars",center)));
 		dock.lastChild.classList.add("sky-primary");
 		connect(vertical,focus,movement);
 		if(!movement) return;
@@ -152,12 +218,15 @@ export function lineage({el,link,icon,button,quote,select,back,change})
 		if(!center||!field.clientWidth) return;
 		if(field.clientWidth!==last?.[0]||field.clientHeight!==last?.[1]) render();
 	}).observe(field);
-	return (data,node,previous,move)=>
+	function show(data,node,previous,move)
 	{
+		if(!index.hidden) position=index.scrollTop;
+		index.hidden=true;
+		field.hidden=dock.hidden=false;
 		canBack=previous;
 		const changed=center?.n.p!==node.n.p;
 		if(changed) pages=[0,0];
-		if(move&&!move.entry&&changed)
+		if(move&&!move.entry&&changed&&center)
 		{
 			move.previous=center?.id;
 			// If the former center is on a later page, keep it in sight.
@@ -165,5 +234,6 @@ export function lineage({el,link,icon,button,quote,select,back,change})
 				pages[side]=Math.floor(Math.max(0,list.indexOf(center?.id))/size);
 		}
 		model=data;center=node;render(move);
-	};
+	}
+	return {catalog,show};
 }

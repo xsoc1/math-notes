@@ -20,8 +20,10 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 	const input=$("sky-query"),hits=$("sky-results"),tabs=$("map-views");
 	let model,view,controlsView,selected,entry,free,freeKey,direction="both",mode="stars",history=[];
 	let lens=blank(-1);
+	let browsing=false;
 	const canvas=star_canvas(previews,choose_item,held_detail,icon);
-	const theory=lineage({link,el,icon,button,quote,select:(p,card)=>pick(p,false,middle(card)),back,change});
+	const theory=lineage({link,el,icon,button,quote,select:(p,card)=>pick(p,false,middle(card)),back,change,
+		directory(){close();browsing=true;render_theory();}});
 	const rail=graph_rail({previews,el,icon,indicate:canvas.indicate,locate:p=>mode==="stars"?pick(p):change("stars",p)});
 	function catalog()
 	{
@@ -191,7 +193,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 	{
 		if(e.key!=="Escape"||e.defaultPrevented||mode==="free") return;
 		if(!panel.hidden||!hits.hidden||document.activeElement===input) close();
-		else if(mode==="theory"&&history.length) back();
+		else if(mode==="theory"&&!browsing&&history.length) back();
 		else if(mode==="stars"&&lens.peer>=0) filter(-1);
 		else if(mode==="stars"&&lens.home>=0) open_course(lens.chapter>=0?lens.home:-1);
 	});
@@ -252,7 +254,11 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 	function pick(p,locate=true,source)
 	{
 		close();remember(p);
-		if(mode==="theory") return render_theory({source});
+		if(mode==="theory")
+		{
+			browsing=false;
+			return render_theory({source});
+		}
 		if(locate)
 		{
 			lens=blank(p.c);
@@ -419,7 +425,8 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 		else controls();
 		footer();
 		canvas.update(model,layouts.stars,view,opts);
-		rail.open(selected?.n||model.nodes[model.leaders[0]].n,true);
+		if(selected) rail.open(selected.n,true);
+		else previews.dismiss();
 		if(!move) return;
 		if(!keep)
 		{
@@ -436,12 +443,14 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 	}
 	function render_theory(move)
 	{
-		if(!selected) selected=model.nodes[model.order[0]];
-		if(selected)
+		if(browsing || !selected)
 		{
-			theory(model,selected,history.length>0,move);
-			rail.open(selected.n,true);
+			previews.dismiss();
+			theory.catalog(model,selected);
+			return;
 		}
+		theory.show(model,selected,history.length>0,move);
+		rail.open(selected.n,true);
 	}
 	function change(next,p,force=false,original=null)
 	{
@@ -450,6 +459,8 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 		const before=selected;
 		if(p) selected=p;
 		else if(leavingFree&&free.selected()) selected=model.by_path.get(free.selected().p)||null;
+		// A tab switch is not a node selection. Only “查看脉络” supplies a center.
+		if(next==="theory") browsing=!p;
 		if(next==="theory"&&!model.ids.length) next="stars";
 		const moving=!force&&next!==mode&&!reduced();
 		const source=moving&&selected?(mode==="theory"?middle($("theory-axis").firstElementChild):
@@ -531,7 +542,18 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 		else if(mode==="stars") show_stars({});
 		else render_theory();
 	}
-	return {redraw,replace,leave(){close();canvas.leave();},set_direction(value)
+	function reference()
+	{
+		if(mode==="free") return free.selected()?note_url(free.selected().p):null;
+		if(mode==="theory" && browsing) return null;
+		if(mode==="stars" && view?.edge)
+		{
+			const [a,b]=view.edge.map(i=>model.nodes[i].n);
+			return citation_url(b,a);
+		}
+		return selected?note_url(selected.n.p):null;
+	}
+	return {redraw,replace,reference,leave(){close();canvas.leave();},set_direction(value)
 	{
 		direction=value;
 		free?.set_direction(value);

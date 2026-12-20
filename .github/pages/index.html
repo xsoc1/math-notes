@@ -20,6 +20,11 @@
 	<link id="map-code" href="./map-views.js?v=__REV__">
 	<link id="search-code" href="./search-panel.js?v=__REV__">
 	<link id="offline-code" href="./offline.js?v=__REV__">
+	<link id="qa-code" href="./qa.js?v=__REV__">
+	<link id="qa-style" href="./qa.css?v=__REV__">
+	<link id="qa-math" href="./qa-math.js?v=__REV__">
+	<link id="qa-fonts" href="./qa-math.css?v=__REV__">
+	<link id="qa-tools" href="./qa-tools.js?v=__REV__">
 	<link id="map-data" as="fetch" href="./graph.json?v=__REV__" crossorigin>
 	<script id="launch"></script>
 	<link rel="stylesheet" href="./style.css?v=__REV__">
@@ -47,6 +52,7 @@
 		<button id="search" data-icon="search" title="搜索笔记"><span>搜索笔记或正文…</span><kbd>Ctrl K</kbd></button>
 		<button id="show-recent" data-icon="history" title="最近阅读" aria-label="最近阅读" aria-haspopup="dialog" disabled><span>最近阅读</span></button>
 		<button id="show-favorites" data-icon="bookmark" title="收藏夹" aria-label="收藏夹" aria-haspopup="dialog" disabled><span>收藏夹</span></button>
+		<button id="qa-toggle" data-icon="ask" aria-label="AI 答疑" title="AI 答疑" aria-controls="qa-panel" aria-expanded="false" disabled><span>AI 答疑</span></button>
 		<button id="preview-toggle" type="button" role="switch" aria-checked="true" aria-label="浮窗预览">
 			<span>浮窗<span>预览</span></span><span class="track" aria-hidden="true"></span>
 		</button>
@@ -134,6 +140,7 @@
 			<div id="star-dock" aria-live="polite"></div>
 		</div>
 		<div id="lineage" class="sky-links" hidden>
+			<div id="theory-index" role="navigation" aria-label="脉络目录" hidden></div>
 			<div id="theory-field">
 				<svg id="theory-wires" aria-hidden="true"></svg>
 				<section id="premises" aria-label="本篇引用"></section>
@@ -215,6 +222,8 @@
 			</div>
 		</aside>
 	</section>
+	<aside id="qa-panel" aria-label="AI 答疑" hidden></aside>
+	<button id="qa-selection" data-icon="ask" hidden>问这段</button>
 	<dialog id="contents" class="collection" aria-labelledby="contents-title">
 		<div class="row">
 			<h2 id="contents-title" data-icon="list">本页目录</h2>
@@ -301,6 +310,7 @@
 				<span id="peek-kind" hidden></span>
 				<a id="peek-open"><span id="peek-title"></span><span data-icon="external"></span></a>
 				<button type="button" id="peek-parallel" data-icon="split" title="并排阅读" aria-label="并排阅读" hidden></button>
+				<button type="button" id="peek-ask" data-icon="ask" title="问这段" aria-label="问这段"></button>
 				<button type="button" id="peek-save" data-icon="bookmark" hidden><span></span></button>
 				<button type="button" id="peek-close" aria-label="关闭预览" data-icon="x"></button>
 			</div>

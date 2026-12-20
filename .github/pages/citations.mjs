@@ -20,6 +20,9 @@ export function index_note(html,note)
 		if(!refs.has(url) || !refs.get(url) && block) refs.set(url,block);
 	}
 	const saved=[...statements(root,note)].map(({at,text,primary})=>[at,text,Boolean(primary)]);
+	// Structured notes omit data-source to keep the reading path small.
+	// Capture TeX in DOM order before the search index flattens the markup.
+	const tex=note.kind?Array.from(root.querySelectorAll(".formula"),node=>node.textContent):null;
 	for(const node of root.querySelectorAll(".mermaid,.footnote-backref")) node.remove();
 	for(const math of root.querySelectorAll(".formula"))
 		math.replaceWith("\uE000"+math.textContent.slice(2,-2).replace(/\s+/g," ")+"\uE001");
@@ -37,5 +40,5 @@ export function index_note(html,note)
 		zones[note.nav?2:statement?0:1].push(node.textContent);
 	}
 	const search=zones.map(lines=>lines.join("\n").split("\n").map(s=>s.trim().replace(/\s+/g," ")).filter(Boolean).join("\n"));
-	return {refs,search,saved};
+	return {refs,search,saved,tex};
 }

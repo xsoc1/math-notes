@@ -220,6 +220,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	}
 	function preload(job)
 	{
+		if(document.body.classList.contains("qa-open") && job.link.closest("#graph")) return;
 		if(job===pending && enabled && !navigator.connection?.saveData) prepare(job);
 	}
 	function cancel_pending()
@@ -319,6 +320,13 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		const {link,note,hash}=job;
 		if(!link.isConnected||link.closest("[hidden]")) return;
 		const docked=job.docked=Boolean(link.closest("#graph"));
+		if(docked && document.body.classList.contains("qa-open"))
+		{
+			stay();
+			job.focus?.(true);
+			if(job.focus) active=job;
+			return;
+		}
 		stay();
 		retire(false,docked&&card.parentElement===slot);
 		active=job;
@@ -471,7 +479,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	function source(target)
 	{
 		const link=target.closest('a[href^="#note/"],[data-preview]');
-		if(link?.closest("#reader,#results,#selection,.shelf,#pairs,#matches,#routes,.sky-links")) return link;
+		if(link?.closest("#reader,#results,#selection,.shelf,#pairs,#matches,#routes,.sky-links,#qa-panel")) return link;
 	}
 	function enter(e)
 	{

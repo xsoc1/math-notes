@@ -3,7 +3,9 @@ import test from "node:test";
 import {reading_list} from "./reading.js";
 import {build_stars} from "./star-layout.mjs";
 import {star_model,course_view,edge_key} from "./star-model.js";
-import {star_scene} from "./star-drawing.js";
+import {star_scene,star_frame} from "./star-drawing.js";
+import {star_transition} from "./star-motion.js";
+import {ease,mix} from "./map-motion.js";
 import {hit_star} from "./star-canvas.js";
 
 function catalog(rows)
@@ -101,4 +103,66 @@ test("star hit testing favors notes and refuses ambiguous crossings",()=>
 	const p={type:"note",id:0,x:51,y:54,r:5};
 	g.objects.push(p);
 	assert.equal(hit_star(g,{x:50,y:50},true),p);
-})
+});
+
+function example_frames()
+{
+	const {model,atlas}=catalog([
+		["图论","路",[]],["资料","讲义",[],"",""],["拓扑","连通",[0,3,4]],
+		["分析","度量",[]],["拓扑","开集",[3]],["图论","回路",[0]]
+	]);
+	const home=model.nodes[2].c;
+	function frame(c,peer=-1,z=1)
+	{
+		const lens={home:c,chapter:-1,direction:"in",peer};
+		const scope=course_view(model,lens),edge=c<0?null:scope.rows[0];
+		const view={...lens,...scope,edge,endpoints:new Set(scope.rows.flat())};
+		const scene=star_scene(model,atlas,view,1040,650,55,54);
+		const ctx={measureText:text=>({width:text.length*12})};
+		const ink={field:"#f8f8f3",paper:"#fffef9",ink:"#182d29",courses:["#665896","#147051","#4a5787"]};
+		return star_frame(ctx,scene,model,view,{x:.5,y:.5,z},ink,null,[],48);
+	}
+	return {model,sky:frame(-1),course:frame(home),pair:frame(home,model.nodes[3].band),zoom:frame(-1,-1,2)};
+}
+
+test("the sky moves each note and its attached curves instead of crossfading two graphs",()=>
+{
+	const {model,sky,course,pair}=example_frames();
+	const sample=star_transition(sky,course,model.ids,true),t=.45;
+	assert.equal(sample(0),sky);
+	const moving=sample(t);
+	assert.equal(moving.positions[1],undefined);
+	for(const i of model.ids) for(const axis of ["x","y","r"])
+		assert.equal(moving.positions[i][axis],mix(sky.positions[i][axis],course.positions[i][axis],ease(t)));
+	const key="3/2",control=frame=>frame.positions[3].x+frame.rays.get(key).ux;
+	assert.deepEqual(moving.rays.get(key).path,[3,2]);
+	assert(Math.abs(control(moving)-mix(control(sky),control(course),ease(t)))<1e-8);
+	assert.equal(sample(1),course);
+	const through=star_transition(course,pair,model.ids)(.23);
+	assert(through.rays.get("0/2").opacity<course.rays.get("0/2").opacity);
+	assert.equal(through.labels.size,new Set([...course.labels.keys(),...pair.labels.keys()]).size);
+});
+
+test("interruptions resume on the displayed frame and preserve real citations and zoom anchors",()=>
+{
+	const {model,sky,course,pair,zoom}=example_frames();
+	let shown=star_transition(sky,course,model.ids)(.31);
+	const allowed=new Set(model.edges.map(edge_key));
+	for(const next of [pair,course,sky,pair,zoom,course])
+	{
+		const state=structuredClone(shown);
+		const sample=star_transition(shown,next,model.ids);
+		assert.equal(sample(0),shown);
+		const part=sample(.38);
+		assert.deepEqual(shown,state);
+		for(const [key] of part.rays) assert(allowed.has(key));
+		const edges=part.lines.flatMap(b=>b.segments.map(edge_key));
+		assert.equal(edges.length,new Set(edges).size);
+		for(const [,l] of part.labels) assert(Number.isFinite(l.x+l.y+l.opacity));
+		assert.equal(sample(2),next);
+		shown=part;
+	}
+	const half=star_transition(sky,zoom,model.ids)(.5);
+	for(const i of model.ids)
+		assert(Math.abs(half.positions[i].x-520-(sky.positions[i].x-520)*half.camera.z)<1e-7);
+});

@@ -1,5 +1,6 @@
 import {note_url} from "./common.js";
 import {note_tone,course_key,title} from "./reading.js";
+import {animate,middle,reduced,travel} from "./map-motion.js";
 
 const $=id=>document.getElementById(id);
 const kind=n=>note_tone(n)==="other"?"条目":n.kind==="定义"?"定义":"结论";
@@ -21,7 +22,7 @@ export function lineage({el,link,icon,button,quote,select,back,change})
 			const step=delta=>
 			{
 				const b=button("",delta<0?"back":"forward",()=>{
-					pages[side]+=delta;render();
+					pages[side]+=delta;render({side,delta});
 				},label+(delta<0?"上一页":"下一页"));
 				b.disabled=page+delta<0||page+delta>=total;
 				return b;
@@ -32,7 +33,8 @@ export function lineage({el,link,icon,button,quote,select,back,change})
 		{
 			const node=model.nodes[id],n=node.n;
 			const [a,b]=side?[center,node]:[node,center];
-			const box=el("div","","theory-card"),open=button("","",()=>select(node),n.title+" · 设为中心");
+			const box=el("div","","theory-card"),open=button("","",()=>select(node,box),n.title+" · 设为中心");
+			box.dataset.node=id;
 			open.dataset.preview=note_url(n.p);
 			const sub=el("small",kind(n)+" · "+title(course_key(n)),note_tone(n));
 			if(a.basis.includes(b.id)) sub.append(el("span","互引"));
@@ -43,8 +45,16 @@ export function lineage({el,link,icon,button,quote,select,back,change})
 		if(!list.length) cards.append(el("div",side?"还没有其他结构化笔记引用本篇":"本篇没有引用其他结构化笔记","wing-empty"));
 		parent.replaceChildren(head,cards);
 	}
-	function render()
+	function render(movement)
 	{
+		if(reduced()) movement=null;
+		const before=new Map();
+		if(movement?.previous!=null)
+		{
+			before.set(movement.previous,middle(axis.firstElementChild));
+			for(const card of field.querySelectorAll(".theory-card"))
+				before.set(Number(card.dataset.node),middle(card));
+		}
 		const vertical=narrow(),short=field.clientHeight<390;
 		field.classList.toggle("stacked",vertical);
 		size=vertical?2:Math.min(5,Math.max(1,Math.floor((field.clientHeight-62)/(short?58:76))));
@@ -61,9 +71,37 @@ export function lineage({el,link,icon,button,quote,select,back,change})
 		const source=link(n);source.insertAdjacentHTML("beforeend",icon("external"));
 		dock.replaceChildren(prev,source,button("星图定位","target",()=>change("stars",center)));
 		dock.lastChild.classList.add("sky-primary");
-		connect(vertical,focus);
+		connect(vertical,focus,movement);
+		if(!movement) return;
+		if(movement.side==null)
+		{
+			const from=movement.source||before.get(center.id);
+			if(from) travel(focus,from,320,true);
+			else animate(focus,[{opacity:.35,transform:"scale(.91)"},{opacity:1,transform:"scale(1)"}],230);
+			animate(source,[{opacity:.2,transform:"translateY(5px)"},{opacity:1,transform:"none"}],190);
+		}
+		for(const [side,parent] of [left,right].entries())
+		{
+			if(movement.side!=null&&movement.side!==side) continue;
+			let j=0;
+			for(const card of parent.querySelectorAll(".theory-card,.wing-empty"))
+			{
+				const id=Number(card.dataset.node),from=before.get(id);
+				if(from)
+				{
+					travel(card,from,295,id===movement.previous);
+					continue;
+				}
+				const page=movement.delta;
+				const offset=page?14*page:side?-18:18;
+				const across=page?vertical:!vertical;
+				const start=across?"translateX("+offset+"px)":"translateY("+offset+"px)";
+				animate(card,[{opacity:.22,transform:start},{opacity:1,transform:"none"}],page?165:220,
+					(page?0:28)+j++*12);
+			}
+		}
 	}
-	function connect(vertical,focus)
+	function connect(vertical,focus,movement)
 	{
 		const base=field.getBoundingClientRect();
 		function point(e)
@@ -96,6 +134,17 @@ export function lineage({el,link,icon,button,quote,select,back,change})
 			item.onpointerenter=()=>group.classList.add("lit");
 			item.onpointerleave=()=>group.classList.remove("lit");
 			wires.append(group);
+			if(!movement||movement.side!=null&&movement.side!==Number(!incoming)) continue;
+			// The SVG path starts at the center on both sides. Draw incoming
+			// references in reverse so the eye always travels basis → use.
+			const [line,dot,tip]=group.children;
+			const delay=movement.delta?35:incoming?95:145;
+			const ms=movement.delta?130:175;
+			line.setAttribute("pathLength","1");
+			animate(line,[{strokeDasharray:"1 1",strokeDashoffset:incoming?"-1":"1",opacity:0},
+				{strokeDasharray:"1 1",strokeDashoffset:"0",opacity:1}],ms,delay);
+			animate(dot,[{opacity:0},{opacity:1}],90,delay);
+			animate(tip,[{opacity:0},{opacity:1}],85,delay+ms*.65);
 		}
 	}
 	new ResizeObserver(()=>
@@ -103,10 +152,18 @@ export function lineage({el,link,icon,button,quote,select,back,change})
 		if(!center||!field.clientWidth) return;
 		if(field.clientWidth!==last?.[0]||field.clientHeight!==last?.[1]) render();
 	}).observe(field);
-	return (data,node,previous)=>
+	return (data,node,previous,move)=>
 	{
 		canBack=previous;
-		if(center?.n.p!==node.n.p) pages=[0,0];
-		model=data;center=node;render();
+		const changed=center?.n.p!==node.n.p;
+		if(changed) pages=[0,0];
+		if(move&&!move.entry&&changed)
+		{
+			move.previous=center?.id;
+			// If the former center is on a later page, keep it in sight.
+			for(const [side,list] of [node.basis,node.uses].entries())
+				pages[side]=Math.floor(Math.max(0,list.indexOf(center?.id))/size);
+		}
+		model=data;center=node;render(move);
 	};
 }

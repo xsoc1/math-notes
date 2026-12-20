@@ -5,6 +5,7 @@ import {course_key,course_order,title as course_title,note_tone as tone} from ".
 import {path_panel} from "./routes.js";
 import {arrange_bundle,draw_bundle,label_position,motion_tile,map_lines,outside} from "./atlas.js";
 import {pointer_intent} from "./peek.js";
+import {ease,mix,phase} from "./map-motion.js";
 
 const $=id=>document.getElementById(id);
 const adjacent=n=>new Set([...n.links,...n.back]);
@@ -452,7 +453,7 @@ function graph_canvas(select,previews)
 	const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 	let width,height,zoom,ox,oy,hover,frame,center,rings,angles,names,columns;
 	let ordered=[],edges=[],labels=[],pins=[],path,picking,direction,trace,trail;
-	let bundle,row,home,camera,motion,glow,fade,tile,settle,preferred;
+	let bundle,row,home,camera,motion,flight,glow,fade,tile,settle,preferred;
 	let pointed,href,active_row,lit_wire;
 	const node_pause=pointer_intent(110,p=>
 	{
@@ -572,7 +573,7 @@ function graph_canvas(select,previews)
 	}
 	function interact(dragging=false)
 	{
-		motion=glow=null;
+		motion=flight=glow=null;
 		stop_fade();
 		if(ordered.length>240 && !columns && !names && !path && !bundle)
 		{
@@ -610,13 +611,20 @@ function graph_canvas(select,previews)
 	{
 		frame=null;
 		if(!width || !canvas.clientWidth) return;
+		if(flight)
+		{
+			const {from,to,start,ms}=flight,t=reduced.matches?1:ease((now-start)/ms);
+			zoom=mix(from.zoom,to.zoom,t);ox=mix(from.x,to.x,t);oy=mix(from.y,to.y,t);
+			if(t<1) redraw();
+			else flight=null;
+		}
 		const style=getComputedStyle(canvas),color=v=>style.getPropertyValue("--"+v).trim();
 		const colors={blue:color("blue"),gold:color("gold"),other:color("other")};
 		const dense=ordered.length>240 && !center && !columns && !names && !path && !bundle;
 		const radius=Math.min(2.7,Math.sqrt(zoom))*(ordered.length<100?1.35:Math.min(1,Math.max(.62,width/800)))*(dense ? .78 : 1);
-		const progress=motion?Math.min(1,Math.max(0,(now-motion.start)/motion.duration)):1;
-		const t=1-(1-progress)**3;
-		const light=glow?Math.min(1,Math.max(0,(now-glow.start)/135)):1;
+		const progress=motion&&!reduced.matches?Math.min(1,Math.max(0,(now-motion.start)/motion.duration)):1;
+		const t=ease(progress);
+		const light=glow&&!reduced.matches?phase((now-glow.start)/145,0,1):1;
 		const dim=glow?glow.from+(Number(!!hover)-glow.from)*light:Number(!!hover);
 		if(progress<1 || light<1) redraw();
 		if(light===1) glow=null;
@@ -630,11 +638,12 @@ function graph_canvas(select,previews)
 				p.sy+=(from.y-p.sy)*(1-t);
 			}
 			p.active=trail?trail.has(p):path || !hover || p===hover || p===center || pins.includes(p);
-			p.r=(2+Math.min(5,Math.sqrt(p.near.size)*.75))*radius*(from?.fresh ? .3+.7*t : 1);
+			const end=(2+Math.min(5,Math.sqrt(p.near.size)*.75))*radius;
+			p.r=from?mix(from.fresh ? .3*end : from.r,end,t):end;
 		}
 		labels=[];
 		const ratio=Math.min(devicePixelRatio,2);
-		if(settle)
+		if(settle||flight&&dense)
 		{
 			tile=motion_tile(tile,ordered,edges,width,height,zoom,ox,oy,color,center,ratio);
 			const {bitmap,k,dx,dy}=tile;
@@ -754,7 +763,6 @@ function graph_canvas(select,previews)
 		ctx.globalAlpha=1;
 		ctx.lineJoin="round";ctx.lineWidth=4;
 		ctx.strokeStyle=color("panel");ctx.fillStyle=ink;ctx.textAlign="center";
-		if(motion && t<.72) return;
 		if(path)
 		{
 			const narrow=width<580;
@@ -810,6 +818,7 @@ function graph_canvas(select,previews)
 		const limit=dense?Math.max(4,Math.round(width*height/99000*Math.min(4,zoom))):width*height/34000*radius;
 		for(const p of visible)
 		{
+			if(motion&&p!==center&&progress<.44) continue;
 			if(!p.active && dense) continue;
 			if((!hover || !p.active) && !columns && ordered.length>25 && labels.length>=limit) break;
 			const title=p.n.title;
@@ -830,7 +839,8 @@ function graph_canvas(select,previews)
 				ctx.fillText(text,x,y);
 				continue;
 			}
-			const text=title.length>20?title.slice(0,19)+"…":title;
+			const limitChars=p===center&&width>=700?32:20;
+			const text=title.length>limitChars?title.slice(0,limitChars-1)+"…":title;
 			const key=p===focus || p===center || pins.includes(p);
 			const important=key || hover && p.active;
 			const emphasis=key || trail && p.active;
@@ -842,7 +852,8 @@ function graph_canvas(select,previews)
 			if(!label || names && labels.some(b=>Math.abs(b.x-label.x)<(w+b.w)/2 && Math.abs(b.y-label.y)<40)) continue;
 			const {x,y}=label;
 			labels.push(label);
-			ctx.globalAlpha=(p.active?1:1-.33*dim)*(motion?Math.min(1,(t-.72)/.28):1);
+			const opacity=p===center?1:phase(progress,.44,.9);
+			ctx.globalAlpha=(p.active?1:1-.33*dim)*opacity;
 			if(p===center)
 			{
 				ctx.beginPath();ctx.roundRect(x-w/2,y-15,w,23,11);
@@ -872,6 +883,18 @@ function graph_canvas(select,previews)
 		highlight(null,null,false);
 		zoom_at(k,x,y);
 		interact();
+	}
+	function fly(k)
+	{
+		previews.dismiss();
+		clear_point();clear_tile();stop_fade();
+		highlight(null,null,false);
+		const from={zoom,x:ox,y:oy},base=flight?.to||from;
+		const z=k?Math.max(.35,Math.min(24,base.zoom*k)):1;
+		const to=k?{zoom:z,x:width/2+(base.x-width/2)*z/base.zoom,y:height/2+(base.y-height/2)*z/base.zoom}:
+			{zoom:1,x:width/2,y:Math.max(60,height-100)/2+6};
+		flight={from,to,start:performance.now(),ms:k?205:275};
+		redraw();
 	}
 	canvas.onwheel=e=>
 	{
@@ -917,8 +940,14 @@ function graph_canvas(select,previews)
 	function anchor(p,event)
 	{
 		if(Array.isArray(p)) return new DOMRect(event.clientX,event.clientY-6,0,12);
-		const top=canvas.getBoundingClientRect().top,y=top+p.sy;
-		const above=labels.find(b=>b.p===p && b.y<p.sy-5);
+		const box=canvas.getBoundingClientRect(),top=box.top,y=top+p.sy;
+		const caption=labels.find(b=>b.p===p);
+		if(caption&&event.pointerType!=="touch")
+		{
+			const x=Math.min(caption.x-caption.w/2,p.sx-p.r-4),v=Math.min(caption.y-16,p.sy-p.r-4);
+			return new DOMRect(box.left+x,top+v,Math.max(caption.x+caption.w/2,p.sx+p.r+4)-x,Math.max(caption.y+9,p.sy+p.r+4)-v);
+		}
+		const above=caption?.y<p.sy-5?caption:null;
 		if(above) return new DOMRect(event.clientX,top+above.y-15,0,p.sy-above.y+p.r+18);
 		const label=columns?0:names?40:direction!=="both"&&p===center?36:22;
 		return new DOMRect(event.clientX,y-p.r-3,0,p.r*2+6+label);
@@ -955,7 +984,7 @@ function graph_canvas(select,previews)
 			clear_point();
 			return highlight(null,null,false);
 		}
-		if(!previews.moving(event)) return;
+		if(!previews.moving(event)||flight) return;
 		if(hover && hover!==p) highlight(null);
 		if(p!==pointed)
 		{
@@ -1015,14 +1044,14 @@ function graph_canvas(select,previews)
 		}
 	});
 	const [plus,minus,reset]=$("zoom").children;
-	plus.onclick=()=>scale(1.4);minus.onclick=()=>scale(1/1.4);
+	plus.onclick=()=>fly(1.4);minus.onclick=()=>fly(1/1.4);
 	reset.onclick=()=>
 	{
 		clear_point();
 		clear_tile();
-		motion=null;
+		motion=flight=null;
 		if(path || bundle || picking) return resize();
-		if(!center) {camera=null;return resize();}
+		if(!center) {camera=null;return fly();}
 		select(null);
 	};
 	canvas.addEventListener("contextrestored",redraw);
@@ -1033,7 +1062,7 @@ function graph_canvas(select,previews)
 		if(canvas.clientWidth===width && canvas.clientHeight===height) return redraw();
 		remember();
 		clear_tile();
-		motion=null;
+		motion=flight=null;
 		resize();
 	}).observe(canvas);
 	function display(nodes,links,{layers,depth,duplicates,split,path:route,pins:marked,direction:mode,bundle:group,home:key})
@@ -1045,7 +1074,7 @@ function graph_canvas(select,previews)
 		clear_point();
 		clear_row();
 		stop_fade();
-		motion=glow=preferred=null;
+		motion=flight=glow=preferred=null;
 		if(width && canvas.clientWidth && ordered.length && !reduced.matches)
 		{
 			if(home && (mode!==direction || next) || center && key || bundle && route || path && group)
@@ -1054,7 +1083,7 @@ function graph_canvas(select,previews)
 			{
 				const from=new Map(),leaving=[];
 				for(const p of ordered)
-					if(Number.isFinite(p.sx)) from.set(p.n.p,{x:p.sx,y:p.sy});
+					if(Number.isFinite(p.sx)) from.set(p.n.p,{x:p.sx,y:p.sy,r:p.r});
 				const origin=from.get(next.n.p)||{x:width/2,y:height/2};
 				// New children grow from the previous layer. Retiring children
 				// move to their nearest surviving ancestor, not a random sibling.
@@ -1072,7 +1101,7 @@ function graph_canvas(select,previews)
 						if(Number.isFinite(b.sx)) leaving.push({x:b.sx,y:b.sy,r:b.r,kind:b.tone,parent});
 					}
 				}
-				motion={from,leaving,start:performance.now(),duration:keep?230:310};
+				motion={from,leaving,start:performance.now(),duration:keep?240:310};
 			}
 		}
 		home=key;bundle=group;row=null;
@@ -1112,7 +1141,24 @@ function graph_canvas(select,previews)
 		clear_tile();
 		redraw();
 	}
-	return {redraw:refresh,display,follow,highlight,emphasize};
+	function selection_anchor()
+	{
+		if(!center||!Number.isFinite(center.sx)||center.sx<0||center.sy<0||center.sx>width||center.sy>height) return;
+		const box=canvas.getBoundingClientRect();
+		return {x:box.left+center.sx,y:box.top+center.sy,width:2*center.r,height:2*center.r};
+	}
+	function arrive(source)
+	{
+		stop_fade();
+		motion=null;
+		if(!source||!center||ordered.length>240||reduced.matches) return;
+		const box=canvas.getBoundingClientRect(),from=new Map();
+		for(const p of ordered)
+			from.set(p.n.p,{x:source.x-box.left,y:source.y-box.top,r:Math.min(12,source.width/2),fresh:p!==center});
+		motion={from,leaving:[],start:performance.now(),duration:305};
+		redraw();
+	}
+	return {redraw:refresh,display,follow,highlight,emphasize,selection_anchor,arrive};
 }
 
 export function full_graph(notes,layouts,link,icon,previews)
@@ -1385,12 +1431,13 @@ export function full_graph(notes,layouts,link,icon,previews)
 		for(const [id,refs] of Object.entries(layouts.uses)) notes[id].uses=refs;
 		courses(true);
 	}
-	return {redraw:map.redraw,set_direction,replace,selected:()=>chosen?.n,open(n,key,value)
+	return {redraw:map.redraw,set_direction,replace,selected:()=>chosen?.n,anchor:map.selection_anchor,open(n,key,value,source)
 	{
 		menu(false);
 		if(entry===key)
 		{
 			set_direction(value);
+			if(source) map.arrive(source);
 			return map.redraw();
 		}
 		if(routes.active) routes.close();
@@ -1405,5 +1452,6 @@ export function full_graph(notes,layouts,link,icon,previews)
 			base.value=course_key(n);
 			select(scope.points.get(n.id));
 		}
+		if(source) map.arrive(source);
 	}};
 }

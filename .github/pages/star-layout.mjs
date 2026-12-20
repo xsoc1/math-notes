@@ -161,6 +161,30 @@ function layout(model,home)
 		.force("collision",forceCollide(p=>p.radius).iterations(2).strength(.94))
 		.force("limits",()=>{for(const p of local){p.x=clamp(p.x,14,width-14);p.y=clamp(p.y,14,height-14);}})
 		.tick(128);
+	// In the overview leave cross-course endpoints where the force layout
+	// put them. Arrange the remaining notes around their chapter center;
+	// the busiest notes occupy the inner turns of the spiral.
+	if(home<0)
+	{
+		const interiors=units.map(()=>[]);
+		for(const p of local)
+		{
+			p.vx=p.vy=0;
+			if(p.hot){p.fx=p.x;p.fy=p.y;}
+			else interiors[nodes[p.i].u].push(p);
+		}
+		for(const [i,group] of interiors.entries())
+		{
+			group.sort((a,b)=>nodes[b.i].near.size-nodes[a.i].near.size);
+			const {x,y}=groups[i];
+			for(const [k,p] of group.entries())
+			{
+				const t=golden*k+.37*i,r=5.55*Math.sqrt(k+.46);
+				p.x=x+r*Math.cos(t);p.y=y+r*Math.sin(t);
+			}
+		}
+		forceSimulation(local).stop().force("separate",forceCollide(p=>p.hot?6.1:3.7).iterations(2)).tick(9);
+	}
 	const pack=p=>[Math.round(clamp(p.x,8,width-8)*2),Math.round(clamp(p.y,8,height-8)*2)];
 	return {anchors,chapters:groups.map(pack),points:local.map(p=>[p.i,...pack(p)])};
 }

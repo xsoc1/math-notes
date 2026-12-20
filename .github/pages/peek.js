@@ -25,8 +25,107 @@ export function pointer_intent(delay,fire)
 	return {move,clear};
 }
 
-function place(card,{link,y,point,touch,avoid})
+const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi));
+const distance=(rect,x,y)=>Math.hypot(x-clamp(x,rect.left,rect.right),y-clamp(y,rect.top,rect.bottom));
+const overlap=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*
+	Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+
+// Score the margins once, after the math has settled. Keep a clear path
+// beyond the pointer in the direction it was traveling. Never chase it.
+export function preview_margin(field,width,height,job,source,keep=[])
 {
+	const {x,y,heading}=job,top=field.top,bottom=field.bottom-height;
+	if(bottom<top||width>field.right-field.left) return;
+	const middle=clamp(y-height*.32,top,bottom);
+	let best,cost=Infinity;
+	for(const left of [field.left,field.right-width])
+		for(const start of [middle,top,bottom])
+		{
+			const rect={left,right:left+width,top:start,bottom:start+height};
+			const gap=distance(rect,x,y);
+			if(gap<48||overlap(rect,source)) continue;
+			let score=Math.abs(gap-195)*.28+Math.abs(start-middle)*.18;
+			if(gap<96) score+=3*(96-gap);
+			if(x>=left-20&&x<=rect.right+20) score+=190;
+			if(heading) for(const step of [55,105,165,240,310])
+			{
+				const d=distance(rect,x+heading.x*step,y+heading.y*step);
+				score+=Math.max(0,42-d)*(step<180?6:2);
+			}
+			for(const r of keep)
+			{
+				const area=overlap(rect,r);
+				if(area) score+=170+area*500/Math.max(1,Math.min(width*height,r.width*r.height));
+			}
+			if(score<cost){cost=score;best=rect;}
+		}
+	return best;
+}
+
+function margin_preview(card,job,rect,trail,box)
+{
+	const {link}=job,graph=link.closest("#graph");
+	if(job.touch||job.keyboard||!Number.isFinite(job.x)||!graph&&!link.closest("#paper,#reference")) return;
+	const viewport=graph?.querySelector("#star:not([hidden]) #star-window,#lineage:not([hidden]) #theory-field,#scene:not([hidden]) #viewport");
+	const bounds=viewport?.getBoundingClientRect();
+	const field={left:16,right:innerWidth-16,top:document.querySelector("header").getBoundingClientRect().bottom+12,bottom:innerHeight-14};
+	const keep=[trail,box].filter(Boolean);
+	let lane=trail;
+	if(!graph)
+	{
+		// A line of proof may contain several adjacent links. Keep the line
+		// clear even when a margin is narrower than the full preview.
+		const column=link.closest("p,li,td,#paper,#reference").getBoundingClientRect();
+		lane=new DOMRect(column.left,rect.top-9,column.width,rect.height+18);
+		keep.push(lane);
+	}
+	if(bounds)
+	{
+		field.left=Math.max(field.left,bounds.left+16);
+		field.right=Math.min(field.right,bounds.right-16);
+		field.top=Math.max(field.top,bounds.top+10);
+		field.bottom=Math.min(field.bottom,bounds.bottom-10);
+		for(const el of viewport.querySelectorAll("#star-tools,#star-zoom,#star-legend,#zoom,#stats,#selection,.wing-head"))
+		{
+			const r=el.getBoundingClientRect();
+			if(!r.width) continue;
+			if(r.top<field.top+32) field.top=Math.max(field.top,r.bottom+10);
+			else if(r.bottom>field.bottom-35) field.bottom=Math.min(field.bottom,r.top-10);
+			else keep.push(r);
+		}
+		for(const el of graph.querySelectorAll("#star-list,#sky-results,.theory-center,#theory-field section"))
+			if(el.offsetWidth) keep.push(el.getBoundingClientRect());
+	}
+	if(field.bottom-field.top<195||field.right-field.left<560) return;
+	let width=clamp(Math.floor((field.right-field.left)*(graph ? .285 : .32)),300,graph?392:448);
+	let room=field.bottom-field.top;
+	if(lane)
+	{
+		// A row may span both margins. In that case put a scrollable
+		// excerpt above or below it, leaving both endpoint titles readable.
+		const side=Math.max(lane.left-field.left,field.right-lane.right)-1;
+		const vertical=Math.max(lane.top-field.top,field.bottom-lane.bottom)-1;
+		if(side>=300) width=Math.min(width,Math.floor(side));
+		else if(vertical>=195) room=Math.min(room,Math.floor(vertical));
+	}
+	card.style.maxWidth=width+"px";
+	card.style.setProperty("--room",room+"px");
+	const margin=preview_margin(field,card.offsetWidth,card.offsetHeight,job,rect,keep);
+	if(!margin)
+	{
+		card.style.maxWidth="";
+		card.style.removeProperty("--room");
+		return;
+	}
+	card.style.left=Math.round(margin.left)+"px";
+	card.style.top=Math.round(margin.top)+"px";
+	card.style.bottom="auto";
+	return true;
+}
+
+function place(card,job)
+{
+	let {link,y,point,touch,avoid}=job;
 	if(typeof point==="function") point=point();
 	let rect=point || [...link.getClientRects()].find(r=>r.top<=y && y<=r.bottom) || link.getBoundingClientRect();
 	const edge=12;
@@ -40,6 +139,7 @@ function place(card,{link,y,point,touch,avoid})
 	// The highlighted graph branches and their labels finish painting after hover.
 	const trail=avoid?.();
 	const box=!point && link.closest("#paper .call")?.getBoundingClientRect();
+	if(margin_preview(card,job,rect,trail,box)) return;
 	// Leave the statement in view when the whole preview fits beside it.
 	if(box && Math.max(box.top-top,innerHeight-edge-box.bottom)>=Math.min(350,card.offsetHeight)+gap)
 		rect=box;
@@ -118,7 +218,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	$("peek-course").append(course);
 	const warm=pointer_intent(90,item=>enabled?preload(item):warm_note(item)),preview=pointer_intent(preview_delay,show);
 	let active,pending,timer,holdWarm,blocked,effect,leaving;
-	let mouseX,mouseY,paused=false;
+	let mouseX,mouseY,heading,lastMove=0,paused=false;
 	function moving(e)
 	{
 		return !paused && !e.buttons && e.pointerType!=="touch";
@@ -225,15 +325,16 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		// visible, allow the pointer to cross the gap to the bookmark button.
 		if(card.hidden) return retire(false);
 		const rect=leaving?.rect || card.getBoundingClientRect();
-		const distance=(x,y)=>Math.hypot(Math.max(0,rect.left-x,x-rect.right),Math.max(0,rect.top-y,y-rect.bottom));
 		if(!leaving)
 		{
-			leaving={rect,distance:active.x==null?Infinity:distance(active.x,active.y)};
+			leaving={rect,distance:active.x==null?Infinity:distance(rect,active.x,active.y)};
 			leaving.timer=setTimeout(()=>retire(true),active.graph || active.link.closest(".shelf")?280:180);
 		}
 		if(e?.clientX===undefined) return;
-		const next=distance(e.clientX,e.clientY);
+		const next=distance(rect,e.clientX,e.clientY);
 		if(next>leaving.distance+tolerance) return retire(true);
+		if(Math.hypot(e.clientX-active.x,e.clientY-active.y)>32&&next>=leaving.distance&&
+			distance(rect,active.x,active.y)-next<8) return retire(true);
 		if(next<leaving.distance)
 		{
 			// Approaching a card beside a long path can take several hundred ms.
@@ -267,6 +368,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		open.href=hash;
 		$("peek-parallel").hidden=$("reader").hidden || $("sheet").hidden;
 		card.classList.toggle("held",Boolean(job.touch));
+		card.classList.toggle("map-preview",Boolean(link.closest("#graph")));
 		card.style.maxWidth="";
 		card.style.removeProperty("--room");
 		try
@@ -388,6 +490,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		if(pending.keyboard) return;
 		pending.x=e.clientX;
 		pending.y=e.clientY;
+		pending.heading=heading;
 		pending.point=point;
 		warm.move(pending,e);
 		preview.move(pending,e);
@@ -465,7 +568,14 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		{
 			// WebKit sends pointermove at the old coordinates when scrolling
 			// puts a different row under the pointer. Ignore it after a drag too.
-			if(mouseX!==e.clientX || mouseY!==e.clientY) paused=Boolean(e.buttons);
+			if(mouseX!==e.clientX || mouseY!==e.clientY)
+			{
+				paused=Boolean(e.buttons);
+				const dx=e.clientX-mouseX,dy=e.clientY-mouseY,d=Math.hypot(dx,dy);
+				if(paused||e.timeStamp-lastMove>300) heading=null;
+				else if(d>=3) heading={x:dx/d,y:dy/d};
+				lastMove=e.timeStamp;
+			}
 			mouseX=e.clientX;mouseY=e.clientY;
 			return;
 		}

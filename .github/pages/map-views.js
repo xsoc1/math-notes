@@ -5,6 +5,7 @@ import {locate_titles} from "./search.js";
 import {star_model,course_view} from "./star-model.js";
 import {star_canvas} from "./star-canvas.js";
 import {lineage} from "./lineage.js";
+import {animate,middle,reduced} from "./map-motion.js";
 
 const $=id=>document.getElementById(id);
 const blank=home=>({home,chapter:-1,peer:-1,direction:"in",example:null});
@@ -16,14 +17,15 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 {
 	const tools=$("star-tools"),legend=$("star-legend"),dock=$("star-dock"),panel=$("star-list");
 	const input=$("sky-query"),hits=$("sky-results"),tabs=$("map-views");
-	let model,view,selected,entry,free,freeKey,direction="both",mode="stars",history=[];
+	let model,view,controlsView,selected,entry,free,freeKey,direction="both",mode="stars",history=[];
 	let lens=blank(-1);
 	const canvas=star_canvas(previews,choose_item,held_detail);
-	const theory=lineage({link,el,icon,button,quote,select:pick,back,change});
+	const theory=lineage({link,el,icon,button,quote,select:(p,card)=>pick(p,false,middle(card)),back,change});
 	function catalog()
 	{
 		for(const [id,refs] of Object.entries(layouts.uses)) notes[id].uses=refs;
 		model=star_model(notes,layouts.stars.outline);
+		controlsView=null;
 		canvas.colors(model);
 	}
 	catalog();
@@ -237,28 +239,28 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 	function set_edge(edge)
 	{
 		selected=model.nodes[edge[1]];
-		rebuild({edge,keep:true,reset:false,animate:false});
+		rebuild({edge,keep:true,reset:false,animate:"focus"});
 	}
 	function remember(p)
 	{
 		if(selected&&p!==selected){history.push(selected.n.p);history=history.slice(-60);}
 		selected=p;
 	}
-	function pick(p,locate=true)
+	function pick(p,locate=true,source)
 	{
 		close();remember(p);
-		if(mode==="theory") return render_theory();
+		if(mode==="theory") return render_theory({source});
 		if(locate)
 		{
 			lens=blank(p.c);
 			if(!p.basis.some(i=>model.nodes[i].c!==p.c)&&p.uses.some(i=>model.nodes[i].c!==p.c)) lens.direction="out";
 		}
-		rebuild({keep:true,reset:false,edge:view.edge?.includes(p.id)?view.edge:null,locate:locate?p.id:null,animate:false});
+		rebuild({keep:true,reset:false,edge:view.edge?.includes(p.id)?view.edge:null,locate:locate?p.id:null,animate:locate||"focus"});
 	}
 	function back()
 	{
 		close();selected=model.by_path.get(history.pop());
-		render_theory();
+		render_theory({});
 	}
 	function choose_item(item,touch)
 	{
@@ -288,6 +290,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 	}
 	function controls()
 	{
+		controlsView=view;
 		const {home,chapter,direction,meeting}=view,c=model.courses[home],u=model.units[chapter];
 		const left=el("div","","sky-buttons"),right=el("div","","sky-ways");
 		tools.replaceChildren(left,right);
@@ -339,6 +342,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 			const group=model.bands[g];
 			const label=group.name;
 			const b=button("","",()=>filter(g));
+			b.dataset.band=g;
 			b.title=model.courses[group.c].name+(group.volume?" · "+group.volume+" · "+group.name:"");
 			const short=label.replace(/\s+[A-Za-z].*$/,"").replace(/基础$/,"")||label;
 			b.append(swatch(group.c),el("span",label,"band-label"),el("span",short,"band-short"));
@@ -400,22 +404,48 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 		$("star-empty").hidden=!empty;
 		$("star-zoom").hidden=tools.hidden=legend.hidden=empty;
 		if(empty){dock.hidden=true;canvas.clear();return;}
-		controls();footer();
+		const move=opts.animate&&!reduced(),first=dock.hidden;
+		const last=move?[...dock.querySelectorAll(".sky-end a")].map(a=>a.hash):[];
+		const keep=opts.animate&&controlsView&&["home","chapter","direction","example"].every(k=>controlsView[k]===view[k]);
+		if(keep)
+		{
+			for(const b of legend.querySelectorAll("button"))
+				b.setAttribute("aria-pressed",Number(b.dataset.band??-1)===view.peer);
+		}
+		else controls();
+		footer();
 		canvas.update(model,layouts.stars,view,opts);
+		if(!move) return;
+		if(!keep)
+		{
+			reveal(legend,9,210);
+			if(controlsView.home>=0) reveal(tools.lastElementChild,-5,165);
+		}
+		if(first&&!dock.hidden) reveal(dock,17,235);
+		else for(const [i,item] of dock.querySelectorAll(".sky-end").entries())
+			if(item.querySelector("a").hash!==last[i]) reveal(item,6,170);
 	}
-	function render_theory()
+	function reveal(element,y,ms)
+	{
+		animate(element,[{opacity:.22,transform:"translateY("+y+"px)"},{opacity:1,transform:"none"}],ms);
+	}
+	function render_theory(move)
 	{
 		if(!selected) selected=model.nodes[model.order[0]];
-		if(selected) theory(model,selected,history.length>0);
+		if(selected) theory(model,selected,history.length>0,move);
 	}
 	function change(next,p,force=false,original=null)
 	{
-		close();canvas.leave();
+		close();
 		const leavingFree=mode==="free"&&!force;
 		const before=selected;
 		if(p) selected=p;
 		else if(leavingFree&&free.selected()) selected=model.by_path.get(free.selected().p)||null;
 		if(next==="theory"&&!model.ids.length) next="stars";
+		const moving=!force&&next!==mode&&!reduced();
+		const source=moving&&selected?(mode==="theory"?middle($("theory-axis").firstElementChild):
+			leavingFree?free.anchor():canvas.anchor(selected.id)):null;
+		canvas.leave();
 		mode=next;
 		for(const b of tabs.children)
 		{
@@ -434,12 +464,18 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 			{
 				freeKey={};visitSelection=path;
 			}
-			free.open(original||selected?.n,freeKey,direction);
+			free.open(original||selected?.n,freeKey,direction,source);
+			if(moving) reveal($("free-tools"),-7,180);
 		}
-		else if(mode==="theory") render_theory();
+		else if(mode==="theory") render_theory(moving?{source,entry:true}:null);
 		else if(p||selected&&(before!==selected||view?.selected!==selected.id&&!view?.edge?.includes(selected.id)))
 			pick(selected);
 		else show_stars({reset:force});
+		if(moving&&mode==="stars")
+		{
+			canvas.arrive(source,selected?.id);
+			if(!dock.hidden) reveal(dock,10,200);
+		}
 		// Comparison and path mode deliberately have no single chosen point.
 		// Use the actual selection in the destination view as our baseline.
 		if(leavingFree) visitSelection=selected?.n.p;
@@ -452,8 +488,9 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 	};
 	function redraw()
 	{
+		canvas.colors(model);
 		if(mode==="free") free.redraw();
-		if(mode==="stars"&&model.ids.length){canvas.colors(model);controls();footer();canvas.refresh();}
+		if(mode==="stars"&&model.ids.length){controls();footer();canvas.refresh();}
 		if(mode==="theory") render_theory();
 	}
 	function replace(next,data)

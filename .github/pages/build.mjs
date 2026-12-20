@@ -473,7 +473,7 @@ json("edition",{rev});
 // A saved reader must load exactly the modules and indexes of its release.
 // Derive preload, import and worker URLs from the same list of assets.
 const modules=["app","reader-data","peek","preview","recent","favorites","graph","atlas","routes","paths","common","reading","usage","search","offline","downloads",
-	"map-views","star-model","star-canvas","star-drawing","lineage"];
+	"map-views","map-motion","star-model","star-canvas","star-drawing","star-motion","star-paint","lineage"];
 const scripts=modules.map(name=>name+".js");
 const code=version(scripts.map(f=>fs.readFileSync(f,"utf8")).join("\0"));
 const keys={...indexes,"style.css":version(fs.readFileSync("style.css")),"maps.css":version(fs.readFileSync("maps.css")),"formulas.css":version(styles),"library.json":rev};

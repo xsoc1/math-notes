@@ -78,3 +78,7 @@ path:"/结构化笔记/" -tag:#navigation [note_type:/^(定义|definition|定理
 ```
 
 相关资料：[Obsidian 技能与 Agent 调用指南](Obsidian技能与Agent调用指南.md) · [Codex 侧栏插件调研](AI教学工程/Obsidian_Codex侧栏插件开发调研.md) · [OpenMAIC 课程与教材规划](AI教学工程/OpenMAIC课程与教材规划调研.md)
+
+## 许可
+
+[MITNC-1.0](LICENSE) 仅适用于本仓库中由 xsoc1 持有著作权、且有权单独许可的原创笔记和代码。教材、课件、讲义、引用、转载或合作材料不因存放在本仓库而获得新的授权，仍以原权利人的条款为准。

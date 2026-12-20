@@ -162,7 +162,8 @@ export function reading_list(notes)
 			}
 			sequence([...track.sections.values()].flat());
 		}
-		if(key==="高等概率论") pair[0].volumes=volume_headings(pair[0]);
+		const volumes=volume_headings(pair[0]);
+		if(volumes.size) pair[0].volumes=volumes;
 	}
 	for(const pages of extras.values())
 	{

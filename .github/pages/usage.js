@@ -8,6 +8,12 @@ export function cited_path(hash)
 	return params.get("via") || (at?.startsWith("引用:")?at.slice(3):null);
 }
 
+export function citation_url(from,to)
+{
+	const at=from.uses?.[to.id];
+	return at?note_url(from.p,at)+"&via="+encodeURIComponent(to.p):note_url(from.p,"引用:"+to.p);
+}
+
 // Only the citing paragraph is evidence. A symmetric navigation link is not.
 // Prefer the author's block ID. When absent, use the cited path, not a heading
 // guessed from graph direction or an unstable numeric ID.
@@ -16,9 +22,7 @@ export function uses(a,b,direction)
 	const pairs=direction==="in"?[[a,b],[b,a]]:[[b,a],[a,b]];
 	return pairs.filter(([from,to])=>from.out.includes(to.id)).map(([from,to])=>
 	{
-		const at=from.uses?.[to.id];
-		const hash=at?note_url(from.p,at)+"&via="+encodeURIComponent(to.p):note_url(from.p,"引用:"+to.p);
-		return {from,to,hash};
+		return {from,to,hash:citation_url(from,to)};
 	});
 }
 

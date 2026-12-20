@@ -29,6 +29,7 @@
 	<link rel="modulepreload" href="./recent.js">
 	<link rel="modulepreload" href="./favorites.js">
 	<link rel="stylesheet" href="./style.css?v=__REV__">
+	<link rel="stylesheet" href="./maps.css?v=__REV__">
 	<link rel="stylesheet" href="./formulas.css?v=__REV__">
 	<script>
 		if(navigator.standalone) document.documentElement.classList.add("apple-web-app");
@@ -109,7 +110,44 @@
 		</aside>
 	</div>
 	<section id="graph" hidden>
-		<div class="toolbar">
+		<div id="map-head">
+			<div id="map-views" role="group" aria-label="图谱视图">
+				<button data-view="stars" data-icon="orbit" aria-pressed="true">知识星图</button>
+				<button data-view="theory" data-icon="branch" aria-pressed="false">理论脉络</button>
+				<button data-view="free" data-icon="graph" aria-pressed="false">自由图谱</button>
+			</div>
+			<div id="sky-search" class="sky-links">
+				<label data-icon="search"><input id="sky-query" placeholder="定位笔记…" autocomplete="off" aria-label="按标题或别名定位笔记" aria-controls="sky-results"></label>
+				<div id="sky-results" hidden></div>
+			</div>
+		</div>
+		<div id="star" class="sky-links">
+			<div id="star-window">
+				<canvas id="star-map" aria-label="知识星图"></canvas>
+				<div id="star-tools"></div>
+				<div id="star-tip" hidden></div>
+				<div id="star-legend" role="group" aria-label="筛选关联课程"></div>
+				<div id="star-zoom">
+					<button data-icon="minus" aria-label="缩小" title="缩小"></button>
+					<button id="star-scale" aria-label="重置缩放" title="重置缩放">100%</button>
+					<button data-icon="plus" aria-label="放大" title="放大"></button>
+					<button data-icon="fit" aria-label="显示全图" title="显示全图"></button>
+				</div>
+				<div id="star-empty" hidden>暂无结构化笔记，切换到「自由图谱 → 全部笔记」查看讲义。</div>
+			</div>
+			<div id="star-dock" aria-live="polite"></div>
+		</div>
+		<div id="lineage" class="sky-links" hidden>
+			<div id="theory-field">
+				<svg id="theory-wires" aria-hidden="true"></svg>
+				<section id="premises" aria-label="本篇引用"></section>
+				<div id="theory-axis"></div>
+				<section id="consequences" aria-label="引用本篇"></section>
+			</div>
+			<div id="theory-dock"></div>
+		</div>
+		<aside id="star-list" class="sky-links" aria-label="星图目录" hidden></aside>
+		<div id="free-tools" class="toolbar" hidden>
 			<select id="mode" aria-label="图谱范围"><option value="core">数学知识图谱</option><option value="all">全部笔记</option></select>
 			<div id="picker">
 				<button id="course" aria-expanded="false" aria-controls="courses"><span>全部课程</span><i data-icon="arrow"></i></button>
@@ -130,7 +168,7 @@
 			</div>
 			<div class="locate"><label data-icon="search"><input id="find" placeholder="定位节点…" autocomplete="off" aria-label="定位节点"></label><div id="matches" hidden></div></div>
 		</div>
-		<div id="scene">
+		<div id="scene" hidden>
 			<aside id="routes" hidden aria-label="两点通路">
 				<div class="row">
 					<b>两点通路</b>

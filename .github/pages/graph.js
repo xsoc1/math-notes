@@ -360,13 +360,13 @@ export function nearest_wire(edges,x,y,margin)
 	return first<margin && second-first>1.5?best:null;
 }
 
-function gestures(canvas,{pan,zoom_at,finish,hit,hover,hold,click})
+export function gestures(canvas,{pan,zoom_at,finish,hit,hover,hold,click,bounds=canvas})
 {
 	const fingers=new Map();
 	let tap;
 	function location(e)
 	{
-		const box=canvas.getBoundingClientRect();
+		const box=bounds.getBoundingClientRect();
 		return {x:e.clientX-box.left,y:e.clientY-box.top};
 	}
 	const distance=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
@@ -1282,7 +1282,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 	});
 	$("graph").addEventListener("keydown",e=>
 	{
-		if(e.key!=="Escape" || e.defaultPrevented) return;
+		if(e.key!=="Escape" || e.defaultPrevented || $("scene").hidden) return;
 		if(!picker.hidden) {menu(false);course.focus();}
 		else if(!matches.hidden) matches.hidden=true;
 		else if(routes.active) compare(false);
@@ -1385,7 +1385,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 		for(const [id,refs] of Object.entries(layouts.uses)) notes[id].uses=refs;
 		courses(true);
 	}
-	return {redraw:map.redraw,set_direction,replace,open(n,key,value)
+	return {redraw:map.redraw,set_direction,replace,selected:()=>chosen?.n,open(n,key,value)
 	{
 		menu(false);
 		if(entry===key)

@@ -4,7 +4,7 @@ import {ranked,search_row,snippet} from "./search.js";
 import {is_citation} from "./usage.js";
 import {offline_library} from "./offline.js";
 import {saved_html} from "./downloads.js";
-import {local_graph,full_graph,direction_controls} from "./graph.js";
+import {local_graph,direction_controls} from "./graph.js";
 import {tracks,subject,title,entry_title,reading_list,note_tone} from "./reading.js";
 import {link_previews} from "./peek.js";
 import {preview_key,preview_slot,target,section_nodes,excerpt,unpack} from "./preview.js";
@@ -13,6 +13,11 @@ import {favorites,statements,source_text} from "./favorites.js";
 
 const $=id=>document.getElementById(id);
 const icons={
+	orbit:"M20 9a8.5 8.5 0 1 1-4.5-5M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM21 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM4 15c-5 8 9 3 17-3",
+	branch:"M7 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Zm0 14a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Zm15-7a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM7 5c5 0 3 7 9 7M7 19c5 0 3-7 9-7",
+	target:"M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM12 1v3m0 16v3M1 12h3m16 0h3",
+	quote:"M4 5v14M9 6h11M9 12h11M9 18h7",
+	forward:"M3 12h17m-7-7 7 7-7 7",back:"m10 5-7 7 7 7M4 12h16",
 	split:"M3 4h18v16H3ZM12 4v16M6 8h3M6 12h3m6-4h3m-3 4h3",
 	download:"M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
 	check:"m5 12 4 4L19 6",
@@ -985,10 +990,10 @@ let graph_rev,graph_request;
 function load_graph()
 {
 	if(graph && graph_rev===rev) return;
-	if(!graph_request) graph_request=files.index("graph.json").then(layouts=>
+	if(!graph_request) graph_request=Promise.all([import("./map-views.js"),files.index("graph.json")]).then(([{graph_views},layouts])=>
 	{
 		if(graph) graph.replace(notes,layouts);
-		else graph=full_graph(notes,layouts,link,icon,previews);
+		else graph=graph_views(notes,layouts,{link,el,icon,previews});
 		graph_rev=rev;
 	}).finally(()=>{graph_request=null;});
 	return graph_request;
@@ -1084,7 +1089,8 @@ async function route(restore=false)
 	const saved=restore?positions.get(key):null;
 	if(!$("reader").hidden && !$("catalog").hidden) catalog_scroll=scroll.scrollTop;
 	close_tree();
-	const show=/^#graph(?:\/|$)/.test(location.hash);
+	const show=/^#graph(?:[/?]|$)/.test(location.hash);
+	if(!show) graph?.leave();
 	$("reader").hidden=show;
 	$("graph").hidden=!show;
 	$("read").classList.toggle("active",!show);
@@ -1092,7 +1098,7 @@ async function route(restore=false)
 	document.body.classList.toggle("graph-mode",show);
 	try
 	{
-		const path=show?decodeURIComponent(location.hash.slice(7)):
+		const path=show?(location.hash.startsWith("#graph/")?decodeURIComponent(location.hash.slice(7)):null):
 			location.hash.startsWith("#note/")?note_path(location.hash):null;
 		if(path && !by_path.has(path))
 		{
@@ -1105,7 +1111,8 @@ async function route(restore=false)
 			document.title="关系图谱 · 数学笔记";
 			await load_graph();
 			if(id!==route_id) return;
-			graph.open(by_path.get(path),key,direction);
+			const subject=new URLSearchParams(location.hash.split("?")[1]).get("course");
+			graph.open(by_path.get(path),key,direction,subject);
 			return;
 		}
 		const catalog=!location.hash || location.hash==="#home" || location.hash.startsWith("#course/");

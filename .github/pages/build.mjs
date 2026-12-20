@@ -13,6 +13,7 @@ import {index_note} from "./citations.mjs";
 import {title_math} from "./favorites.js";
 import {build_previews} from "./preview-build.mjs";
 import {reading_list} from "./reading.js";
+import {build_stars} from "./star-layout.mjs";
 import {classify,course_roots} from "./catalog.mjs";
 import {files_of} from "./downloads.js";
 
@@ -405,7 +406,7 @@ function publish_notes()
 		}
 		flush();
 	}
-	return packs;
+	return {packs,courses};
 }
 
 function layout(subset)
@@ -448,7 +449,8 @@ console.log({anchor_links:anchors.length,unmatched:unmatched.length});
 for(const [src,dest,part] of unmatched.slice(0,6)) console.warn(src.p+" -> "+dest.p+"#"+part);
 // A lecture-only library or the first, still unlinked definition is valid.
 if(!notes.length) throw Error("Empty note library");
-const packs=publish_notes();
+const {packs,courses}=publish_notes();
+const stars=build_stars(notes,courses);
 const rows=search.map(row=>
 {
 	const raw=JSON.stringify(row),key=version(raw);
@@ -456,7 +458,7 @@ const rows=search.map(row=>
 	return key;
 });
 const indexes={};
-for(const [name,data] of Object.entries({search,bookmarks:{bookmarks,math:bookmark_math},graph:{core:layout(knowledge),all:layout(notes),uses}}))
+for(const [name,data] of Object.entries({search,bookmarks:{bookmarks,math:bookmark_math},graph:{core:layout(knowledge),all:layout(notes),uses,stars}}))
 {
 	// Graph rows now carry their version. Keep them distinct from previously
 	// saved untagged graphs, even when all the coordinates are unchanged.
@@ -470,10 +472,11 @@ json("library",{rev,notes,indexes});
 json("edition",{rev});
 // A saved reader must load exactly the modules and indexes of its release.
 // Derive preload, import and worker URLs from the same list of assets.
-const modules=["app","reader-data","peek","preview","recent","favorites","graph","atlas","routes","paths","common","reading","usage","search","offline","downloads"];
+const modules=["app","reader-data","peek","preview","recent","favorites","graph","atlas","routes","paths","common","reading","usage","search","offline","downloads",
+	"map-views","star-model","star-canvas","star-drawing","lineage"];
 const scripts=modules.map(name=>name+".js");
 const code=version(scripts.map(f=>fs.readFileSync(f,"utf8")).join("\0"));
-const keys={...indexes,"style.css":version(fs.readFileSync("style.css")),"formulas.css":version(styles),"library.json":rev};
+const keys={...indexes,"style.css":version(fs.readFileSync("style.css")),"maps.css":version(fs.readFileSync("maps.css")),"formulas.css":version(styles),"library.json":rev};
 const asset_url=file=>file+"?v="+(keys[file]||code);
 const shell=[...scripts,...Object.keys(keys)].map(asset_url);
 for(const file of ["index.html",...scripts])
@@ -482,7 +485,7 @@ for(const file of ["index.html",...scripts])
 		.replace(/"\.\/([\w-]+)\.js"/g,(match,name)=>modules.includes(name)?'"./'+asset_url(name+".js")+'"':match);
 	write(file,src);
 }
-for(const asset of ["style.css","logo.svg","site.webmanifest","sw.js"])
+for(const asset of ["style.css","maps.css","logo.svg","site.webmanifest","sw.js"])
 	fs.copyFileSync(asset,output+asset);
 const fonts=Array.from(styles.matchAll(/url\("(\.\/mathjax-newcm\/[^"]+)"\)/g),m=>m[1]);
 json("offline",{rev,packs,rows,assets:[...shell,...new Set(fonts),"logo.svg?v=2","site.webmanifest",...fs.readdirSync("icons").map(name=>"icons/"+name)]});

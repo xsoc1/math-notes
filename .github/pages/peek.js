@@ -253,7 +253,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		if(!enabled) return;
 		job.title=link.getAttribute("title");
 		link.removeAttribute("title");
-		const shelf=link.closest(".shelf,#results,#pairs,#matches,#routes");
+		const shelf=link.closest(".shelf,#results,#pairs,#matches,#routes,.sky-links");
 		if(shelf) watch.observe(shelf,{childList:true,subtree:true,attributeFilter:["hidden"]});
 		// A stable group keeps Chrome from serializing the entire lecture's
 		// accessibility tree on every reveal. Modal links need the dialog's layer.
@@ -395,12 +395,12 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	function source(target)
 	{
 		const link=target.closest('a[href^="#note/"],[data-preview]');
-		if(link?.closest("#reader,#results,#selection,.shelf,#pairs,#matches,#routes")) return link;
+		if(link?.closest("#reader,#results,#selection,.shelf,#pairs,#matches,#routes,.sky-links")) return link;
 	}
 	function enter(e)
 	{
 		if(e.type==="pointermove" && !moving(e)) return;
-		if(e.target.id==="map" || pending?.touch || active?.touch) return;
+		if(e.target.id==="map" || e.target.id==="star-map" || pending?.touch || active?.touch) return;
 		if(card.contains(e.target)) return stay();
 		const link=source(e.target);
 		if(!link)
@@ -564,5 +564,12 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		card.closest("dialog")?.close();
 		compare_note(hash);
 	};
-	return {dismiss,point,hold,moving};
+	function inspect(link,hash,point)
+	{
+		const note=linked_note(hash);
+		if(!enabled||!note) return false;
+		show({link,hash,note,point,touch:true,graph:true});
+		return true;
+	}
+	return {dismiss,point,hold,moving,inspect};
 }

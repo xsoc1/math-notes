@@ -114,6 +114,7 @@ body.qa-open #graph #map-views{--view-gap:7px}
 .qa-answer .qa-math[role=button]:hover{background:var(--violet)}
 #qa-panel .qa-actions .qa-secondary[aria-pressed=true]{background:var(--active);border-color:var(--accent)}
 #qa-panel .qa-suggest>p{margin:8px 0 14px}
+#qa-panel .qa-suggest>.qa-answer{margin-block:8px 17px}
 #qa-panel .qa-detail>pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:var(--panel);border-radius:8px}
 .qa-answer .qa-math.display{display:block;overflow:auto;max-width:100%;margin-block:9px}
 .qa-answer .katex{font-size:1.1em}

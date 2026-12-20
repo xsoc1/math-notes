@@ -19,7 +19,9 @@ export function symbol_notes(root,formula,sources,review)
 			const lines=source.text.split("\n").filter(line=>symbols(line).includes(word));
 			if(!lines.length) continue;
 			const line=lines.find(s=>/设|定义|记为|表示|令|称/.test(s))||lines[0];
-			hits.append(button("S"+(i+1)+" · "+source.title,()=>review(source),"qa-secondary"),el("p",line.slice(0,400)));
+			const passage=el("div","","qa-answer");
+			hits.append(button("S"+(i+1)+" · "+source.title,()=>review(source),"qa-secondary"),passage);
+			render_answer(passage,line,[],()=>{});
 		}
 		if(!hits.childElementCount) hits.append(el("p","本轮材料未出现这个记号。可在「本轮材料」中按公式找原段。","qa-hint"));
 	}

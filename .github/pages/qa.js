@@ -75,6 +75,12 @@ export async function questions(panel,host)
 	{
 		t.updated=Date.now();
 		if(t.temporary) return;
+		// Opening the rail to inspect a passage is not a conversation.
+		if(!t.turns.length && !t.draft.trim() && !t.pinned && !t.sources.some(s=>s.original))
+		{
+			if(threads.delete(t.id)) store?.remove(t.id).catch(()=>notify("未能清除空草稿。"));
+			return;
+		}
 		if(looks_secret(t.draft) || t.sources.some(s=>looks_secret(s.text)))
 		{
 			notify("内容可能含有密钥，已暂停保存。请立即移除。");
@@ -354,10 +360,18 @@ export async function questions(panel,host)
 	function timeline(toEnd=true)
 	{
 		const top=feed.scrollTop;
-		feed.replaceChildren();
-		if(!thread.turns.length) feed.append(welcome());
+		// Keep a finished proof's typeset DOM and the step being read when
+		// the next reply starts or finishes on a tablet.
+		const finished=new Map([...feed.querySelectorAll(".qa-turn[data-complete]")].map(row=>[row.dataset.turn,row]));
+		const rendered=[];
+		if(!thread.turns.length) rendered.push(welcome());
 		for(const t of thread.turns)
 		{
+			if(finished.has(t.id))
+			{
+				rendered.push(finished.get(t.id));
+				continue;
+			}
 			const out=bubble(t,{review,symbols,notify,save:()=>save(),temporary:thread.temporary,status,reflow,
 				follow:(t,quote)=>
 				{
@@ -384,9 +398,11 @@ export async function questions(panel,host)
 				}
 			});
 			out.turn.dataset.turn=t.id;
-			feed.append(out.turn);
+			if(t.state==="complete") out.turn.dataset.complete="";
+			rendered.push(out.turn);
 			if(t===active?.turn) active.stream=out.stream;
 		}
+		feed.replaceChildren(...rendered);
 		if(toEnd){follow=true;reflow();}
 		else feed.scrollTop=top;
 	}
@@ -445,8 +461,8 @@ export async function questions(panel,host)
 		const path=source.locate(host.current()||{})?.path||"";
 		use(new_thread(path,host.by_path.get(path)?.title || "新会话",temporary));
 		room();timeline();
-		const current=host.current();
-		if(current) attach(current).then(()=>{if(!thread.turns.length) timeline();});
+		const current=host.current(),owner=thread;
+		if(current) attach(current).then(()=>{if(thread===owner && !owner.turns.length) timeline();});
 	}
 	async function open(target,action="open")
 	{
@@ -474,6 +490,7 @@ export async function questions(panel,host)
 			const sequence=path.map(p=>p.use?" "+p.arrow+" ":host.by_path.get(source.locate(p)?.path)?.title).join("");
 			thread.mode="path";
 			thread.draft="沿「"+sequence+"」逐步核对引用。箭头由被引用的笔记指向使用处。说明每处引用的作用和所需假设，区分引用和逻辑推出。";
+			save();
 			room();timeline();
 			const list=path.map(item=>
 			{
@@ -485,6 +502,7 @@ export async function questions(panel,host)
 				if(thread!==pathThread) return;
 				await attach(item,pathThread);
 			}
+			if(!opened) return;
 			if(list.length>12) notify("只加入了前 12 处材料，请分段提问。");
 			if(thread===pathThread) show_materials();
 			return;

@@ -74,6 +74,13 @@ views:
       - exercise_range
       - file.mtime
   - type: table
+    name: 课程作业
+    filters: 'file.inFolder("李代数/作业") && file.hasTag("homework")'
+    order: [file.name, source_chapter, status, exercise_range]
+    sort:
+      - property: lecture_number
+        direction: ASC
+  - type: table
     name: 第四讲讲义与作业
     filters:
       and:
@@ -81,6 +88,7 @@ views:
     order:
       - file.name
       - note_type
+      - status
       - source_check
       - exercise_range
   - type: table
@@ -91,6 +99,7 @@ views:
     order:
       - file.name
       - note_type
+      - status
       - source_check
       - exercise_range
   - type: table
@@ -101,6 +110,7 @@ views:
     order:
       - file.name
       - note_type
+      - status
       - source_check
       - exercise_range
       - writing_skill
@@ -113,6 +123,7 @@ views:
       - file.name
       - note_type
       - source_chapter
+      - status
       - source_check
       - exercise_range
       - writing_skill
@@ -125,6 +136,7 @@ views:
       - file.name
       - note_type
       - source_chapter
+      - status
       - source_check
       - exercise_range
       - writing_skill
@@ -138,6 +150,7 @@ views:
       - file.name
       - note_type
       - source_chapter
+      - status
       - source_check
       - exercise_range
       - writing_skill
@@ -150,6 +163,7 @@ views:
       - file.name
       - note_type
       - source_chapter
+      - status
       - source_check
       - exercise_range
       - writing_skill

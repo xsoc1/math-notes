@@ -97,7 +97,7 @@
 path:"/结构化笔记/" -tag:#navigation [note_type:/^(定义|definition|定理|引理|命题|推论|性质|原理|theorem|lemma|proposition|corollary|property|principle)$/]
 ```
 
-相关资料：[Obsidian 技能与 Agent 调用指南](Obsidian技能与Agent调用指南.md) · [Codex 侧栏插件调研](AI教学工程/Obsidian_Codex侧栏插件开发调研.md) · [OpenMAIC 课程与教材规划](AI教学工程/OpenMAIC课程与教材规划调研.md)
+相关资料：[Obsidian 技能与 Agent 调用指南](Obsidian技能与Agent调用指南.md) · [Codex 侧栏插件调研](AI教学工程/Obsidian_Codex侧栏插件开发调研.md) · [阅读站 AI 答疑插件设计稿](AI教学工程/数学笔记阅读站%20AI%20答疑插件设计方案.md) · [OpenMAIC 课程与教材规划](AI教学工程/OpenMAIC课程与教材规划调研.md)
 
 ## 许可
 

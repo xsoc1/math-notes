@@ -48,7 +48,7 @@ export function ranked(notes,terms,full)
 	for(const n of notes)
 	{
 		let score=title_rank(n,phrase),word,zone;
-		if(score===85 && full)
+		if(score===85 && full?.[n.id])
 		{
 			const i=full[n.id].findIndex(s=>s.key.includes(terms[0]));
 			if(i>=0) {word=terms[0];zone=i;}

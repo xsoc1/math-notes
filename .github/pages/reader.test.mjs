@@ -11,8 +11,52 @@ import {target} from "./preview.js";
 import {uses,cited_path} from "./usage.js";
 import {nearest_wire} from "./graph.js";
 import {reader_data} from "./reader-data.js";
+import {paginate,sections,block_at,heading_index} from "./lecture.js";
+import {location_of,passage} from "./reading-context.js";
 
 const note=(id,title)=>({id,title,p:title+".md",kind:"定理",out:[],tags:"",aliases:""});
+
+test("a study tool receives only its explicit range, with a stable source and whole formula references",()=>
+{
+	const {document}=new JSDOM('<article><p>private</p><p data-block="^limit">若 <span class="formula" data-source="x">glyph</span>，则 <span class="formula">y</span>。</p></article><aside>other pane</aside>').window;
+	const root=document.querySelector("article"),r=document.createRange();
+	const formulas=root.querySelectorAll(".formula");
+	r.setStart(formulas[0].firstChild,2);
+	r.setEnd(formulas[1].firstChild,1);
+	const selected=passage(root,r);
+	assert.equal(selected.text,"〔公式 1〕，则 〔公式 2〕");
+	assert.equal(selected.at,"^limit");
+	assert.deepEqual(selected.formulas.map(f=>[f.ordinal,f.source]),[[0,"x"],[1,null]]);
+	const source=location_of({p:"课/例.md",version:"v2"},"a",selected.at);
+	assert.equal(source.href,note_url("课/例.md","^limit"));
+	assert.equal(source.version,"v2");
+	r.setEndAfter(document.querySelector("aside"));
+	assert.equal(passage(root,r),null);
+});
+
+test("lecture layout preserves flat history indexes and does not measure skipped headings",()=>
+{
+	const {document}=new JSDOM("").window;
+	const article=document.createElement("article");
+	for(let i=1;i<=45;i++)
+		article.insertAdjacentHTML("beforeend",'<h2 data-heading="s'+i+'">Section '+i+'</h2><p><span data-eq="a:'+i+'">x</span></p>');
+	const original=[...article.children];
+	paginate(article);
+	const parts=sections(article);
+	assert.equal(parts.length,45);
+	assert.ok(original.every((node,i)=>node===block_at(article,i)));
+	assert.equal(target(article,"s25"),original[48]);
+	for(const [i,part] of parts.entries())
+	{
+		part.getBoundingClientRect=()=>({top:100*i,bottom:100*(i+1)});
+		part.firstChild.getBoundingClientRect=()=>
+		{
+			assert.equal(i,24);
+			return {top:100*i+20};
+		};
+	}
+	assert.equal(heading_index([...article.querySelectorAll("h2")],2450),24);
+});
 
 test("inserting a note does not invalidate either a body URL or an excerpt URL",async ()=>
 {
@@ -40,6 +84,26 @@ test("inserting a note does not invalidate either a body URL or an excerpt URL",
 	assert.equal(files.published(added.p),"new");
 	assert.equal(files.published("不存在.md"),undefined);
 	assert.deepEqual([a.id,b.id],[0,1]);
+});
+
+test("a graph loads during a foreground check, but cannot use the previous edition's IDs",async ()=>
+{
+	const first={rev:"old",notes:[{p:"A",id:0}],indexes:{"graph.json":"a"}};
+	const next={rev:"new",notes:[{p:"B",id:0}],indexes:{"graph.json":"b"}};
+	const {promise,resolve}=Promise.withResolvers();
+	const calls=[];
+	const files=reader_data(first,async url=>
+	{
+		calls.push(url);
+		if(url==="edition.json") return promise;
+		if(url==="library.json") return Response.json(next);
+		return Response.json({version:url.split("=")[1]});
+	});
+	const check=files.check(),graph=files.index("graph.json");
+	assert.deepEqual(calls,["edition.json","graph.json?v=a"]);
+	resolve(Response.json({rev:"new"}));
+	await check;
+	assert.equal((await graph).version,"b");
 });
 
 test("an addition and a deletion with the same count do not shift full-text search hits",async ()=>

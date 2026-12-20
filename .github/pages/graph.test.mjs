@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {begin_frame,network,neighborhood,course_pairs,layer_edges,path_highlighter} from "./graph.js";
+import {begin_frame,network,neighborhood,course_pairs,layer_edges,path_highlighter,gestures} from "./graph.js";
 import {simple_paths,pages} from "./paths.js";
 import {index_note} from "./citations.mjs";
 import {arrange_bundle,label_position,motion_tile,map_lines,route_bundle} from "./atlas.js";
@@ -16,6 +16,30 @@ const notes=[
 ];
 const layout=notes.map((_,i)=>[i,0,0]);
 const ids=groups=>groups.map(group=>group.map(p=>p.id));
+
+test("a held touch and a two-finger pinch never turn into a click on release",()=>
+{
+	const canvas={getBoundingClientRect:()=>({left:30,top:20}),setPointerCapture(){}};
+	const touch=(id,x)=>({pointerId:id,button:0,pointerType:"touch",clientX:x,clientY:120});
+	let hold,finished=0;
+	const zoom=[],clicks=[];
+	gestures(canvas,{hit:()=>12,hover(){},hold:(_,e,confirm)=>{hold=confirm;},
+		click:n=>clicks.push(n),pan(){},zoom_at:(...args)=>zoom.push(args),finish:()=>finished++});
+	canvas.onpointerdown(touch(1,80));
+	hold();
+	canvas.onpointerup(touch(1,80));
+	canvas.onpointerdown(touch(2,80));
+	canvas.onpointerdown(touch(3,180));
+	canvas.onpointermove(touch(3,230));
+	canvas.onpointerup(touch(3,230));
+	canvas.onpointerup(touch(2,80));
+	assert.deepEqual(zoom,[[1.5,100,100]]);
+	assert.equal(finished,2);
+	assert.deepEqual(clicks,[]);
+	canvas.onpointerdown(touch(4,80));
+	canvas.onpointerup(touch(4,81));
+	assert.deepEqual(clicks,[12]);
+});
 
 const palette={panel:"#1d1e28","map-far":"#2a334d","map-mid":"#394666","map-near":"#5a6484"};
 const dark=key=>palette[key];

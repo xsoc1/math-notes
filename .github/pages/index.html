@@ -15,21 +15,14 @@
 	<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 	<link rel="manifest" href="./site.webmanifest">
 	<link id="library" rel="preload" as="fetch" href="./library.json?v=__REV__" crossorigin>
-	<link rel="modulepreload" href="./common.js">
-	<link rel="modulepreload" href="./reader-data.js">
-	<link rel="modulepreload" href="./search.js">
-	<link rel="modulepreload" href="./offline.js">
-	<link rel="modulepreload" href="./downloads.js">
-	<link rel="modulepreload" href="./usage.js">
-	<link rel="modulepreload" href="./graph.js">
-	<link rel="modulepreload" href="./atlas.js">
-	<link rel="modulepreload" href="./reading.js">
-	<link rel="modulepreload" href="./peek.js">
-	<link rel="modulepreload" href="./preview.js">
-	<link rel="modulepreload" href="./recent.js">
-	<link rel="modulepreload" href="./favorites.js">
+	<link id="paths-worker" href="./paths.js?v=__REV__">
+	<link id="map-style" href="./maps.css?v=__REV__">
+	<link id="map-code" href="./map-views.js?v=__REV__">
+	<link id="search-code" href="./search-panel.js?v=__REV__">
+	<link id="offline-code" href="./offline.js?v=__REV__">
+	<link id="map-data" as="fetch" href="./graph.json?v=__REV__" crossorigin>
+	<script id="launch"></script>
 	<link rel="stylesheet" href="./style.css?v=__REV__">
-	<link rel="stylesheet" href="./maps.css?v=__REV__">
 	<link rel="stylesheet" href="./formulas.css?v=__REV__">
 	<script>
 		if(navigator.standalone) document.documentElement.classList.add("apple-web-app");
@@ -41,7 +34,7 @@
 			options:{enableMenu:false}
 		};
 	</script>
-	<script type="module" src="./app.js"></script>
+	<script id="reader-app" type="module" src="./app.js?v=__REV__"></script>
 </head>
 <body>
 	<header>

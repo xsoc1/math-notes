@@ -36,7 +36,7 @@ self.addEventListener("fetch",event=>
 	}
 	// The reader looks up snapshots by vault path. Excerpts, transfer packs
 	// and update probes go directly to the network, not the offline shell.
-	if(file.endsWith(".html") || /^(previews|packs|rows)\//.test(file) ||
+	if(file.endsWith(".html") || /^(previews|packs|rows|open|search)\//.test(file) ||
 		file==="offline.json" || file==="edition.json" || file==="library.json" && !r.url.includes("?")) return;
 	event.respondWith(caches.match(r,{cacheName:prefix+"assets"}).catch(()=>null).then(hit=>hit || fetch(r)));
 });

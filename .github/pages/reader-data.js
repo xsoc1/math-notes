@@ -67,15 +67,16 @@ export function reader_data(library,get=fetch,announce=()=>{})
 	async function index(file)
 	{
 		const search=file==="search.json";
-		// Search is a plain array; equal row counts do not establish equal
-		// order (for example, a deletion and an insertion in one release).
-		if(checking) await checking;
+		// A legacy search array cannot identify its own edition. Versioned
+		// objects can travel in parallel with a foreground update check.
+		if(search && checking) await checking;
 		for(let attempt=0;attempt<2;attempt++)
 		{
 			const edition=live,key=edition.indexes[file];
 			const response=await get(file+"?v="+key);
 			if(!response.ok) throw Error(file+" "+response.status);
 			const data=await response.json();
+			if(checking) await checking;
 			const matches=()=>search?data.length===live.notes.length && key===live.indexes[file]:
 				data.version===live.indexes[file];
 			if(matches()) return data;

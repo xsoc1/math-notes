@@ -1,3 +1,5 @@
+import {base,entry,prefix,meta,current_copy,saved_html} from "./saved.js";
+
 // Course membership and order come from the same reading_list as the reader.
 export const track_id=(key,index)=>key+"/"+index;
 export function download_tracks(courses,groups)
@@ -22,7 +24,6 @@ export function files_of(html)
 	return [...files];
 }
 
-export const current_copy=(note,item)=>!!note.version && note.version===item?.version && !item.damaged;
 export function changes(notes,items)
 {
 	const pending=[];
@@ -93,24 +94,11 @@ export async function merge_rows(before,rows,after,read,signal)
 	return after.map(key=>found.get(key));
 }
 
-const meta=response=>response && JSON.parse(decodeURIComponent(response.headers.get("X-Note")));
 const page=(html,data)=>new Response(html,{headers:{
 	"Content-Type":"text/html; charset=utf-8","X-Note":encodeURIComponent(JSON.stringify(data))
 }});
 const json=data=>new Response(JSON.stringify(data),{headers:{"Content-Type":"application/json; charset=utf-8"}});
-const base=()=>new URL("./",location.href).href;
-const prefix=()=>"math-notes:"+base();
-const entry=p=>base()+"saved/"+encodeURIComponent(p);
-const lookup=p=>caches.match(entry(p),{cacheName:prefix()+"pages"});
 const manifest_path=rev=>"offline.json?v="+rev;
-export const available=()=>isSecureContext && "serviceWorker" in navigator && "caches" in window;
-export const saved_info=async p=>meta(await lookup(p));
-export async function saved_html(p,version)
-{
-	if(!available()) return;
-	const item=await lookup(p);
-	if(!version || meta(item)?.version===version) return item?.text();
-}
 async function download(file,signal)
 {
 	if(!new URL(file,base()).href.startsWith(base())) throw Error("external resource");

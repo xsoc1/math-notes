@@ -93,7 +93,9 @@ export function path_panel(map,link,previews)
 	{
 		const neighbors=[];
 		for(const p of scope.ordered) neighbors[p.id]=Array.from(p.near,q=>q.id);
-		const task=worker=new Worker(new URL("./paths.js",import.meta.url),{type:"module"});
+		// A tab opened before independent asset versions has no worker link.
+		const url=document.getElementById("paths-worker")?.href || new URL("./paths.js",import.meta.url);
+		const task=worker=new Worker(url,{type:"module"});
 		task.onmessage=({data})=>
 		{
 			if(worker!==task) return;

@@ -1,24 +1,24 @@
 import {tracks as labels,subject,title,entry_title} from "./reading.js";
-import {available,changes,chosen,current_copy,download_tracks,offline_store,saved_info,track_id} from "./downloads.js";
+import {available,current_copy} from "./saved.js";
+import {changes,chosen,download_tracks,offline_store,track_id} from "./downloads.js";
 
 const $=id=>document.getElementById(id);
 const date=time=>new Date(time).toLocaleDateString("zh-CN");
 const label=track=>title(track.key)+" · "+labels[track.index];
 const size=bytes=>bytes<1048576?Math.ceil(bytes/1024)+" KB":(bytes/1048576).toFixed(1)+" MB";
-const reopen="math-notes:offline-reopen:"+location.pathname;
 const error_text=e=>e.name==="QuotaExceededError"?"存储空间不足，请先移除不需要的离线副本。":
 	e.message==="changed"?"站点已更新，请刷新后继续。":"保存未完成，请检查网络和浏览器存储后重试。";
 
-export function offline_library({rev,by_path,courses,groups,el,icon,link,notify,snapshot,removed,check_edition})
+export function offline_library({rev,by_path,courses,groups,el,icon,link,notify,snapshot,removed,check_edition,show,reopen})
 {
 	const owner=new Map();
 	let tracks,store;
-	const panel=$("offline"),button=$("save-offline"),list=$("offline-items"),status=$("offline-status");
+	const panel=$("offline"),list=$("offline-items"),status=$("offline-status");
 	const choices=$("offline-choices"),pick=$("offline-pick"),shelf=$("offline-saved");
 	const action=$("offline-action"),update=$("offline-update"),bar=$("offline-progress");
 	const filter=$("offline-filter"),query=$("offline-query"),remove=$("offline-remove");
 	const selected=new Set();
-	let current,saved,state,downloading,busy=false,browsing=false,stale=false,message="",retry,loadID=0;
+	let state,downloading,busy=false,browsing=false,stale=false,message="",retry,loadID=0;
 	let rows=[],cursor=0,finished;
 	function replace(catalog)
 	{
@@ -29,31 +29,11 @@ export function offline_library({rev,by_path,courses,groups,el,icon,link,notify,
 		for(const id of selected) if(!tracks.has(id)) selected.delete(id);
 		// Keep any in-progress transfer on the catalog it started with.
 		store=offline_store({rev,by_path:new Map(by_path),tracks,snapshot,removed});
-		current=current && by_path.get(current.p);
 		stale=false;
 		message="";
 		if(panel.open && !busy) refresh();
 	}
 	replace({rev,courses,groups});
-	async function show(note=current)
-	{
-		current=note;
-		if(!note) return;
-		button.disabled=true;
-		const ready=available();
-		const data=ready?await saved_info(note.p).catch(()=>null):null;
-		if(note!==current) return;
-		saved=data;
-		button.disabled=busy || !ready;
-		const text=!ready?"此浏览器不支持离线阅读":busy?"正在保存…":!data?"保存离线副本":
-			current_copy(note,data)?"已保存 · 查看离线阅读":"更新离线副本（保存于 "+date(data.time)+"）";
-		button.title=text;
-		button.setAttribute("aria-label",text);
-		button.setAttribute("aria-pressed",Boolean(data));
-		button.setAttribute("aria-busy",busy);
-		button.innerHTML=icon(current_copy(note,data)?"check":"download");
-	}
-
 	function more()
 	{
 		const fragment=document.createDocumentFragment();
@@ -366,16 +346,7 @@ export function offline_library({rev,by_path,courses,groups,el,icon,link,notify,
 	pick.onclick=()=>{message="";select_tab(false);};
 	shelf.onclick=()=>{message="";select_tab(true);};
 	filter.onchange=query.oninput=()=>{message="";entries();controls();};
-	$("open-offline").onclick=$("recent-offline").onclick=()=>open();
 	$("offline-close").onclick=()=>panel.close();
 	panel.onclick=e=>{if(e.target===panel) panel.close();};
-	button.onclick=()=>
-	{
-		if(!current || busy) return;
-		if(current_copy(current,saved)) return open();
-		download({single:current});
-	};
-	addEventListener("pageshow",()=>show());
-	try {if(sessionStorage.getItem(reopen)) {sessionStorage.removeItem(reopen);open();}} catch {}
-	return {show,open,replace};
+	return {open,replace,download,busy:()=>busy};
 }

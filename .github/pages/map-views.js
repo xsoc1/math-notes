@@ -23,7 +23,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	const input=$("sky-query"),hits=$("sky-results"),tabs=$("map-views");
 	let model,view,controlsView,selected,entry,free,freeKey,direction="both",mode="stars",history=[];
 	let lens=blank(-1);
-	let directory=false,chapterTable=false,scope,otherNote,multi=[],mounting=false,freeTarget,library;
+	let chapterTable=false,scope,otherNote,multi=[],mounting=false,freeTarget,lastStar,library;
 	const materials=graph_materials(questions,previews);
 	const context=$("graph-context"),trail=$("map-trail"),ask=$("scope-ask"),directoryButton=$("theory-home");
 	const canvas=star_canvas(previews,choose_item,held_detail,icon,materials);
@@ -242,7 +242,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	function select_scope(home,chapter=-1,keys=[])
 	{
 		lens={...blank(home),chapter};
-		multi=keys;selected=otherNote=null;history=[];directory=chapterTable=false;
+		multi=keys;selected=otherNote=null;history=[];chapterTable=false;
 		if(home<0) return;
 		if(direction!=="both") lens.direction=direction;
 		else
@@ -255,11 +255,12 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	function open_course(home,chapter=-1)
 	{
 		select_scope(home,chapter);
+		if(home<0) freeKey=lastStar=null;
 		rebuild();
 	}
 	function set_direction(value,example=null)
 	{
-		directory=chapterTable=false;
+		chapterTable=false;
 		lens.peer=-1;lens.example=example;lens.direction=value;
 		if(value==="join")
 		{
@@ -275,7 +276,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	}
 	function filter(id)
 	{
-		directory=chapterTable=false;
+		chapterTable=false;
 		lens.peer=id===lens.peer?-1:id;
 		if(lens.direction!=="join") selected=null;
 		rebuild();
@@ -316,13 +317,13 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	{
 		const card=$("peek");
 		savedPreview=!card.hidden&&$("rail-slot").contains(card)?
-			{view,mode,directory,hash:$("peek-open").hash}:null;
+			{view,mode,hash:$("peek-open").hash}:null;
 	}
 	function resume_preview()
 	{
 		const saved=savedPreview;
 		savedPreview=null;
-		if(saved&&saved.view===view&&saved.mode===mode&&saved.directory===directory&&
+		if(saved&&saved.view===view&&saved.mode===mode&&
 			previews.inspect($("graph-rail"),saved.hash,true)) return;
 		preview();
 	}
@@ -384,14 +385,14 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	}
 	function set_edge(edge)
 	{
-		directory=chapterTable=false;
+		chapterTable=false;
 		selected=model.nodes[edge[1]];
 		rebuild({edge,reset:false,animate:"focus"});
 	}
 	function remember(p)
 	{
 		if(selected&&p!==selected){history.push(selected.n.p);history=history.slice(-60);}
-		selected=p;otherNote=null;directory=chapterTable=false;
+		selected=p;otherNote=null;chapterTable=false;
 	}
 	function focus_note(p)
 	{
@@ -414,7 +415,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	function back()
 	{
 		close();
-		directory=chapterTable=false;
+		chapterTable=false;
 		selected=model.by_path.get(history.pop());
 		if(selected) focus_note(selected);
 		make_view();breadcrumb();render_theory({});
@@ -604,31 +605,18 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	}
 	function at_directory()
 	{
-		return directory||!selected&&!scope;
+		return !selected&&!scope;
 	}
 	function show_directory()
 	{
-		close();
-		directory=true;
-		render_theory();
-		breadcrumb();
+		open_course(-1);
 		$("theory-index").focus({preventScroll:true});
 	}
 	directoryButton.onclick=show_directory;
-	function resume_theory()
-	{
-		close();directory=false;
-		breadcrumb();render_theory();
-		directoryButton.focus({preventScroll:true});
-	}
 	function render_theory(move)
 	{
 		$("theory-field").dataset.direction=direction;
-		if(at_directory())
-		{
-			const label=selected?.title||scope?.name;
-			theory.catalog(model,label&&{label:label+(chapterTable?" · 章间关系":""),open:resume_theory});
-		}
+		if(at_directory()) theory.catalog(model);
 		else if(selected) theory.show(model,selected,history.length>0,move);
 		else if(chapterTable&&scope.course&&!scope.unit) theory.chapters(model,scope);
 		else theory.group(model,scope,move);
@@ -689,7 +677,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 			mode==="free"?free.anchor():canvas.anchor(selected.id)):null;
 		canvas.leave();
 		mode=next;
-		if(p||force) directory=chapterTable=false;
+		if(p||force) chapterTable=false;
 		for(const b of tabs.children)
 		{
 			b.setAttribute("aria-pressed",b.dataset.view===mode);
@@ -717,7 +705,6 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 			}
 		}
 	}
-	let lastStar;
 	for(const tab of tabs.children) tab.onclick=()=>
 	{
 		if(tab.dataset.view!==mode) change(tab.dataset.view);

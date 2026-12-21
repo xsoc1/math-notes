@@ -27,101 +27,41 @@ export function pointer_intent(delay,fire)
 
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi));
 const distance=(rect,x,y)=>Math.hypot(x-clamp(x,rect.left,rect.right),y-clamp(y,rect.top,rect.bottom));
-const overlap=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*
-	Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
-
-// Score the margins once, after the math has settled. Keep a clear path
-// beyond the pointer in the direction it was traveling. Never chase it.
-export function preview_margin(field,width,height,job,source,keep=[])
-{
-	const {x,y,heading}=job,top=field.top,bottom=field.bottom-height;
-	if(bottom<top||width>field.right-field.left) return;
-	const middle=clamp(y-height*.32,top,bottom);
-	let best,cost=Infinity;
-	for(const left of [field.left,field.right-width])
-		for(const start of [middle,top,bottom])
-		{
-			const rect={left,right:left+width,top:start,bottom:start+height};
-			const gap=distance(rect,x,y);
-			if(gap<48||overlap(rect,source)) continue;
-			let score=Math.abs(gap-195)*.28+Math.abs(start-middle)*.18;
-			if(gap<96) score+=3*(96-gap);
-			if(x>=left-20&&x<=rect.right+20) score+=190;
-			if(heading) for(const step of [55,105,165,240,310])
-			{
-				const d=distance(rect,x+heading.x*step,y+heading.y*step);
-				score+=Math.max(0,42-d)*(step<180?6:2);
-			}
-			for(const r of keep)
-			{
-				const area=overlap(rect,r);
-				if(area) score+=170+area*500/Math.max(1,Math.min(width*height,r.width*r.height));
-			}
-			if(score<cost){cost=score;best=rect;}
-		}
-	return best;
-}
-
-function margin_preview(card,job,rect,box)
-{
-	const {link}=job;
-	if(job.touch||job.keyboard||!Number.isFinite(job.x)||!link.closest("#paper,#reference")) return;
-	// Preserve the whole line, since adjacent links often occur in the same proof.
-	const column=link.closest("p,li,td,#paper,#reference").getBoundingClientRect();
-	const lane=new DOMRect(column.left,rect.top-9,column.width,rect.height+18);
-	const field={left:16,right:innerWidth-16,top:document.querySelector("header").getBoundingClientRect().bottom+12,bottom:innerHeight-14};
-	if(field.bottom-field.top<195||field.right-field.left<560) return;
-	let width=clamp(Math.floor((field.right-field.left)*.32),300,448),room=field.bottom-field.top;
-	const side=Math.max(lane.left-field.left,field.right-lane.right)-1;
-	const vertical=Math.max(lane.top-field.top,field.bottom-lane.bottom)-1;
-	if(side>=300) width=Math.min(width,Math.floor(side));
-	else if(vertical>=195) room=Math.min(room,Math.floor(vertical));
-	card.style.maxWidth=width+"px";
-	card.style.setProperty("--room",room+"px");
-	const margin=preview_margin(field,card.offsetWidth,card.offsetHeight,job,rect,box?[lane,box]:[lane]);
-	if(!margin)
-	{
-		card.style.maxWidth="";
-		card.style.removeProperty("--room");
-		return;
-	}
-	card.style.left=Math.round(margin.left)+"px";
-	card.style.top=Math.round(margin.top)+"px";
-	card.style.bottom="auto";
-	return true;
-}
 
 // Only the reader, saved items and search results use a floating card.
 // Graph previews occupy a reserved region and never need pointer positioning.
 function place(card,job)
 {
-	const {link,y,touch}=job;
-	let rect=[...link.getClientRects()].find(r=>r.top<=y && y<=r.bottom) || link.getBoundingClientRect();
-	const edge=12;
-	const top=edge+(card.closest("dialog")?0:document.querySelector("header").offsetHeight);
+	const {link,x,y,touch}=job;
+	// A wrapped link belongs to the line under the pointer, not the entire
+	// theorem box. Keep the preview inside that reader when comparing notes.
+	const rect=[...link.getClientRects()].find(r=>r.top<=y && y<=r.bottom) || link.getBoundingClientRect();
+	const pane=link.closest("#scroll,#side-scroll")?.getBoundingClientRect();
 	const panel=link.closest("dialog")?.getBoundingClientRect();
-	const space=panel && innerWidth-panel.right-(touch?16:9)-edge,beside=space>=320;
+	const edge=12;
+	const top=(pane?.top??(panel?0:document.querySelector("header").offsetHeight))+edge;
+	const bottom=(pane?.bottom??innerHeight)-edge;
+	const start=(pane?.left??0)+edge,end=(pane?.right??innerWidth)-edge;
+	const height=pane?.height??innerHeight;
+	const space=panel && end-panel.right-(touch?16:9),beside=space>=320;
 	const gap=touch?16:panel && !beside?0:9;
-	const box=link.closest("#paper .call")?.getBoundingClientRect();
-	if(margin_preview(card,job,rect,box)) return;
-	if(box && Math.max(box.top-top,innerHeight-edge-box.bottom)>=Math.min(350,card.offsetHeight)+gap)
-		rect=box;
 	const bounds=panel||rect;
-	const leftSpace=bounds.left-gap-edge,rightSpace=innerWidth-bounds.right-gap-edge;
+	const leftSpace=bounds.left-gap-start,rightSpace=end-bounds.right-gap;
 	const sideWidth=Math.max(leftSpace,rightSpace);
-	if(touch&&innerHeight<500&&sideWidth>=300)
+	if(touch&&height<500&&sideWidth>=300)
 	{
 		card.style.maxWidth=sideWidth+"px";
+		card.style.setProperty("--room",(bottom-top)+"px");
 		card.style.left=(rightSpace>=leftSpace?bounds.right+gap:bounds.left-gap-card.offsetWidth)+"px";
-		card.style.top=top+"px";
+		card.style.top=(pane?clamp(rect.top-gap,top,bottom-card.offsetHeight):top)+"px";
 		card.style.bottom="auto";
-		card.style.setProperty("--room",(innerHeight-edge-top)+"px");
 		return;
 	}
-	card.style.maxWidth=beside?space+"px":rect===box && box.width>=310?box.width+"px":"";
+	card.style.maxWidth=beside?space+"px":pane?(end-start)+"px":"";
 	const width=card.offsetWidth;
-	const above=rect.top-gap-top,below=innerHeight-rect.bottom-gap-edge;
-	let left=rect===box?rect.left:rect.left-22,room;
+	const above=rect.top-gap-top,below=bottom-rect.bottom-gap;
+	let left=rect.left-22,room;
+	if(pane&&Number.isFinite(x)) left=Math.max(left,x-width+36);
 	card.style.top=card.style.bottom="auto";
 	const sidebar=link.closest("#tree") && rect.right+gap+width+edge<=innerWidth;
 	const outline=link.closest("#toc") && rect.left-gap>=width+edge;
@@ -133,7 +73,7 @@ function place(card,job)
 		card.style[upper?"top":"bottom"]=inset+"px";
 		room=innerHeight-inset-(upper?edge:top);
 	}
-	else if(below>=above || (!touch && below>=Math.min(370,innerHeight*.55)))
+	else if(below>=above || (!touch && below>=Math.min(370,height*.55)))
 	{
 		card.style.top=rect.bottom+gap+"px";
 		room=below;
@@ -143,7 +83,7 @@ function place(card,job)
 		card.style.bottom=innerHeight-rect.top+gap+"px";
 		room=above;
 	}
-	card.style.left=Math.max(edge,Math.min(left,innerWidth-width-edge))+"px";
+	card.style.left=clamp(left,start,end-width)+"px";
 	card.style.setProperty("--room",room+"px");
 }
 
@@ -169,7 +109,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	const warm=pointer_intent(90,item=>enabled?preload(item):warm_note(item)),preview=pointer_intent(preview_delay,show);
 	const rail=$("graph-rail"),slot=$("rail-slot");
 	let active,pending,timer,holdWarm,blocked,effect,leaving,inspector;
-	let mouseX,mouseY,heading,lastMove=0,paused=false;
+	let mouseX,mouseY,paused=false;
 	function moving(e)
 	{
 		return !paused && !e.buttons && e.pointerType!=="touch";
@@ -450,7 +390,6 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		if(pending.keyboard) return;
 		pending.x=e.clientX;
 		pending.y=e.clientY;
-		pending.heading=heading;
 		warm.move(pending,e);
 		preview.move(pending,e);
 	}
@@ -527,14 +466,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		{
 			// WebKit sends pointermove at the old coordinates when scrolling
 			// puts a different row under the pointer. Ignore it after a drag too.
-			if(mouseX!==e.clientX || mouseY!==e.clientY)
-			{
-				paused=Boolean(e.buttons);
-				const dx=e.clientX-mouseX,dy=e.clientY-mouseY,d=Math.hypot(dx,dy);
-				if(paused||e.timeStamp-lastMove>300) heading=null;
-				else if(d>=3) heading={x:dx/d,y:dy/d};
-				lastMove=e.timeStamp;
-			}
+			if(mouseX!==e.clientX || mouseY!==e.clientY) paused=Boolean(e.buttons);
 			mouseX=e.clientX;mouseY=e.clientY;
 			return;
 		}

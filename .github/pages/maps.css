@@ -163,8 +163,7 @@
 /* A theory is read in the same direction as a citation on the canvas. */
 #theory-index{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1}
 .theory-list{max-width:880px;margin:auto;padding:clamp(24px,5vh,64px) clamp(18px,4vw,56px) 70px}
-.theory-intro{display:flex;align-items:baseline;gap:8px 24px;flex-wrap:wrap;justify-content:space-between;margin-bottom:20px}
-.theory-intro h2{font-size:23px;margin:0}
+.theory-list>h2{font-size:23px;margin:0 0 20px}
 .theory-list summary,.theory-list button{
 	display:flex;align-items:center;gap:12px;min-height:44px;width:100%;height:auto;text-align:left;
 	padding:9px;color:var(--text);border-radius:6px;line-height:1.5;overflow-wrap:anywhere
@@ -185,13 +184,6 @@
 .theory-chapter>button small:first-child{flex:none;color:var(--muted)}
 .theory-chapter>button small.blue:first-child{color:var(--blue)}
 .theory-chapter>button small.gold:first-child{color:var(--gold)}
-.theory-resume{min-width:0;max-width:100%}
-.theory-resume:empty{display:none}
-.theory-resume button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.theory-resume button{
-	min-height:36px;padding:6px 10px;gap:7px;line-height:1.5;font-size:13px;
-	font-weight:550;background:var(--active);color:var(--accent)
-}
 #theory-index:focus{outline:none}
 @media(max-width:630px){
 	.theory-chapter>button small:last-child{display:none}

@@ -4,15 +4,15 @@ import {readFileSync} from "node:fs";
 import {setImmediate} from "node:timers/promises";
 import {JSDOM} from "jsdom";
 import {favorites} from "./favorites.js";
-import {link_previews,pointer_intent,preview_margin} from "./peek.js";
+import {link_previews,pointer_intent} from "./peek.js";
 
 const mouse=x=>({clientX:x,clientY:20,pointerType:"mouse",buttons:0});
 
-test("a late formula cannot change the docked title, excerpt or bookmark after switching nodes",async t=>
+function preview_page(t)
 {
 	const {window}=new JSDOM(readFileSync(new URL("index.html",import.meta.url),"utf8"),{url:"https://example.test/"});
 	const {document,MutationObserver}=window;
-	const globals={window,document,MutationObserver,matchMedia:()=>({matches:false}),
+	const globals={window,document,MutationObserver,innerWidth:1440,innerHeight:860,matchMedia:()=>({matches:true}),
 		addEventListener:window.addEventListener.bind(window)};
 	for(const [key,value] of Object.entries(globals))
 	{
@@ -23,6 +23,12 @@ test("a late formula cannot change the docked title, excerpt or bookmark after s
 	t.after(()=>window.close());
 	document.fonts={ready:Promise.resolve()};
 	const el=id=>document.getElementById(id);
+	return {window,document,el};
+}
+
+test("a late formula cannot change the docked title, excerpt or bookmark after switching nodes",async t=>
+{
+	const {document,el}=preview_page(t);
 	el("graph").hidden=false;
 	const notes=["a","b","c"].map(p=>({p,title:p,course:"拓扑"}));
 	const by_path=new Map(notes.map(n=>[n.p,n]));
@@ -63,25 +69,67 @@ test("a late formula cannot change the docked title, excerpt or bookmark after s
 	assert.equal(document.querySelector(".peek-stage"),null);
 });
 
-test("a reading preview leaves the line and the next stretch of the pointer's route open",()=>
+test("reader previews stay by the hovered or held link in its own reading pane",async t=>
 {
-	const field={left:16,top:110,right:1184,bottom:720};
-	const source={left:585,right:615,top:348,bottom:372};
-	const place=(dx,keep=[])=>preview_margin(field,360,390,{x:600,y:360,heading:{x:dx,y:0}},source,keep);
-	assert.equal(place(1).left,16);
-	assert.equal(place(-1).right,1184);
-	const branch={left:85,right:610,top:252,bottom:512,width:525,height:260};
-	assert.equal(place(0,[branch]).right,1184);
-	const row={left:286,right:953,top:481,bottom:532,width:667,height:51};
-	const note={left:301,right:404,top:490,bottom:522};
-	const p={x:394,y:506,heading:{x:1,y:0}};
-	assert(preview_margin(field,331,261,p,note,[row]).bottom<=row.top);
-	const proof={left:302,right:899,top:468,bottom:514,width:597,height:46};
-	const link={left:530,right:612,top:479,bottom:502};
-	assert(preview_margin(field,371,261,{x:565,y:492},link,[proof]).bottom<=proof.top);
-	const edge={left:40,right:86,top:195,bottom:240};
-	assert.equal(preview_margin(field,360,390,{x:65,y:225},edge).right,1184);
-	assert.equal(preview_margin(field,680,420,{x:600,y:360},source),undefined);
+	const {window,document,el}=preview_page(t);
+	t.mock.timers.enable({apis:["setTimeout"]});
+	const card=el("peek"),note={p:"a",title:"积分",course:"分析"};
+	const previews=link_previews({
+		linked_note:()=>note,bookmarks:{preview(){}},pretty:x=>x,prepare_preview:async()=>null,
+		preview_content:async()=>({part:document.createRange().createContextualFragment(note.title)})
+	});
+	const link=document.createElement("a");
+	link.href="#note/a";
+	const call=document.createElement("div");
+	call.className="call";
+	call.append(link);
+	el("paper").replaceChildren(call);
+	const box=(...args)=>new window.DOMRect(...args);
+	el("scroll").getBoundingClientRect=()=>box(280,60,780,800);
+	call.getBoundingClientRect=()=>box(330,80,680,430);
+	link.getClientRects=()=>[box(710,126,210,24),box(344,162,90,24)];
+	Object.defineProperty(card,"offsetWidth",{value:448});
+	Object.defineProperty(card,"offsetHeight",{value:290});
+	link.dispatchEvent(new window.MouseEvent("pointermove",{bubbles:true,clientX:377,clientY:176}));
+	t.mock.timers.tick(240);
+	await setImmediate();
+	assert.equal(card.parentElement,el("peek-layer"));
+	assert.equal(card.hidden,false);
+	assert.equal(card.style.top,"195px");
+	assert.equal(card.style.left,"322px");
+	previews.dismiss();
+	el("side").hidden=false;
+	el("reference").append(link);
+	el("side-scroll").getBoundingClientRect=()=>box(610,110,600,680);
+	link.getClientRects=()=>[box(1110,738,60,24)];
+	function touch(type)
+	{
+		const [rect]=link.getClientRects();
+		const event=new window.MouseEvent(type,{bubbles:true,clientX:rect.left+20,clientY:rect.top+10});
+		link.dispatchEvent(Object.assign(event,{pointerType:"touch",isPrimary:true,pointerId:1}));
+	}
+	touch("pointerdown");
+	t.mock.timers.tick(100);
+	touch("pointerup");
+	t.mock.timers.tick(460);
+	assert.equal(card.hidden,true);
+	touch("pointerdown");
+	t.mock.timers.tick(460);
+	touch("pointerup");
+	await setImmediate();
+	assert.equal(card.hidden,false);
+	assert.equal(card.style.bottom,"138px");
+	assert.equal(card.style.left,"750px");
+	assert(card.classList.contains("held"));
+	previews.dismiss();
+	el("side-scroll").getBoundingClientRect=()=>box(310,76,900,400);
+	link.getClientRects=()=>[box(1110,415,60,24)];
+	touch("pointerdown");
+	t.mock.timers.tick(460);
+	touch("pointerup");
+	await setImmediate();
+	assert.equal(card.style.left,"646px");
+	assert.equal(card.style.top,"174px");
 });
 
 test("a slow sweep along one title is not a pause; small jitter is allowed",t=>

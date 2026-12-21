@@ -26,7 +26,7 @@ function catalog(rows)
 	return {model,atlas};
 }
 
-test("theory can return to its directory even when the chapter table hides the bottom dock",t=>
+test("all three views share the course, chapter and reset from the theory directory",t=>
 {
 	const {window}=new JSDOM(readFileSync(new URL("index.html",import.meta.url),"utf8"));
 	const {document}=window;
@@ -35,36 +35,65 @@ test("theory can return to its directory even when the chapter table hides the b
 		createRadialGradient:()=>({addColorStop(){}}),
 		fillRect(){},beginPath(){},arc(){},stroke(){},fill(){},moveTo(){},lineTo(){}
 	});
-	const env={window,document,getComputedStyle:window.getComputedStyle.bind(window),
-		matchMedia:()=>({matches:true,addEventListener(){}}),cancelAnimationFrame(){},ResizeObserver:class{observe(){}}};
+	const env={window,document,Option:window.Option,getComputedStyle:window.getComputedStyle.bind(window),
+		matchMedia:()=>({matches:true,addEventListener(){}}),requestAnimationFrame(){},cancelAnimationFrame(){},ResizeObserver:class{observe(){}}};
 	Object.assign(globalThis,env);
 	t.after(()=>{window.close();for(const key of Object.keys(env)) delete globalThis[key];});
-	const {model,atlas}=catalog([["分析","积分",[],"01_准备"],["分析","换序",[0],"02_后续"]]);
+	const course="高等概率论";
+	const {model,atlas}=catalog([[course,"积分",[],"01_准备"],[course,"换序",[0],"02_后续"],["分析","卷积",[1],"01_积分"]]);
 	const get=q=>document.querySelector(q);
 	get("#graph").hidden=false;
-	const map=graph_views(model.nodes.map(p=>p.n),{stars:atlas,uses:{}},{...elements(document),icon,
+	const core=model.ids.map(i=>[i,i,0]);
+	const map=graph_views(model.nodes.map(p=>p.n),{stars:atlas,core,uses:{}},{...elements(document),icon,
 		previews:{attach(){},interrupt(){},dismiss(){},inspect(){}},questions:{picking:()=>false}});
-	map.open(null,"graph","both",["分析"]);
-	const theory=get('[data-view="theory"]'),home=get("#theory-home");
+	map.open(null,"graph","both",[course]);
+	const stars=get('[data-view="stars"]'),free=get('[data-view="free"]'),theory=get('[data-view="theory"]'),home=get("#theory-home");
+	function check_directory()
+	{
+		assert.equal(get("#theory-index").hidden,false);
+		assert.equal(get("#theory-units").hidden,true);
+		assert.equal(get("#graph-context").hidden,true);
+		assert.equal(map.reference(),null);
+		stars.click();
+		assert.equal(get("#graph-context").hidden,true);
+		assert.equal(get("#map-trail").textContent,"");
+		free.click();
+		assert.equal(get("#options :checked"),null);
+		assert.match(get("#count").textContent,/^3 个节点/);
+		theory.click();
+		assert.equal(get("#theory-index").hidden,false);
+	}
+	free.click();
+	assert.equal(get("#course span").textContent,course);
+	assert.match(get("#count").textContent,/^2 个节点/);
 	theory.click();
+	assert.equal(get("#theory-index").hidden,true);
+	assert.equal(get("#map-trail").textContent,course);
 	get("#theory-axis button").click();
 	assert.equal(get("#theory-units").hidden,false);
 	assert.equal(get("#theory-dock").hidden,true);
 	assert.equal(home.closest("[hidden]"),null);
 	home.click();
-	assert.equal(get("#theory-index").hidden,false);
-	assert.equal(get("#theory-units").hidden,true);
-	assert.equal(get("#graph-context").hidden,true);
-	get(".theory-resume button").click();
-	assert.equal(get("#theory-units").hidden,false);
+	check_directory();
+	get('[aria-label="查看高等概率论的课程脉络"]').click();
+	get("#theory-axis button").click();
 	get(".unit-line>button").click();
 	assert.equal(get("#theory-field").hidden,false);
+	stars.click();
+	assert.match(get("#map-trail").textContent,/准备/);
+	free.click();
+	assert.match(get("#count").textContent,/^1 个节点/);
 	theory.click();
-	assert.equal(get("#theory-index").hidden,false);
-	get('[data-view="stars"]').click();
 	assert.match(get("#map-trail").textContent,/准备/);
 	theory.click();
-	assert.equal(get("#theory-index").hidden,false);
+	check_directory();
+	free.click();
+	for(const box of document.querySelectorAll("#options input")) box.click();
+	theory.click();
+	assert.match(get("#map-trail").textContent,/高等概率论/);
+	assert.match(get("#map-trail").textContent,/分析/);
+	home.dispatchEvent(new window.KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
+	check_directory();
 });
 
 test("the atlas follows the reading catalog and only real body citations, in either direction",()=>

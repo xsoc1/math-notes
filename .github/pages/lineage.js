@@ -9,18 +9,15 @@ export function lineage({el,link,icon,button,quote,select,back,change,choose,dri
 {
 	const field=$("theory-field"),left=$("premises"),right=$("consequences"),axis=$("theory-axis");
 	const wires=$("theory-wires"),dock=$("theory-dock"),index=$("theory-index");
-	let model,center,category,pages=[0,0],size,last,canBack=false,listed,position=null;
+	let model,center,category,pages=[0,0],size,last,canBack=false,listed,position=0;
 	const overview=$("theory-units");
 	let overviewScope;
-	// The return shortcut can change the height above the first course.
-	// Restore the rows, rather than the old distance from the page title.
 	function remember_index()
 	{
-		if(!index.hidden&&index.clientHeight)
-			position=index.scrollTop>0?index.scrollTop-index.querySelector(".theory-intro").offsetHeight:null;
+		if(!index.hidden&&index.clientHeight) position=index.scrollTop;
 	}
 	const narrow=()=>field.clientWidth<650;
-	function catalog(data,previous)
+	function catalog(data)
 	{
 		remember_index();
 		center=category=null;
@@ -29,10 +26,9 @@ export function lineage({el,link,icon,button,quote,select,back,change,choose,dri
 		if(listed!==data)
 		{
 			listed=data;
-			position=null;
-			const root=el("div","","theory-list"),head=el("div","","theory-intro");
-			head.append(el("h2","脉络目录"),el("div","","theory-resume"));
-			root.append(head);
+			position=0;
+			const root=el("div","","theory-list");
+			root.append(el("h2","脉络目录"));
 			function shortcut(course,unit)
 			{
 				const name=(unit||course).name;
@@ -91,16 +87,7 @@ export function lineage({el,link,icon,button,quote,select,back,change,choose,dri
 			}
 			index.replaceChildren(root);
 		}
-		const resume=index.querySelector(".theory-resume");
-		resume.replaceChildren();
-		if(previous)
-		{
-			const b=button("","branch",previous.open);
-			b.append(el("span","继续查看 · "+previous.label));
-			b.title="继续查看"+previous.label;
-			resume.append(b);
-		}
-		index.scrollTop=position==null?0:position+index.querySelector(".theory-intro").offsetHeight;
+		index.scrollTop=position;
 		marked();
 	}
 	function wing(parent,list,side)

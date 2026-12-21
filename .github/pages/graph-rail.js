@@ -5,13 +5,13 @@ const $=id=>document.getElementById(id);
 
 // The rail and the graph share the same model. A lecture in the all-notes
 // graph uses its own body links; it never becomes a star by being previewed.
-export function graph_rail({previews,el,icon,locate,indicate})
+export function graph_rail({previews,el,icon,locate,indicate,mark})
 {
 	const idle=$("rail-idle"),links=$("rail-links"),scroll=$("rail-scroll");
-	let model,notes;
+	let model,notes,scope;
 	function open(n,initial=false)
 	{
-		if(n) previews.inspect($("rail-header"),note_url(n.p),initial);
+		if(n) previews.inspect($("graph-rail"),note_url(n.p),initial);
 	}
 	function item(note,source)
 	{
@@ -21,6 +21,7 @@ export function graph_rail({previews,el,icon,locate,indicate})
 		const text=el("span");
 		text.append(el("strong",note.title),el("small",node?model.bands[node.band].name:note.course));
 		title.append(dot,text);
+		title.dataset.preview=note_url(note.p);
 		title.onclick=()=>open(note);
 		line.append(title);
 		if(source)
@@ -29,7 +30,8 @@ export function graph_rail({previews,el,icon,locate,indicate})
 			excerpt.innerHTML=icon("quote");
 			excerpt.title="查看《"+b.title+"》引用《"+a.title+"》的原段";
 			excerpt.setAttribute("aria-label",excerpt.title);
-			excerpt.onclick=()=>previews.inspect($("rail-header"),citation_url(b,a));
+			excerpt.dataset.preview=citation_url(b,a);
+			excerpt.onclick=()=>previews.inspect($("graph-rail"),citation_url(b,a));
 			line.append(excerpt);
 		}
 		return line;
@@ -42,11 +44,20 @@ export function graph_rail({previews,el,icon,locate,indicate})
 			idle.append(el("p","在自由图谱里选择一篇笔记阅读。"));
 			return;
 		}
-		idle.append(el("h3","常被引用的笔记"));
-		for(const id of model.leaders.slice(0,9))
+		if(scope)
+		{
+			const {name,ids,inside,labels,counts}=scope;
+			const head=el("div","","rail-summary");
+			head.append(el("strong",name),el("span",ids.size+" 篇 · "+inside.length+" 条内部引用"),
+				el("span",labels[0]+" "+counts[0]+"　"+labels[1]+" "+counts[1]));
+			idle.append(head);
+		}
+		idle.append(el("h3",scope?"范围内常被引用的笔记":"常被引用的笔记"));
+		const top=scope?model.leaders.filter(id=>scope.ids.has(id)):model.leaders;
+		for(const id of top.slice(0,9))
 		{
 			const n=model.nodes[id],line=item(n.n);
-			line.append(el("small",n.uses.length+" 次"));
+			line.append(el("small",(scope?"全库 ":"")+n.uses.length+" 次"));
 			idle.append(line);
 		}
 	}
@@ -60,6 +71,7 @@ export function graph_rail({previews,el,icon,locate,indicate})
 	}
 	function show(note,via)
 	{
+		mark();
 		indicate(note.id);
 		idle.hidden=true;
 		links.replaceChildren();
@@ -112,9 +124,14 @@ export function graph_rail({previews,el,icon,locate,indicate})
 	previews.attach({show,clear,caption});
 	return {
 		open,
+		context(next)
+		{
+			if(scope===next) return;
+			scope=next;summary();
+		},
 		catalog(data,library)
 		{
-			model=data;notes=library;
+			model=data;notes=library;scope=null;
 			summary();
 		}
 	};

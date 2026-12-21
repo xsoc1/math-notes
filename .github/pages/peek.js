@@ -179,35 +179,13 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		if(active && (!active.link.isConnected || active.link.closest("[hidden]"))) dismiss();
 	});
 
-	const toggle=$("preview-toggle"),key="math-notes:previews:v1";
 	let enabled=true;
-	function mode(graph)
+	function enable(value)
 	{
-		const label=graph?"预览侧栏":"浮窗预览";
-		toggle.firstElementChild.firstChild.data=label.slice(0,2);
-		toggle.firstElementChild.lastElementChild.textContent=label.slice(2);
-		toggle.setAttribute("aria-label",label);
-		toggle.title=(enabled?"关闭":"开启")+label;
-	}
-	function set_enabled(value)
-	{
+		if(enabled===value) return;
 		enabled=value;
-		toggle.setAttribute("aria-checked",enabled);
-		mode(!$("graph").hidden);
-		rail.hidden=!enabled;
 		if(!enabled) dismiss();
 	}
-	try {enabled=localStorage.getItem(key)!=="off";} catch {}
-	set_enabled(enabled);
-	toggle.onclick=()=>
-	{
-		set_enabled(!enabled);
-		try {localStorage.setItem(key,enabled?"on":"off");} catch {}
-	};
-	window.addEventListener("storage",e=>
-	{
-		if(e.key===key || e.key===null) set_enabled(e.newValue!=="off");
-	});
 
 	function prepare(job)
 	{
@@ -220,7 +198,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	}
 	function preload(job)
 	{
-		if(document.body.classList.contains("qa-open") && job.link.closest("#graph")) return;
+		if(document.body.matches(".qa-open:not(.picking)") && job.link.closest("#graph,#graph-rail")) return;
 		if(job===pending && enabled && !navigator.connection?.saveData) prepare(job);
 	}
 	function cancel_pending()
@@ -319,8 +297,8 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	{
 		const {link,note,hash}=job;
 		if(!link.isConnected||link.closest("[hidden]")) return;
-		const docked=job.docked=Boolean(link.closest("#graph"));
-		if(docked && document.body.classList.contains("qa-open"))
+		const docked=job.docked=Boolean(link.closest("#graph,#graph-rail"));
+		if(docked && document.body.matches(".qa-open:not(.picking)"))
 		{
 			stay();
 			job.focus?.(true);
@@ -451,7 +429,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 			if(!note) return;
 			if(!enabled)
 			{
-				if(!link.closest("#graph")&&!link.dataset.preview) warm.move(note,e);
+				if(!link.closest("#graph,#graph-rail")&&!link.dataset.preview) warm.move(note,e);
 				return;
 			}
 			pending={link,note,hash};
@@ -479,7 +457,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	function source(target)
 	{
 		const link=target.closest('a[href^="#note/"],[data-preview]');
-		if(link?.closest("#reader,#results,#selection,.shelf,#pairs,#matches,#routes,.sky-links,#qa-panel")) return link;
+		if(link?.closest("#reader,#rail,#results,#selection,.shelf,#pairs,#matches,#routes,.sky-links,#qa-panel")) return link;
 	}
 	function enter(e)
 	{
@@ -666,5 +644,5 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		show({link,hash,note,initial});
 		return true;
 	}
-	return {dismiss,interrupt,point,hold,moving,inspect,mode,attach(panel){inspector=panel;}};
+	return {dismiss,interrupt,point,hold,moving,inspect,enable,attach(panel){inspector=panel;}};
 }

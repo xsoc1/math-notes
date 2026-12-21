@@ -120,7 +120,9 @@ export function materials(host)
 		const header=n.title+(label?" · "+label:"");
 		const limit=10000-header.length-20;
 		if(text.length>limit){text=short(text,limit);clipped=true;}
-		return {path:n.p,version:n.version,at,href:note_url(n.p,at),title:n.title,header,label,text,clipped,
+		const href=note_url(n.p,at);
+		const origin=item.hash || (!ref.selection && primary?.node===start?note_url(n.p):href);
+		return {path:n.p,version:n.version,at,href,target:origin,selection:!!ref.selection,title:n.title,header,label,text,clipped,
 			links:[...links].slice(0,24)};
 	}
 	function expand(item)

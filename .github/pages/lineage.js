@@ -5,17 +5,18 @@ import {animate,middle,reduced,travel} from "./map-motion.js";
 const $=id=>document.getElementById(id);
 const kind=n=>note_tone(n)==="other"?"条目":n.kind==="定义"?"定义":"结论";
 
-export function lineage({el,link,icon,button,quote,select,back,change,directory})
+export function lineage({el,link,icon,button,quote,select,back,change,directory,choose,drill,inspect,marked})
 {
 	const field=$("theory-field"),left=$("premises"),right=$("consequences"),axis=$("theory-axis");
 	const wires=$("theory-wires"),dock=$("theory-dock"),index=$("theory-index");
-	let model,center,pages=[0,0],size,last,canBack=false,listed,position=0;
+	let model,center,category,pages=[0,0],size,last,canBack=false,listed,position=0;
+	const overview=$("theory-units");
 	const narrow=()=>field.clientWidth<650;
 	function catalog(data,previous)
 	{
 		if(!index.hidden && index.clientHeight) position=index.scrollTop;
-		center=null;
-		field.hidden=dock.hidden=true;
+		center=category=null;
+		field.hidden=dock.hidden=overview.hidden=true;
 		index.hidden=false;
 		if(listed!==data)
 		{
@@ -24,6 +25,18 @@ export function lineage({el,link,icon,button,quote,select,back,change,directory}
 			const root=el("div","","theory-list"),head=el("div","","theory-intro");
 			head.append(el("h2","脉络目录"),el("span","本篇引用 → 所选笔记 → 引用本篇"));
 			root.append(head,el("div","","theory-resume"));
+			function shortcut(course,unit)
+			{
+				const name=(unit||course).name;
+				const see=button(unit?"章节脉络":"课程脉络","branch",event=>
+				{
+					event.preventDefault();
+					event.stopPropagation();
+					choose(course.id,unit?.id);
+				},"查看"+name+"的"+(unit?"章节":"课程")+"脉络");
+				see.className="theory-category";
+				return see;
+			}
 			for(const c of data.courses)
 			{
 				const course=el("details","","theory-course"),label=el("summary");
@@ -31,6 +44,7 @@ export function lineage({el,link,icon,button,quote,select,back,change,directory}
 				sign.setAttribute("aria-hidden","true");
 				sign.style.setProperty("--subject",c.color);
 				label.append(sign,el("b",c.name),el("small",c.units.length+" 章 · "+c.ids.length+" 篇"));
+				label.append(shortcut(c));
 				label.insertAdjacentHTML("beforeend",icon("arrow"));
 				course.append(label);
 				course.ontoggle=()=>
@@ -45,6 +59,7 @@ export function lineage({el,link,icon,button,quote,select,back,change,directory}
 						lastBand=band;
 						const chapter=el("details","","theory-chapter"),summary=el("summary");
 						summary.append(el("span",unit.name),el("small",unit.ids.length+" 篇"));
+						summary.append(shortcut(c,unit));
 						summary.insertAdjacentHTML("beforeend",icon("arrow"));
 						chapter.append(summary);
 						chapter.ontoggle=()=>
@@ -59,6 +74,7 @@ export function lineage({el,link,icon,button,quote,select,back,change,directory}
 									el("small",p.basis.length+" 篇依据 · "+p.uses.length+" 处引用"));
 								chapter.append(b);
 							}
+							marked();
 						};
 						course.append(chapter);
 					}
@@ -76,13 +92,15 @@ export function lineage({el,link,icon,button,quote,select,back,change,directory}
 			resume.append(b);
 		}
 		index.scrollTop=position;
+		marked();
 	}
 	function wing(parent,list,side)
 	{
-		const label=side?"引用本篇":"本篇引用",total=Math.ceil(list.length/size);
+		const label=category?category.labels[side]:side?"引用本篇":"本篇引用",total=Math.ceil(list.length/size);
 		pages[side]=Math.min(pages[side],Math.max(0,total-1));
 		const page=pages[side],head=el("div","","wing-head"),cards=el("div","","wing-cards");
-		head.append(el("b",label),el("span",String(list.length)));
+		parent.setAttribute("aria-label",label);
+		head.append(el("b",label),el("span",String(category?category.counts[side]:list.length)));
 		if(total>1)
 		{
 			const step=delta=>
@@ -97,6 +115,16 @@ export function lineage({el,link,icon,button,quote,select,back,change,directory}
 		}
 		for(const id of list.slice(page*size,(page+1)*size))
 		{
+			if(category)
+			{
+				const group=id,box=el("div","","theory-card category-card");
+				const open=button("","",()=>inspect(group,side),group.name+" · "+group.rows.length+" 条引用");
+				box.style.setProperty("--course-color",model.courses[group.course].color);
+				open.append(el("strong",group.name),el("small",group.rows.length+" 条引用"));
+				open.insertAdjacentHTML("beforeend",icon("arrow"));
+				box.append(open);cards.append(box);
+				continue;
+			}
 			const node=model.nodes[id],n=node.n;
 			const [a,b]=side?[center,node]:[node,center];
 			const box=el("div","","theory-card"),open=button("","",()=>select(node,box),n.title+" · 设为中心");
@@ -108,7 +136,7 @@ export function lineage({el,link,icon,button,quote,select,back,change,directory}
 			box.append(open,quote(a,b,true));
 			cards.append(box);
 		}
-		if(!list.length) cards.append(el("div",side?"还没有其他结构化笔记引用本篇":"本篇没有引用其他结构化笔记","wing-empty"));
+		if(!list.length) cards.append(el("div",category?"暂无此方向的引用":side?"还没有其他结构化笔记引用本篇":"本篇没有引用其他结构化笔记","wing-empty"));
 		parent.replaceChildren(head,cards);
 	}
 	function render(movement)
@@ -121,10 +149,27 @@ export function lineage({el,link,icon,button,quote,select,back,change,directory}
 			for(const card of field.querySelectorAll(".theory-card"))
 				before.set(Number(card.dataset.node),middle(card));
 		}
-		const vertical=narrow(),short=field.clientHeight<390;
+		const vertical=narrow();
 		field.classList.toggle("stacked",vertical);
-		size=vertical?2:Math.min(5,Math.max(1,Math.floor((field.clientHeight-62)/(short?58:76))));
+		size=vertical?2:Math.min(5,Math.max(1,Math.floor((field.clientHeight-64)/89)));
 		last=[field.clientWidth,field.clientHeight];
+		if(category)
+		{
+			wing(left,category.sides[0],0);wing(right,category.sides[1],1);
+			const {name,unit,multi,parts,ids,inside}=category;
+			const action=multi?"所选课程":unit?"本章笔记":"章节脉络";
+			const focus=button("","",drill,"查看"+name+"的"+action);
+			focus.className="theory-center category-center";
+			focus.append(el("small",multi?category.chosen.length+" 门课程":unit?category.course.name:parts.length+" 章"),
+				el("b",multi?"课程对照":unit?unit.title:name),el("small",ids.size+" 篇 · "+inside.length+" 条内部引用"));
+			axis.replaceChildren(focus);
+			dock.replaceChildren(button("目录","list",directory,"返回脉络目录"),
+				button(action,unit?"book":"branch",drill),button("星图定位","target",()=>change("stars")));
+			dock.lastChild.classList.add("sky-primary");
+			connect(vertical,focus,movement);
+			if(movement) animate(focus,[{opacity:.35,transform:"scale(.93)"},{opacity:1,transform:"none"}],200);
+			return;
+		}
 		wing(left,center.basis,0);wing(right,center.uses,1);
 		const n=center.n;
 		const focus=link(n,"");
@@ -138,6 +183,7 @@ export function lineage({el,link,icon,button,quote,select,back,change,directory}
 		dock.replaceChildren(button("目录","list",directory,"返回脉络目录"),prev,source,button("星图定位","target",()=>change("stars",center)));
 		dock.lastChild.classList.add("sky-primary");
 		connect(vertical,focus,movement);
+		marked();
 		if(!movement) return;
 		if(movement.side==null)
 		{
@@ -196,7 +242,7 @@ export function lineage({el,link,icon,button,quote,select,back,change,directory}
 			group.innerHTML='<path d="'+path+'"/><circle cx="'+(incoming?u:x)+'" cy="'+(incoming?v:y)+'" r="3"/>'+
 				'<path transform="translate('+end.join(" ")+')" d="'+(vertical?'M-4 -8 0 -1 4 -8':'M-8 -4 -1 0 -8 4')+'"/>'+
 				'<path class="hit" d="'+path+'"/>';
-			group.querySelector(".hit").onclick=()=>item.querySelector("a").click();
+			group.querySelector(".hit").onclick=()=>item.querySelector(category?"button":"a").click();
 			item.onpointerenter=()=>group.classList.add("lit");
 			item.onpointerleave=()=>group.classList.remove("lit");
 			wires.append(group);
@@ -215,13 +261,13 @@ export function lineage({el,link,icon,button,quote,select,back,change,directory}
 	}
 	new ResizeObserver(()=>
 	{
-		if(!center||!field.clientWidth) return;
+		if(!(center||category)||!field.clientWidth) return;
 		if(field.clientWidth!==last?.[0]||field.clientHeight!==last?.[1]) render();
 	}).observe(field);
 	function show(data,node,previous,move)
 	{
 		if(!index.hidden) position=index.scrollTop;
-		index.hidden=true;
+		index.hidden=overview.hidden=true;
 		field.hidden=dock.hidden=false;
 		canBack=previous;
 		const changed=center?.n.p!==node.n.p;
@@ -233,7 +279,59 @@ export function lineage({el,link,icon,button,quote,select,back,change,directory}
 			for(const [side,list] of [node.basis,node.uses].entries())
 				pages[side]=Math.floor(Math.max(0,list.indexOf(center?.id))/size);
 		}
-		model=data;center=node;render(move);
+		model=data;category=null;center=node;render(move);
 	}
-	return {catalog,show};
+	function group(data,scope,move)
+	{
+		if(!index.hidden) position=index.scrollTop;
+		index.hidden=overview.hidden=true;
+		field.hidden=dock.hidden=false;
+		if(category!==scope) pages=[0,0];
+		model=data;category=scope;center=null;
+		render(move);
+	}
+	// Within a course, every badge opens the precise citations behind it.
+	function chapters(data,scope)
+	{
+		model=data;center=category=null;
+		field.hidden=dock.hidden=index.hidden=true;
+		overview.hidden=false;
+		const {course,parts,inside}=scope;
+		const table=el("div","","unit-table"),head=el("div","","unit-heading");
+		const count=inside.length-parts.reduce((n,p)=>n+p.inside,0);
+		head.append(button("课程脉络","back",()=>choose(course.id)),
+			el("strong",course.name),el("small",parts.length+" 章 · "+count+" 条跨章引用"));
+		const labels=el("div","","unit-line unit-labels");
+		labels.append(el("span","本章引用"),el("span","章节"),el("span","引用本章"));
+		table.append(head,labels);
+		const order=new Map(parts.map(({unit},i)=>[unit.id,i+1]));
+		function related(map,side)
+		{
+			const group=el("div","","unit-pins");
+			for(const [id,rows] of [...map].sort(([a],[b])=>a-b))
+			{
+				const unit=data.units[id];
+				const target=button(String(order.get(id)).padStart(2,"0"),"",()=>
+					inspect({rows,course:unit.c,chapter:id,name:unit.name},side),
+					unit.name+" · "+rows.length+" 条跨章引用");
+				group.append(target);
+			}
+			if(!map.size) group.append(el("span","—"));
+			return group;
+		}
+		let lastBand;
+		for(const p of parts)
+		{
+			const {unit}=p,band=data.bands[unit.band];
+			if(band.volume&&lastBand!==band) table.append(el("b",band.volume+" · "+band.name,"unit-band"));
+			lastBand=band;
+			const row=el("div","","unit-line");
+			const focus=button("","",()=>choose(course.id,unit.id),"查看"+unit.name+"的章节脉络");
+			focus.append(el("small",String(order.get(unit.id)).padStart(2,"0")),el("strong",unit.title));
+			row.append(related(p.before,0),focus,related(p.after,1));
+			table.append(row);
+		}
+		overview.replaceChildren(table);overview.scrollTop=0;
+	}
+	return {catalog,show,group,chapters};
 }

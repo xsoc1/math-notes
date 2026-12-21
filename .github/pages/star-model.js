@@ -108,13 +108,13 @@ function junctions(nodes,course)
 	return result.sort((a,b)=>b.direct-a.direct || b.count-a.count || b.rows.length-a.rows.length);
 }
 
-export function course_view(model,{home,chapter=-1,direction="in",example,peer=-1})
+export function course_view(model,{home,chapter=-1,direction="in",example,peer=-1},boundary)
 {
 	const {nodes,courses,cross}=model,course=courses[home];
 	if(!course) return {rows:cross,groups:new Map(),pairs:cross};
 	const local=direction==="out"?0:1;
-	const incoming=course.incoming.filter(([,b])=>chapter<0||nodes[b].u===chapter);
-	const outgoing=course.outgoing.filter(([a])=>chapter<0||nodes[a].u===chapter);
+	const incoming=boundary?boundary[0].flatMap(g=>g.rows):course.incoming.filter(([,b])=>chapter<0||nodes[b].u===chapter);
+	const outgoing=boundary?boundary[1].flatMap(g=>g.rows):course.outgoing.filter(([a])=>chapter<0||nodes[a].u===chapter);
 	const meeting=direction==="join"?course.examples.find(x=>x.id===example):null;
 	const pairs=meeting?meeting.rows:direction==="out"?outgoing:incoming;
 	const groups=meeting?meeting.groups:new Map();

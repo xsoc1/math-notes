@@ -1,3 +1,4 @@
+import {workspace} from "./panels.js";
 import {paginate,sections,reading_position,block_at,heading_index,first_visible} from "./lecture.js";
 import {catalog_view,elements,pretty} from "./catalog-view.js";
 import {icon} from "./icons.js";
@@ -44,17 +45,16 @@ function notify(message)
 	clearTimeout(timer);
 	timer=setTimeout(()=>$("toast").hidden=true,2800);
 }
-let library,notes,rev,files,graph,current,offline,questions,route_id=0;
+let library,notes,rev,files,graph,current,offline,questions,applyDirection,route_id=0;
 const sources=new Map(),by_path=new Map();
 const tree=$("tree");
 let courses,groups,menu;
-const close_tree=()=>document.body.classList.remove("drawer");
+const close_tree=()=>{document.body.classList.remove("drawer");$("menu").setAttribute("aria-expanded","false");};
 $("fold").onclick=()=>tree.querySelectorAll("details[open]").forEach(d=>d.open=false);
-$("toggle").onclick=()=>document.body.classList.toggle("collapsed");
 $("shade").onclick=close_tree;
 $("menu").onclick=()=>
 {
-	document.body.classList.toggle("drawer");
+	desk.toggle_tree();
 	const selected=tree.querySelector(".selected");
 	if(selected) menu?.highlight_row(selected);
 };
@@ -367,7 +367,6 @@ function outline(n)
 {
 	titles=build_outline(paper,n,toc);
 	$("outline").hidden=!titles.length;
-	$("show-outline").hidden=!titles.length;
 }
 function show_outline(side)
 {
@@ -392,7 +391,6 @@ function show_outline(side)
 	panel.showModal();
 	list.querySelector(".here")?.scrollIntoView({block:"center"});
 }
-$("show-outline").onclick=()=>show_outline(false);
 $("side-outline").onclick=()=>show_outline(true);
 $("contents-close").onclick=()=>$("contents").close();
 $("contents").onclick=e=>{if(e.target===$("contents")) $("contents").close();};
@@ -597,6 +595,7 @@ function split_layout(enabled)
 	const y=node && node.getBoundingClientRect().top-top;
 	$("reader").classList.toggle("split",enabled);
 	$("side").hidden=!enabled;
+	desk.fit();
 	if(node) align_block(node,inset()+y);
 }
 let other,side_id=0;
@@ -822,7 +821,7 @@ function load_graph()
 		// Lazy code and styles can finish after a catalog change.
 		if(layouts.version!==library.indexes["graph.json"]) layouts=await files.index("graph.json");
 		if(graph) graph.replace(notes,layouts);
-		else graph=graph_views(notes,layouts,{link,el,icon,previews});
+		else graph=graph_views(notes,layouts,{link,el,icon,previews,questions,applyDirection});
 		graph_rev=rev;
 	}).finally(()=>{graph_request=null;});
 	return graph_request;
@@ -902,13 +901,13 @@ async function route(restore=false)
 	if(!$("reader").hidden && !$("catalog").hidden) catalog_scroll=scroll.scrollTop;
 	close_tree();
 	const show=/^#graph(?:[/?]|$)/.test(location.hash);
-	if(!show) graph?.leave();
+	if(!show){questions?.endPick();graph?.leave();}
 	$("reader").hidden=show;
 	$("graph").hidden=!show;
 	$("read").classList.toggle("active",!show);
 	$("network").classList.toggle("active",show);
 	document.body.classList.toggle("graph-mode",show);
-	previews.mode(show);
+	if(show) desk.refresh();
 	try
 	{
 		const path=show?(location.hash.startsWith("#graph/")?decodeURIComponent(location.hash.slice(7)):null):
@@ -926,14 +925,16 @@ async function route(restore=false)
 			try {await load_graph();}
 			finally {if(id===route_id) $("graph").removeAttribute("aria-busy");}
 			if(id!==route_id) return;
-			const subject=new URLSearchParams(location.hash.split("?")[1]).get("course");
-			graph.open(by_path.get(path),key,direction,subject);
+			const subject=new URLSearchParams(location.hash.split("?")[1]);
+			graph.open(by_path.get(path),key,direction,subject.getAll("course"),subject.get("chapter"));
+			if(questions.picking()) graph.refresh_materials();
 			return;
 		}
 		const catalog=!location.hash || location.hash==="#home" || location.hash.startsWith("#course/");
 		$("reader").classList.toggle("browsing",catalog);
 		$("catalog").hidden=!catalog;
-		$("sheet").hidden=$("rail").hidden=catalog;
+		$("sheet").hidden=catalog;
+		desk.refresh();
 		if(catalog)
 		{
 			show_catalog(saved);
@@ -968,7 +969,8 @@ async function route(restore=false)
 		if(!(e instanceof Unavailable)) {console.error(e);notify("加载失败，请刷新页面重试");return;}
 		close_side();
 		catalog_hash=null;
-		$("sheet").hidden=$("rail").hidden=true;
+		$("sheet").hidden=true;
+		desk.refresh();
 		$("reader").classList.add("browsing");
 		const root=$("catalog"),saved=el("button","查看离线笔记"),retry=el("button","重试"),buttons=el("div","","recovery");
 		saved.onclick=()=>offline.open();
@@ -994,6 +996,7 @@ const previews=link_previews({
 	linked_note,preview_content,prepare_preview,warm_note,bookmarks,fill_math,pretty,icon,compare_note,
 	pinned:node=>pins.has(node)
 });
+const desk=workspace({pin:pin_readers,previews,questions:()=>questions,restore:()=>graph?.preview()});
 let finder;
 // Offer the original targets near the current paragraph before asking the
 // reader to search again. Do not turn a navigation backlink into a premise.
@@ -1079,7 +1082,7 @@ async function start()
 	});
 	const initial=location.hash.startsWith("#note/") && linked_note(location.hash);
 	if(initial) content(initial).catch(()=>{});
-	direction_controls(value=>
+	applyDirection=direction_controls(value=>
 	{
 		direction=value;
 		previews.interrupt();
@@ -1102,13 +1105,13 @@ async function start()
 			if(snapshots.has(n) || by_path.get(n.p)?.version!==n.version) throw Error("stale");
 			return root;
 		},
-		pin:pin_readers,
-		layout(show)
+		layout:desk.layout,refresh()
 		{
-			pin_readers();
-			document.body.classList.toggle("qa-open",show);
-			$("qa-panel").hidden=!show;
-		}
+			desk.refresh();
+			graph?.refresh_materials();
+		},
+		inspect:hash=>previews.inspect($("graph"),hash),
+		clearPreview:()=>previews.dismiss()
 	});
 	$("show-favorites").disabled=false;
 	addEventListener("hashchange",()=>route(true));

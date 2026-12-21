@@ -5,7 +5,7 @@ import {route_bundle} from "./atlas.js";
 
 const $=id=>document.getElementById(id);
 
-export function path_panel(map,link,previews)
+export function path_panel(map,link,previews,materials)
 {
 	const panel=$("routes"),ends=[$("path-start"),$("path-end")],find=$("find");
 	const status=$("path-status"),list=$("path-list"),pages=$("path-pages");
@@ -70,8 +70,7 @@ export function path_panel(map,link,previews)
 			}
 			const ask=document.createElement("button");
 			ask.className="qa-path";
-			ask.textContent="逐步解释";
-			ask.setAttribute("aria-label","解释通路 "+(offset+i+1));
+			ask.dataset.route=offset+i+1;
 			row.append(ask);
 			button.onclick=()=>
 			{
@@ -82,6 +81,7 @@ export function path_panel(map,link,previews)
 			};
 			list.append(row);
 		}
+		materials.mark();
 		list.scrollTop=0;
 		if(!tools.hidden) compare.click();
 		else list.querySelector("button")?.click();

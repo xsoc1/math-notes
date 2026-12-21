@@ -2,7 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {JSDOM} from "jsdom";
 import {read_answer,pairing,estimate,usage_summary,cost_hint} from "./qa-client.js";
-import {panel_resize} from "./qa-resize.js";
+import {panel_resize} from "./panels.js";
+import {collect_materials} from "./qa-graph.js";
+import {note_url} from "./common.js";
+import {citation_url} from "./usage.js";
 import {new_thread} from "./qa-store.js";
 import {materials,selection_text} from "./qa-sources.js";
 import {submit,prepare,generate} from "./qa-session.js";
@@ -21,9 +24,9 @@ test("usage reports distinguish no ceiling, a finite budget and an unqueried gat
 	assert.match(cost_hint(limited,2000000),/预留 ¥2.0000/);
 });
 
-test("the QA divider keeps separate sizes across rotation, cancelled drags, keyboard and reset",t=>
+test("the shared divider keeps separate sizes across rotation, cancelled drags, keyboard and reset",t=>
 {
-	const {window}=new JSDOM('<header></header><aside id="qa-panel"></aside>',{url:site});
+	const {window}=new JSDOM('<header></header><aside id="desk"></aside>',{url:site});
 	let frame,room=1100;
 	Object.assign(globalThis,{document:window.document,window,location:window.location,
 		localStorage:window.localStorage,innerWidth:1194,requestAnimationFrame:fn=>{frame=fn;return 1;},
@@ -41,49 +44,94 @@ test("the QA divider keeps separate sizes across rotation, cancelled drags, keyb
 	grip.setPointerCapture=()=>{};
 	const point=(x,y)=>({pointerType:"touch",pointerId:5,isPrimary:true,button:0,clientX:x,clientY:y,preventDefault(){}});
 	const key=key=>grip.dispatchEvent(new window.KeyboardEvent("keydown",{key}));
-	assert.equal(size(),370);
+	assert.equal(size(),380);
 	grip.onpointerdown(point(824,300));
 	grip.onpointermove(point(700,302));
 	frame();
-	assert.equal(size(),494);
+	assert.equal(size(),504);
 	grip.onpointerup(point(700,302));
 	globalThis.innerWidth=834;
 	sync();
 	assert.equal(grip.getAttribute("aria-orientation"),"horizontal");
-	assert.equal(size(),540);
+	assert.equal(size(),480);
 	grip.onpointerdown(point(406,560));
 	grip.onpointerup(point(409,420));
-	assert.equal(size(),680);
+	assert.equal(size(),620);
 	room=440;
 	sync();
 	assert.equal(size(),343);
 	room=1100;
 	sync();
-	assert.equal(size(),680);
+	assert.equal(size(),620);
 	document.body.classList.add("graph-mode");
 	sync();
-	assert.equal(grip.getAttribute("aria-valuemax"),"760");
+	assert.equal(grip.getAttribute("aria-valuemax"),"680");
 	document.body.classList.remove("graph-mode");
 	sync();
 	grip.onpointerdown(point(400,400));
 	grip.onpointermove(point(400,500));
 	grip.onpointercancel(point(400,500));
 	assert.equal(frame,null);
-	assert.equal(size(),680);
+	assert.equal(size(),620);
 	globalThis.innerWidth=1194;
 	sync();
-	assert.equal(size(),494);
+	assert.equal(size(),504);
 	key("ArrowRight");
-	assert.equal(size(),478);
+	assert.equal(size(),488);
 	key("Home");
-	assert.equal(size(),328);
+	assert.equal(size(),320);
 	key("Enter");
-	assert.equal(size(),370);
+	assert.equal(size(),380);
 	globalThis.innerWidth=834;
 	sync();
-	assert.equal(size(),680);
+	assert.equal(size(),620);
 	grip.ondblclick();
-	assert.equal(size(),540);
+	assert.equal(size(),480);
+	const tree=document.createElement("aside");
+	tree.id="sidebar";
+	const left=panel_resize(tree,()=>{},()=>{},true);
+	left.sync();
+	assert.equal(left.size,280);
+	const edge=tree.firstElementChild;
+	edge.setPointerCapture=()=>{};
+	edge.onpointerdown(point(280,350));
+	edge.onpointerup(point(350,351));
+	assert.equal(left.size,350);
+	edge.dispatchEvent(new window.KeyboardEvent("keydown",{key:"ArrowLeft"}));
+	assert.equal(left.size,334);
+	left.sync(296);
+	assert.equal(left.size,296);
+	left.sync();
+	assert.equal(left.size,334);
+	assert.equal(size(),480);
+	window.innerHeight=390;
+	sync();
+	assert.equal(grip.getAttribute("aria-orientation"),"vertical");
+	globalThis.innerWidth=1024;window.innerHeight=1366;
+	sync();
+	assert.equal(grip.getAttribute("aria-orientation"),"horizontal");
+});
+
+test("graph selection adds a citation atomically and retains a separately chosen statement",async()=>
+{
+	const a={p:"分析/A.md",id:0},b={p:"方程/B.md",uses:{0:"^step"}};
+	const note={hash:note_url(a.p)},edge={hash:citation_url(b,a)};
+	const source={
+		expand:item=>[note,item],
+		read:async item=>({path:item===note?a.p:b.p,href:item.hash,text:item===note?"依据":"使用处"})
+	};
+	const pair=await collect_materials([],[edge],source);
+	assert.deepEqual(pair.map(s=>s.text),["依据","使用处"]);
+	assert.deepEqual(await collect_materials(pair,[edge],source),[]);
+	const start=await collect_materials([],[note],source);
+	const both=await collect_materials(start,[edge],source);
+	assert.equal(both.length,2);
+	assert.deepEqual(await collect_materials(both,[edge],source),start);
+	const path=await collect_materials(start,[note,edge],source,false);
+	assert.deepEqual(path.map(s=>s.target),[note.hash,edge.hash]);
+	const full=Array.from({length:11},(_,i)=>({href:"#"+i}));
+	await assert.rejects(collect_materials(full,[edge],source),/capacity/);
+	assert.equal(full.length,11);
 });
 
 test("pairing accepts only complete Worker origins; the upstream key is not a credential here",()=>

@@ -43,7 +43,7 @@
 </head>
 <body>
 	<header>
-		<button id="menu" title="课程目录" data-icon="menu"></button>
+		<button id="menu" aria-label="课程目录" aria-controls="sidebar" title="课程目录" data-icon="menu"></button>
 		<a class="brand" href="#home"><img alt="" src="./logo.svg?v=2">数学笔记</a>
 		<nav>
 			<a href="#home" id="read" class="active" data-icon="book"><span>笔记</span>阅读</a>
@@ -61,8 +61,8 @@
 	</header>
 	<div id="reader">
 		<div id="shade"></div>
-		<aside id="sidebar">
-			<div class="row"><b>课程目录</b><button title="全部折叠" id="fold" data-icon="fold"></button></div>
+		<aside id="sidebar" aria-label="课程目录">
+			<div class="row"><b>课程目录</b><button title="全部折叠" id="fold" data-icon="fold"></button><button id="close-tree" title="关闭课程目录" aria-label="关闭课程目录" data-icon="x"></button></div>
 			<div id="tree" role="navigation" aria-label="课程目录"></div>
 			<div id="totals" data-icon="library"><span id="note-count"></span><button id="open-offline" data-icon="download" aria-haspopup="dialog">离线阅读</button></div>
 		</aside>
@@ -70,8 +70,8 @@
 			<section id="catalog" hidden></section>
 			<div id="sheet">
 				<div id="pathbar">
-					<button id="toggle" data-icon="panel" title="切换侧栏"></button>
-					<button id="show-outline" data-icon="list" aria-haspopup="dialog" hidden>本页目录</button>
+					<button id="toggle" data-icon="panel" title="切换课程目录" aria-label="切换课程目录" aria-controls="sidebar"></button>
+					<button id="show-outline" data-icon="list" aria-label="本页目录" title="打开阅读目录" aria-controls="rail">本页目录</button>
 					<div id="crumbs"></div>
 					<button id="parallel" data-icon="split" title="并排阅读" aria-label="并排阅读" aria-haspopup="dialog"><span>并排</span></button>
 					<button id="save-offline" data-icon="download" title="保存离线副本" aria-label="保存离线副本" disabled></button>
@@ -96,17 +96,7 @@
 			</div>
 			<div id="side-scroll"><article id="reference"></article></div>
 		</aside>
-		<aside id="rail">
-			<div id="near">
-				<div class="row"><b data-icon="graph">局部关系图</b><a id="expand" data-icon="expand" title="展开关系图谱"></a></div>
-				<div class="direction" role="group" aria-label="局部图推演方向"></div>
-				<div id="mini"></div>
-				<a id="mini-count" hidden></a>
-				<div class="legend"><span>当前</span><span>定义</span><span>结论</span><span id="mini-other" hidden>其他</span></div>
-			</div>
-			<div id="outline"><b data-icon="list">本页目录</b><div id="toc"></div></div>
-			<button id="incoming" data-icon="links"></button>
-		</aside>
+
 	</div>
 	<section id="graph" hidden>
 		<div id="map-head">
@@ -119,6 +109,10 @@
 				<label data-icon="search"><input id="sky-query" placeholder="定位笔记…" autocomplete="off" aria-label="按标题或别名定位笔记" aria-controls="sky-results"></label>
 				<div id="sky-results" hidden></div>
 			</div>
+		</div>
+		<div id="graph-context" hidden>
+			<div id="map-trail" role="navigation" aria-label="图谱当前位置"></div>
+			<button id="scope-ask" data-icon="ask" hidden><span>问本课</span></button>
 		</div>
 		<div id="star" class="sky-links">
 			<div id="star-window">
@@ -141,6 +135,7 @@
 		</div>
 		<div id="lineage" class="sky-links" hidden>
 			<div id="theory-index" role="navigation" aria-label="脉络目录" hidden></div>
+			<section id="theory-units" aria-label="章节脉络" hidden></section>
 			<div id="theory-field">
 				<svg id="theory-wires" aria-hidden="true"></svg>
 				<section id="premises" aria-label="本篇引用"></section>
@@ -213,16 +208,38 @@
 				<div id="selection" aria-live="polite" hidden></div>
 			</div>
 		</div>
-		<aside id="graph-rail" aria-label="图谱预览">
-			<div id="rail-header"><b data-icon="book">笔记预览</b><span>悬停或长按节点</span></div>
+
+	</section>
+	<aside id="desk" aria-label="右侧栏" hidden>
+		<div id="desk-bar">
+			<div role="group" aria-label="侧栏内容">
+				<button id="tab-outline" data-icon="list" aria-controls="rail">目录</button>
+				<button id="tab-preview" data-icon="book" aria-controls="graph-rail">预览</button>
+				<button id="tab-qa" data-icon="ask" aria-controls="qa-panel">答疑</button>
+			</div>
+			<button id="desk-expand" data-icon="expand" title="展开侧栏" aria-label="展开侧栏"></button>
+			<button id="desk-close" data-icon="x" title="关闭右侧栏" aria-label="关闭右侧栏"></button>
+		</div>
+		<section id="rail" aria-label="阅读目录" hidden>
+			<div id="near">
+				<div class="row"><b data-icon="graph">局部关系图</b><a id="expand" data-icon="expand" title="展开关系图谱"></a></div>
+				<div class="direction" role="group" aria-label="局部图推演方向"></div>
+				<div id="mini"></div>
+				<a id="mini-count" hidden></a>
+				<div class="legend"><span>当前</span><span>定义</span><span>结论</span><span id="mini-other" hidden>其他</span></div>
+			</div>
+			<div id="outline"><b data-icon="list">本页目录</b><div id="toc"></div></div>
+			<button id="incoming" data-icon="links"></button>
+		</section>
+		<section id="graph-rail" aria-label="图谱预览" hidden>
 			<div id="rail-scroll">
 				<div id="rail-idle"></div>
 				<div id="rail-slot"></div>
 				<div id="rail-links" hidden></div>
 			</div>
-		</aside>
-	</section>
-	<aside id="qa-panel" aria-label="AI 答疑" hidden></aside>
+		</section>
+		<section id="qa-panel" aria-label="AI 答疑" hidden></section>
+	</aside>
 	<button id="qa-selection" data-icon="ask" hidden>问这段</button>
 	<dialog id="contents" class="collection" aria-labelledby="contents-title">
 		<div class="row">
@@ -309,6 +326,7 @@
 			<div class="peek-head">
 				<span id="peek-kind" hidden></span>
 				<a id="peek-open"><span id="peek-title"></span><span data-icon="external"></span></a>
+				<a id="peek-original" data-open-original aria-label="打开原文" hidden>打开原文</a>
 				<button type="button" id="peek-parallel" data-icon="split" title="并排阅读" aria-label="并排阅读" hidden></button>
 				<button type="button" id="peek-ask" data-icon="ask" title="问这段" aria-label="问这段"></button>
 				<button type="button" id="peek-save" data-icon="bookmark" hidden><span></span></button>

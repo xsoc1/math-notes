@@ -35,8 +35,8 @@ export function review_source(root,source,{host,visit,compare})
 {
 	const buttons=collection("qa-actions");
 	const note=host.by_path.get(source.path);
-	const same=note?.version===source.version;
-	root.append(el("h3",source.header),el("p",same?(source.original?"你编辑过的材料":"提问时的原文"):"原文已更新或移动，以下保留当时的材料。","qa-hint"));
+	const same=source.summary||note?.version===source.version;
+	root.append(el("h3",source.header),el("p",same?(source.original?"你编辑过的材料":source.summary?"图谱引用摘要":"提问时的原文"):"原文已更新或移动，以下保留当时的材料。","qa-hint"));
 	if(note)
 	{
 		const jump=link(same?"查看原段":"查看现版",note_url(source.path,source.at));
@@ -55,7 +55,7 @@ export function review_source(root,source,{host,visit,compare})
 	}
 }
 
-export function material_editor(root,{thread,source,connection,save,host,attach,review,back})
+export function material_editor(root,{thread,source,connection,choose,save,host,attach,review,back})
 {
 	const options=collection("qa-actions");
 	const stack=el("div","","qa-materials");
@@ -65,6 +65,7 @@ export function material_editor(root,{thread,source,connection,save,host,attach,
 	lookup.setAttribute("aria-label","查找补充材料");
 	const rows=el("div","","qa-suggest");
 	const current=host.current();
+	options.append(button("从图谱选取",choose,"qa-secondary","graph"));
 	if(current) options.append(button("加入当前内容",async()=>{await attach(current);refresh();},"qa-secondary","plus"));
 	if(host.context({pane:"reference"})) options.append(button("加入对读栏",async()=>
 	{
@@ -72,7 +73,7 @@ export function material_editor(root,{thread,source,connection,save,host,attach,
 		thread.mode="compare";save();refresh();
 	},"qa-secondary","split"));
 	root.append(el("p","只发送下面选中的材料和历史。点击条目核对原文，去掉不需要的部分。","qa-hint"),options,stack,suggestions);
-	const picked=hash=>thread.sources.some(s=>s.href===hash);
+	const picked=hash=>thread.sources.some(s=>s.target===hash||s.href===hash);
 	function row(hash,name,extra,item={hash})
 	{
 		const added=!item.tex && picked(hash);

@@ -11,13 +11,13 @@ import {ease,mix,phase} from "./map-motion.js";
 const $=id=>document.getElementById(id);
 
 // Filter first: a path must not pass through a hidden course or a hidden note.
-export function network(notes,layout,selected,direction="both")
+export function network(notes,layout,selected,direction="both",chapter=null)
 {
 	const points=new Map(),edges=[],cross=[],titles=new Map();
 	for(const [id,x,y] of layout)
 	{
 		const n=notes[id],key=course_key(n);
-		if(selected.size && !selected.has(key)) continue;
+		if(selected.size && !selected.has(key) || chapter && !chapter.paths.has(n.p)) continue;
 		const p={id,x,y,n,key,tone:tone(n),near:new Set()};
 		points.set(id,p);
 		const name=normalize(n.title).replace(/\s/g,"");
@@ -289,7 +289,7 @@ export function begin_frame(ctx,width,height,ratio)
 	ctx.setTransform(w/width,0,0,h/height,0,0);
 }
 
-function graph_canvas(select,previews)
+function graph_canvas(select,previews,materials)
 {
 	const canvas=$("map"),ctx=canvas.getContext("2d");
 	const aim=$("aim"),overlay=document.createElement("canvas");
@@ -505,7 +505,11 @@ function graph_canvas(select,previews)
 		if(tile) clear_tile();
 		begin_frame(ctx,width,height,ratio);
 		if(progress===1) motion=null;
-		if(bundle) return draw_bundle(ctx,bundle,hover,row,zoom,direction,color,labels,lit_wire);
+		if(bundle)
+		{
+			draw_bundle(ctx,bundle,hover,row,zoom,direction,color,labels,lit_wire);
+			return badges();
+		}
 		const background=map_lines(color,ordered.length,zoom,ratio,dim);
 		if(motion?.leaving.length)
 		{
@@ -633,7 +637,7 @@ function graph_canvas(select,previews)
 				ctx.fillText(text,x,y);
 				labels.push({p,x:x+w/2,y,w});
 			}
-			return;
+			return badges();
 		}
 		if(columns)
 		{
@@ -715,6 +719,15 @@ function graph_canvas(select,previews)
 			}
 		}
 		ctx.globalAlpha=1;
+		badges();
+	}
+	function badges()
+	{
+		materials.draw(ctx,id=>
+		{
+			const p=ordered.find(row=>row.id===id);
+			return p&&{x:p.sx,y:p.sy,r:p.r};
+		},path&&width<580);
 	}
 	function zoom_at(k,x,y)
 	{
@@ -850,9 +863,14 @@ function graph_canvas(select,previews)
 		pan(dx,dy){ox+=dx;oy+=dy;interact(true);},
 		click(p,touch)
 		{
+			// A pending route needs its endpoints first. After the path is
+			// drawn its notes and edges can be picked like any other view.
+			if(picking&&p) return select(p);
+			if(p&&materials.take(Array.isArray(p)?citation(p):note_url(p.n.p))) return;
 			// A short touch near a thin line must not navigate accidentally.
 			if(Array.isArray(p)) {if(!touch) window.location.hash=citation(p);return;}
 			if(!p && trail) return highlight(null);
+			if(materials.active()) return;
 			if(p && p===center) window.location.hash=note_url(p.n.p);
 			else select(p);
 		}
@@ -975,7 +993,7 @@ function graph_canvas(select,previews)
 	return {redraw:refresh,display,follow,highlight,emphasize,selection_anchor,arrive};
 }
 
-export function full_graph(notes,layouts,link,icon,previews)
+export function full_graph(notes,layouts,link,icon,previews,{changed,materials})
 {
 	for(const [id,refs] of Object.entries(layouts.uses || {})) notes[id].uses=refs;
 	const mode=$("mode"),course=$("course"),picker=$("courses"),options=$("options");
@@ -983,9 +1001,9 @@ export function full_graph(notes,layouts,link,icon,previews)
 	const panel=$("comparison"),pairs=$("pairs"),levels=$("levels");
 	const base=$("base-course");
 	const [less,more]=$("depth").querySelectorAll("button");
-	const map=graph_canvas(p=>routes.active?routes.choose(p):select(p),previews);
-	const routes=path_panel(map,link,previews);
-	let scope,chosen,depth=1,tab="cross",overview,entry,direction,groups;
+	const map=graph_canvas(p=>routes.active?routes.choose(p):select(p),previews,materials);
+	const routes=path_panel(map,link,previews,materials);
+	let scope,chosen,depth=1,tab="cross",overview,entry,direction,groups,chapter;
 	$("paths").disabled=false;
 	$("paths").onclick=()=>
 	{
@@ -998,7 +1016,6 @@ export function full_graph(notes,layouts,link,icon,previews)
 	{
 		previews.interrupt();
 		selection.hidden=!p;
-		if(p&&p!==chosen) previews.inspect(selection,note_url(p.n.p),true);
 		chosen=p;
 		let nodes=scope.ordered,edges=scope.edges,rings,names;
 		const split=!p && !panel.hidden && tab==="cross";
@@ -1052,6 +1069,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 			$("compare-picked").disabled?"再选一门课进行对照":tab==="same"?"所选课程之间没有同名笔记":!directed?"所选课程之间没有直接引用":"这个方向没有跨课引用，试试切换方向";
 		const home=!p && panel.hidden && !routes.active?scope.key:null;
 		map.display(nodes,edges,{layers:rings,depth,duplicates:names,split,direction,home});
+		changed(chosen?.n,scope.keys,chapter);
 	}
 	function set_depth(value)
 	{
@@ -1155,7 +1173,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 		const focus=keep?chosen?.n.p:null;
 		const selected=new Set([...options.querySelectorAll(":checked")].map(box=>box.value));
 		const labels=[...selected].map(course_title);
-		course.querySelector("span").textContent=!labels.length?"全部课程":labels.length<3?labels.join(" · "):"已选 "+labels.length+" 门";
+		course.querySelector("span").textContent=chapter?chapter.name:!labels.length?"全部课程":labels.length<3?labels.join(" · "):"已选 "+labels.length+" 门";
 		course.title=labels.join("、")||"选择课程，可多选";
 		$("compare-picked").disabled=selected.size===1;
 		$("compare-picked").textContent=selected.size===1?"再选一门课":"跨课对照";
@@ -1163,9 +1181,10 @@ export function full_graph(notes,layouts,link,icon,previews)
 		const keys=selected.size?[...selected]:Array.from(options.querySelectorAll("input"),box=>box.value);
 		base.replaceChildren(...keys.map(key=>new Option(course_title(key),key)));
 		if(keys.includes(previous)) base.value=previous;
-		scope=network(notes,layouts[mode.value],selected,direction);
+		scope=network(notes,layouts[mode.value],selected,direction,chapter);
+		scope.keys=[...selected];
 		overview=scope.ordered;
-		scope.key=JSON.stringify([mode.value,...selected]);
+		scope.key=JSON.stringify([mode.value,...selected,chapter?.name]);
 		levels.max=Math.max(1,scope.points.size-1);
 		levels.value=depth=Math.min(depth,Number(levels.max));
 		if(routes.active)
@@ -1175,15 +1194,16 @@ export function full_graph(notes,layouts,link,icon,previews)
 		}
 		else compare(!panel.hidden,focus?scope.ordered.find(p=>p.n.p===focus):null);
 	}
-	options.onchange=()=>update();
+	options.onchange=()=>{chapter=null;update();};
 	$("clear-courses").onclick=()=>
 	{
+		chapter=null;
 		for(const box of options.querySelectorAll("input")) box.checked=false;
 		update();
 	};
-	function courses(keep=false)
+	function courses(keep=false,keys=[])
 	{
-		const selected=new Set(keep?[...options.querySelectorAll(":checked")].map(box=>box.value):[]);
+		const selected=new Set(keep?[...options.querySelectorAll(":checked")].map(box=>box.value):keys);
 		const counts=new Map();
 		for(const [id] of layouts[mode.value])
 		{
@@ -1201,7 +1221,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 		}
 		update(keep);
 	}
-	mode.onchange=()=>courses();
+	mode.onchange=()=>{chapter=null;courses();};
 	function locate()
 	{
 		const q=normalize(find.value).trim();
@@ -1230,6 +1250,7 @@ export function full_graph(notes,layouts,link,icon,previews)
 			matches.append(row);
 		}
 		if(!hits.length) matches.textContent="当前范围内没有匹配的节点";
+		materials.mark();
 	}
 	find.oninput=find.onfocus=locate;
 	find.onkeydown=e=>{if(e.key==="Enter" && !e.isComposing) matches.firstElementChild?.click();};
@@ -1239,14 +1260,15 @@ export function full_graph(notes,layouts,link,icon,previews)
 		direction=value;
 		update(true);
 	}
-	function replace(next,data)
+	function replace(next,data,resolve)
 	{
 		notes=next;
 		layouts=data;
+		if(chapter) chapter=resolve(chapter);
 		for(const [id,refs] of Object.entries(layouts.uses)) notes[id].uses=refs;
 		courses(true);
 	}
-	return {redraw:map.redraw,set_direction,replace,selected:()=>chosen?.n,anchor:map.selection_anchor,open(n,key,value,source)
+	return {redraw:map.redraw,set_direction,replace,selected:()=>chosen?.n,anchor:map.selection_anchor,open(n,key,value,source,keys=[],section=null)
 	{
 		menu(false);
 		if(entry===key)
@@ -1261,7 +1283,8 @@ export function full_graph(notes,layouts,link,icon,previews)
 		panel.hidden=true;
 		tab="cross";
 		mode.value=n&&!n.kind?"all":"core";
-		courses();
+		chapter=section;
+		courses(false,keys);
 		if(n)
 		{
 			base.value=course_key(n);

@@ -24,7 +24,7 @@ export function question_entry(host)
 	{
 		if(!$("graph").hidden)
 		{
-			const hash=panel.hidden && !$("peek").hidden && $("rail-slot").contains($("peek"))?$("peek-open").hash:host.graph();
+			const hash=host.graph();
 			return hash?{hash}:null;
 		}
 		return host.context()?{pane:"main"}:null;
@@ -124,14 +124,35 @@ export function question_entry(host)
 	};
 	toggle.disabled=false;
 	toggle.onclick=()=>panel.hidden?open():close();
-	$("peek-ask").onclick=()=>open({hash:$("peek-open").hash},"add");
+	const picking=()=>!!instance?.picking();
+	document.addEventListener("keydown",e=>
+	{
+		if(e.key!=="Escape"||e.isComposing||!picking()||document.querySelector("dialog[open]")) return;
+		e.preventDefault();e.stopPropagation();
+		instance.endPick();
+	},true);
+	$("peek-ask").onclick=()=>
+	{
+		const hash=$("peek-open").hash;
+		if(picking()) instance.take([{hash}]);
+		else open({hash},"add");
+	};
 	$("path-list").addEventListener("click",e=>
 	{
 		const button=e.target.closest(".qa-path");
 		if(!button) return;
 		const row=button.parentElement;
 		const path=[...row.querySelectorAll("a")].map(a=>({hash:a.hash,use:a.classList.contains("usage-link"),arrow:a.textContent}));
-		open({path},"path");
+		if(picking()) instance.take(path,{path:true});
+		else open({path},"path");
 	});
-	return {route(){hide();if(!panel.hidden) instance?.visit(current());}};
+	return {
+		open,close,picking,
+		sources:()=>instance?.sources()||[],
+		take:hash=>instance.take([{hash}]),
+		summary:summary=>picking()?instance.take([{summary}]):open({summary},"scope"),
+		endPick:()=>instance?.endPick(),
+		settle(){if(!panel.hidden) instance?.settle();},
+		route(){hide();if(!panel.hidden) instance?.visit(current());}
+	};
 }

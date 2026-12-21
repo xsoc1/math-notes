@@ -134,6 +134,7 @@ export function star_scene(model,layouts,view,w,h,top,bottom)
 	if(chapter>=0&&!pair) for(const i of units[chapter].ids) pins.add(i);
 	if(view.selected!=null&&!meeting&&!pair&&(home<0||nodes[view.selected].c===home)) pins.add(view.selected);
 	const shown=new Set(home<0?ids:meeting||pair||chapter>=0?pins:[...model.courses[home].ids,...pins]);
+	if(view.allowed) for(const id of shown) if(!view.allowed.has(id)) shown.delete(id);
 	const chapters=units.map(u=>
 	{
 		const members=u.ids.filter(i=>shown.has(i));
@@ -398,6 +399,7 @@ export function star_frame(ctx,scene,model,view,camera,colors,hover,boxes,pad)
 		const adjacent=new Set([...view.groups.keys()].map(i=>bands[i].c));
 		for(const c of courses)
 		{
+			if(view.allowed&&!c.ids.some(id=>shown.has(id))) continue;
 			const own=c.id===home;
 			if(!all&&!own&&!adjacent.has(c.id)) continue;
 			const group=c.bands.filter(g=>view.groups.has(g));
@@ -504,7 +506,7 @@ export function star_frame(ctx,scene,model,view,camera,colors,hover,boxes,pad)
 		{
 			for(const i of model.order)
 			{
-				if(all||nodes[i].c===home) note(i,false);
+				if(shown.has(i)&&(all||nodes[i].c===home)) note(i,false);
 				if(drawn.size>=limit+16) break;
 			}
 		}

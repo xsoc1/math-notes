@@ -67,7 +67,7 @@ function palette(model)
 	return colors;
 }
 
-export function star_canvas(previews,choose,detail,icon)
+export function star_canvas(previews,choose,detail,icon,materials)
 {
 	const canvas=$("star-map"),ctx=canvas.getContext("2d"),area=$("star-window");
 	const focus=$("star-focus").getContext("2d"),flow=star_flow(icon);
@@ -134,6 +134,7 @@ export function star_canvas(previews,choose,detail,icon)
 		begin_frame(ctx,w+2*pad,h+2*pad,motion?.ratio??ratio);
 		ctx.translate(pad,pad);
 		paint(sample,w,h,pad,motion?.dense);
+		materials.draw(ctx,id=>scene.shown.has(id)&&sample.positions[id]);
 		shown=sample;
 		if(!motion&&!layer)
 		{
@@ -207,6 +208,7 @@ export function star_canvas(previews,choose,detail,icon)
 		spot=plan(hover);
 		begin_frame(focus,w,h,ratio);
 		paintFocus(spot,w,h,0);
+		materials.draw(focus,id=>scene.shown.has(id)&&spot.positions[id]);
 		area.classList.add("star-lit");
 		flow.highlight(spot);
 	}
@@ -406,7 +408,7 @@ export function star_canvas(previews,choose,detail,icon)
 				if(hover){reset_point();redraw();}
 				return;
 			}
-			choose(item,touch);
+			if(!materials.take(address(item))) choose(item,touch);
 		}
 	});
 	canvas.addEventListener("wheel",e=>

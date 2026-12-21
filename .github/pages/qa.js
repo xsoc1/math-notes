@@ -1,16 +1,16 @@
+import {graph_picker,path_question} from "./qa-graph.js";
 import {el,collection,button,small,link,select,field,toggle,tasks,copy} from "./qa-ui.js";
 import {session_store,new_thread,export_thread} from "./qa-store.js";
 import {client,models,message,money,estimate,cost_hint} from "./qa-client.js";
 import {materials,outbound} from "./qa-sources.js";
 import {looks_secret,prepare,submit,generate} from "./qa-session.js";
 import {settings} from "./qa-settings.js";
-import {panel_resize} from "./qa-resize.js";
 import {cited_path} from "./usage.js";
 import {bubble} from "./qa-answers.js";
 import {material_editor,review_source,symbol_notes,local_work} from "./qa-materials.js";
 
 const gear='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4m4 0h8M4 12h9m4 0h3M4 18h3m4 0h9"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg>';
-const errors={stale:"材料版本已变化，请重新打开对应笔记。",tex:"暂时取不到公式原文，请联网后重试。",
+const errors={capacity:"每轮至多 12 处材料。请先移除一些材料或选择较短的通路。",stale:"材料版本已变化，请重新打开对应笔记。",tex:"暂时取不到公式原文，请联网后重试。",
 	missing:"这处原文已移动，请重新定位。",empty:"这里没有可用的正文，请直接选择文字。",
 	selection_size:"选中内容太长，请缩小到一个段落。"};
 
@@ -27,17 +27,7 @@ export async function questions(panel,host)
 	const fresh=small("新建会话",()=>start(false),"plus");
 	const setup=small("连接与设置",show_settings,"panel");
 	setup.innerHTML=gear;
-	const close=small("收起答疑",host.close,"x");
-	const expand=small("展开答疑",()=>
-	{
-		host.pin();
-		const large=panel.classList.toggle("large");
-		expand.title=large?"缩小答疑":"展开答疑";
-		expand.setAttribute("aria-label",expand.title);
-		reflow();
-	},"expand");
-	expand.classList.add("qa-expand");
-	top.append(back,name,history,fresh,setup,expand,close);
+	top.append(back,name,history,fresh,setup);
 	const topic=el("div","","qa-topic");
 	const input=el("textarea");
 	input.id="qa-input";input.rows=2;input.maxLength=6000;
@@ -54,14 +44,29 @@ export async function questions(panel,host)
 	const composer=collection("qa-compose",input,buttons);
 	const notice=el("div","","qa-notice");
 	notice.setAttribute("role","status");
-	const supplements=collection("qa-attachments",tray,tools);
+	const choose=button("从图谱选取",begin_pick,"qa-choose","graph");
+	const supplements=collection("qa-attachments",tray,choose,tools);
 	const bottom=collection("qa-footer",notice,supplements,composer,charge);
 	chat.append(topic,feed,bottom);
-	panel.replaceChildren(top,chat,detail);
-	const resize=panel_resize(panel,host.pin,()=>
-	{
-		if(!chat.hidden){height();reflow();}
+	const picker=graph_picker({host,source,save,errors,changed:host.refresh,
+		finish(){top.hidden=false;room();timeline(false);},
+		compare(){prefill("比较这两篇笔记的条件、结论与相互关系，分别指出所用的依据。","compare");}
 	});
+	panel.replaceChildren(top,chat,detail,picker.box);
+	function begin_pick()
+	{
+		if(active||adding) return notify("请先等本轮读取或答疑完成。");
+		flush();
+		input.blur();
+		top.hidden=chat.hidden=detail.hidden=true;
+		host.clearPreview();
+		picker.begin(thread);
+		if(!location.hash.startsWith("#graph"))
+		{
+			const ref=host.context();
+			location.hash=ref?"#graph/"+encodeURIComponent(ref.path):"#graph";
+		}
+	}
 	try
 	{
 		store=await session_store();
@@ -84,7 +89,7 @@ export async function questions(panel,host)
 		t.updated=Date.now();
 		if(t.temporary) return;
 		// Opening the rail to inspect a passage is not a conversation.
-		if(!t.turns.length && !t.draft.trim() && !t.pinned && !t.sources.some(s=>s.original))
+		if(!t.turns.length && !t.draft.trim() && !t.pinned && !t.sources.some(s=>s.original||s.picked))
 		{
 			if(threads.delete(t.id)) store?.remove(t.id).catch(()=>notify("未能清除空草稿。"));
 			return;
@@ -116,16 +121,6 @@ export async function questions(panel,host)
 	}
 	window.addEventListener("pagehide",flush);
 	document.addEventListener("visibilitychange",()=>{if(document.hidden) flush();});
-	function keyboard()
-	{
-		if(panel.hidden) return;
-		const v=window.visualViewport;
-		const keyboard=v?.scale===1?Math.max(0,innerHeight-v.height-v.offsetTop):0;
-		document.body.style.setProperty("--qa-keyboard",keyboard+"px");
-		resize.sync();
-	}
-	window.visualViewport?.addEventListener("resize",keyboard);
-	window.visualViewport?.addEventListener("scroll",keyboard);
 	function refresh_topic()
 	{
 		const label=el("span",thread.temporary?"无痕会话":thread.title);
@@ -147,6 +142,7 @@ export async function questions(panel,host)
 		if(!thread) return;
 		const number=thread.sources.length,prior=thread.include.length;
 		tray.lastChild.textContent=adding?"读取材料…":"本轮材料"+(number?" · "+number:"")+(prior?" ＋ "+prior+" 轮":"");
+		choose.disabled=!!active||adding>0;
 		mode.value=thread.mode;
 		model.value=thread.model;
 		const busy=active?.thread===thread;
@@ -247,7 +243,7 @@ export async function questions(panel,host)
 	function show_materials()
 	{
 		const root=page("本轮材料");
-		material_editor(root,{thread,host,source,connection,save:()=>save(),attach,review:s=>review(s,show_materials),back:room});
+		material_editor(root,{thread,host,source,connection,choose:begin_pick,save:()=>save(),attach,review:s=>review(s,show_materials),back:room});
 	}
 	function tools_view()
 	{
@@ -476,12 +472,19 @@ export async function questions(panel,host)
 	async function open(target,action="open")
 	{
 		const path=target?.path;
-		const ref=source.locate(path?.[0] || target || {});
+		const ref=action==="scope"?null:source.locate(path?.[0] || target || {});
 		const key=ref?.path||"";
 		// An explicit new excerpt must never silently inherit an unrelated
 		// draft, history, or previously selected material for that note.
+		if(action==="scope")
+		{
+			const info=target.summary;
+			const previous=!thread?.temporary&&[...threads.values()].find(t=>t.path===info.href&&t.sources.length===1&&t.sources[0].text===info.text);
+			use(previous||new_thread(info.href,info.title,thread?.temporary));
+		}
 		const explicit=action==="add" && !opened && !pinned;
-		const another=(!opened || action==="visit") && !pinned && thread?.path!==key;
+		const resume=action==="open" && (thread?.draft || thread?.sources.some(s=>s.picked));
+		const another=action!=="scope" && !resume && (!opened || action==="visit") && !pinned && thread?.path!==key;
 		if(explicit) use(new_thread(key,host.by_path.get(key)?.title || "新会话"));
 		else if(!thread || another)
 		{
@@ -489,17 +492,31 @@ export async function questions(panel,host)
 			use(saved || new_thread(key,host.by_path.get(key)?.title || "新会话"));
 		}
 		opened=true;
-		keyboard();
 		const t=thread,id=++ticket;
 		room();timeline();
+		if(action==="scope")
+		{
+			const item=target.summary;
+			if(!t.sources.some(s=>s.href===item.href))
+			{
+				if(t.sources.length>=12) return notify(errors.capacity);
+				t.sources.push(item);
+			}
+			if(!t.draft.trim())
+			{
+				t.mode="custom";
+				t.draft="根据所选的引用关系，梳理「"+item.title+"」的主要依据和用途。请区分引用事实和学习建议。";
+			}
+			save();room();show_materials();
+			return;
+		}
 		if(action==="path")
 		{
 			if(t.draft && !confirm("用这条通路建立新问题？当前草稿保留在原会话。")) return;
 			const pathThread=new_thread(key,"通路 · "+(host.by_path.get(key)?.title||"逐步解释"),t.temporary);
 			use(pathThread);
-			const sequence=path.map(p=>p.use?" "+p.arrow+" ":host.by_path.get(source.locate(p)?.path)?.title).join("");
 			thread.mode="path";
-			thread.draft="沿「"+sequence+"」逐步核对引用。箭头由被引用的笔记指向使用处。说明每处引用的作用和所需假设，区分引用和逻辑推出。";
+			thread.draft=path_question(path,host);
 			save();
 			room();timeline();
 			const list=path.map(item=>
@@ -517,7 +534,7 @@ export async function questions(panel,host)
 			if(thread===pathThread) show_materials();
 			return;
 		}
-		if(ref && (!t.sources.length && !t.turns.length || action==="add"))
+		if(ref && !resume && (!t.sources.length && !t.turns.length || action==="add"))
 		{
 			const items=source.expand(target);
 			for(const item of items) await attach(item,t);
@@ -543,11 +560,11 @@ export async function questions(panel,host)
 	{
 		if(e.key!=="Escape" || e.isComposing) return;
 		e.stopPropagation();e.preventDefault();
-		if(detailBack) detailBack();else host.close();
+		if(picker.active()) picker.end();else if(detailBack) detailBack();else host.close();
 	});
-	return {open,leave()
+	return {open,picking:picker.active,take:picker.add,endPick:picker.end,sources:()=>thread?.sources||[],settle(){if(!chat.hidden){height();reflow();}},leave()
 	{
-		resize.cancel();
+		picker.end(false);top.hidden=false;
 		flush();opened=false;ticket++;held=null;
 		detail.replaceChildren();detailBack=null;
 		if(thread?.temporary)
@@ -558,7 +575,7 @@ export async function questions(panel,host)
 		}
 	},visit(target)
 	{
-		if(!opened || held || pinned || active || thread?.temporary || thread?.draft) return;
+		if(!opened || held || pinned || active || thread?.temporary || thread?.draft || thread?.sources.some(s=>s.picked)) return;
 		if(target && source.locate(target)?.path!==thread?.path) open(target,"visit");
 	}};
 }

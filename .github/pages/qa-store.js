@@ -59,7 +59,7 @@ export function export_thread(thread)
 		lines.push("## "+t.request.question,"",t.answer || t.message || "未收到回答","");
 		for(const [i,source] of t.sources.entries())
 			lines.push("### S"+(i+1)+" · "+source.header,"","原文："+new URL(source.href,location.href).href,
-				"","版本："+source.version,"",source.text,"");
+				"",...(source.version?["版本："+source.version,""]:[]),source.text,"");
 	}
 	return lines.join("\n");
 }

@@ -3,6 +3,8 @@ import test from "node:test";
 import {reading_list} from "./reading.js";
 import {build_stars} from "./star-layout.mjs";
 import {star_model,course_view,edge_key} from "./star-model.js";
+import {graph_scope,scope_material,scope_link} from "./graph-scope.js";
+import {network} from "./graph.js";
 import {star_scene,star_frame} from "./star-drawing.js";
 import {star_transition} from "./star-motion.js";
 import {trace_path,currents} from "./star-flow.js";
@@ -92,6 +94,41 @@ test("a shared course is not two courses when the reader separates its volumes",
 	assert.equal(scope.groups.size,2);
 	assert.deepEqual([...scope.groups.keys()].map(i=>model.bands[i].name),["基础","应用"]);
 	assert.equal(model.cross.length,2);
+});
+
+test("course, chapter and multi-course scopes count directed citations without choosing a sample note",()=>
+{
+	const {model}=catalog([
+		["甲","第一条",[1,2],"01_准备"],["甲","另一条",[0],"02_应用"],
+		["乙","定义",[],"01_准备"],["丙","推论",[0,2],"01_准备"],["丁","孤立",[]]
+	]);
+	const {c:home,u:chapter}=model.nodes[0];
+	const course=graph_scope(model,home),unit=graph_scope(model,home,chapter);
+	assert.deepEqual(course.counts,[1,1]);
+	assert.deepEqual(unit.counts,[2,2]);
+	assert.equal(course.inside.length,2);
+	assert.equal(unit.inside.length,0);
+	assert.deepEqual(course.parts[0].before.get(model.nodes[1].u),[[1,0]]);
+	assert.deepEqual(course.parts[0].after.get(model.nodes[1].u),[[0,1]]);
+	for(const [side,direction] of ["in","out"].entries())
+	{
+		const view=course_view(model,{home,chapter,direction},unit.sides);
+		assert.deepEqual(view.rows.map(edge_key).sort(),unit.sides[side].flatMap(g=>g.rows.map(edge_key)).sort());
+	}
+	const all=graph_scope(model,-1,-1,["甲","乙"]);
+	assert.deepEqual(all.counts,[1,1]);
+	assert.equal(all.inside.length,3);
+	assert.equal(graph_scope(model,-1),null);
+	assert.deepEqual(graph_scope(model,model.nodes[4].c).counts,[0,0]);
+	assert.notEqual(scope_link(unit),scope_link(graph_scope(model,model.nodes[2].c,model.nodes[2].u)));
+	const summary=scope_material(course,model);
+	assert.match(summary.text,/定义 → 第一条/);
+	assert.doesNotMatch(summary.text,/\.md|#note/);
+	const notes=model.nodes.map(p=>({...p.n,links:[...p.near]}));
+	const paths=new Set([...unit.ids].map(id=>notes[id].p));
+	const free=network(notes,notes.map(n=>[n.id,0,0]),new Set(["甲"]),"both",{paths});
+	assert.deepEqual([...free.points.keys()],[0]);
+	assert.equal(free.edges.length,0);
 });
 
 test("star hit testing favors notes and refuses ambiguous crossings",()=>

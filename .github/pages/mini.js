@@ -36,16 +36,18 @@ export function direction_controls(change)
 			if(key!=="out") line.append(svg("circle",{cx:17,cy:8,r:2}));
 			tail.textContent=suffix;
 			button.append(line,label,tail);
-			button.onclick=()=>
-			{
-				if(button.getAttribute("aria-pressed")==="true") return;
-				for(const item of buttons) item.setAttribute("aria-pressed",item.dataset.direction===key);
-				change(key);
-			};
+			button.onclick=()=>apply(key);
 			group.append(button);
 			buttons.push(button);
 		}
 	}
+	function apply(key)
+	{
+		if(buttons.find(b=>b.getAttribute("aria-pressed")==="true")?.dataset.direction===key) return;
+		for(const item of buttons) item.setAttribute("aria-pressed",item.dataset.direction===key);
+		change(key);
+	}
+	return apply;
 }
 
 // Leave the tip just outside the target circle, in screen coordinates.

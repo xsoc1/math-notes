@@ -1,3 +1,6 @@
+import {course_key} from "./reading.js";
+import {graph_scope,scope_material,scope_link} from "./graph-scope.js";
+import {graph_materials} from "./graph-materials.js";
 import {note_url} from "./common.js";
 import {full_graph} from "./graph.js";
 import {citation_url} from "./usage.js";
@@ -14,21 +17,25 @@ const same=(a,b)=>a&&b&&a[0]===b[0]&&a[1]===b[1];
 const number=n=>n.toLocaleString("en-US");
 const junction_name=count=>(["零","一","两","三","四","五","六","七","八","九","十"][count]||count)+"课交汇";
 
-export function graph_views(notes,layouts,{link,el,icon,previews})
+export function graph_views(notes,layouts,{link,el,icon,previews,questions,applyDirection})
 {
 	const tools=$("star-tools"),legend=$("star-legend"),dock=$("star-dock"),panel=$("star-list");
 	const input=$("sky-query"),hits=$("sky-results"),tabs=$("map-views");
 	let model,view,controlsView,selected,entry,free,freeKey,direction="both",mode="stars",history=[];
 	let lens=blank(-1);
-	let browsing=false;
-	const canvas=star_canvas(previews,choose_item,held_detail,icon);
+	let browsing=false,scope,otherNote,multi=[],mounting=false,freeTarget,library;
+	const materials=graph_materials(questions,previews);
+	const context=$("graph-context"),trail=$("map-trail"),ask=$("scope-ask");
+	const canvas=star_canvas(previews,choose_item,held_detail,icon,materials);
 	const theory=lineage({link,el,icon,button,quote,select:(p,card)=>pick(p,false,middle(card)),back,change,
+		choose:open_course,drill,inspect:group_rows,marked:materials.mark,
 		directory(){close();browsing=true;render_theory();}});
-	const rail=graph_rail({previews,el,icon,indicate:canvas.indicate,locate:p=>mode==="stars"?pick(p):change("stars",p)});
+	const rail=graph_rail({previews,el,icon,mark:materials.actions,indicate:canvas.indicate,locate:p=>mode==="stars"?pick(p):change("stars",p)});
 	function catalog()
 	{
 		for(const [id,refs] of Object.entries(layouts.uses)) notes[id].uses=refs;
 		model=star_model(notes,layouts.stars.outline);
+		library=new Map(notes.map(n=>[n.p,n]));
 		controlsView=null;
 		canvas.colors(model);
 		rail.catalog(model,notes);
@@ -92,7 +99,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 		if(previous) head.append(button("","back",previous,"返回上一级"));
 		head.append(el("b",title),button("","x",close,"收起列表"));
 		rows.append(...items);
-		panel.replaceChildren(head,rows);panel.hidden=false;
+		panel.replaceChildren(head,rows);panel.hidden=false;materials.mark();
 		const current=rows.querySelector('[aria-current="true"]');
 		if(current) rows.scrollTop=Math.max(0,current.offsetTop-rows.offsetTop-15);
 	}
@@ -112,7 +119,9 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 		const c=model.courses[lens.home];
 		list(c.name,c.units.map(i=>
 		{
-			const u=model.units[i],item=row(u.name,()=>open_course(c.id,i),u.ids.length+" 篇");
+			const u=model.units[i],stats=scope?.parts.find(p=>p.unit===u);
+			const count=stats&&!scope.unit?" · 引用 "+stats.before.size+" 章 · 被 "+stats.after.size+" 章引用":"";
+			const item=row(u.name,()=>open_course(c.id,i),u.ids.length+" 篇"+count);
 			if(i===lens.chapter) item.setAttribute("aria-current","true");
 			return item;
 		}),courses);
@@ -121,6 +130,33 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 	{
 		const u=model.units[id];
 		list(u.name,u.ids.map(i=>note_row(model.nodes[i],()=>pick(model.nodes[i],false))),chapters);
+	}
+	function drill()
+	{
+		if(scope.multi) return list("所选课程",scope.chosen.map(c=>row(c.name,()=>open_course(c.id),c.ids.length+" 篇",c.id)));
+		if(scope.unit) chapter_notes(scope.unit.id);
+		else theory.chapters(model,scope);
+	}
+	function group_rows(group,side)
+	{
+		const heading=group.name+" · "+group.rows.length+" 条引用";
+		const items=group.rows.map(pair=>
+		{
+			const [a,b]=pair.map(i=>model.nodes[i]),box=el("div","","scope-pair");
+			for(const p of [a,b])
+			{
+				const name=button(p.title,"",()=>pick(p,true),"查看「"+p.title+"」的脉络");
+				name.dataset.preview=note_url(p.n.p);
+				box.append(name);
+				if(p===a) box.insertAdjacentHTML("beforeend",icon("forward"));
+			}
+			box.append(quote(a,b,true));
+			return box;
+		});
+		const destination=group.chapter>=0?group.name:model.courses[group.course].name;
+		items.unshift(row("查看"+destination+"的脉络",()=>open_course(group.course,group.chapter),
+			(group.chapter>=0?"章节":scope.labels[side])+" · 依据 → 使用处",group.course));
+		list(heading,items);
 	}
 	function examples()
 	{
@@ -147,7 +183,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 	function cross_list()
 	{
 		const pairs=new Map();
-		for(const [a,b] of model.cross)
+		for(const [a,b] of view.rows)
 		{
 			const from=model.nodes[a].c,to=model.nodes[b].c,key=from+":"+to;
 			if(!pairs.has(key)) pairs.set(key,{from,to,edges:[]});
@@ -158,7 +194,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 			row(model.courses[from].name+" → "+model.courses[to].name,()=>
 			{
 				const groups=new Set(edges.map(([i])=>model.nodes[i].band));
-				const show=id=>{lens={...blank(to),peer:id};rebuild();};
+				const show=id=>{select_scope(to);lens.direction="in";lens.peer=id;rebuild();};
 				if(groups.size===1) show(groups.values().next().value);
 				else
 				{
@@ -176,6 +212,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 		const matches=locate_titles(model.ids.map(i=>model.nodes[i]),query);
 		for(const p of matches.slice(0,18)) hits.append(note_row(p));
 		if(!matches.length) hits.textContent="未找到相符的结构化笔记";
+		materials.mark();
 	}
 	input.oninput=input.onfocus=locate;
 	input.onkeydown=e=>
@@ -198,78 +235,162 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 		else if(mode==="stars"&&lens.home>=0) open_course(lens.chapter>=0?lens.home:-1);
 	});
 
-	function open_course(home,chapter=-1)
+	// A course is a selection in its own right. A sample citation or a
+	// hover never promotes its first endpoint to a selected note.
+	function select_scope(home,chapter=-1,keys=[])
 	{
 		lens={...blank(home),chapter};
-		if(home<0) selected=null;
+		multi=keys;selected=otherNote=null;history=[];browsing=false;
+		if(home<0) return;
+		if(direction!=="both") lens.direction=direction;
 		else
 		{
-			const scope=course_view(model,lens);
-			if(!scope.incoming&&scope.outgoing) lens.direction="out";
-			selected=model.nodes[(model.units[chapter]||model.courses[home]).ids[0]];
+			const target=chapter<0?model.courses[home]:model.units[chapter];
+			const incoming=chapter<0?target.incoming.length:target.ids.some(id=>model.nodes[id].basis.some(i=>model.nodes[i].u!==chapter));
+			if(!incoming) lens.direction="out";
 		}
+	}
+	function open_course(home,chapter=-1)
+	{
+		select_scope(home,chapter);
 		rebuild();
 	}
 	function set_direction(value,example=null)
 	{
 		lens.peer=-1;lens.example=example;lens.direction=value;
-		if(value==="join") lens.chapter=-1;
+		if(value==="join")
+		{
+			lens.chapter=-1;
+			selected=model.nodes[example];
+		}
+		else
+		{
+			if(selected&&selected.c!==lens.home) selected=null;
+			applyDirection(value);
+		}
 		rebuild();
 	}
 	function filter(id)
 	{
 		lens.peer=id===lens.peer?-1:id;
+		if(lens.direction!=="join") selected=null;
 		rebuild();
 	}
-	function make_view(edge,preserve)
+	function make_view(edge)
 	{
-		const scope=course_view(model,lens);
-		if(!scope.groups.has(lens.peer)) lens.peer=-1;
-		const pair=scope.rows.find(p=>same(p,edge)) || (preserve&&selected?scope.rows.find(p=>p.includes(selected.id)):null);
-		const current=lens.home<0?null:pair||(!preserve||edge?scope.rows[0]:null);
-		if(current&&(!preserve||!current.includes(selected?.id))) selected=model.nodes[current[1]];
-		else if(lens.chapter>=0&&selected?.u!==lens.chapter&&!current)
-			selected=model.nodes[model.units[lens.chapter].ids[0]];
-		view={...lens,...scope,edge:current,selected:selected?.id,endpoints:new Set(scope.rows.flat())};
-		const title=model.courses[lens.home]?.name;
-		const heading=scope.meeting?junction_name(scope.meeting.count)+" · "+model.nodes[scope.meeting.id].title:
-			title?(model.units[lens.chapter]?.name||title)+" · "+(lens.direction==="in"?"本课引用":"引用本课"):"全库 "+model.ids.length+" 篇笔记";
-		view.description="知识星图 · "+heading+(lens.peer<0?"":" · "+model.bands[lens.peer].name)+" · "+scope.rows.length+(lens.home<0?" 条跨课引用":" 条引用");
+		scope=graph_scope(model,lens.home,lens.chapter,multi);
+		const data=course_view(model,lens,scope?.unit?scope.sides:null);
+		if(!data.groups.has(lens.peer)) lens.peer=-1;
+		if(scope?.multi)
+		{
+			data.rows=model.cross.filter(pair=>pair.every(i=>scope.ids.has(i)));
+			data.allowed=scope.ids;
+		}
+		const current=data.rows.find(p=>same(p,edge))||null;
+		view={...lens,...data,edge:current,selected:selected?.id,endpoints:new Set(data.rows.flat())};
+		const heading=data.meeting?junction_name(data.meeting.count)+" · "+model.nodes[data.meeting.id].title:
+			scope?scope.name+(scope.multi?"":" · "+scope.labels[Number(lens.direction==="out")]):"全库 "+model.ids.length+" 篇笔记";
+		view.description="知识星图 · "+heading+(lens.peer<0?"":" · "+model.bands[lens.peer].name)+" · "+data.rows.length+(lens.home<0?" 条跨课引用":" 条引用");
 	}
-	function rebuild({edge,keep=false,reset=true,locate=null,animate=true}={})
+	function signature()
 	{
-		close();make_view(edge,keep);
+		return selected?.n.p||otherNote?.p||JSON.stringify([scope?.chosen.map(c=>c.key),scope?.unit?.name]);
+	}
+	function preview()
+	{
+		const n=selected?.n||otherNote;
+		rail.context(scope);
+		if(n) rail.open(n,true);
+		else previews.dismiss();
+	}
+	function label_scope()
+	{
+		if(ask.hidden||!scope) return;
+		const label=ask.querySelector("span");
+		if(materials.active())
+		{
+			const added=questions.sources().some(s=>s.summary&&s.href===scope_link(scope));
+			label.textContent=added?"移除摘要":"加入摘要";
+		}
+		else label.textContent=scope.multi?"问这组课":scope.unit?"问本章":"问本课";
+	}
+	function breadcrumb()
+	{
+		const n=selected?.n||otherNote;
+		const course=selected?model.courses[selected.c]:scope?.course;
+		const chapter=selected?model.units[selected.u]:scope?.unit;
+		trail.replaceChildren();
+		context.hidden=!scope&&!n;
+		if(context.hidden) return;
+		function part(text,action)
+		{
+			if(trail.childElementCount) trail.insertAdjacentHTML("beforeend",icon("arrow"));
+			const b=button(text,"",action);
+			b.title=text;
+			trail.append(b);
+			return b;
+		}
+		part("全部课程",()=>open_course(-1));
+		if(course) part(course.name,()=>open_course(course.id));
+		else if(scope?.multi) part(scope.name,drill);
+		if(chapter) part(chapter.name,()=>open_course(course.id,chapter.id));
+		if(n)
+		{
+			const b=part(n.title,preview);
+			b.dataset.preview=note_url(n.p);
+			if(otherNote&&mode!=="free") b.title+=" · 此篇只在自由图谱中展示";
+		}
+		trail.lastElementChild.setAttribute("aria-current","true");
+		trail.scrollLeft=trail.scrollWidth;
+		ask.hidden=!!n||!scope;
+		if(!ask.hidden)
+		{
+			label_scope();
+			ask.onclick=()=>questions.summary(scope_material(scope,model));
+		}
+		materials.mark();
+	}
+	function rebuild({edge,reset=true,locate=null,animate=true}={})
+	{
+		close();make_view(edge);breadcrumb();
 		if(mode==="stars") show_stars({reset,locate,animate});
+		else if(mode==="theory") render_theory();
+		else show_free();
 	}
 	function set_edge(edge)
 	{
 		selected=model.nodes[edge[1]];
-		rebuild({edge,keep:true,reset:false,animate:"focus"});
+		rebuild({edge,reset:false,animate:"focus"});
 	}
 	function remember(p)
 	{
 		if(selected&&p!==selected){history.push(selected.n.p);history=history.slice(-60);}
-		selected=p;
+		selected=p;otherNote=null;browsing=false;
+	}
+	function focus_note(p)
+	{
+		multi=[];
+		lens=blank(p.c);
+		if(direction!=="both") lens.direction=direction;
+		else if(!p.basis.some(i=>model.nodes[i].c!==p.c)&&p.uses.some(i=>model.nodes[i].c!==p.c)) lens.direction="out";
 	}
 	function pick(p,locate=true,source)
 	{
 		close();remember(p);
+		if(locate||mode==="theory") focus_note(p);
 		if(mode==="theory")
 		{
-			browsing=false;
+			make_view();breadcrumb();
 			return render_theory({source});
 		}
-		if(locate)
-		{
-			lens=blank(p.c);
-			if(!p.basis.some(i=>model.nodes[i].c!==p.c)&&p.uses.some(i=>model.nodes[i].c!==p.c)) lens.direction="out";
-		}
-		rebuild({keep:true,reset:false,edge:view.edge?.includes(p.id)?view.edge:null,locate:locate?p.id:null,animate:locate||"focus"});
+		rebuild({reset:false,locate:locate?p.id:null,animate:locate||"focus"});
 	}
 	function back()
 	{
-		close();selected=model.by_path.get(history.pop());
-		render_theory({});
+		close();
+		selected=model.by_path.get(history.pop());
+		if(selected) focus_note(selected);
+		make_view();breadcrumb();render_theory({});
 	}
 	function choose_item(item,touch)
 	{
@@ -284,7 +405,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 				const [a,b]=item.path.map(i=>model.nodes[i]);
 				const hash=citation_url(b.n,a.n);
 				const target=dock.querySelector(".sky-quote");
-				if(!target||target.hash!==hash||!previews.inspect(target,hash))
+				if(!previews.inspect(target?.hash===hash?target:$("star-map"),hash))
 					if(!touch) location.hash=hash;
 				return;
 			}
@@ -306,8 +427,11 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 		legend.replaceChildren();
 		if(!c)
 		{
-			left.append(button("全部课程","library",courses),el("span",model.courses.length+" 门课 · "+number(model.ids.length)+" 篇 · "+number(model.edges.length)+" 条引用","sky-tally"));
-			if(model.cross.length) right.append(button("跨课引用 "+model.cross.length,"compare",cross_list));
+			const range=scope?.multi?scope:null;
+			left.append(button(range?"所选课程":"全部课程","library",range?drill:courses),el("span",
+				(range?.chosen||model.courses).length+" 门课 · "+number(range?.ids.size??model.ids.length)+" 篇 · "+
+				number((range?.inside||model.edges).length)+" 条引用","sky-tally"));
+			if(view.rows.length) right.append(button("跨课引用 "+view.rows.length,"compare",cross_list));
 			legend.append(el("span","定义","sky-definition"),el("span","结论","sky-result"));
 			if(model.ids.some(id=>!["定义","定理"].includes(model.nodes[id].n.kind))) legend.append(el("span","条目","sky-other"));
 			legend.append(el("span","星点越大，被引越多","sky-tally"));
@@ -350,7 +474,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 		for(const [g,rows] of items)
 		{
 			const group=model.bands[g];
-			const label=group.name;
+			const label=u&&group.c===home?"本课其他章":group.name;
 			const b=button("","",()=>filter(g));
 			b.dataset.band=g;
 			b.title=model.courses[group.c].name+(group.volume?" · "+group.volume+" · "+group.name:"");
@@ -364,7 +488,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 	}
 	function held_detail(item)
 	{
-		if(!view?.edge||mode!=="stars") return;
+		if(!view||!selected||mode!=="stars") return;
 		const edge=item?.path?view.rows.find(p=>same(p,item.path)):
 			item?.type==="note"?view.rows.find(p=>p.includes(item.id)):null;
 		footer(edge||view.edge);
@@ -372,9 +496,19 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 	function footer(edge=view.edge)
 	{
 		const {rows}=view;
-		dock.hidden=!selected;
+		dock.hidden=!selected&&!scope;
 		dock.replaceChildren();dock.classList.toggle("has-edge",Boolean(edge));
-		if(!selected) return;
+		if(!selected)
+		{
+			if(!scope) return;
+			const count=el("span",scope.ids.size+" 篇 · "+scope.inside.length+" 条内部引用","scope-count");
+			const show=button("查看脉络","branch",()=>change("theory"));
+			show.className="sky-primary";
+			dock.append(count);
+			if(rows.length) dock.append(button(rows.length+" 条引用","list",citations,"查看引用列表"));
+			dock.append(show);
+			return;
+		}
 		const pair=el("div","","sky-pair"),commands=el("div","","sky-commands");
 		function endpoint(p)
 		{
@@ -410,13 +544,14 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 	}
 	function show_stars(opts)
 	{
+		lastStar=signature();
 		const empty=!model.ids.length;
 		$("star-empty").hidden=!empty;
 		$("star-zoom").hidden=tools.hidden=legend.hidden=empty;
 		if(empty){dock.hidden=true;canvas.clear();return;}
 		const move=opts.animate&&!reduced(),first=dock.hidden;
 		const last=move?[...dock.querySelectorAll(".sky-end a")].map(a=>a.hash):[];
-		const keep=opts.animate&&controlsView&&["home","chapter","direction","example"].every(k=>controlsView[k]===view[k]);
+		const keep=opts.animate&&!scope?.multi&&!controlsView?.allowed&&controlsView&&["home","chapter","direction","example"].every(k=>controlsView[k]===view[k]);
 		if(keep)
 		{
 			for(const b of legend.querySelectorAll("button"))
@@ -425,8 +560,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 		else controls();
 		footer();
 		canvas.update(model,layouts.stars,view,opts);
-		if(selected) rail.open(selected.n,true);
-		else previews.dismiss();
+		preview();materials.mark();
 		if(!move) return;
 		if(!keep)
 		{
@@ -443,30 +577,71 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 	}
 	function render_theory(move)
 	{
-		if(browsing || !selected)
+		$("theory-field").dataset.direction=direction;
+		if(browsing||!selected&&!scope)
 		{
 			previews.dismiss();
 			theory.catalog(model,selected);
-			return;
 		}
-		theory.show(model,selected,history.length>0,move);
-		rail.open(selected.n,true);
+		else if(selected) theory.show(model,selected,history.length>0,move);
+		else theory.group(model,scope,move);
+		preview();
 	}
-	function change(next,p,force=false,original=null)
+	function section_filter(unit)
+	{
+		return {name:unit.name,key:model.courses[unit.c].key,paths:new Set(unit.ids.map(i=>notes[i].p))};
+	}
+	function free_changed(note,keys,section)
+	{
+		if(mode!=="free"||mounting) return;
+		const chosen=model.courses.filter(c=>keys.includes(c.key));
+		const home=chosen.length===1?chosen[0]:note&&!note.kind?model.courses.find(c=>c.key===course_key(note)):null;
+		const chapter=home?.units.find(i=>model.units[i].name===section?.name);
+		const p=note&&model.by_path.get(note.p);
+		if(p)
+		{
+			if(selected===p&&view?.selected===p.id&&direction===lens.direction){materials.mark();return;}
+			if(selected!==p) remember(p);
+			focus_note(p);
+		}
+		else
+		{
+			select_scope(home?.id??-1,chapter??-1,chosen.length>1?keys:[]);
+			otherNote=note;
+		}
+		make_view();
+		freeTarget=signature();
+		breadcrumb();preview();materials.mark();
+	}
+	function show_free(source,force=false)
+	{
+		if(!free) free=full_graph(notes,layouts,link,icon,previews,{changed:free_changed,materials});
+		const target=signature(),n=selected?.n||otherNote;
+		if(force||!freeKey||freeTarget!==target) freeKey={};
+		freeTarget=target;
+		mounting=true;
+		try
+		{
+			const keys=!n&&scope?scope.chosen.map(c=>c.key):[];
+			const section=!n&&scope?.unit?section_filter(scope.unit):null;
+			free.open(n,freeKey,direction,source,keys,section);
+		}
+		finally {mounting=false;}
+		preview();materials.mark();
+	}
+	function change(next,p,force=false)
 	{
 		close();
-		const leavingFree=mode==="free"&&!force;
-		const before=selected;
-		if(p) selected=p;
-		else if(leavingFree&&free.selected()) selected=model.by_path.get(free.selected().p)||null;
-		// A tab switch is not a node selection. Only “查看脉络” supplies a center.
-		if(next==="theory") browsing=!p;
-		if(next==="theory"&&!model.ids.length) next="stars";
 		const moving=!force&&next!==mode&&!reduced();
+		if(p&&p!==selected)
+		{
+			remember(p);focus_note(p);make_view();
+		}
+		if(next==="theory"&&!model.ids.length) next="stars";
 		const source=moving&&selected?(mode==="theory"?middle($("theory-axis").firstElementChild):
-			leavingFree?free.anchor():canvas.anchor(selected.id)):null;
+			mode==="free"?free.anchor():canvas.anchor(selected.id)):null;
 		canvas.leave();
-		mode=next;
+		mode=next;browsing=false;
 		for(const b of tabs.children)
 		{
 			b.setAttribute("aria-pressed",b.dataset.view===mode);
@@ -476,43 +651,37 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 		$("lineage").hidden=mode!=="theory";
 		$("scene").hidden=$("free-tools").hidden=mode!=="free";
 		$("sky-search").hidden=mode==="free"||!model.ids.length;
+		breadcrumb();
 		if(mode==="free")
 		{
-			if(!free) free=full_graph(notes,layouts,link,icon,previews);
-			const path=selected?.n.p;
-			if(!freeKey||force||visitSelection!==path)
-			{
-				freeKey={};visitSelection=path;
-			}
-			free.open(original||selected?.n,freeKey,direction,source);
+			show_free(source,force);
 			if(moving) reveal($("free-tools"),-7,180);
 		}
 		else if(mode==="theory") render_theory(moving?{source,entry:true}:null);
-		else if(p||selected&&(before!==selected||view?.selected!==selected.id&&!view?.edge?.includes(selected.id)))
-			pick(selected);
-		else show_stars({reset:force});
-		if(moving&&mode==="stars")
+		else
 		{
-			canvas.arrive(source,selected?.id);
-			if(!dock.hidden) reveal(dock,10,200);
+			const changed=lastStar!==signature();
+			show_stars({reset:force||changed,locate:changed?selected?.id:null});
+			if(moving)
+			{
+				canvas.arrive(source,selected?.id);
+				if(!dock.hidden) reveal(dock,10,200);
+			}
 		}
-		// Comparison and path mode deliberately have no single chosen point.
-		// Use the actual selection in the destination view as our baseline.
-		if(leavingFree) visitSelection=selected?.n.p;
 	}
-	let visitSelection;
+	let lastStar;
 	for(const tab of tabs.children) tab.onclick=()=>
 	{
-		if(tab.dataset.view===mode) return;
-		change(tab.dataset.view);
+		if(tab.dataset.view!==mode) change(tab.dataset.view);
 	};
 	function redraw()
 	{
 		canvas.colors(model);
-		rail.catalog(model,notes);
+		rail.catalog(model,notes);rail.context(scope);
 		if(mode==="free") free.redraw();
 		if(mode==="stars"&&model.ids.length){controls();footer();canvas.refresh();}
 		if(mode==="theory") render_theory();
+		materials.mark();
 	}
 	function replace(next,data)
 	{
@@ -523,10 +692,11 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 		notes=next;layouts=data;
 		close();catalog();
 		for(const b of tabs.children) b.disabled=b.dataset.view==="theory"&&!model.ids.length;
-		free?.replace(notes,layouts);
 		selected=model.by_path.get(name);
+		otherNote=library.get(otherNote?.p);
 		history=history.filter(p=>model.by_path.has(p));
-		const c=model.courses.find(c=>c.key===home);
+		multi=multi.filter(k=>model.courses.some(c=>c.key===k));
+		const c=model.courses.find(c=>c.key===(home??(multi.length===1?multi[0]:null)));
 		if(c)
 		{
 			lens.home=c.id;
@@ -536,48 +706,68 @@ export function graph_views(notes,layouts,{link,el,icon,previews})
 			if(lens.direction==="join"&&!c.examples.some(e=>e.id===lens.example)) lens.direction="in";
 		}
 		else lens=blank(-1);
-		make_view(edge?.map(p=>model.by_path.get(p)?.id),Boolean(selected));
+		if(selected&&selected.c!==lens.home&&!edge) focus_note(selected);
+		make_view(edge?.map(p=>model.by_path.get(p)?.id));
+		free?.replace(notes,layouts,old=>
+		{
+			const u=model.units.find(u=>model.courses[u.c].key===old.key&&u.name===old.name);
+			return u?section_filter(u):null;
+		});
+		refresh_materials();
+		breadcrumb();
 		if(mode==="free") return;
 		if(!model.ids.length&&mode==="theory") change("stars");
 		else if(mode==="stars") show_stars({});
 		else render_theory();
 	}
+	function refresh_materials()
+	{
+		materials.update(questions.sources(),library);
+		label_scope();
+		if(mode==="stars") canvas.refresh();
+		if(mode==="free") free.redraw();
+	}
 	function reference()
 	{
-		if(mode==="free") return free.selected()?note_url(free.selected().p):null;
-		if(mode==="theory" && browsing) return null;
-		if(mode==="stars" && view?.edge)
+		if(mode==="theory"&&browsing) return null;
+		if(mode==="stars"&&view?.edge)
 		{
 			const [a,b]=view.edge.map(i=>model.nodes[i].n);
 			return citation_url(b,a);
 		}
-		return selected?note_url(selected.n.p):null;
+		const n=selected?.n||otherNote;
+		return n?note_url(n.p):null;
 	}
-	return {redraw,replace,reference,leave(){close();canvas.leave();},set_direction(value)
+	return {redraw,replace,reference,preview,refresh_materials,leave(){close();canvas.leave();},set_direction(value)
 	{
 		direction=value;
-		free?.set_direction(value);
-	},open(note,key,value,course)
+		if(mode==="free") free.set_direction(value);
+		else if(mode==="theory") $("theory-field").dataset.direction=value;
+	},open(note,key,value,keys=[],chapter)
 	{
 		direction=value;
 		if(entry===key)
 		{
-			if(mode==="free") free.open(note,freeKey,value);
-			else redraw();
+			if(mode==="free") show_free();
+			else {redraw();preview();}
 			return;
 		}
-		entry=key;history=[];
-		selected=note?model.by_path.get(note.p):null;
-		const c=model.courses.find(c=>c.key===course);
-		lens=blank(c?.id??-1);
-		if(c&&!c.incoming.length&&c.outgoing.length) lens.direction="out";
-		make_view();
+		entry=key;
+		const courses=model.courses.filter(c=>keys.includes(c.key)),c=courses.length===1?courses[0]:null;
+		const section=c?.units.find(i=>model.units[i].name===chapter);
+		select_scope(c?.id??-1,section??-1,courses.length>1?keys:[]);
 		if(note)
 		{
-			// Existing links from a note or the mini graph retain their local
-			// neighborhood, including lectures and the all-notes scope.
-			change("free",selected,true,note);
+			selected=model.by_path.get(note.p);
+			if(selected) focus_note(selected);
+			else
+			{
+				const subject=model.courses.find(c=>c.key===course_key(note));
+				if(subject) select_scope(subject.id);
+				otherNote=note;
+			}
 		}
-		else change("stars",null,true);
+		make_view();
+		change(note?"free":"stars",null,true);
 	}};
 }

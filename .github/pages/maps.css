@@ -1,11 +1,11 @@
 /* The reading header stays in place. These three views share a single workspace. */
-#graph{
+#graph,#graph-rail{
 	--sky:#f6f8fd;--sky-colors:#7660d4 #178e9c #497acd #c37736 #ad5b9e #3f9476;
 	--sky-shadow:0 2px 8px #2535650c;--sky-gap:clamp(12px,1.55vw,24px);
 	--map-head:55px;--control:36px;--touch:34px;
 	--basis:#24819e;--use:#bc7526;isolation:isolate
 }
-:root[data-theme=dark] #graph{
+:root[data-theme=dark] :is(#graph,#graph-rail){
 	--sky:#101625;--sky-colors:#ae97ff #61d5d1 #82adff #ffbc78 #e799dc #6ac5a1;
 	--sky-shadow:0 2px 9px #04071726;--basis:#61c9cc;--use:#efb870
 }
@@ -197,7 +197,7 @@
 	#theory-dock button .i{display:none}
 }
 #theory-field{
-	position:relative;flex:1;min-height:0;display:grid;grid-template-columns:30% 1fr 30%;
+	position:relative;flex:1;min-height:0;display:grid;grid-template-columns:30% 1fr 30%;grid-template-rows:minmax(0,1fr);
 	padding:0 clamp(14px,3vw,60px);background:radial-gradient(ellipse closest-side at center,var(--active),transparent);
 	-webkit-user-select:none;user-select:none
 }
@@ -351,8 +351,7 @@
 }
 @media(min-width:650px) and (orientation:portrait){
 	#theory-field:not(.stacked){grid-template-columns:31% 1fr 31%;padding:0 2vw}
-	#theory-field:not(.stacked) .wing-cards{gap:clamp(16px,3.5vh,46px)}
-	#theory-field:not(.stacked) .theory-card>button{min-height:79px}
+
 	#theory-field:not(.stacked) .theory-center{width:min(25vw,206px)}
 }
 @media(max-width:525px) and (min-height:720px){
@@ -405,7 +404,7 @@
 
 /* Daylight: a warm chart, ink labels and a single dark selection.
    The reading header and the night palette remain independent. */
-:root:not([data-theme=dark]) #graph{
+:root:not([data-theme=dark]) :is(#graph,#graph-rail){
 	--panel:#f8f8f3;--sky:#f8f8f3;--bg:#fffef9;--ink:#182d29;--text:#2e443f;--muted:#586a65;
 	--hover:#edf2ea;--border:#d8ded4;--active:#dfefe7;--violet:#eef6ef;--accent:#146356;
 	--wire:#a7b9b0;--blue:#337998;--gold:#bc722d;--other:#7a9292;
@@ -452,19 +451,7 @@
 	:root:not([data-theme=dark]) #map-views button{padding:0 2px}
 }
 
-/* The space belongs to the map even before the first preview arrives. */
-#graph{--preview-width:clamp(304px,26vw,400px);--preview-height:clamp(192px,25dvh,314px)}
-#graph:has(#graph-rail:not([hidden])){padding-right:var(--preview-width)}
-#graph-rail{
-	position:absolute;inset:0 0 0 auto;width:var(--preview-width);display:flex;flex-direction:column;
-	border-left:1px solid var(--border);background:var(--bg);min-height:0;z-index:3
-}
-#rail-header{
-	flex:none;height:var(--map-head);display:flex;align-items:center;justify-content:space-between;
-	border-bottom:1px solid var(--border);padding:0 19px;color:var(--muted);font-size:12px
-}
-#rail-header b{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px}
-#rail-header .i{width:17px;color:var(--accent)}
+#graph-rail{container:preview-rail / inline-size;display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
 #rail-scroll{min-height:0;flex:auto;overflow:auto;overscroll-behavior:contain}
 #rail-slot{min-width:0}
 #rail-slot #peek{
@@ -499,7 +486,7 @@
 .rail-quote .i{width:16px}
 .rail-neighbors{max-height:max(30dvh,246px);overflow:auto}
 .rail-locate{width:100%;height:39px;color:var(--accent);background:var(--active);margin:14px 0 2px;font-weight:550}
-@media(min-width:960px){
+@media(min-width:981px){
 	#rail-scroll,#rail-links{display:flex;flex-direction:column}
 	#rail-slot,.rail-tabs{flex:none}
 	#rail-slot #peek-body{max-height:min(42dvh,435px);overflow:auto}
@@ -511,8 +498,8 @@
 	#rail-slot .peek-head{padding-right:4px}
 	.rail-locate{height:44px}
 }
-@media(min-width:960px) and (max-width:1550px){
-	#graph:has(#graph-rail:not([hidden])) .toolbar{
+@media(min-width:981px) and (max-width:1550px){
+	body.rail-open #graph .toolbar{
 		display:grid;grid-template-columns:auto auto minmax(140px,1fr) minmax(280px,1.4fr);
 		gap:7px;margin:12px 14px 0;font-size:13px
 	}
@@ -527,7 +514,7 @@
 	#depth[hidden]+.locate{grid-column:3/-1}
 	#graph :is(#routes,#comparison){width:clamp(255px,22vw,322px);margin:12px 0 16px 14px}
 }
-@media(min-width:960px) and (max-width:1130px){
+@media(min-width:981px) and (max-width:1130px){
 	#star-tools button,#star-legend button,.sky-commands button,.sky-quote{padding-inline:7px;font-size:12.5px}
 	#star-dock{gap:8px}
 	#star-dock.has-edge .sky-commands .i{display:none}
@@ -540,39 +527,33 @@
 	.theory-card>button{padding-left:9px}
 	.theory-card>button strong{font-size:13.5px}
 }
-@media(max-width:959px){
-	#graph:has(#graph-rail:not([hidden])){padding:0 0 var(--preview-height)}
-	#graph-rail{
-		inset:auto 0 0;width:auto;height:var(--preview-height);border:0;border-top:1px solid var(--border)
-	}
-	#rail-header{display:none}
+@media(max-width:980px){
 	#rail-slot .peek-head{padding:6px 10px 4px 16px}
 	#rail-slot #peek-course{padding:10px 16px 0}
 	#rail-slot #peek-open{font-size:16px}
 	#rail-slot #peek-body{padding:4px 16px 12px}
 }
-@media(min-width:641px) and (max-width:959px){
-	#rail-scroll{display:flex;overflow:hidden}
+@container preview-rail (min-width:641px){
+	#rail-scroll{display:flex;flex-direction:row;overflow:hidden}
+	#rail-slot:not(:has(#peek:not([hidden]))){display:none}
 	#rail-slot,#rail-idle{flex:1;overflow:auto}
 	#rail-links{width:38%;border-left:1px solid var(--border);overflow:auto}
 	.rail-tabs{border-top:0}
 	.rail-neighbors{max-height:none}
 }
 @media(max-width:640px){
-	#graph{--preview-height:min(24dvh,204px)}
 	#star:has(#star-dock[hidden]) #star-tools{flex-direction:row;align-items:center}
 	#star:has(#star-dock[hidden]) #star-tools .sky-tally{display:none}
 	#star:has(#star-dock[hidden]) #star-zoom{bottom:7px;right:8px;left:auto;transform:none}
 	#star:has(#star-dock[hidden]) #star-legend{max-width:calc(100% - 224px)}
 	#star:has(#star-dock[hidden]) #star-zoom button{width:35px}
 	#star:has(#star-dock[hidden]) #star-zoom #star-scale{width:46px}
-	#rail-header{display:none}
 	#rail-slot #peek-title{-webkit-line-clamp:2}
 	#graph #star-legend .sky-tally{display:none}
-	#graph:has(#graph-rail:not([hidden])) #star-dock.has-edge{
+	body.rail-open #graph #star-dock.has-edge{
 		grid-template-rows:minmax(19px,auto) 40px;gap:3px 6px;padding-block:5px;min-height:0
 	}
-	#graph:has(#graph-rail:not([hidden])) .has-edge .sky-end small{display:none}
+	body.rail-open #graph .has-edge .sky-end small{display:none}
 	#graph #star-dock.has-edge button,#graph #star-dock.has-edge .sky-quote{height:38px}
 	#graph #star-tools{gap:4px}
 	#graph #star-tools button{height:38px}
@@ -581,8 +562,159 @@
 	#theory-field.stacked{min-height:422px}
 	#lineage{overflow:auto}
 }
-@media(max-height:530px) and (max-width:959px){
-	#graph{--preview-height:min(27dvh,134px)}
+@media(max-height:530px) and (max-width:980px){
 	#rail-slot #peek-course{order:1}
 	#rail-slot #peek-open{font-size:15px}
+}
+
+/* A persistent subject line is shared by all three views. */
+#graph-context,#map-trail,#map-trail button,#scope-ask{display:flex;align-items:center}
+#graph-context{
+	flex:none;justify-content:space-between;gap:8px;min-width:0;padding:3px var(--sky-gap);background:var(--bg);
+	border-bottom:1px solid var(--border)
+}
+#map-trail{gap:5px;min-width:0;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
+#map-trail button,#scope-ask{flex:none;width:auto;font-size:13px;white-space:nowrap;gap:5px;height:32px;padding:0 6px}
+#map-trail button{max-width:36ch;display:block;overflow:hidden;text-overflow:ellipsis}
+#map-trail button[aria-current=true]{font-weight:600;color:var(--ink)}
+#map-trail>.i{width:12px;color:var(--wire)}
+#scope-ask{color:var(--accent);font-weight:550}
+#scope-ask .i{width:16px}
+#star-dock>.scope-count{flex:1;font-size:13px;color:var(--muted)}
+#star-dock>button{height:var(--control);width:auto;padding-inline:11px;gap:6px;white-space:nowrap;font-size:13px}
+#graph:has(#graph-context:not([hidden])) #star-list{top:calc(var(--map-head) + 44px);max-height:calc(100% - var(--map-head) - 56px)}
+#graph #star-dock:not(.has-edge):has(.scope-count){min-height:57px;padding-block:6px}
+.rail-summary{padding-block:18px 14px;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted)}
+.rail-summary strong,.rail-summary span{display:block;line-height:1.85}
+.rail-summary strong{color:var(--ink);font-size:17px;margin-bottom:4px}
+.theory-list .theory-category{
+	flex:none;min-height:33px;width:auto;gap:5px;font-size:13px;font-weight:550;
+	color:var(--accent);padding:4px 9px;background:var(--violet)
+}
+.theory-list .theory-category .i{transform:none!important}
+#theory-axis .category-center{height:auto;line-height:1.45;padding:0;color:var(--ink)}
+.category-center b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.category-center small:last-child{max-width:84%;line-height:1.45}
+#theory-field .category-card>button{padding-right:20px;position:relative}
+.category-card .arrow{position:absolute;right:8px;top:calc(50% - 7px);width:14px;height:14px;color:var(--muted)}
+.category-card strong::before{content:"";background:var(--course-color);border-radius:50%;display:inline-block;width:8px;height:8px;margin-right:7px}
+.scope-pair{display:grid;grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr) 34px;gap:4px;align-items:center;border-top:1px solid var(--border)}
+.scope-pair>.i{color:var(--muted);width:16px}
+.scope-pair .sky-quote{width:34px;height:34px}
+.sky-rows .scope-pair button{padding:10px 4px;color:var(--text);font-size:13px}
+#graph [data-material]{position:relative;box-shadow:inset 0 0 0 2px #8064ee}
+#graph [data-material]::after{content:attr(data-material);position:absolute;top:-3px;right:0;
+	padding:1px 5px;border-radius:8px;color:white;background:#6643cf;font:600 11px/1.4 "Segoe UI",sans-serif;z-index:1}
+#graph .theory-center[data-material]::after{inset:-5px 12% auto auto;border:0;opacity:1}
+#rail-slot #peek-original{font-size:12px;font-weight:500;color:var(--accent);white-space:nowrap;margin:3px 2px 0 4px;padding:4px}
+body.picking #rail-slot #peek-open .i{display:none}
+body.picking #rail-slot #peek-parallel,body.picking #rail-links{display:none}
+body.picking #rail-scroll,body.picking #rail-slot{display:block;overflow:auto}
+body.picking #rail-slot #peek-body{max-height:none;overflow:visible}
+@media(max-width:640px){
+	#graph-context{padding:2px 8px}
+	#map-trail button,#scope-ask{font-size:12px;padding-inline:4px;height:32px}
+	#map-trail button{max-width:19ch}
+	.theory-list .theory-category{font-size:12px;padding:4px;gap:3px}
+	.theory-list .theory-category .i{display:none}
+	.theory-course summary>small{display:none}
+	#theory-index .theory-chapter{margin-left:8px}
+	#theory-index .theory-chapter>summary span{margin-right:auto}
+	#star-dock>.scope-count{font-size:12px}
+	#star-dock>button{padding:0 7px}
+}
+@container workspace-map (max-width:670px){
+	#graph .theory-list{padding:20px 16px 48px}
+	#graph .theory-course summary>small{display:none}
+	#graph .theory-course .theory-category{margin-left:auto}
+	#graph #star-dock.has-edge{display:grid;grid-template-columns:auto 1fr;gap:4px;padding:6px 9px}
+	#graph .has-edge .sky-pair{grid-area:1/1/2/3}
+	#graph .has-edge .sky-commands{justify-content:end}
+	#graph .has-edge .sky-commands .i{display:none}
+}
+
+#theory-units{overflow:auto;overscroll-behavior:contain;min-height:0}
+.unit-table{max-width:1040px;margin:auto;padding:0 clamp(12px,2.5vw,32px) 28px}
+.unit-heading,.unit-line,.unit-pins{display:flex;align-items:center;gap:7px}
+.unit-heading{margin:19px 0 12px;font-size:16px;flex-wrap:wrap}
+.unit-heading>small{margin-left:auto;color:var(--muted)}
+.unit-heading button{width:auto;color:var(--accent);padding:0 9px;font-size:13px}
+.unit-band{display:block;padding-top:14px}
+.unit-line{display:grid;grid-template-columns:minmax(0,1fr) 35% minmax(0,1fr);gap:14px;
+	border-bottom:1px solid var(--border);padding:9px 0}
+.unit-labels{position:sticky;top:0;background:var(--sky);color:var(--muted);text-align:center;font-size:13px;z-index:1}
+.unit-labels span:first-child,.unit-pins:first-child{color:var(--basis);text-align:right;justify-content:flex-end}
+.unit-labels span:last-child,.unit-pins:last-child{color:var(--use);text-align:left}
+.unit-pins{flex-wrap:wrap;gap:4px}
+.unit-pins button{width:34px;height:32px;font-size:13px;font-weight:550;color:inherit;font-variant-numeric:tabular-nums;background:color-mix(in srgb,currentColor 8%,var(--bg))}
+.unit-pins button:hover{box-shadow:inset 0 0 0 1px currentColor}
+.unit-line>button{width:auto;min-height:42px;height:auto;justify-content:start;text-align:left;line-height:1.45;
+	padding:7px 10px;background:var(--bg);border:1px solid var(--border)}
+.unit-line>button small{color:var(--muted)}
+.unit-line>button:hover{border-color:var(--accent)}
+.unit-line>button strong{overflow-wrap:anywhere;font-weight:550;font-size:14px}
+#graph #lineage{container:theory / size;overflow:auto}
+#graph #theory-field:not(.stacked){min-height:240px}
+#theory-field:not(.stacked) .wing-cards{gap:clamp(7px,1.6cqh,14px);padding-bottom:20px}
+#theory-field:not(.stacked) .theory-card>button{min-height:62px;padding-block:6px}
+#theory-field .category-card small::before,#theory-field .category-center small::before{display:none}
+#theory-field .category-center small{font-variant-numeric:tabular-nums}
+@container theory (max-width:650px){
+	.unit-line{gap:6px}
+	.unit-pins button{width:30px}
+	.unit-line>button{padding:5px;gap:5px}
+	.unit-line>button strong{font-size:12.5px}
+	.unit-line>button small{align-self:flex-start}
+	#theory-index .theory-category{margin-left:auto}
+	#theory-field.stacked .theory-center{width:clamp(122px,calc(100cqh - 356px),172px)}
+	#theory-field.stacked .theory-center b{font-size:14px}
+	#theory-field.stacked .theory-center small{font-size:11px}
+}
+@container theory (max-height:500px){
+	#graph #theory-dock{min-height:48px;padding-block:4px;gap:5px}
+	#graph #theory-field.stacked{min-height:316px;grid-template-rows:95px minmax(0,1fr) 95px}
+	.stacked .wing-head,#theory-field:not(.stacked) .wing-head{height:36px}
+	#theory-field.stacked .theory-card>button{padding-block:4px;min-height:48px;gap:2px}
+	#theory-field.stacked .theory-card>button strong{-webkit-line-clamp:2;font-size:12.5px}
+	#theory-field.stacked .theory-center{width:clamp(116px,calc(100cqh - 278px),154px);gap:3px}
+	#theory-field .theory-center::after{inset:-10px}
+	#theory-field:not(.stacked) .theory-center{width:min(19vw,174px)}
+}
+@container theory (max-width:500px) and (max-height:390px){
+	#theory-field.stacked .category-center small:last-child{display:none}
+	#theory-field.stacked .theory-center b{font-size:13px}
+}
+@media(max-width:640px){
+	body.rail-open #graph #star-tools{gap:3px;top:4px}
+	body.rail-open #graph #star-tools button,body.rail-open #graph #star-legend button{height:32px}
+	body.rail-open #graph #star-tools .sky-ways{padding:1px}
+	body.rail-open #graph #star-tools .sky-ways button{height:30px}
+	body.rail-open #graph #star-zoom{bottom:46px;right:9px;left:auto;transform:none}
+	body.rail-open #graph #star-zoom button{height:33px;width:34px}
+	body.rail-open #graph #star-zoom #star-scale{width:46px}
+	body.rail-open #graph #star-dock:not(.has-edge){min-height:44px;padding-block:4px}
+	body.rail-open #graph #star-dock>button{height:34px;font-size:12px}
+}
+
+#theory-field[data-direction=in] #premises .wing-head b,#theory-field[data-direction=out] #consequences .wing-head b{color:var(--tone)}
+#theory-field[data-direction=in] .use:not(.lit),#theory-field[data-direction=out] .source:not(.lit){opacity:.4}
+#rail-slot #peek-ask.picked{color:var(--accent);background:var(--active)}
+
+#graph #path-list a[data-material]{box-shadow:none;color:var(--accent)}
+#graph #path-list a[data-material]::after{position:static;vertical-align:middle;margin-inline:2px}
+@media (max-height:520px) and (min-width:640px){
+	body.rail-open #graph #map-head{height:38px}
+	body.rail-open #graph #map-views button{height:34px}
+	body.rail-open #graph #star-tools{flex-direction:row;gap:3px;top:4px}
+	body.rail-open #graph #star-tools button{font-size:11.5px;padding-inline:4px;gap:3px}
+	body.rail-open #graph #star-tools .i{display:none}
+	body.rail-open #graph #star-tools .sky-buttons>button:has(.sky-dot){max-width:124px}
+	body.rail-open #graph #star-dock{min-height:38px;padding-block:2px}
+	body.rail-open #graph #free-tools #picker,body.rail-open #graph #free-tools #mode{width:100%}
+	body.rail-open #graph #free-tools.toolbar{margin-block-start:4px}
+	body.rail-open #graph #routes,body.rail-open #graph #comparison{width:47%;margin:5px}
+	body.rail-open #graph #comparison .i:not(.x){display:none}
+	body.rail-open #graph #comparison .row{gap:4px}
+	body.rail-open #graph #comparison .row button{font-size:12px}
+	body.rail-open #graph #selection{max-width:92%}
 }

@@ -22,7 +22,7 @@ $$
 u_{tt}=v_\tau(x,0;t)+\int_0^t v_{\tau\tau}(x,t-s;s)ds=f(x,t)+a^2\Delta u.
 $$
 
-积分区间在零时退化，故 $u,u_t$ 初值都为零。对比[[热方程的Duhamel原理#^pde-duh|热方程的 Duhamel 原理]]，时间多求一次导数，端点就须推迟一次出现。 $\square$ ^use-wduh-step3
+积分区间在零时退化，故 $u,u_t$ 初值都为零。对比%%旁引%%[[热方程的Duhamel原理#^pde-duh|热方程的 Duhamel 原理]]，时间多求一次导数，端点就须推迟一次出现。 $\square$ ^use-wduh-step3
 
 ## 2. 几何意义
 

@@ -19,7 +19,7 @@ focus: "为什么可数子覆盖足以得到局部有限的开加细？"
 
 **证明：** 由[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/Lindelöf 空间#^top-lind|Lindelöf 性]]，任一开覆盖有至多可数的子覆盖。每个成员单独放一层便得到可数局部有限的开覆盖加细。空间正则，故由[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/Michael 的仿紧性加细引理#^top-michael|引理 41.3]]的（i）推出（iv），即得[[拓扑学 Munkres/结构化笔记/06_度量化与仿紧性/仿紧空间#^top-para|仿紧性]]。$\square$ ^use-top-lindpara-michael
 
-**直接构造：** 对非空空间的任一开覆盖，先用[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/正则空间与点的邻域缩小#^top-regular|正则性]]给每点取开邻域，使闭包落在某个原成员内。再用 Lindelöf 性选出覆盖 $(V_n)_{n\ge1}$，有限时重复，记相应原成员为 $U_n$，故 $\overline{V_n}\subseteq U_n$。令 ^use-top-lindpara-shrink
+**直接构造：** 对非空空间的任一开覆盖，先用%%依据%%[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/正则空间与点的邻域缩小#^top-regular|正则性]]给每点取开邻域，使闭包落在某个原成员内。再用 Lindelöf 性选出覆盖 $(V_n)_{n\ge1}$，有限时重复，记相应原成员为 $U_n$，故 $\overline{V_n}\subseteq U_n$。令 ^use-top-lindpara-shrink
 
 $$
 W_n=U_n\setminus\bigcup_{i<n}\overline{V_i}.

@@ -32,7 +32,7 @@ aliases: ["袁书下册 · Lévy 测度与截断漂移"]
 
 ## 1. 判定与推导
 
-从[[Lévy–Khinchin 表示定理#^lk-representation|典范表示]]取 $v=G\{0\},\nu=G/w$（零外），$b_\tau=\gamma+\int(h_\tau-h)d\nu$。差在零附近为三阶，远处有界，故修正绝对可积。 ^use-jumps-proof0-1
+从%%依据%%[[Lévy–Khinchin 表示定理#^lk-representation|典范表示]]取 $v=G\{0\},\nu=G/w$（零外），$b_\tau=\gamma+\int(h_\tau-h)d\nu$。差在零附近为三阶，远处有界，故修正绝对可积。 ^use-jumps-proof0-1
 
 反向取 $G=v\delta_0+w\nu$、$\gamma=b_\tau+\int(h-h_\tau)\,d\nu$。负半轴累积量 $\nu(-\infty,x]$ 和正半轴负尾量 $-\nu(x,\infty)$ 由区间差恢复跳测度。
 

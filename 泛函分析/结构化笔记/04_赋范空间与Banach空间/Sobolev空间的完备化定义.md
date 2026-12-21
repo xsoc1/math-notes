@@ -26,9 +26,9 @@ focus: "由基本列识别弱导数"
 
 ## 1. 函数与各阶导数的极限满足弱导数关系
 
-基本列的各分量在 [[Lp空间的完备性#^fa-04-09|Lp空间的完备性]]中的 $L^p$ 收敛到 $v_\alpha$。对任一光滑紧支撑 $\varphi$，在分部积分式中取极限得 $\int v_0 D^\alpha\varphi=(-1)^{|\alpha|}\int v_\alpha\varphi$，故按[[数学物理方程/结构化笔记/17_广义解与广义函数解/分布导数#^pde-dd|分布导数的定义]]，这些极限是 $v_0$ 的弱导数。 ^use-sobolev-limits
+基本列的各分量在 %%依据%%[[Lp空间的完备性#^fa-04-09|Lp空间的完备性]]中的 $L^p$ 收敛到 $v_\alpha$。对任一光滑紧支撑 $\varphi$，在分部积分式中取极限得 $\int v_0 D^\alpha\varphi=(-1)^{|\alpha|}\int v_\alpha\varphi$，故按%%依据%%[[数学物理方程/结构化笔记/17_广义解与广义函数解/分布导数#^pde-dd|分布导数的定义]]，这些极限是 $v_0$ 的弱导数。 ^use-sobolev-limits
 
-设 $u_n$ 是所取代表列。记 $1/p+1/q=1$，当 $p=1$ 时取 $q=\infty$。由 [[高等概率论/结构化笔记/01_上册_测度论基础/09 Lebesgue空间与一致可积性/Hölder 不等式#^holder|Hölder 不等式]]， ^use-sobolev-holder
+设 $u_n$ 是所取代表列。记 $1/p+1/q=1$，当 $p=1$ 时取 $q=\infty$。由 %%依据%%[[高等概率论/结构化笔记/01_上册_测度论基础/09 Lebesgue空间与一致可积性/Hölder 不等式#^holder|Hölder 不等式]]， ^use-sobolev-holder
 
 $$
 \left|\int (u_n-v_0)D^\alpha\varphi\right|\le\|u_n-v_0\|_p\|D^\alpha\varphi\|_q.

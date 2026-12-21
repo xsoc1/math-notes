@@ -16,7 +16,7 @@ focus: "为什么能量前要除以二"
 
 ## 1. 为什么能量前要除以二
 
-固定边界值时取 $\varphi\in C^1(\overline\Omega)$ 且 $\varphi|_{\partial\Omega}=0$。由于 $v$ 与 $\varphi$ 都有界，以下展开只需 $f\in L^1(\Omega)$。把[[梯度与方向导数#^pde-grad|梯度]]的各个分量分别平方展开，得 ^use-energy-step1
+固定边界值时取 $\varphi\in C^1(\overline\Omega)$ 且 $\varphi|_{\partial\Omega}=0$。由于 $v$ 与 $\varphi$ 都有界，以下展开只需 $f\in L^1(\Omega)$。把%%依据%%[[梯度与方向导数#^pde-grad|梯度]]的各个分量分别平方展开，得 ^use-energy-step1
 
 $$
 J(v+t\varphi)-J(v)=t\int_\Omega(\nabla v\cdot\nabla\varphi-f\varphi)+t^2E(\varphi).

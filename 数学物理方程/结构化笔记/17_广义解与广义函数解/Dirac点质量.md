@@ -16,9 +16,9 @@ focus: "如何用一个泛函集中全部质量"
 
 ## 1. 如何用一个泛函集中全部质量
 
-取值线性且绝对值不超过 $\|\eta\|_\infty$，故是[[分布#^pde-dist|分布]]。若它可表示为[[正规分布#^pde-regular|正规分布]]，选 $0\le\chi\le1$ 光滑紧支于单位球、$\chi(0)=1$，令 $\eta_\varepsilon(x)=\chi((x-p)/\varepsilon)$。 ^use-delta-step1
+取值线性且绝对值不超过 $\|\eta\|_\infty$，故是%%依据%%[[分布#^pde-dist|分布]]。若它可表示为%%依据%%[[正规分布#^pde-regular|正规分布]]，选 $0\le\chi\le1$ 光滑紧支于单位球、$\chi(0)=1$，令 $\eta_\varepsilon(x)=\chi((x-p)/\varepsilon)$。 ^use-delta-step1
 
-配对一方面恒为一，另一方面绝对值至多 $\int_{B_\varepsilon(p)}|f|$，由局部可积和[[高等概率论/结构化笔记/01_上册_测度论基础/07 Lebesgue积分与数学期望/积分的绝对连续性#^acint|积分绝对连续性]]趋零，矛盾。 ^use-dirac-local
+配对一方面恒为一，另一方面绝对值至多 $\int_{B_\varepsilon(p)}|f|$，由局部可积和%%依据%%[[高等概率论/结构化笔记/01_上册_测度论基础/07 Lebesgue积分与数学期望/积分的绝对连续性#^acint|积分绝对连续性]]趋零，矛盾。 ^use-dirac-local
 
 ## 2. 几何意义
 

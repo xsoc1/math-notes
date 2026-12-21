@@ -20,7 +20,7 @@ focus: "扩散的尺度和常数如何确定"
 
 ## 1. 扩散的尺度和常数如何确定
 
-将 [[Fourier变换#^pde-fourier|Fourier 变换]]延伸到有限测度，令 $\widehat\mu(\xi)=c_n\int e^{-ix\cdot\xi}\,d\mu(x)$，其中 $c_n=(2\pi)^{-n/2}$。单位点质量因此满足 $\widehat{\delta_0}=c_n$。由热方程对应的频率方程 $\partial_t\widehat K_t=-\kappa|\xi|^2\widehat K_t$，取候选频谱 $\widehat K_t=c_n e^{-\kappa t|\xi|^2}$。为算逆积分，令 $I(b)=\int_\mathbb R e^{-s\xi^2}e^{ib\xi}d\xi$，$s>0$。 ^use-hk-step1
+将 %%依据%%[[Fourier变换#^pde-fourier|Fourier 变换]]延伸到有限测度，令 $\widehat\mu(\xi)=c_n\int e^{-ix\cdot\xi}\,d\mu(x)$，其中 $c_n=(2\pi)^{-n/2}$。单位点质量因此满足 $\widehat{\delta_0}=c_n$。由热方程对应的频率方程 $\partial_t\widehat K_t=-\kappa|\xi|^2\widehat K_t$，取候选频谱 $\widehat K_t=c_n e^{-\kappa t|\xi|^2}$。为算逆积分，令 $I(b)=\int_\mathbb R e^{-s\xi^2}e^{ib\xi}d\xi$，$s>0$。 ^use-hk-step1
 
 对 $b$ 求导并以 $\xi e^{-s\xi^2}=-(e^{-s\xi^2})'/(2s)$ 分部，得 $I'=-bI/(2s)$。平方积分转平面极坐标得 $I(0)^2=2\pi\int_0^\infty re^{-sr^2}dr=\pi/s$。由 $I(0)>0$ 解出 $I(b)=\sqrt{\pi/s}\,e^{-b^2/(4s)}$，取 $s=\kappa t$，各维相乘再乘 $c_n^2$ 得所给核。换元 $x=\sqrt{4\kappa t}\,z$ 得总质量一。直接求导可见 $\partial_tK_t=\kappa\Delta K_t$；对任意 $\eta\in C_c^\infty(\mathbb R^n)$，同一换元后由控制收敛得 $\int K_t(x)\eta(x)\,dx\to\eta(0)$，即初值为 $\delta_0$。
 

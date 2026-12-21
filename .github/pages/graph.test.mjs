@@ -3,6 +3,7 @@ import test from "node:test";
 import {begin_frame,network,neighborhood,course_pairs,layer_edges,path_highlighter,gestures} from "./graph.js";
 import {simple_paths,pages} from "./paths.js";
 import {index_note} from "./citations.mjs";
+import {graph_layers} from "./usage.js";
 import {arrange_bundle,label_position,motion_tile,map_lines,route_bundle} from "./atlas.js";
 
 // 0 and 1 cite each other. The only shortcut from 0 to 3 runs through course C.
@@ -166,6 +167,50 @@ test("return boxes do not create citations or erase a citation elsewhere",()=>
 	{
 		const html=box("例题 "+link(1),link(2))+box(title,link(2)+box("证明",link(3))+link(4))+link(5);
 		assert.deepEqual([...index_note(html,{}).refs.keys()],["#note/1","#note/2","#note/5"]);
+	}
+});
+
+test("only uses in arguments enter the knowledge layer, without hiding body links",()=>
+{
+	const a=name=>'<a href="#note/'+name+'">'+name+'</a>';
+	const proof='<strong>证明：</strong>',end='<span class="formula">\\(\\square\\)</span>';
+	const source='<blockquote class="call" data-block="^theorem"><div class="call-title">定理</div>'+a("Fubini")+'</blockquote>'+
+		'<h2>1. 边界误差会放大多少</h2><p>'+proof+a("卷积")+'</p>'+
+		'<h3>1.1 换序</h3><p data-block="^exchange"><span class="formula">\\(\\square u\\)</span>'+
+		a("Fubini")+'，对比<i data-reason="aside"></i>'+a("对比")+'</p>'+
+		'<blockquote class="call warning">'+a("反例")+'</blockquote><p>'+end+a("补充")+'</p>'+
+		'<h3>1.2 另证</h3><p>'+proof+a("引理")+end+'</p>'+
+		'<h2>2. 几何解释</h2><p>'+proof+a("图示")+'</p>'+
+		'<h2>3. 例题与解答</h2><h3>3.1 检验</h3><p>'+proof+a("反演")+end+'</p>'+
+		'<h2>4. 反例与边界</h2><p>'+a("反例")+'</p>';
+	const {refs,proof:links}=index_note(source,{kind:"定理"});
+	assert.equal(refs.get("#note/Fubini"),"^theorem");
+	assert(refs.has("#note/反演")&&refs.has("#note/反例")&&refs.has("#note/图示"));
+	assert.deepEqual([...links],[["#note/卷积",0],["#note/Fubini","^exchange"],["#note/引理",0]]);
+	const mixed='<p>'+a("比较")+'，由<i data-reason="basis"></i>'+a("依据")+'得</p>';
+	assert.deepEqual([...index_note(mixed,{kind:"定义"}).proof],[["#note/依据",0]]);
+	assert.throws(()=>index_note('<p><i data-reason="basis"></i>空标记</p>',{kind:"定义"}),/紧贴内部链接/);
+});
+
+test("an example-only shortcut stays in the full graph and out of every proof path",()=>
+{
+	const raw=[{proof:{},out:[],in:[1,2]},{proof:{0:"^step"},out:[0],in:[2]},
+		{proof:{1:0},out:[0,1],in:[]}].map((n,id)=>({...n,id,kind:"定理",course:id?"B":"A",title:String(id),links:n.out}));
+	const {core,all}=graph_layers(raw);
+	assert.deepEqual(core[0].in,[1]);
+	assert.deepEqual(core[2].out,[1]);
+	assert.deepEqual(core[1].uses,{0:"^step"});
+	const routes=(layer,mode,a,b)=>
+	{
+		const g=network(layer,layout.slice(0,3),new Set(),mode);
+		const next=raw.map(({id})=>Array.from(g.points.get(id).near,p=>p.id));
+		return [...simple_paths(next,a,b)];
+	};
+	for(const direction of ["both","out","in"])
+	{
+		const [a,b]=direction==="in"?[2,0]:[0,2];
+		assert.deepEqual(routes(core,direction,a,b),[[a,1,b]]);
+		assert.deepEqual(routes(all,direction,a,b),[[a,b],[a,1,b]]);
 	}
 });
 

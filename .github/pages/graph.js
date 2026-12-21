@@ -993,9 +993,8 @@ function graph_canvas(select,previews,materials)
 	return {redraw:refresh,display,follow,highlight,emphasize,selection_anchor,arrive};
 }
 
-export function full_graph(notes,layouts,link,icon,previews,{changed,materials})
+export function full_graph(layers,layouts,link,icon,previews,{changed,materials})
 {
-	for(const [id,refs] of Object.entries(layouts.uses || {})) notes[id].uses=refs;
 	const mode=$("mode"),course=$("course"),picker=$("courses"),options=$("options");
 	const find=$("find"),matches=$("matches"),selection=$("selection");
 	const panel=$("comparison"),pairs=$("pairs"),levels=$("levels");
@@ -1181,7 +1180,7 @@ export function full_graph(notes,layouts,link,icon,previews,{changed,materials})
 		const keys=selected.size?[...selected]:Array.from(options.querySelectorAll("input"),box=>box.value);
 		base.replaceChildren(...keys.map(key=>new Option(course_title(key),key)));
 		if(keys.includes(previous)) base.value=previous;
-		scope=network(notes,layouts[mode.value],selected,direction,chapter);
+		scope=network(layers[mode.value],layouts[mode.value],selected,direction,chapter);
 		scope.keys=[...selected];
 		overview=scope.ordered;
 		scope.key=JSON.stringify([mode.value,...selected,chapter?.name]);
@@ -1207,7 +1206,7 @@ export function full_graph(notes,layouts,link,icon,previews,{changed,materials})
 		const counts=new Map();
 		for(const [id] of layouts[mode.value])
 		{
-			const key=course_key(notes[id]);
+			const key=course_key(layers[mode.value][id]);
 			counts.set(key,(counts.get(key)||0)+1);
 		}
 		options.replaceChildren();
@@ -1262,10 +1261,9 @@ export function full_graph(notes,layouts,link,icon,previews,{changed,materials})
 	}
 	function replace(next,data,resolve)
 	{
-		notes=next;
+		layers=next;
 		layouts=data;
 		if(chapter) chapter=resolve(chapter);
-		for(const [id,refs] of Object.entries(layouts.uses)) notes[id].uses=refs;
 		courses(true);
 	}
 	return {redraw:map.redraw,set_direction,replace,selected:()=>chosen?.n,anchor:map.selection_anchor,open(n,key,value,source,keys=[],section=null)

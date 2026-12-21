@@ -60,12 +60,12 @@ export function tip(x,y,u,v,r,size)
 	return [u,v,a-dy*w,b+dx*w,a+dy*w,b-dx*w];
 }
 
-export function local_graph(n,notes,box,direction)
+export function local_graph(note,layers,box,direction)
 {
-	const include=i=>!n.kind||notes[i].kind;
+	const notes=note.kind?layers.core:layers.all,n=notes[note.id];
 	const directed=direction!=="both";
-	const ids=[...(directed?steps(n,direction):adjacent(n))].filter(include);
-	box.parentNode.hidden=![...adjacent(n)].some(include);
+	const ids=[...(directed?steps(n,direction):adjacent(n))];
+	box.parentNode.hidden=!adjacent(n).size;
 	const count=$("mini-count");
 	count.hidden=!directed||!ids.length;
 	count.href=$("expand").href;
@@ -73,7 +73,7 @@ export function local_graph(n,notes,box,direction)
 	if(!ids.length)
 	{
 		const type=n.kind?"结构化笔记":"笔记";
-		box.textContent=direction==="out"?"暂无其他"+type+"用到本篇":"本篇未引用其他"+type;
+		box.textContent=direction==="out"?"暂无其他"+type+"用到本篇":n.kind?"本篇的证明或推导未引用其他条目":"本篇未引用其他笔记";
 		return;
 	}
 	const points=new Map([[n.id,[132,98]]]);
@@ -97,9 +97,9 @@ export function local_graph(n,notes,box,direction)
 			const dist=i=>Math.hypot(points.get(i)[0]-x,points.get(i)[1]-y);
 			return dist(a)-dist(b);
 		});
-		const source=near.find(i=>[...adjacent(notes[i])].some(j=>!points.has(j)&&(!n.kind||notes[j].kind)));
+		const source=near.find(i=>[...adjacent(notes[i])].some(j=>!points.has(j)));
 		if(source===undefined) break;
-		const id=[...adjacent(notes[source])].find(j=>!points.has(j)&&(!n.kind||notes[j].kind));
+		const id=[...adjacent(notes[source])].find(j=>!points.has(j));
 		points.set(id,[x,y]);
 	}
 	const scene=svg("svg",{viewBox:"0 0 264 204"});

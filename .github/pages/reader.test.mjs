@@ -240,6 +240,21 @@ test("links on a graph edge locate the citing paragraph in either traversal dire
 	assert.equal(uses(a,note(3,"同名"),"both").length,0);
 });
 
+test("an unanchored proof occurrence wins over an earlier mention of the same note",()=>
+{
+	const a=note(0,"定义"),b=note(1,"命题"),href=note_url(a.p);
+	const link='<a href="'+href+'">同一目标</a>';
+	const root=new JSDOM("").window.document.createElement("article");
+	root.innerHTML='<p>先介绍'+link+'</p><blockquote><div class="call-title">使用处</div>'+link+
+		'</blockquote><p><strong>推导：</strong>用'+link+'得结论</p><h2>例题</h2><p>'+link+'</p>';
+	b.out=[0];
+	b.uses={0:index_note(root.innerHTML,b).proof.get(href)};
+	const hash=uses(b,a,"in")[0].hash;
+	assert.equal(cited_path(hash),a.p);
+	assert.equal(target(root,new URLSearchParams(hash.split("?")[1]).get("at")),root.children[2]);
+	assert.equal(target(root,"引用:"+a.p),root.firstElementChild);
+});
+
 test("crossing wires and extensions of segments are not citations",()=>
 {
 	const pt=(sx,sy)=>({sx,sy}),x=[pt(-40,0),pt(40,0)],y=[pt(0,-40),pt(0,40)];

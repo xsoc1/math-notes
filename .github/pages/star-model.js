@@ -36,8 +36,7 @@ export function star_model(notes,outline)
 		}
 		return course;
 	});
-	// out is built from rendered body links, excluding navigation backlinks.
-	// A -> B always means "B cites A", including for reciprocal pairs.
+	// In the knowledge layer, A -> B means B's argument uses A.
 	const edges=[],cross=[],links=[];
 	for(const b of ids)
 	{

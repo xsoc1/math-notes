@@ -16,7 +16,7 @@ focus: "边界值与斜率怎样共同约束解"
 
 ## 1. 边界值与斜率怎样共同约束解
 
-取两个解相减，差 $w$ 满足 $\partial_\nu w=-hw$。在 [[Green第一公式#^pde-greenone|Green 第一公式]]中代入 $w$，若差调和，得 $\int_\Omega|\nabla w|^2=-\int_{\partial\Omega}hw^2$。当域有界连通、边界光滑、解光滑到边界且连续的 $h\ge0$ 在一处为正时，两边都为零，故 $w$ 为常数，而 $h$ 在一块边界上严格为正，迫使该常数为零。 ^use-robin-step1
+取两个解相减，差 $w$ 满足 $\partial_\nu w=-hw$。在 %%依据%%[[Green第一公式#^pde-greenone|Green 第一公式]]中代入 $w$，若差调和，得 $\int_\Omega|\nabla w|^2=-\int_{\partial\Omega}hw^2$。当域有界连通、边界光滑、解光滑到边界且连续的 $h\ge0$ 在一处为正时，两边都为零，故 $w$ 为常数，而 $h$ 在一块边界上严格为正，迫使该常数为零。 ^use-robin-step1
 
 ## 2. 几何意义
 

@@ -20,7 +20,7 @@ focus: "覆盖不必由球组成，却给出统一可用的分辨率。"
 
 **证明：** 紧时给各点选 $r_x>0$ 使两倍半径球落在某成员内，取原半径球的有限子覆盖，令 $\delta$ 为其最小半径。非空小集取一点落在某球，三角不等式使全集落入双倍球。列紧时若失败，选直径小于 $1/n$ 的坏集 $A_n$ 和 $x_n\in A_n$。由[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/列紧空间#^top-seqcompact|列紧性]]抽子列趋于 $x$，取覆盖成员内的 $x$ 心球，子列点进入半径一半且相应直径小于另一半后，整集落入球中，矛盾。空子集可放入任一成员。 $\square$ ^use-top-lebesgue-arg
 
-**原书的距离函数证法（紧情形）：** 若覆盖含 $X$，任取正数即可。否则选有限子覆盖 $U_1,\ldots,U_n$，各 $C_i=X\setminus U_i$ 非空。由[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/点到非空集合的距离#^top-distset|点到集合的距离]]，$g(x)=n^{-1}\sum_{i=1}^n d(x,C_i)$ 连续；每点至少在一个 $U_i$ 中，故至少一项为正。用[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/紧集上连续实函数取得极值#^top-extreme|紧空间的极值定理]]取 $\delta=\min_X g>0$。给非空 $A$ 满足 $\operatorname{diam}A<\delta$，固定 $x\in A$，必有 $i$ 使 $d(x,C_i)\ge g(x)\ge\delta$。于是 $A\subseteq B(x,\delta)\subseteq U_i$。 $\square$ ^use-top-lebesgue-distance
+**原书的距离函数证法（紧情形）：** 若覆盖含 $X$，任取正数即可。否则选有限子覆盖 $U_1,\ldots,U_n$，各 $C_i=X\setminus U_i$ 非空。由%%依据%%[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/点到非空集合的距离#^top-distset|点到集合的距离]]，$g(x)=n^{-1}\sum_{i=1}^n d(x,C_i)$ 连续；每点至少在一个 $U_i$ 中，故至少一项为正。用%%依据%%[[拓扑学 Munkres/结构化笔记/03_连通性与紧致性/紧集上连续实函数取得极值#^top-extreme|紧空间的极值定理]]取 $\delta=\min_X g>0$。给非空 $A$ 满足 $\operatorname{diam}A<\delta$，固定 $x\in A$，必有 $i$ 使 $d(x,C_i)\ge g(x)\ge\delta$。于是 $A\subseteq B(x,\delta)\subseteq U_i$。 $\square$ ^use-top-lebesgue-distance
 
 ## 2. 几何与结构意义
 

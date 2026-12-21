@@ -4,6 +4,8 @@ import {readFileSync} from "node:fs";
 import {JSDOM} from "jsdom";
 import {elements} from "./catalog-view.js";
 import {graph_views} from "./map-views.js";
+import {graph_rail} from "./graph-rail.js";
+import {graph_layers} from "./usage.js";
 import {icon} from "./icons.js";
 import {reading_list} from "./reading.js";
 import {build_stars} from "./star-layout.mjs";
@@ -44,7 +46,8 @@ test("all three views share the course, chapter and reset from the theory direct
 	const get=q=>document.querySelector(q);
 	get("#graph").hidden=false;
 	const core=model.ids.map(i=>[i,i,0]);
-	const map=graph_views(model.nodes.map(p=>p.n),{stars:atlas,core,uses:{}},{...elements(document),icon,
+	const grouped=graph_layers(model.nodes.map(p=>({...p.n,proof:Object.fromEntries(p.basis.map(id=>[id,0]))})));
+	const map=graph_views(grouped,{stars:atlas,core,uses:{}},{...elements(document),icon,
 		previews:{attach(){},interrupt(){},dismiss(){},inspect(){}},questions:{picking:()=>false}});
 	map.open(null,"graph","both",[course]);
 	const stars=get('[data-view="stars"]'),free=get('[data-view="free"]'),theory=get('[data-view="theory"]'),home=get("#theory-home");
@@ -94,6 +97,34 @@ test("all three views share the course, chapter and reset from the theory direct
 	assert.match(get("#map-trail").textContent,/分析/);
 	home.dispatchEvent(new window.KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
 	check_directory();
+});
+
+test("a reused preview updates its neighbors when leaving the complete graph",t=>
+{
+	const {window}=new JSDOM(readFileSync(new URL("index.html",import.meta.url),"utf8"));
+	const {document}=window;
+	globalThis.document=document;
+	t.after(()=>{window.close();delete globalThis.document;});
+	const {model}=catalog([["分析","换序",[]],["分析","反演",[]],["分析","卷积",[0]]]);
+	const notes=model.nodes.map(p=>({...p.n,in:[],proof:{}}));
+	notes[2].out=[0,1];
+	notes[2].proof={0:"^exchange"};
+	for(const i of [0,1]) notes[i].in=[2];
+	let inspector,full=true;
+	const rail=graph_rail({...elements(document),icon,previews:{attach(p){inspector=p}},
+		mark(){},indicate(){},allNotes:()=>full});
+	rail.catalog(model,graph_layers(notes));
+	rail.context(null);
+	inspector.show(notes[2]);
+	const rows=()=>[...document.querySelectorAll("#rail-links strong")].map(n=>n.textContent);
+	assert.deepEqual(rows(),["换序","反演"]);
+	full=false;
+	rail.context(null);
+	assert.deepEqual(rows(),["换序"]);
+	assert.match(document.querySelector("#rail-links .rail-quote").dataset.preview,/exchange/);
+	full=true;
+	rail.context(null);
+	assert.deepEqual(rows(),["换序","反演"]);
 });
 
 test("the atlas follows the reading catalog and only real body citations, in either direction",()=>

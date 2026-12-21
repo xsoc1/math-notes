@@ -16,9 +16,9 @@ focus: "怎样消去未知的边界导数"
 
 ## 1. 怎样消去未知的边界导数
 
-在三维情形，设 $u$ 也调和，为推导表示公式再假定 $u,h_x\in C^1(\overline\Omega)$。在[[调和函数的基本积分公式#^pde-repr|调和函数的基本积分公式]]中，未知的是 $\partial_\nu u$，其系数为 $N$。要把系数改成零，又不改变极点贡献，可以减去一个处处调和的函数。由 [[Green第二公式#^pde-greentwo|Green 第二公式]]，$\int_{\partial\Omega}(h_x\partial_\nu u-u\partial_\nu h_x)\,dS=0$。从原积分中减去此式，$N$ 就换成了 $G$，而 $G$ 在边界上为零，故 $u(x)=-\int_{\partial\Omega}u(y)\partial_{\nu_y}G(y,x)\,dS_y$。 ^use-green-step1
+在三维情形，设 $u$ 也调和，为推导表示公式再假定 $u,h_x\in C^1(\overline\Omega)$。在%%依据%%[[调和函数的基本积分公式#^pde-repr|调和函数的基本积分公式]]中，未知的是 $\partial_\nu u$，其系数为 $N$。要把系数改成零，又不改变极点贡献，可以减去一个处处调和的函数。由 %%依据%%[[Green第二公式#^pde-greentwo|Green 第二公式]]，$\int_{\partial\Omega}(h_x\partial_\nu u-u\partial_\nu h_x)\,dS=0$。从原积分中减去此式，$N$ 就换成了 $G$，而 $G$ 在边界上为零，故 $u(x)=-\int_{\partial\Omega}u(y)\partial_{\nu_y}G(y,x)\,dS_y$。 ^use-green-step1
 
-校正的唯一性不需要上述一阶边界正则性。若有两种这样的校正，差调和且零边值，由[[Dirichlet问题的唯一性#^pde-uniq|唯一性定理]]知差恒为零。定义只指定校正应满足的条件；显式构造可从[[上半空间的镜像核#^pde-image|上半空间的镜像核]]开始。 ^use-green-step2
+校正的唯一性不需要上述一阶边界正则性。若有两种这样的校正，差调和且零边值，由%%依据%%[[Dirichlet问题的唯一性#^pde-uniq|唯一性定理]]知差恒为零。定义只指定校正应满足的条件；显式构造可从[[上半空间的镜像核#^pde-image|上半空间的镜像核]]开始。 ^use-green-step2
 
 ## 2. 几何意义
 

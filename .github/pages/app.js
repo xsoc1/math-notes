@@ -6,7 +6,7 @@ import {normalize,note_url} from "./common.js";
 import {reader_data} from "./reader-data.js";
 import {location_of,passage} from "./reading-context.js";
 import {question_entry} from "./qa-host.js";
-import {is_citation} from "./usage.js";
+import {graph_layers,is_citation} from "./usage.js";
 import {offline_controls,saved_html} from "./saved.js";
 import {local_graph,direction_controls} from "./mini.js";
 import {tracks,title,entry_title,reading_list,note_tone} from "./reading.js";
@@ -45,7 +45,7 @@ function notify(message)
 	clearTimeout(timer);
 	timer=setTimeout(()=>$("toast").hidden=true,2800);
 }
-let library,notes,rev,files,graph,current,offline,questions,applyDirection,route_id=0;
+let library,notes,layers,rev,files,graph,current,offline,questions,applyDirection,route_id=0;
 const sources=new Map(),by_path=new Map();
 const tree=$("tree");
 let courses,groups,menu;
@@ -458,7 +458,7 @@ function surroundings(n)
 		$("crumbs").append(el("span",s));
 	}
 	$("expand").href=$("focus-graph").href="#graph/"+encodeURIComponent(n.p);
-	local_graph(n,notes,$("mini"),direction);
+	local_graph(n,layers,$("mini"),direction);
 	page_turns(n);
 	const foot=$("backlinks");
 	foot.replaceChildren();
@@ -797,6 +797,7 @@ function use_catalog(next)
 	by_path.clear();
 	for(const n of notes) register_note(n);
 	for(const n of notes) for(const id of n.links) notes[id].back.push(n.id);
+	layers=graph_layers(notes);
 	const reading=reading_list(notes);
 	({courses,groups}=reading);
 	menu=catalog_view(document,notes,by_path,reading);
@@ -820,8 +821,8 @@ function load_graph()
 	{
 		// Lazy code and styles can finish after a catalog change.
 		if(layouts.version!==library.indexes["graph.json"]) layouts=await files.index("graph.json");
-		if(graph) graph.replace(notes,layouts);
-		else graph=graph_views(notes,layouts,{link,el,icon,previews,questions,applyDirection});
+		if(graph) graph.replace(layers,layouts);
+		else graph=graph_views(layers,layouts,{link,el,icon,previews,questions,applyDirection});
 		graph_rev=rev;
 	}).finally(()=>{graph_request=null;});
 	return graph_request;
@@ -1086,7 +1087,7 @@ async function start()
 	{
 		direction=value;
 		previews.interrupt();
-		if(current) local_graph(current,notes,$("mini"),direction);
+		if(current) local_graph(current,layers,$("mini"),direction);
 		if(!$("graph").hidden) graph?.set_direction(direction);
 	});
 	offline=offline_controls({rev,by_path,courses,groups,el,icon,link,notify,snapshot,removed:forget_snapshot,check_edition});

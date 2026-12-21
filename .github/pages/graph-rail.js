@@ -5,10 +5,10 @@ const $=id=>document.getElementById(id);
 
 // The rail and the graph share the same model. A lecture in the all-notes
 // graph uses its own body links; it never becomes a star by being previewed.
-export function graph_rail({previews,el,icon,locate,indicate,mark})
+export function graph_rail({previews,el,icon,locate,indicate,mark,allNotes})
 {
 	const idle=$("rail-idle"),links=$("rail-links"),scroll=$("rail-scroll");
-	let model,notes,scope;
+	let model,layers,scope,shown,full=false;
 	function open(n,initial=false)
 	{
 		if(n) previews.inspect($("graph-rail"),note_url(n.p),initial);
@@ -39,7 +39,7 @@ export function graph_rail({previews,el,icon,locate,indicate,mark})
 	function summary()
 	{
 		idle.replaceChildren();
-		if(!model.ids.length)
+		if(!full && !model.ids.length)
 		{
 			idle.append(el("p","在自由图谱里选择一篇笔记阅读。"));
 			return;
@@ -48,16 +48,17 @@ export function graph_rail({previews,el,icon,locate,indicate,mark})
 		{
 			const {name,ids,inside,labels,counts}=scope;
 			const head=el("div","","rail-summary");
-			head.append(el("strong",name),el("span",ids.size+" 篇 · "+inside.length+" 条内部引用"),
+			head.append(el("strong",name),el("span",ids.size+" 篇结构化笔记 · "+inside.length+" 条推导关系"),
 				el("span",labels[0]+" "+counts[0]+"　"+labels[1]+" "+counts[1]));
 			idle.append(head);
 		}
-		idle.append(el("h3",scope?"范围内常被引用的笔记":"常被引用的笔记"));
-		const top=scope?model.leaders.filter(id=>scope.ids.has(id)):model.leaders;
-		for(const id of top.slice(0,9))
+		const top=full?layers.all.filter(n=>n.in.length).sort((a,b)=>b.in.length-a.in.length):
+			model.leaders.filter(id=>model.nodes[id].uses.length && (!scope||scope.ids.has(id))).map(id=>layers.core[id]);
+		if(top.length) idle.append(el("h3",full?"全库常被引用的笔记":scope?"范围内常用的依据":"常用的证明依据"));
+		for(const n of top.slice(0,9))
 		{
-			const n=model.nodes[id],line=item(n.n);
-			line.append(el("small",(scope?"全库 ":"")+n.uses.length+" 次"));
+			const line=item(n);
+			line.append(el("small",(!full&&scope?"全库 ":"")+n.in.length+" 次"));
 			idle.append(line);
 		}
 	}
@@ -69,21 +70,28 @@ export function graph_rail({previews,el,icon,locate,indicate,mark})
 		const course=model.bands[p.band].name,section=model.units[p.u].title;
 		return [badge,course,section===course?"":section].filter(Boolean).join(" · ");
 	}
-	function show(note,via)
+	function show(source,via)
 	{
 		mark();
-		indicate(note.id);
+		indicate(source.id);
 		idle.hidden=true;
-		links.replaceChildren();
 		scroll.scrollTop=0;
-		$("rail-slot").scrollTop=links.scrollTop=0;
-		const node=model.nodes[note.id];
-		const before=node?node.basis:note.out,after=node?node.uses:note.in;
-		const groups=[before,after];
+		$("rail-slot").scrollTop=0;
+		shown={id:source.id,via};
+		neighbors(shown);
+	}
+	function neighbors({id,via})
+	{
+		links.replaceChildren();
+		links.scrollTop=0;
+		const node=model.nodes[id],notes=full?layers.all:layers.core,note=notes[id];
+		if(!note){links.hidden=true;return;}
+		const groups=[note.out,note.in],labels=full?["本篇引用","引用本篇"]:["证明依据","用到本篇"];
+		const [before,after]=groups;
 		const empty=!before.length&&!after.length;
 		links.hidden=empty&&!node;
 		const tabs=el("div","","rail-tabs"),list=el("div","","rail-neighbors");
-		const buttons=["本篇引用","引用本篇"].map((text,i)=>
+		const buttons=labels.map((text,i)=>
 		{
 			const tab=el("button",text);
 			tab.append(el("span",String(groups[i].length)));
@@ -116,6 +124,7 @@ export function graph_rail({previews,el,icon,locate,indicate,mark})
 	}
 	function clear()
 	{
+		shown=null;
 		indicate(null);
 		idle.hidden=false;links.hidden=true;
 		links.replaceChildren();
@@ -126,12 +135,17 @@ export function graph_rail({previews,el,icon,locate,indicate,mark})
 		open,
 		context(next)
 		{
-			if(scope===next) return;
+			const nextFull=allNotes(),changed=full!==nextFull;
+			if(!changed && scope===next) return;
+			full=nextFull;
 			scope=next;summary();
+			// The preview can reuse the same typeset article across graph layers.
+			// Only the adjacent notes and citation targets have to change.
+			if(changed && shown) neighbors(shown);
 		},
 		catalog(data,library)
 		{
-			model=data;notes=library;scope=null;
+			model=data;layers=library;scope=null;
 			summary();
 		}
 	};

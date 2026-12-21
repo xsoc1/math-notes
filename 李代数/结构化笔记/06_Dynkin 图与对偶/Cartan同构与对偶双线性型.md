@@ -33,9 +33,9 @@ focus: "根是线性函数，怎样找到代表它的向量"
 
 ## 1. 为什么每个线性函数恰有一个代表向量
 
-由[[双线性型与非退化性#^la-bil|非退化性]]，若 $\nu(x)=0$，则 $x$ 与每个 $h$ 配对都为零，故 $x=0$。有限维空间与对偶空间等维，所以线性单射 $\nu$ 也是满射。对偶上的型因此仍然对称、双线性且非退化。 ^use-nu-inj
+由%%依据%%[[双线性型与非退化性#^la-bil|非退化性]]，若 $\nu(x)=0$，则 $x$ 与每个 $h$ 配对都为零，故 $x=0$。有限维空间与对偶空间等维，所以线性单射 $\nu$ 也是满射。对偶上的型因此仍然对称、双线性且非退化。 ^use-nu-inj
 
-在可对称化广义 Cartan 矩阵 $A$ 的极小实现中，取 $D=\operatorname{diag}(\varepsilon_i)>0$ 使 $D^{-1}A$ 对称。由[[Cartan子代数上的对称双线性型#^la-form|Cartan 配对的规定]]，对简单余根 $h_i=\alpha_i^\vee$ 有 $(h_i\mid h)=\varepsilon_i\alpha_i(h)$。由[[整体非退化与余根空间的根基#^la-nondeg|整个 Cartan 子代数上的非退化性]]，即使 $A$ 奇异，也可在整个 $\mathfrak h$ 上取逆，从而 ^use-nu-form
+在可对称化广义 Cartan 矩阵 $A$ 的极小实现中，取 $D=\operatorname{diag}(\varepsilon_i)>0$ 使 $D^{-1}A$ 对称。由%%依据%%[[Cartan子代数上的对称双线性型#^la-form|Cartan 配对的规定]]，对简单余根 $h_i=\alpha_i^\vee$ 有 $(h_i\mid h)=\varepsilon_i\alpha_i(h)$。由%%依据%%[[整体非退化与余根空间的根基#^la-nondeg|整个 Cartan 子代数上的非退化性]]，即使 $A$ 奇异，也可在整个 $\mathfrak h$ 上取逆，从而 ^use-nu-form
 
 $$
 \nu(h_i)=\varepsilon_i\alpha_i,\qquad

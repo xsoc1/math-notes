@@ -19,7 +19,7 @@ focus: "极大链不需要穷尽整个偏序集，它必须容纳一切还能与
 
 **证明：** 给定链 $C$，将所有含 $C$ 的链按包含排序。任意非空链族若按包含全序排列，其并中任意两元素同时属于某一成员，故并仍是链；空族以 $C$ 为上界。由 [[拓扑学 Munkres/结构化笔记/01_集合论与逻辑/极大原理与链上界#^top-zorn|Zorn 引理]]得极大链。反向若 $P$ 中每条链有上界，从空链出发取极大链 $M$ 及其上界 $u$，若 $v>u$ 则可将 $v$ 添到 $M$，矛盾，故 $u$ 极大。 ^use-top-maxchain-arg
 
-由[[拓扑学 Munkres/结构化笔记/01_集合论与逻辑/选择公理与选择函数#^top-choice|选择公理]]到 Zorn 引理见前一条的证明。反向，给定集合族 $(X_i)_{i\in I}$，对每个 $i\in I$ 都有 $X_i\ne\varnothing$。若 $I=\varnothing$，空函数已是选择函数。否则按延长关系排列各 $J\subseteq I$ 上满足 $f(i)\in X_i$ 的部分选择函数。空函数在其中，链的并仍为函数并给出上界。由 Zorn 引理可取极大部分选择函数 $f$。若其定义域 $J\ne I$，取一个 $i\in I\setminus J$，再取 $x\in X_i$，令 $f(i)=x$ 即可延长，矛盾。故 $J=I$。 $\square$ ^use-top-maxchain-arg-2
+由%%旁引%%[[拓扑学 Munkres/结构化笔记/01_集合论与逻辑/选择公理与选择函数#^top-choice|选择公理]]到 Zorn 引理见前一条的证明。反向，给定集合族 $(X_i)_{i\in I}$，对每个 $i\in I$ 都有 $X_i\ne\varnothing$。若 $I=\varnothing$，空函数已是选择函数。否则按延长关系排列各 $J\subseteq I$ 上满足 $f(i)\in X_i$ 的部分选择函数。空函数在其中，链的并仍为函数并给出上界。由 Zorn 引理可取极大部分选择函数 $f$。若其定义域 $J\ne I$，取一个 $i\in I\setminus J$，再取 $x\in X_i$，令 $f(i)=x$ 即可延长，矛盾。故 $J=I$。 $\square$ ^use-top-maxchain-arg-2
 
 ## 2. 结构意义
 

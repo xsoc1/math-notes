@@ -19,7 +19,7 @@ focus: "可数交条件怎样转成一列可检验的开邻域？"
 
 取补得 $X\setminus A=\bigcup_{n\ge1}(X\setminus U_n)$，故 $A$ 为 $G_\delta$ 集当且仅当其补为 $F_\sigma$ 集。将 $U_n$ 换成 $\bigcap_{k\le n}U_k$，总交不变，且开集列递减。
 
-若 $X$ 为度量空间，非空闭集 $F$ 满足 $F=\bigcap_{n\ge1}\{x:d(x,F)<1/n\}$，因为[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/度量空间的闭集距离与正规性#^top-metnormal|闭集的距离函数]]连续，且在每个外点严格为正。空集本身是开集，重复取交即可。 ^use-top-gdelta-distance
+若 $X$ 为度量空间，非空闭集 $F$ 满足 $F=\bigcap_{n\ge1}\{x:d(x,F)<1/n\}$，因为%%依据%%[[拓扑学 Munkres/结构化笔记/04_可数性与分离公理/度量空间的闭集距离与正规性#^top-metnormal|闭集的距离函数]]连续，且在每个外点严格为正。空集本身是开集，重复取交即可。 ^use-top-gdelta-distance
 
 ## 2. 几何与结构意义
 

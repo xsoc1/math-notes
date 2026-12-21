@@ -22,7 +22,7 @@ aliases: ["袁书下册 · 中心化阵列的 K₀ 条件"]
 
 ## 1. 判定与推导
 
-由 [[Chebyshev 方差不等式#^chebyshev|Chebyshev 不等式]]单项越过任一固定门槛的最大概率趋零。由独立性行和方差为方差和，故各行和的律胎紧。 ^use-k-zero-proof0-1
+由 %%依据%%[[Chebyshev 方差不等式#^chebyshev|Chebyshev 不等式]]单项越过任一固定门槛的最大概率趋零。由独立性行和方差为方差和，故各行和的律胎紧。 ^use-k-zero-proof0-1
 
 ## 2. 几何与概率意义
 

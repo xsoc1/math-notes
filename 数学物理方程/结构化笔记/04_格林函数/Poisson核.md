@@ -16,7 +16,7 @@ focus: "对哪一个变量求法向导数"
 
 ## 1. 对哪一个变量求法向导数
 
-由 [[Green函数的零边值#^pde-gzero|Green 函数的零边值]]可知，场点 $y$ 走到边界时 $G=0$；固定 $x$，让第一变量从内部沿法线趋近 $y$，则 $P(x,y)=\lim_{h\downarrow0}G(y-h\nu_y,x)/h$。在三维有界光滑域上，由[[三维Green函数的正性#^pde-gpos|正性]]得 $P(x,y)\ge0$。若 $G(\cdot,x)$ 在边界附近一阶连续至边界，由 [[Green函数的通量归一化#^pde-mass|Green 函数的通量归一化]]得 $\int_{\partial\Omega}P(x,y)\,dS_y=1$。对调和函数 $u\in C^2(\overline\Omega)$，将 $f=0$ 代入 [[Poisson方程的Green表示#^pde-grepr|Poisson 方程的 Green 表示]]得 $u(x)=\int_{\partial\Omega}P(x,y)u(y)\,dS_y$。球面上仅给连续数据时，另由三维球的 Poisson 公式（04.11）得到表示。 ^use-pk-step1
+由 %%依据%%[[Green函数的零边值#^pde-gzero|Green 函数的零边值]]可知，场点 $y$ 走到边界时 $G=0$；固定 $x$，让第一变量从内部沿法线趋近 $y$，则 $P(x,y)=\lim_{h\downarrow0}G(y-h\nu_y,x)/h$。在三维有界光滑域上，由%%依据%%[[三维Green函数的正性#^pde-gpos|正性]]得 $P(x,y)\ge0$。若 $G(\cdot,x)$ 在边界附近一阶连续至边界，由 %%依据%%[[Green函数的通量归一化#^pde-mass|Green 函数的通量归一化]]得 $\int_{\partial\Omega}P(x,y)\,dS_y=1$。对调和函数 $u\in C^2(\overline\Omega)$，将 $f=0$ 代入 %%依据%%[[Poisson方程的Green表示#^pde-grepr|Poisson 方程的 Green 表示]]得 $u(x)=\int_{\partial\Omega}P(x,y)u(y)\,dS_y$。球面上仅给连续数据时，另由三维球的 Poisson 公式（04.11）得到表示。 ^use-pk-step1
 
 ## 2. 几何意义
 

@@ -22,7 +22,7 @@ aliases: ["袁书下册 · 复合 Poisson 分布"]
 
 ## 1. 判定与推导
 
-给定 $N=k$ 后由[[特征函数的乘法与缩放#^product-cf|乘法公式]]得 $\theta(t)^k$，其中 $\theta$ 为跳量特征函数。按 Poisson 权重求和，即把 $\theta(t)$ 代入 ^use-compound-proof0-1
+给定 $N=k$ 后由%%依据%%[[特征函数的乘法与缩放#^product-cf|乘法公式]]得 $\theta(t)^k$，其中 $\theta$ 为跳量特征函数。按 Poisson 权重求和，即把 $\theta(t)$ 代入 ^use-compound-proof0-1
 
 $$
 \sum_{k\ge0}e^{-\lambda}\lambda^k z^k/k!=e^{\lambda(z-1)},
@@ -34,7 +34,7 @@ $$
 \phi_Z(t)=\exp\{\lambda(\theta(t)-1)\}.
 $$
 
-强度除以 $n$ 就给出[[无穷可分分布#^divisible|卷积根]]。 ^use-compound-proof0-5
+强度除以 $n$ 就给出%%依据%%[[无穷可分分布#^divisible|卷积根]]。 ^use-compound-proof0-5
 
 ## 2. 几何与概率意义
 

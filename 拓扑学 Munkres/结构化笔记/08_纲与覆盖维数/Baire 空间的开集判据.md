@@ -17,7 +17,7 @@ focus: "取补集后，空内部闭集的可数并对应稠密开集的可数交
 
 ## 1. 证明
 
-**证明：** 令 $G_n=X\setminus F_n$。$F_n$ 闭当且仅当 $G_n$ 开；由[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/内部与闭包的补集对偶#^top-dual|内部与闭包的对偶]]，$F_n$ 内部为空当且仅当 $G_n$ 稠密。同样，$\bigcup_nF_n$ 内部为空当且仅当 $\bigcap_nG_n$ 稠密。对所有这样的列取补，恰好把[[拓扑学 Munkres/结构化笔记/08_纲与覆盖维数/Baire 空间的闭集条件#^top-baireclosed|Baire 空间的定义]]化为所述条件。也就是说，每个非空开集都不是[[拓扑学 Munkres/结构化笔记/08_纲与覆盖维数/第一纲与第二纲集合#^top-meager|第一纲集]]。$\square$ ^use-top-baire-arg
+**证明：** 令 $G_n=X\setminus F_n$。$F_n$ 闭当且仅当 $G_n$ 开；由[[拓扑学 Munkres/结构化笔记/02_拓扑空间与连续函数/内部与闭包的补集对偶#^top-dual|内部与闭包的对偶]]，$F_n$ 内部为空当且仅当 $G_n$ 稠密。同样，$\bigcup_nF_n$ 内部为空当且仅当 $\bigcap_nG_n$ 稠密。对所有这样的列取补，恰好把[[拓扑学 Munkres/结构化笔记/08_纲与覆盖维数/Baire 空间的闭集条件#^top-baireclosed|Baire 空间的定义]]化为所述条件。也就是说，每个非空开集都不是%%旁引%%[[拓扑学 Munkres/结构化笔记/08_纲与覆盖维数/第一纲与第二纲集合#^top-meager|第一纲集]]。$\square$ ^use-top-baire-arg
 
 ## 2. 几何与结构意义
 

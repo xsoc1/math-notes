@@ -22,7 +22,7 @@ focus: "下确界未必取到时如何证明次可加性"
 
 ## 1. 下确界未必取到时如何证明次可加性
 
-对 $\lambda>0$，条件 $\lambda x/t\in C$ 等价于 $x/(t/\lambda)\in C$，故 $p_C(\lambda x)=\lambda p_C(x)$。若 $p_C(x)$ 有限且 $s>p_C(x)$，先取可行的 $s'<s$，再由[[吸收集#^fa-05-03|吸收集]]中的线段论证得 $x/s\in C$。这里不能直接断言临界值可取。
+对 $\lambda>0$，条件 $\lambda x/t\in C$ 等价于 $x/(t/\lambda)\in C$，故 $p_C(\lambda x)=\lambda p_C(x)$。若 $p_C(x)$ 有限且 $s>p_C(x)$，先取可行的 $s'<s$，再由%%依据%%[[吸收集#^fa-05-03|吸收集]]中的线段论证得 $x/s\in C$。这里不能直接断言临界值可取。
 
 若两项均有限，任选 $s>p_C(x),t>p_C(y)$，则
 
@@ -30,7 +30,7 @@ $$
 \frac{x+y}{s+t}=\frac{s}{s+t}\frac xs+\frac{t}{s+t}\frac yt\in C.
 $$
 
-因而 $p_C(x+y)\le s+t$，令二者分别降到下确界。若有一项无限，次可加估计自动成立。若 $C$ 还[[平衡集与对称集#^fa-05-04|平衡]]，则单位相位不改变可行倍数。对非零标量 $\lambda$，先乘 $\lambda/|\lambda|$ 再乘 $|\lambda|$，得 $p_C(\lambda x)=|\lambda|p_C(x)$。零标量另由 $0\in C$ 得 $p_C(0)=0$；若 $p_C(x)=+\infty$，这里无须计算 $0\cdot\infty$。若 $C$ 还吸收，则 $p_C$ 处处有限，对所有标量都绝对齐次，故为半范数。 ^argument
+因而 $p_C(x+y)\le s+t$，令二者分别降到下确界。若有一项无限，次可加估计自动成立。若 $C$ 还%%依据%%[[平衡集与对称集#^fa-05-04|平衡]]，则单位相位不改变可行倍数。对非零标量 $\lambda$，先乘 $\lambda/|\lambda|$ 再乘 $|\lambda|$，得 $p_C(\lambda x)=|\lambda|p_C(x)$。零标量另由 $0\in C$ 得 $p_C(0)=0$；若 $p_C(x)=+\infty$，这里无须计算 $0\cdot\infty$。若 $C$ 还吸收，则 $p_C$ 处处有限，对所有标量都绝对齐次，故为半范数。 ^argument
 
 ## 2. 几何意义
 

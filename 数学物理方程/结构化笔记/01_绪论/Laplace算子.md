@@ -16,7 +16,7 @@ focus: "为什么没有混合偏导"
 
 ## 1. 为什么没有混合偏导
 
-[[梯度与方向导数#^pde-grad|梯度]]的第 $i$ 个分量是 $\partial_i u$，再取[[散度#^pde-div|散度]]只对它求 $\partial_i$。写 $H=(u_{x_ix_j})$ 为 Hessian 矩阵，则 $\Delta u=\operatorname{tr}H$。换正交坐标 $x=Qy$ 后矩阵为 $Q^THQ$，迹因 $QQ^T=I$ 而不变。 ^use-lap-step1
+%%依据%%[[梯度与方向导数#^pde-grad|梯度]]的第 $i$ 个分量是 $\partial_i u$，再取%%依据%%[[散度#^pde-div|散度]]只对它求 $\partial_i$。写 $H=(u_{x_ix_j})$ 为 Hessian 矩阵，则 $\Delta u=\operatorname{tr}H$。换正交坐标 $x=Qy$ 后矩阵为 $Q^THQ$，迹因 $QQ^T=I$ 而不变。 ^use-lap-step1
 
 将 $u(x\pm he_i)$ 分别展开到二阶并相加，一阶项抵消。对全部方向求和得
 

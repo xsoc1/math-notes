@@ -4,6 +4,61 @@ import {statements} from "./favorites.js";
 
 const document=new JSDOM("").window.document;
 
+function teaching_section(title)
+{
+	const name=title.replace(/^[\d.．、\s]+/,"");
+	// “边界误差会放大多少” is a proof, unlike “边界：…” .
+	return /^(?:(?:课堂|补充|典型|自拟)?(?:例题|例子|示例|反例|非例)|课堂辨析|条件辨析|边界(?:$|[：:]))/.test(name) ||
+		/^(?:几何(?:与(?:结构|概率))?|结构|直观|概率)(?:意义|直观|解释)/.test(name) ||
+		returns(name);
+}
+
+// Classify occurrences, not destinations. The same definition can occur in a
+// statement, be applied later in the proof, and appear again in an exercise.
+function proof_links(root,note)
+{
+	const evidence=new Set();
+	if(!note.kind) return evidence;
+	for(const marker of root.querySelectorAll("[data-reason]"))
+	{
+		const link=marker.nextSibling;
+		if(!link?.matches?.('a[href^="#note/"]'))
+			throw Error(note.p+"：依据或旁引标记须紧贴内部链接");
+		link.dataset.reason=marker.dataset.reason;
+		marker.remove();
+	}
+	let proving=false,excluded=0;
+	for(const node of root.querySelectorAll("h1,h2,h3,h4,h5,h6,hr,p > strong:first-child,.formula,a[href^='#note/']"))
+	{
+		if(node.closest("blockquote,pre,code,.footnotes")) continue;
+		if(node.matches("hr,h1"))
+		{
+			proving=false;
+			excluded=0;
+			continue;
+		}
+		if(node.matches("h2,h3,h4,h5,h6"))
+		{
+			const level=Number(node.tagName[1]);
+			if(excluded && level>excluded) continue;
+			excluded=teaching_section(node.textContent)?level:0;
+			if(level<=2 || excluded) proving=false;
+			continue;
+		}
+		if(excluded) continue;
+		if(node.tagName==="STRONG" && !node.previousSibling)
+		{
+			if(/^(证明|推导)[：:]$/.test(node.textContent.trim())) proving=true;
+			else if(/^(例题|反例|例子|解|说明|注)[：:]/.test(node.textContent.trim())) proving=false;
+		}
+		// Only the proof terminator, not e.g. the wave operator \square u.
+		if(node.classList.contains("formula") && node.textContent.slice(2,-2).trim()==="\\square") proving=false;
+		if(node.tagName!=="A" || node.closest("h1,h2,h3,h4,h5,h6") || node.matches(".embed")) continue;
+		if(node.dataset.reason==="basis" || (proving && node.dataset.reason!=="aside")) evidence.add(node);
+	}
+	return evidence;
+}
+
 // Index the small, rendered article before MathJax expands it. This sees the
 // visible label of a link, not the path or formatting of its Markdown source.
 export function index_note(html,note)
@@ -12,12 +67,16 @@ export function index_note(html,note)
 	root.innerHTML=html;
 	for(const title of root.querySelectorAll("blockquote > .call-title"))
 		if(returns(title.textContent)) title.parentElement.classList.add("return-box");
+	const evidence=proof_links(root,note),proof=new Map(),seen=new Map();
 	for(const a of root.querySelectorAll('a[href^="#note/"]'))
 	{
 		if(a.closest(".return-box")) continue;
 		const url=a.getAttribute("href").split("?")[0];
 		const block=a.closest("[data-block]")?.dataset.block;
 		if(!refs.has(url) || !refs.get(url) && block) refs.set(url,block);
+		const occurrence=seen.get(url)||0;
+		if(evidence.has(a) && !proof.has(url)) proof.set(url,block||occurrence);
+		seen.set(url,occurrence+1);
 	}
 	const saved=[...statements(root,note)].map(({at,text,primary})=>[at,text,Boolean(primary)]);
 	// Structured notes omit data-source to keep the reading path small.
@@ -40,5 +99,5 @@ export function index_note(html,note)
 		zones[note.nav?2:statement?0:1].push(node.textContent);
 	}
 	const search=zones.map(lines=>lines.join("\n").split("\n").map(s=>s.trim().replace(/\s+/g," ")).filter(Boolean).join("\n"));
-	return {refs,search,saved,tex};
+	return {refs,proof,search,saved,tex};
 }

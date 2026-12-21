@@ -10,6 +10,7 @@ import {parse} from "yaml";
 import {forceSimulation,forceManyBody,forceLink,forceX,forceY,forceCollide} from "d3-force";
 import {note_url,anchor_key} from "./common.js";
 import {index_note} from "./citations.mjs";
+import {graph_layers} from "./usage.js";
 import {title_math} from "./favorites.js";
 import {build_previews} from "./preview-build.mjs";
 import {reading_list} from "./reading.js";
@@ -171,10 +172,16 @@ function wikilink(file,inside,embed)
 function shield(file)
 {
 	const fragments=[];
-	const slot=(html,text,math)=>{fragments.push({html,text,math});return "\uE000"+(fragments.length-1)+"\uE001";};
+	const slot=(html,text,math,index=html)=>{fragments.push({html,text,math,index});return "\uE000"+(fragments.length-1)+"\uE001";};
 	const source=file.body.replace(/[\uE000\uE001]/g,"").replace(/^([ \t]*)(?:\x60{3,}|~{3,})[^\n]*\n[\s\S]*?^\1(?:\x60{3,}|~{3,})[ \t]*$|\x60+[^\n\x60]*\x60+|%%[\s\S]*?%%|!?\[\[[^\n]*?\]\]|(?<!\\)\$\$[\s\S]*?(?<!\\)\$\$|(?<!\\)\$(?!\s)(?:\\.|[^$\n\\])+?(?<!\s)\$|<\/?(?:br|sup|sub|tr|td|table)\s*\/?>/gm,raw=>
 	{
-		if(raw.startsWith("%%")) return "";
+		if(raw.startsWith("%%"))
+		{
+			// Obsidian comments are invisible in the article and in search.
+			if(file.data.kind && raw==="%%依据%%") return slot("","",null,'<i data-reason="basis"></i>');
+			if(file.data.kind && raw==="%%旁引%%") return slot("","",null,'<i data-reason="aside"></i>');
+			return "";
+		}
 		if(raw.startsWith("<")) return slot(raw,"");
 		if(raw.startsWith("$"))
 		{
@@ -329,7 +336,7 @@ async function render_note(file)
 		return '<blockquote'+attrs+' class="call '+name+(fold==="-"?' folded':'')+'">'+head+(m.endsWith("\n")?'<p>':'');
 	});
 	const data=file.data;
-	const {refs,search,saved,tex}=index_note(restore(html,fragments,"html"),data);
+	const {refs,proof,search,saved,tex}=index_note(restore(html,fragments,"index"),data);
 	if(tex?.length) file.tex=tex;
 	const lazy=await prepare_math(file,fragments);
 	if(saved.length)
@@ -348,9 +355,11 @@ async function render_note(file)
 	file.anchors=new Set([...html.matchAll(/data-(?:block|heading|alt)="([^"]+)"/g)].map(m=>m[1].toLowerCase()));
 	data.links=[...file.edges];
 	data.out=data.links.filter(id=>refs.has(note_url(notes[id].p)));
+	if(data.kind) data.proof={};
 	for(const id of data.out)
 	{
-		const at=refs.get(note_url(notes[id].p));
+		const url=note_url(notes[id].p),at=refs.get(url);
+		if(data.kind && notes[id].kind && proof.has(url)) data.proof[id]=proof.get(url);
 		if(at && file.anchors.has(escape(at).toLowerCase())) (uses[data.id]??={})[id]=at;
 	}
 	data.in=[];
@@ -413,11 +422,12 @@ function publish_notes()
 	return {packs,courses};
 }
 
-function layout(subset)
+function layout(layer)
 {
+	const subset=layer.filter(Boolean);
 	const points=subset.map(({id})=>({id}));
 	const selected=new Set(points.map(pt=>pt.id));
-	const links=subset.flatMap(n=>n.links.filter(i=>selected.has(i)&&(i>n.id||!notes[i].links.includes(n.id))).map(i=>({source:n.id,target:i})));
+	const links=subset.flatMap(n=>n.links.filter(i=>selected.has(i)&&(i>n.id||!layer[i].links.includes(n.id))).map(i=>({source:n.id,target:i})));
 	const sim=forceSimulation(points).stop()
 		.force("links",forceLink(links).id(p=>p.id).distance(24))
 		.force("charge",forceManyBody().strength(-35))
@@ -444,9 +454,8 @@ for(const n of notes) for(const id of n.out) notes[id].in.push(n.id);
 const styles=MathJax.startup.adaptor.textContent(MathJax.chtmlStylesheet()).replaceAll("@mathjax/mathjax-newcm-font/","./mathjax-newcm/");
 write("formulas.css",styles);
 console.log({equations:equations.size});
-const knowledge=notes.filter(n=>n.kind);
-const membership=new Set(knowledge.map(n=>n.id));
-const edge_count=knowledge.reduce((num,n)=>num+n.links.filter(i=>membership.has(i)).length,0);
+const {core}=graph_layers(notes),knowledge=core.filter(Boolean);
+const edge_count=knowledge.reduce((num,n)=>num+n.out.length,0);
 console.log({rev,notes:notes.length,structured:knowledge.length,edge_count,missing:missing.size});
 if(missing.size) console.warn([...missing].slice(0,10));
 const unmatched=anchors.filter(([,dest,part])=>!dest.anchors.has(escape(anchor_key(part)).toLowerCase()));
@@ -455,7 +464,7 @@ for(const [src,dest,part] of unmatched.slice(0,6)) console.warn(src.p+" -> "+des
 // A lecture-only library or the first, still unlinked definition is valid.
 if(!notes.length) throw Error("Empty note library");
 const {packs,courses}=publish_notes();
-const stars=build_stars(notes,courses);
+const stars=build_stars(core,courses);
 const rows=search.map(row=>
 {
 	const raw=JSON.stringify(row),key=version(raw);
@@ -463,7 +472,7 @@ const rows=search.map(row=>
 	return key;
 });
 const indexes={};
-for(const [name,data] of Object.entries({search,bookmarks:{bookmarks,math:bookmark_math},graph:{core:layout(knowledge),all:layout(notes),uses,stars}}))
+for(const [name,data] of Object.entries({search,bookmarks:{bookmarks,math:bookmark_math},graph:{core:layout(core),all:layout(notes),uses,stars}}))
 {
 	// Graph rows now carry their version. Keep them distinct from previously
 	// saved untagged graphs, even when all the coordinates are unchanged.

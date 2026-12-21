@@ -92,7 +92,7 @@ export function lineage({el,link,icon,button,quote,select,back,change,choose,dri
 	}
 	function wing(parent,list,side)
 	{
-		const label=category?category.labels[side]:side?"引用本篇":"本篇引用",total=Math.ceil(list.length/size);
+		const label=category?category.labels[side]:side?"用到本篇":"证明依据",total=Math.ceil(list.length/size);
 		pages[side]=Math.min(pages[side],Math.max(0,total-1));
 		const page=pages[side],head=el("div","","wing-head"),cards=el("div","","wing-cards");
 		parent.setAttribute("aria-label",label);
@@ -132,7 +132,7 @@ export function lineage({el,link,icon,button,quote,select,back,change,choose,dri
 			box.append(open,quote(a,b,true));
 			cards.append(box);
 		}
-		if(!list.length) cards.append(el("div",category?"暂无此方向的引用":side?"还没有其他结构化笔记引用本篇":"本篇没有引用其他结构化笔记","wing-empty"));
+		if(!list.length) cards.append(el("div",category?"暂无此方向的引用":side?"暂无其他条目的证明或推导用到本篇":"本篇没有标出其他条目作为证明依据","wing-empty"));
 		parent.replaceChildren(head,cards);
 	}
 	function render(movement)

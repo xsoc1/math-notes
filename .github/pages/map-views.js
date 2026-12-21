@@ -17,7 +17,7 @@ const same=(a,b)=>a&&b&&a[0]===b[0]&&a[1]===b[1];
 const number=n=>n.toLocaleString("en-US");
 const junction_name=count=>(["零","一","两","三","四","五","六","七","八","九","十"][count]||count)+"课交汇";
 
-export function graph_views(notes,layouts,{link,el,icon,previews,questions,applyDirection})
+export function graph_views(layers,layouts,{link,el,icon,previews,questions,applyDirection})
 {
 	const tools=$("star-tools"),legend=$("star-legend"),dock=$("star-dock"),panel=$("star-list");
 	const input=$("sky-query"),hits=$("sky-results"),tabs=$("map-views");
@@ -29,15 +29,16 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	const canvas=star_canvas(previews,choose_item,held_detail,icon,materials);
 	const theory=lineage({link,el,icon,button,quote,select:(p,card)=>pick(p,false,middle(card)),back,change,
 		choose:open_course,drill,inspect:group_rows,marked:materials.mark});
-	const rail=graph_rail({previews,el,icon,mark:materials.actions,indicate:canvas.indicate,locate:p=>mode==="stars"?pick(p):change("stars",p)});
+	const rail=graph_rail({previews,el,icon,mark:materials.actions,indicate:canvas.indicate,
+		allNotes:()=>mode==="free"&&$("mode").value==="all",locate:p=>mode==="stars"?pick(p):change("stars",p)});
 	function catalog()
 	{
-		for(const [id,refs] of Object.entries(layouts.uses)) notes[id].uses=refs;
-		model=star_model(notes,layouts.stars.outline);
-		library=new Map(notes.map(n=>[n.p,n]));
+		for(const [id,refs] of Object.entries(layouts.uses)) layers.all[id].uses=refs;
+		model=star_model(layers.core,layouts.stars.outline);
+		library=new Map(layers.all.map(n=>[n.p,n]));
 		controlsView=null;
 		canvas.colors(model);
-		rail.catalog(model,notes);
+		rail.catalog(model,layers);
 	}
 	catalog();
 
@@ -458,7 +459,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 			const range=scope?.multi?scope:null;
 			left.append(button(range?"所选课程":"全部课程","library",range?drill:courses),el("span",
 				(range?.chosen||model.courses).length+" 门课 · "+number(range?.ids.size??model.ids.length)+" 篇 · "+
-				number((range?.inside||model.edges).length)+" 条引用","sky-tally"));
+				number((range?.inside||model.edges).length)+" 条推导关系","sky-tally"));
 			if(view.rows.length) right.append(button("跨课引用 "+view.rows.length,"compare",cross_list));
 			legend.append(el("span","定义","sky-definition"),el("span","结论","sky-result"));
 			if(model.ids.some(id=>!["定义","定理"].includes(model.nodes[id].n.kind))) legend.append(el("span","条目","sky-other"));
@@ -624,7 +625,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	}
 	function section_filter(unit)
 	{
-		return {name:unit.name,key:model.courses[unit.c].key,paths:new Set(unit.ids.map(i=>notes[i].p))};
+		return {name:unit.name,key:model.courses[unit.c].key,paths:new Set(unit.ids.map(i=>layers.core[i].p))};
 	}
 	function free_changed(note,keys,section)
 	{
@@ -650,7 +651,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	}
 	function show_free(source,force=false)
 	{
-		if(!free) free=full_graph(notes,layouts,link,icon,previews,{changed:free_changed,materials});
+		if(!free) free=full_graph(layers,layouts,link,icon,previews,{changed:free_changed,materials});
 		const target=signature(),n=selected?.n||otherNote;
 		if(force||!freeKey||freeTarget!==target) freeKey={};
 		freeTarget=target;
@@ -713,7 +714,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	function redraw()
 	{
 		canvas.colors(model);
-		rail.catalog(model,notes);rail.context(scope);
+		rail.catalog(model,layers);rail.context(scope);
 		if(mode==="free") free.redraw();
 		if(mode==="stars"&&model.ids.length){controls();footer();canvas.refresh();}
 		if(mode==="theory") render_theory();
@@ -725,7 +726,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 		const home=model.courses[lens.home]?.key,section=model.units[lens.chapter];
 		const band=model.bands[lens.peer],peer=model.courses[band?.c]?.key;
 		const name=selected?.n.p,example=path(lens.example),edge=view?.edge?.map(path);
-		notes=next;layouts=data;
+		layers=next;layouts=data;
 		close();catalog();
 		for(const b of tabs.children) b.disabled=b.dataset.view==="theory"&&!model.ids.length;
 		selected=model.by_path.get(name);
@@ -744,7 +745,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 		else lens=blank(-1);
 		if(selected&&selected.c!==lens.home&&!edge) focus_note(selected);
 		make_view(edge?.map(p=>model.by_path.get(p)?.id));
-		free?.replace(notes,layouts,old=>
+		free?.replace(layers,layouts,old=>
 		{
 			const u=model.units.find(u=>model.courses[u.c].key===old.key&&u.name===old.name);
 			return u?section_filter(u):null;

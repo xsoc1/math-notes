@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {JSDOM} from "jsdom";
 import {read_answer,pairing,estimate,usage_summary,cost_hint} from "./qa-client.js";
-import {panel_resize} from "./panels.js";
+import {panel_resize,workspace} from "./panels.js";
+import {question_entry} from "./qa-host.js";
 import {collect_materials} from "./qa-graph.js";
 import {note_url} from "./common.js";
 import {citation_url} from "./usage.js";
@@ -22,6 +24,63 @@ test("usage reports distinguish no ceiling, a finite budget and an unqueried gat
 	assert.doesNotMatch(usage_summary(null),/¥|无月度上限/);
 	assert.doesNotMatch(cost_hint(unlimited,2000000),/预留/);
 	assert.match(cost_hint(limited,2000000),/预留 ¥2.0000/);
+});
+
+test("one active pane, cancellable first load, and independent reading previews",async t=>
+{
+	const {window}=new JSDOM(readFileSync(new URL("./index.html",import.meta.url),"utf8"),{url:site});
+	const {document,location,localStorage,Option}=window;
+	Object.assign(globalThis,{document,window,location,localStorage,Option,innerWidth:1194});
+	t.after(()=>
+	{
+		window.close();
+		for(const k of ["document","window","location","localStorage","Option","innerWidth"]) delete globalThis[k];
+	});
+	const el=id=>document.getElementById(id);
+	el("qa-code").href=new URL("./qa.js",import.meta.url).href;
+	let qa;
+	const desk=workspace({pin(){},questions:()=>qa,graphView:()=>null,previews:{enable(){}}});
+	qa=question_entry({layout:desk.layout,interrupt(){},graph:()=>null,context:()=>null,by_path:new Map(),notify:assert.fail});
+	function check(active)
+	{
+		const pressed=[...el("desk-modes").querySelectorAll('[aria-pressed="true"]')];
+		assert.deepEqual(pressed.map(b=>b.id),active?[active]:[]);
+		assert.equal(el("desk").hidden,!active);
+		if(active) assert.equal(el(el(active).getAttribute("aria-controls")).hidden,false);
+	}
+	desk.refresh();
+	check("show-outline");
+	el("preview-toggle").click();
+	el("graph").hidden=false;
+	el("reader").hidden=true;
+	desk.refresh();
+	check("tab-preview");
+	assert.equal(el("preview-toggle").hidden,true);
+	const pending=qa.open();
+	el("tab-preview").click();
+	el("qa-style").dispatchEvent(new window.Event("load"));
+	await pending;
+	check("tab-preview");
+	await qa.open();
+	check("qa-toggle");
+	el("qa-input").value="保留草稿";
+	el("qa-input").dispatchEvent(new window.Event("input"));
+	el("tab-preview").click();
+	check("tab-preview");
+	await qa.open();
+	assert.equal(el("qa-input").value,"保留草稿");
+	el("qa-toggle").click();
+	check(null);
+	el("tab-preview").click();
+	check("tab-preview");
+	el("tab-preview").click();
+	check(null);
+	el("graph").hidden=true;el("reader").hidden=false;
+	desk.refresh();
+	check("show-outline");
+	assert.equal(el("preview-toggle").getAttribute("aria-checked"),"false");
+	el("desk-close").click();
+	check(null);
 });
 
 test("the shared divider keeps separate sizes across rotation, cancelled drags, keyboard and reset",t=>

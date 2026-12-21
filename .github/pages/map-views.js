@@ -23,13 +23,12 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	const input=$("sky-query"),hits=$("sky-results"),tabs=$("map-views");
 	let model,view,controlsView,selected,entry,free,freeKey,direction="both",mode="stars",history=[];
 	let lens=blank(-1);
-	let browsing=false,scope,otherNote,multi=[],mounting=false,freeTarget,library;
+	let directory=false,chapterTable=false,scope,otherNote,multi=[],mounting=false,freeTarget,library;
 	const materials=graph_materials(questions,previews);
-	const context=$("graph-context"),trail=$("map-trail"),ask=$("scope-ask");
+	const context=$("graph-context"),trail=$("map-trail"),ask=$("scope-ask"),directoryButton=$("theory-home");
 	const canvas=star_canvas(previews,choose_item,held_detail,icon,materials);
 	const theory=lineage({link,el,icon,button,quote,select:(p,card)=>pick(p,false,middle(card)),back,change,
-		choose:open_course,drill,inspect:group_rows,marked:materials.mark,
-		directory(){close();browsing=true;render_theory();}});
+		choose:open_course,drill,inspect:group_rows,marked:materials.mark});
 	const rail=graph_rail({previews,el,icon,mark:materials.actions,indicate:canvas.indicate,locate:p=>mode==="stars"?pick(p):change("stars",p)});
 	function catalog()
 	{
@@ -135,7 +134,10 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	{
 		if(scope.multi) return list("所选课程",scope.chosen.map(c=>row(c.name,()=>open_course(c.id),c.ids.length+" 篇",c.id)));
 		if(scope.unit) chapter_notes(scope.unit.id);
-		else theory.chapters(model,scope);
+		else
+		{
+			close();chapterTable=true;render_theory();
+		}
 	}
 	function group_rows(group,side)
 	{
@@ -230,7 +232,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	{
 		if(e.key!=="Escape"||e.defaultPrevented||mode==="free") return;
 		if(!panel.hidden||!hits.hidden||document.activeElement===input) close();
-		else if(mode==="theory"&&!browsing&&history.length) back();
+		else if(mode==="theory"&&!at_directory()) show_directory();
 		else if(mode==="stars"&&lens.peer>=0) filter(-1);
 		else if(mode==="stars"&&lens.home>=0) open_course(lens.chapter>=0?lens.home:-1);
 	});
@@ -240,7 +242,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	function select_scope(home,chapter=-1,keys=[])
 	{
 		lens={...blank(home),chapter};
-		multi=keys;selected=otherNote=null;history=[];browsing=false;
+		multi=keys;selected=otherNote=null;history=[];directory=chapterTable=false;
 		if(home<0) return;
 		if(direction!=="both") lens.direction=direction;
 		else
@@ -257,6 +259,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	}
 	function set_direction(value,example=null)
 	{
+		directory=chapterTable=false;
 		lens.peer=-1;lens.example=example;lens.direction=value;
 		if(value==="join")
 		{
@@ -272,6 +275,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	}
 	function filter(id)
 	{
+		directory=chapterTable=false;
 		lens.peer=id===lens.peer?-1:id;
 		if(lens.direction!=="join") selected=null;
 		rebuild();
@@ -298,10 +302,29 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	}
 	function preview()
 	{
+		if(mode==="theory"&&at_directory())
+		{
+			rail.context(null);previews.dismiss();return;
+		}
 		const n=selected?.n||otherNote;
 		rail.context(scope);
 		if(n) rail.open(n,true);
 		else previews.dismiss();
+	}
+	let savedPreview;
+	function pause_preview()
+	{
+		const card=$("peek");
+		savedPreview=!card.hidden&&$("rail-slot").contains(card)?
+			{view,mode,directory,hash:$("peek-open").hash}:null;
+	}
+	function resume_preview()
+	{
+		const saved=savedPreview;
+		savedPreview=null;
+		if(saved&&saved.view===view&&saved.mode===mode&&saved.directory===directory&&
+			previews.inspect($("graph-rail"),saved.hash,true)) return;
+		preview();
 	}
 	function label_scope()
 	{
@@ -320,8 +343,10 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 		const course=selected?model.courses[selected.c]:scope?.course;
 		const chapter=selected?model.units[selected.u]:scope?.unit;
 		trail.replaceChildren();
-		context.hidden=!scope&&!n;
-		if(context.hidden) return;
+		const theory=mode==="theory";
+		context.hidden=theory?at_directory():!scope&&!n;
+		directoryButton.hidden=!theory||context.hidden;
+		if(context.hidden){ask.hidden=true;return;}
 		function part(text,action)
 		{
 			if(trail.childElementCount) trail.insertAdjacentHTML("beforeend",icon("arrow"));
@@ -330,7 +355,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 			trail.append(b);
 			return b;
 		}
-		part("全部课程",()=>open_course(-1));
+		if(!theory) part("全部课程",()=>open_course(-1));
 		if(course) part(course.name,()=>open_course(course.id));
 		else if(scope?.multi) part(scope.name,drill);
 		if(chapter) part(chapter.name,()=>open_course(course.id,chapter.id));
@@ -359,13 +384,14 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	}
 	function set_edge(edge)
 	{
+		directory=chapterTable=false;
 		selected=model.nodes[edge[1]];
 		rebuild({edge,reset:false,animate:"focus"});
 	}
 	function remember(p)
 	{
 		if(selected&&p!==selected){history.push(selected.n.p);history=history.slice(-60);}
-		selected=p;otherNote=null;browsing=false;
+		selected=p;otherNote=null;directory=chapterTable=false;
 	}
 	function focus_note(p)
 	{
@@ -388,6 +414,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	function back()
 	{
 		close();
+		directory=chapterTable=false;
 		selected=model.by_path.get(history.pop());
 		if(selected) focus_note(selected);
 		make_view();breadcrumb();render_theory({});
@@ -575,15 +602,35 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	{
 		animate(element,[{opacity:.22,transform:"translateY("+y+"px)"},{opacity:1,transform:"none"}],ms);
 	}
+	function at_directory()
+	{
+		return directory||!selected&&!scope;
+	}
+	function show_directory()
+	{
+		close();
+		directory=true;
+		render_theory();
+		breadcrumb();
+		$("theory-index").focus({preventScroll:true});
+	}
+	directoryButton.onclick=show_directory;
+	function resume_theory()
+	{
+		close();directory=false;
+		breadcrumb();render_theory();
+		directoryButton.focus({preventScroll:true});
+	}
 	function render_theory(move)
 	{
 		$("theory-field").dataset.direction=direction;
-		if(browsing||!selected&&!scope)
+		if(at_directory())
 		{
-			previews.dismiss();
-			theory.catalog(model,selected);
+			const label=selected?.title||scope?.name;
+			theory.catalog(model,label&&{label:label+(chapterTable?" · 章间关系":""),open:resume_theory});
 		}
 		else if(selected) theory.show(model,selected,history.length>0,move);
+		else if(chapterTable&&scope.course&&!scope.unit) theory.chapters(model,scope);
 		else theory.group(model,scope,move);
 		preview();
 	}
@@ -641,7 +688,8 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 		const source=moving&&selected?(mode==="theory"?middle($("theory-axis").firstElementChild):
 			mode==="free"?free.anchor():canvas.anchor(selected.id)):null;
 		canvas.leave();
-		mode=next;browsing=false;
+		mode=next;
+		if(p||force) directory=chapterTable=false;
 		for(const b of tabs.children)
 		{
 			b.setAttribute("aria-pressed",b.dataset.view===mode);
@@ -673,6 +721,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	for(const tab of tabs.children) tab.onclick=()=>
 	{
 		if(tab.dataset.view!==mode) change(tab.dataset.view);
+		else if(mode==="theory"&&!at_directory()) show_directory();
 	};
 	function redraw()
 	{
@@ -729,7 +778,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 	}
 	function reference()
 	{
-		if(mode==="theory"&&browsing) return null;
+		if(mode==="theory"&&at_directory()) return null;
 		if(mode==="stars"&&view?.edge)
 		{
 			const [a,b]=view.edge.map(i=>model.nodes[i].n);
@@ -738,7 +787,7 @@ export function graph_views(notes,layouts,{link,el,icon,previews,questions,apply
 		const n=selected?.n||otherNote;
 		return n?note_url(n.p):null;
 	}
-	return {redraw,replace,reference,preview,refresh_materials,leave(){close();canvas.leave();},set_direction(value)
+	return {redraw,replace,reference,pause_preview,resume_preview,refresh_materials,leave(){close();canvas.leave();},set_direction(value)
 	{
 		direction=value;
 		if(mode==="free") free.set_direction(value);

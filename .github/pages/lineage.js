@@ -5,26 +5,34 @@ import {animate,middle,reduced,travel} from "./map-motion.js";
 const $=id=>document.getElementById(id);
 const kind=n=>note_tone(n)==="other"?"条目":n.kind==="定义"?"定义":"结论";
 
-export function lineage({el,link,icon,button,quote,select,back,change,directory,choose,drill,inspect,marked})
+export function lineage({el,link,icon,button,quote,select,back,change,choose,drill,inspect,marked})
 {
 	const field=$("theory-field"),left=$("premises"),right=$("consequences"),axis=$("theory-axis");
 	const wires=$("theory-wires"),dock=$("theory-dock"),index=$("theory-index");
-	let model,center,category,pages=[0,0],size,last,canBack=false,listed,position=0;
+	let model,center,category,pages=[0,0],size,last,canBack=false,listed,position=null;
 	const overview=$("theory-units");
+	let overviewScope;
+	// The return shortcut can change the height above the first course.
+	// Restore the rows, rather than the old distance from the page title.
+	function remember_index()
+	{
+		if(!index.hidden&&index.clientHeight)
+			position=index.scrollTop>0?index.scrollTop-index.querySelector(".theory-intro").offsetHeight:null;
+	}
 	const narrow=()=>field.clientWidth<650;
 	function catalog(data,previous)
 	{
-		if(!index.hidden && index.clientHeight) position=index.scrollTop;
+		remember_index();
 		center=category=null;
 		field.hidden=dock.hidden=overview.hidden=true;
 		index.hidden=false;
 		if(listed!==data)
 		{
 			listed=data;
-			position=0;
+			position=null;
 			const root=el("div","","theory-list"),head=el("div","","theory-intro");
-			head.append(el("h2","脉络目录"),el("span","本篇引用 → 所选笔记 → 引用本篇"));
-			root.append(head,el("div","","theory-resume"));
+			head.append(el("h2","脉络目录"),el("div","","theory-resume"));
+			root.append(head);
 			function shortcut(course,unit)
 			{
 				const name=(unit||course).name;
@@ -87,11 +95,12 @@ export function lineage({el,link,icon,button,quote,select,back,change,directory,
 		resume.replaceChildren();
 		if(previous)
 		{
-			const b=button("查看「"+previous.title+"」的脉络","branch",()=>select(previous,b));
-			b.dataset.preview=note_url(previous.n.p);
+			const b=button("","branch",previous.open);
+			b.append(el("span","继续查看 · "+previous.label));
+			b.title="继续查看"+previous.label;
 			resume.append(b);
 		}
-		index.scrollTop=position;
+		index.scrollTop=position==null?0:position+index.querySelector(".theory-intro").offsetHeight;
 		marked();
 	}
 	function wing(parent,list,side)
@@ -163,8 +172,7 @@ export function lineage({el,link,icon,button,quote,select,back,change,directory,
 			focus.append(el("small",multi?category.chosen.length+" 门课程":unit?category.course.name:parts.length+" 章"),
 				el("b",multi?"课程对照":unit?unit.title:name),el("small",ids.size+" 篇 · "+inside.length+" 条内部引用"));
 			axis.replaceChildren(focus);
-			dock.replaceChildren(button("目录","list",directory,"返回脉络目录"),
-				button(action,unit?"book":"branch",drill),button("星图定位","target",()=>change("stars")));
+			dock.replaceChildren(button(action,unit?"book":"branch",drill),button("星图定位","target",()=>change("stars")));
 			dock.lastChild.classList.add("sky-primary");
 			connect(vertical,focus,movement);
 			if(movement) animate(focus,[{opacity:.35,transform:"scale(.93)"},{opacity:1,transform:"none"}],200);
@@ -177,10 +185,10 @@ export function lineage({el,link,icon,button,quote,select,back,change,directory,
 		focus.className="theory-center";
 		focus.classList.toggle("long",n.title.length>15);
 		axis.replaceChildren(focus);
-		const prev=button("返回","back",back,"回到上一个节点");
-		prev.disabled=!canBack;
+		const prev=canBack?button("上一节点","back",back,"回到上一个节点"):
+			button("所在章节","back",()=>choose(center.c,center.u));
 		const source=link(n);source.insertAdjacentHTML("beforeend",icon("external"));
-		dock.replaceChildren(button("目录","list",directory,"返回脉络目录"),prev,source,button("星图定位","target",()=>change("stars",center)));
+		dock.replaceChildren(prev,source,button("星图定位","target",()=>change("stars",center)));
 		dock.lastChild.classList.add("sky-primary");
 		connect(vertical,focus,movement);
 		marked();
@@ -266,7 +274,7 @@ export function lineage({el,link,icon,button,quote,select,back,change,directory,
 	}).observe(field);
 	function show(data,node,previous,move)
 	{
-		if(!index.hidden) position=index.scrollTop;
+		remember_index();
 		index.hidden=overview.hidden=true;
 		field.hidden=dock.hidden=false;
 		canBack=previous;
@@ -283,7 +291,7 @@ export function lineage({el,link,icon,button,quote,select,back,change,directory,
 	}
 	function group(data,scope,move)
 	{
-		if(!index.hidden) position=index.scrollTop;
+		remember_index();
 		index.hidden=overview.hidden=true;
 		field.hidden=dock.hidden=false;
 		if(category!==scope) pages=[0,0];
@@ -293,9 +301,12 @@ export function lineage({el,link,icon,button,quote,select,back,change,directory,
 	// Within a course, every badge opens the precise citations behind it.
 	function chapters(data,scope)
 	{
+		remember_index();
 		model=data;center=category=null;
 		field.hidden=dock.hidden=index.hidden=true;
 		overview.hidden=false;
+		if(overviewScope===scope) return;
+		overviewScope=scope;
 		const {course,parts,inside}=scope;
 		const table=el("div","","unit-table"),head=el("div","","unit-heading");
 		const count=inside.length-parts.reduce((n,p)=>n+p.inside,0);

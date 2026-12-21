@@ -27,9 +27,6 @@
 #qa-panel a{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 #qa-panel h2,#qa-panel h3,#qa-panel h4,#qa-panel p{margin:0}
 #qa-panel small,#qa-panel .qa-hint{color:var(--muted);line-height:1.6;font-size:13px}
-#qa-panel .qa-bar{border-bottom:1px solid var(--border);display:flex;gap:3px;align-items:center;padding:9px 11px 9px var(--qa-inset);min-height:53px;flex:none}
-#qa-panel .qa-bar>strong{font-size:16px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#qa-panel .qa-bar>button:first-child{margin-left:-7px}
 .qa-chat,.qa-compose{display:flex;min-height:0;flex-direction:column}
 .qa-chat{flex:1}
 .qa-topic,.qa-actions,.qa-steps,.qa-attachments,.qa-compose-actions,.qa-speaker,.qa-choice,.qa-question-meta{display:flex;align-items:center;gap:6px}
@@ -141,8 +138,6 @@
 }
 @media(max-width:580px){
 	#qa-panel{--qa-inset:13px}
-	#qa-panel .qa-bar{padding-block:4px;min-height:44px}
-	#qa-panel .qa-bar>strong{font-size:15px}
 	#qa-panel .qa-feed{padding-block:8px}
 	#qa-panel .qa-topic{padding-block:2px}
 	#qa-panel .qa-compose{gap:3px;padding:5px}
@@ -158,13 +153,11 @@
 }
 @media(max-height:520px){
 	#qa-panel .qa-topic{display:none}
-	#qa-panel .qa-bar{padding-block:3px}
 	#qa-panel .qa-footer{padding-block:0}
 	#qa-panel #qa-input{min-height:38px;max-height:75px}
 }
 @container qa-panel (max-height:440px){
 	#qa-panel .qa-topic{display:none}
-	#qa-panel .qa-bar{min-height:42px;padding-block:2px}
 	#qa-panel .qa-compose{gap:3px;padding:5px}
 	#qa-panel .qa-footer{padding-block:1px}
 	#qa-panel #qa-input{min-height:40px;max-height:clamp(40px,calc(100cqh - 280px),110px)}
@@ -193,7 +186,6 @@ body.picking #qa-panel{container-type:inline-size;flex:0 1 auto;max-height:46%;b
 	#qa-panel .qa-attachments button{font-size:12px;padding-inline:3px}
 }
 @container qa-panel (max-height:290px){
-	#qa-panel .qa-bar{min-height:36px;padding-block:0}
 	#qa-panel .qa-attachments button{min-height:26px}
 	#qa-panel .qa-charge{min-height:21px;padding-block:0}
 	#qa-panel .qa-compose{padding-block:3px}

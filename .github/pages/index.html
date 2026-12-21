@@ -52,7 +52,11 @@
 		<button id="search" data-icon="search" title="搜索笔记"><span>搜索笔记或正文…</span><kbd>Ctrl K</kbd></button>
 		<button id="show-recent" data-icon="history" title="最近阅读" aria-label="最近阅读" aria-haspopup="dialog" disabled><span>最近阅读</span></button>
 		<button id="show-favorites" data-icon="bookmark" title="收藏夹" aria-label="收藏夹" aria-haspopup="dialog" disabled><span>收藏夹</span></button>
-		<button id="qa-toggle" data-icon="ask" aria-label="AI 答疑" title="AI 答疑" aria-controls="qa-panel" aria-expanded="false" disabled><span>AI 答疑</span></button>
+		<div id="desk-modes" role="group" aria-label="侧栏内容">
+			<button id="show-outline" data-icon="list" aria-label="本页目录" title="打开本页目录" aria-controls="rail" aria-pressed="false" hidden><span>目录</span></button>
+			<button id="tab-preview" data-icon="book" aria-label="预览" title="打开图谱预览" aria-controls="graph-rail" aria-pressed="false" hidden><span>预览</span></button>
+			<button id="qa-toggle" data-icon="ask" aria-label="AI 答疑" title="打开 AI 答疑" aria-controls="qa-panel" aria-expanded="false" aria-pressed="false" disabled><span><span class="ai-prefix">AI </span>答疑</span></button>
+		</div>
 		<button id="preview-toggle" type="button" role="switch" aria-checked="true" aria-label="浮窗预览">
 			<span>浮窗<span>预览</span></span><span class="track" aria-hidden="true"></span>
 		</button>
@@ -71,7 +75,6 @@
 			<div id="sheet">
 				<div id="pathbar">
 					<button id="toggle" data-icon="panel" title="切换课程目录" aria-label="切换课程目录" aria-controls="sidebar"></button>
-					<button id="show-outline" data-icon="list" aria-label="本页目录" title="打开阅读目录" aria-controls="rail">本页目录</button>
 					<div id="crumbs"></div>
 					<button id="parallel" data-icon="split" title="并排阅读" aria-label="并排阅读" aria-haspopup="dialog"><span>并排</span></button>
 					<button id="save-offline" data-icon="download" title="保存离线副本" aria-label="保存离线副本" disabled></button>
@@ -111,6 +114,7 @@
 			</div>
 		</div>
 		<div id="graph-context" hidden>
+			<button id="theory-home" data-icon="list" aria-controls="theory-index" title="返回脉络目录" hidden>脉络目录</button>
 			<div id="map-trail" role="navigation" aria-label="图谱当前位置"></div>
 			<button id="scope-ask" data-icon="ask" hidden><span>问本课</span></button>
 		</div>
@@ -134,7 +138,7 @@
 			<div id="star-dock" aria-live="polite"></div>
 		</div>
 		<div id="lineage" class="sky-links" hidden>
-			<div id="theory-index" role="navigation" aria-label="脉络目录" hidden></div>
+			<div id="theory-index" tabindex="-1" role="navigation" aria-label="脉络目录" hidden></div>
 			<section id="theory-units" aria-label="章节脉络" hidden></section>
 			<div id="theory-field">
 				<svg id="theory-wires" aria-hidden="true"></svg>
@@ -212,11 +216,8 @@
 	</section>
 	<aside id="desk" aria-label="右侧栏" hidden>
 		<div id="desk-bar">
-			<div role="group" aria-label="侧栏内容">
-				<button id="tab-outline" data-icon="list" aria-controls="rail">目录</button>
-				<button id="tab-preview" data-icon="book" aria-controls="graph-rail">预览</button>
-				<button id="tab-qa" data-icon="ask" aria-controls="qa-panel">答疑</button>
-			</div>
+			<strong id="desk-title"></strong>
+			<div id="desk-qa" hidden></div>
 			<button id="desk-expand" data-icon="expand" title="展开侧栏" aria-label="展开侧栏"></button>
 			<button id="desk-close" data-icon="x" title="关闭右侧栏" aria-label="关闭右侧栏"></button>
 		</div>

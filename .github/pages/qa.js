@@ -21,13 +21,13 @@ export async function questions(panel,host)
 	let store,connection,thread,opened=false,pinned=false,active,detailBack,held,adding=0,follow=true;
 	let ticket=0,writing,saveError=false;
 	const feed=el("div","","qa-feed"),chat=el("div","","qa-chat"),detail=el("div","","qa-detail");
-	const top=collection("qa-bar"),name=el("strong","AI 答疑");
+	const top=document.getElementById("desk-qa"),name=el("strong","AI 答疑");
 	const back=small("返回答疑",()=>detailBack?.(),"back");
 	const history=small("会话与收藏",show_history,"history");
 	const fresh=small("新建会话",()=>start(false),"plus");
 	const setup=small("连接与设置",show_settings,"panel");
 	setup.innerHTML=gear;
-	top.append(back,name,history,fresh,setup);
+	top.replaceChildren(back,name,history,fresh,setup);
 	const topic=el("div","","qa-topic");
 	const input=el("textarea");
 	input.id="qa-input";input.rows=2;input.maxLength=6000;
@@ -49,16 +49,16 @@ export async function questions(panel,host)
 	const bottom=collection("qa-footer",notice,supplements,composer,charge);
 	chat.append(topic,feed,bottom);
 	const picker=graph_picker({host,source,save,errors,changed:host.refresh,
-		finish(){top.hidden=false;room();timeline(false);},
+		finish(){room();timeline(false);},
 		compare(){prefill("比较这两篇笔记的条件、结论与相互关系，分别指出所用的依据。","compare");}
 	});
-	panel.replaceChildren(top,chat,detail,picker.box);
+	panel.replaceChildren(chat,detail,picker.box);
 	function begin_pick()
 	{
 		if(active||adding) return notify("请先等本轮读取或答疑完成。");
 		flush();
 		input.blur();
-		top.hidden=chat.hidden=detail.hidden=true;
+		chat.hidden=detail.hidden=true;
 		host.clearPreview();
 		picker.begin(thread);
 		if(!location.hash.startsWith("#graph"))
@@ -556,15 +556,19 @@ export async function questions(panel,host)
 		e.preventDefault();
 		if(!active) deliver();
 	};
-	panel.addEventListener("keydown",e=>
+	panel.closest("#desk").addEventListener("keydown",e=>
 	{
-		if(e.key!=="Escape" || e.isComposing) return;
+		if(panel.hidden||e.key!=="Escape"||e.isComposing) return;
 		e.stopPropagation();e.preventDefault();
 		if(picker.active()) picker.end();else if(detailBack) detailBack();else host.close();
 	});
-	return {open,picking:picker.active,take:picker.add,endPick:picker.end,sources:()=>thread?.sources||[],settle(){if(!chat.hidden){height();reflow();}},leave()
+	function settle()
 	{
-		picker.end(false);top.hidden=false;
+		if(!chat.hidden){height();reflow();}
+	}
+	function leave()
+	{
+		picker.end(false);
 		flush();opened=false;ticket++;held=null;
 		detail.replaceChildren();detailBack=null;
 		if(thread?.temporary)
@@ -573,9 +577,21 @@ export async function questions(panel,host)
 			thread=null;
 			input.value="";feed.replaceChildren();
 		}
-	},visit(target)
-	{
-		if(!opened || held || pinned || active || thread?.temporary || thread?.draft || thread?.sources.some(s=>s.picked)) return;
-		if(target && source.locate(target)?.path!==thread?.path) open(target,"visit");
-	}};
+	}
+	return {
+		open,settle,leave,picking:picker.active,take:picker.add,endPick:picker.end,sources:()=>thread?.sources||[],
+		pause()
+		{
+			if(!thread||thread.temporary) return false;
+			picker.end();
+			flush();opened=false;
+			return true;
+		},
+		resume(){opened=true;settle();sync();},
+		visit(target)
+		{
+			if(!opened || held || pinned || active || thread?.temporary || thread?.draft || thread?.sources.some(s=>s.picked)) return;
+			if(target && source.locate(target)?.path!==thread?.path) open(target,"visit");
+		}
+	};
 }

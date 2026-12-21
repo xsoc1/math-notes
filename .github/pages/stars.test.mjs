@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {readFileSync} from "node:fs";
+import {JSDOM} from "jsdom";
+import {elements} from "./catalog-view.js";
+import {graph_views} from "./map-views.js";
+import {icon} from "./icons.js";
 import {reading_list} from "./reading.js";
 import {build_stars} from "./star-layout.mjs";
 import {star_model,course_view,edge_key} from "./star-model.js";
@@ -20,6 +25,47 @@ function catalog(rows)
 	const model=star_model(notes,atlas.outline);
 	return {model,atlas};
 }
+
+test("theory can return to its directory even when the chapter table hides the bottom dock",t=>
+{
+	const {window}=new JSDOM(readFileSync(new URL("index.html",import.meta.url),"utf8"));
+	const {document}=window;
+	// Only exercise DOM navigation here. The canvas has no layout in jsdom.
+	window.HTMLCanvasElement.prototype.getContext=()=>({
+		createRadialGradient:()=>({addColorStop(){}}),
+		fillRect(){},beginPath(){},arc(){},stroke(){},fill(){},moveTo(){},lineTo(){}
+	});
+	const env={window,document,getComputedStyle:window.getComputedStyle.bind(window),
+		matchMedia:()=>({matches:true,addEventListener(){}}),cancelAnimationFrame(){},ResizeObserver:class{observe(){}}};
+	Object.assign(globalThis,env);
+	t.after(()=>{window.close();for(const key of Object.keys(env)) delete globalThis[key];});
+	const {model,atlas}=catalog([["分析","积分",[],"01_准备"],["分析","换序",[0],"02_后续"]]);
+	const get=q=>document.querySelector(q);
+	get("#graph").hidden=false;
+	const map=graph_views(model.nodes.map(p=>p.n),{stars:atlas,uses:{}},{...elements(document),icon,
+		previews:{attach(){},interrupt(){},dismiss(){},inspect(){}},questions:{picking:()=>false}});
+	map.open(null,"graph","both",["分析"]);
+	const theory=get('[data-view="theory"]'),home=get("#theory-home");
+	theory.click();
+	get("#theory-axis button").click();
+	assert.equal(get("#theory-units").hidden,false);
+	assert.equal(get("#theory-dock").hidden,true);
+	assert.equal(home.closest("[hidden]"),null);
+	home.click();
+	assert.equal(get("#theory-index").hidden,false);
+	assert.equal(get("#theory-units").hidden,true);
+	assert.equal(get("#graph-context").hidden,true);
+	get(".theory-resume button").click();
+	assert.equal(get("#theory-units").hidden,false);
+	get(".unit-line>button").click();
+	assert.equal(get("#theory-field").hidden,false);
+	theory.click();
+	assert.equal(get("#theory-index").hidden,false);
+	get('[data-view="stars"]').click();
+	assert.match(get("#map-trail").textContent,/准备/);
+	theory.click();
+	assert.equal(get("#theory-index").hidden,false);
+});
 
 test("the atlas follows the reading catalog and only real body citations, in either direction",()=>
 {

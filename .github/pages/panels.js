@@ -167,15 +167,21 @@ function write_flag(key,value)
 }
 
 // One slot owns geometry; changing its contents never changes the split.
-export function workspace({pin,previews,questions,restore})
+export function workspace({pin,previews,questions,graphView})
 {
 	const preference="math-notes:panels:"+location.pathname+":";
 	const body=document.body,desk=$("desk"),tree=$("sidebar"),toggle=$("preview-toggle");
 	const qa=$("qa-panel"),outline=$("rail"),preview=$("graph-rail");
-	const expand=$("desk-expand");
-	let hover=read_flag(hoverKey,true),inspect=read_flag(preference+"preview",hover);
+	const expand=$("desk-expand"),answerButton=$("qa-toggle"),previewButton=$("tab-preview"),outlineButton=$("show-outline");
+	const caption=$("desk-title"),qaBar=$("desk-qa");
+	let hover=read_flag(hoverKey,true);
 	let narrow=bottom_dock(innerWidth),graph=false,reading=false;
-	const visible={sheet:read_flag(preference+"sheet",false),outline:read_flag(preference+"outline",true)};
+	const visible={
+		sheet:read_flag(preference+"sheet",false),
+		outline:read_flag(preference+"outline",true),
+		preview:read_flag(preference+"preview",true)
+	};
+	const pane=()=>graph?"preview":narrow?"sheet":"outline";
 	const left=panel_resize(tree,pin,()=>fit(),true);
 	const right=panel_resize(desk,pin,()=>questions()?.settle(),false,fit);
 	body.classList.toggle("collapsed",!read_flag(preference+"tree",true));
@@ -209,6 +215,12 @@ export function workspace({pin,previews,questions,restore})
 		expand.setAttribute("aria-label",expand.title);
 		expand.setAttribute("aria-pressed",value);
 	}
+	function control(button,active,label)
+	{
+		button.setAttribute("aria-pressed",active);
+		button.setAttribute("aria-expanded",active);
+		button.title=(active?"收起":"打开")+label;
+	}
 	function refresh()
 	{
 		narrow=bottom_dock(innerWidth);
@@ -217,51 +229,67 @@ export function workspace({pin,previews,questions,restore})
 		reading=!graph&&!$("sheet").hidden;
 		const answer=!qa.hidden,picking=answer&&graph&&questions()?.picking();
 		const previous=preview.hidden;
-		preview.hidden=!graph||!(picking||inspect&&!answer);
-		outline.hidden=!reading||answer||!visible[narrow?"sheet":"outline"];
+		const contextual=visible[pane()]&&!answer;
+		preview.hidden=!graph||!(picking||contextual);
+		outline.hidden=!reading||!contextual;
 		desk.hidden=outline.hidden&&preview.hidden&&!answer;
 		if(desk.hidden||picking||!narrow) full(false);
 		expand.hidden=!!picking;
 		body.classList.toggle("rail-open",!desk.hidden);
 		body.classList.toggle("qa-open",answer);
 		body.classList.toggle("picking",!!picking);
-		$("tab-outline").hidden=!reading;
-		$("tab-preview").hidden=!graph;
-		$("show-outline").setAttribute("aria-expanded",!outline.hidden);
-		for(const [name,active] of [["outline",!outline.hidden],["preview",!preview.hidden&&!answer],["qa",answer]])
-			$("tab-"+name).setAttribute("aria-pressed",active);
-		const label=graph?"预览侧栏":"浮窗预览";
+		// The preview inside the picker is part of the ongoing AI action,
+		// not a second active pane.
+		outlineButton.hidden=!reading;
+		previewButton.hidden=!graph;
+		control(outlineButton,!outline.hidden,"本页目录");
+		control(previewButton,!preview.hidden&&!answer,"图谱预览");
+		control(answerButton,answer," AI 答疑");
+		qaBar.hidden=!answer||!!picking;
+		caption.hidden=!qaBar.hidden;
+		if(!caption.hidden) caption.textContent=picking?"图谱选材":graph?"图谱预览":"阅读目录";
+		toggle.hidden=graph;
+		toggle.setAttribute("aria-checked",hover);
+		toggle.title=hover?"关闭浮窗预览":"开启浮窗预览";
 		const enabled=graph?!preview.hidden:hover;
-		toggle.firstElementChild.firstChild.data=label.slice(0,2);
-		toggle.firstElementChild.lastElementChild.textContent=label.slice(2);
-		toggle.setAttribute("aria-label",label);
-		toggle.setAttribute("aria-checked",enabled);
-		toggle.title=(enabled?"关闭":"开启")+label;
-		toggle.disabled=!!picking;
+		body.classList.toggle("preview-enabled",enabled);
+		if(graph&&!previous&&preview.hidden) graphView()?.pause_preview();
 		previews.enable(enabled);
 		geometry();
-		if(graph&&previous&&!preview.hidden) restore();
+		if(graph&&previous&&!preview.hidden) graphView()?.resume_preview();
 	}
-	function contextual(open)
+	function layout(answer,contextual=false)
 	{
 		pin();
-		const pane=graph?"preview":narrow?"sheet":"outline";
-		if(graph) inspect=open;
-		else visible[pane]=open;
-		write_flag(preference+pane,open);
-		if(!qa.hidden) questions().close();
-		else refresh();
+		right.cancel();
+		if(!answer&&(graph||reading))
+		{
+			const key=pane();
+			visible[key]=contextual;
+			write_flag(preference+key,contextual);
+		}
+		qa.hidden=!answer;
+		refresh();
+	}
+	function toggle_context()
+	{
+		if(!qa.hidden||answerButton.hasAttribute("aria-busy")) questions().close(true);
+		else layout(false,desk.hidden);
 	}
 	toggle.onclick=()=>
 	{
-		if(graph) return contextual(preview.hidden);
 		hover=!hover;
 		write_flag(hoverKey,hover);
 		refresh();
 	};
-	$("tab-outline").onclick=$("show-outline").onclick=$("tab-preview").onclick=()=>contextual(true);
-	$("tab-qa").onclick=()=>{if(qa.hidden) questions().open();};
-	$("desk-close").onclick=()=>contextual(false);
+	outlineButton.onclick=previewButton.onclick=toggle_context;
+	$("desk-close").onclick=()=>
+	{
+		const opener=qa.hidden?(graph?previewButton:outlineButton):answerButton;
+		if(!qa.hidden||answerButton.hasAttribute("aria-busy")) questions().close();
+		else layout(false);
+		opener.focus({preventScroll:true});
+	};
 	expand.onclick=()=>
 	{
 		pin();
@@ -280,7 +308,7 @@ export function workspace({pin,previews,questions,restore})
 	{
 		if(e.key!==hoverKey&&e.key!==null&&!e.key.startsWith(preference)) return;
 		hover=read_flag(hoverKey,true);
-		inspect=read_flag(preference+"preview",hover);
+		visible.preview=read_flag(preference+"preview",true);
 		visible.sheet=read_flag(preference+"sheet",false);
 		visible.outline=read_flag(preference+"outline",true);
 		body.classList.toggle("collapsed",!read_flag(preference+"tree",true));
@@ -289,11 +317,5 @@ export function workspace({pin,previews,questions,restore})
 	window.addEventListener("resize",refresh);
 	window.visualViewport?.addEventListener("resize",geometry);
 	window.visualViewport?.addEventListener("scroll",geometry);
-	return {refresh,toggle_tree,fit,layout(show)
-	{
-		pin();
-		right.cancel();
-		qa.hidden=!show;
-		refresh();
-	}};
+	return {refresh,toggle_tree,fit,layout};
 }

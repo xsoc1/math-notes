@@ -996,7 +996,7 @@ const previews=link_previews({
 	linked_note,preview_content,prepare_preview,warm_note,bookmarks,fill_math,pretty,icon,compare_note,
 	pinned:node=>pins.has(node)
 });
-const desk=workspace({pin:pin_readers,previews,questions:()=>questions,restore:()=>graph?.preview()});
+const desk=workspace({pin:pin_readers,previews,questions:()=>questions,graphView:()=>graph});
 let finder;
 // Offer the original targets near the current paragraph before asking the
 // reader to search again. Do not turn a navigation backlink into a premise.
@@ -1054,7 +1054,7 @@ document.addEventListener("keydown",e=>
 {
 	if(e.key==="Escape" && !e.defaultPrevented && !document.querySelector("dialog[open]"))
 	{
-		if(e.target.closest("#qa-panel")) return;
+		if(e.target.closest("#qa-panel,#desk-qa")) return;
 		if(other && !document.body.classList.contains("drawer")) close_side();
 		else close_tree();
 	}

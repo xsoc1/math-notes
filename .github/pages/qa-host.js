@@ -4,21 +4,24 @@ const $=id=>document.getElementById(id);
 export function question_entry(host)
 {
 	const toggle=$("qa-toggle"),panel=$("qa-panel"),ask=$("qa-selection");
-	let instance,loading,picked,timer,serial=0;
+	let instance,loading,picked,timer,paused,serial=0;
 	function hide()
 	{
 		clearTimeout(timer);
 		picked=null;
 		ask.hidden=true;
 	}
-	function close()
+	function close(switching=false)
 	{
 		serial++;
 		hide();
-		if(panel.hidden) return;
-		instance?.leave();
-		toggle.setAttribute("aria-expanded","false");
-		host.layout(false);
+		toggle.removeAttribute("aria-busy");
+		if(!panel.hidden)
+		{
+			paused=switching&&instance.pause()?{url:location.href,focus:current()?.hash}:null;
+			if(!paused) instance.leave();
+		}
+		host.layout(false,switching);
 	}
 	function current()
 	{
@@ -56,15 +59,18 @@ export function question_entry(host)
 			instance=await loading;
 			if(id!==serial) return;
 			if(panel.hidden) host.layout(true);
-			toggle.setAttribute("aria-expanded","true");
-			await instance.open(target,action);
+			const resume=action==="open"&&paused?.url===location.href&&paused.focus===target?.hash;
+			paused=null;
+			if(resume) instance.resume();
+			else await instance.open(target,action);
 		}
 		catch(error)
 		{
 			if(!instance) loading=null;
+			if(id!==serial) return;
 			host.notify("答疑栏未能打开，请检查网络后重试。");
 		}
-		finally {toggle.removeAttribute("aria-busy");}
+		finally {if(id===serial) toggle.removeAttribute("aria-busy");}
 	}
 
 	function offer(range,part,formula=false)
@@ -123,7 +129,15 @@ export function question_entry(host)
 		else hide();
 	};
 	toggle.disabled=false;
-	toggle.onclick=()=>panel.hidden?open():close();
+	toggle.onclick=()=>
+	{
+		if(!panel.hidden) close();
+		else if(toggle.hasAttribute("aria-busy"))
+		{
+			serial++;toggle.removeAttribute("aria-busy");
+		}
+		else open();
+	};
 	const picking=()=>!!instance?.picking();
 	document.addEventListener("keydown",e=>
 	{

@@ -165,7 +165,6 @@
 .theory-list{max-width:880px;margin:auto;padding:clamp(24px,5vh,64px) clamp(18px,4vw,56px) 70px}
 .theory-intro{display:flex;align-items:baseline;gap:8px 24px;flex-wrap:wrap;justify-content:space-between;margin-bottom:20px}
 .theory-intro h2{font-size:23px;margin:0}
-.theory-intro span{color:var(--muted);font-size:13px}
 .theory-list summary,.theory-list button{
 	display:flex;align-items:center;gap:12px;min-height:44px;width:100%;height:auto;text-align:left;
 	padding:9px;color:var(--text);border-radius:6px;line-height:1.5;overflow-wrap:anywhere
@@ -186,7 +185,14 @@
 .theory-chapter>button small:first-child{flex:none;color:var(--muted)}
 .theory-chapter>button small.blue:first-child{color:var(--blue)}
 .theory-chapter>button small.gold:first-child{color:var(--gold)}
-.theory-resume button{background:var(--active);color:var(--accent);margin-bottom:14px}
+.theory-resume{min-width:0;max-width:100%}
+.theory-resume:empty{display:none}
+.theory-resume button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.theory-resume button{
+	min-height:36px;padding:6px 10px;gap:7px;line-height:1.5;font-size:13px;
+	font-weight:550;background:var(--active);color:var(--accent)
+}
+#theory-index:focus{outline:none}
 @media(max-width:630px){
 	.theory-chapter>button small:last-child{display:none}
 	.theory-chapter>button{padding-left:10px}
@@ -573,11 +579,14 @@
 	flex:none;justify-content:space-between;gap:8px;min-width:0;padding:3px var(--sky-gap);background:var(--bg);
 	border-bottom:1px solid var(--border)
 }
-#map-trail{gap:5px;min-width:0;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
-#map-trail button,#scope-ask{flex:none;width:auto;font-size:13px;white-space:nowrap;gap:5px;height:32px;padding:0 6px}
+#map-trail{flex:1;gap:5px;min-width:0;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
+#map-trail button,#scope-ask,#theory-home{flex:none;width:auto;font-size:13px;white-space:nowrap;gap:5px;height:32px;padding:0 6px}
 #map-trail button{max-width:36ch;display:block;overflow:hidden;text-overflow:ellipsis}
 #map-trail button[aria-current=true]{font-weight:600;color:var(--ink)}
 #map-trail>.i{width:12px;color:var(--wire)}
+#theory-home{color:var(--accent);font-weight:600;margin-right:3px;gap:6px}
+#theory-home .i{width:16px}
+#theory-home:not([hidden])+#map-trail{border-left:1px solid var(--border);padding-left:7px}
 #scope-ask{color:var(--accent);font-weight:550}
 #scope-ask .i{width:16px}
 #star-dock>.scope-count{flex:1;font-size:13px;color:var(--muted)}
@@ -613,7 +622,7 @@ body.picking #rail-scroll,body.picking #rail-slot{display:block;overflow:auto}
 body.picking #rail-slot #peek-body{max-height:none;overflow:visible}
 @media(max-width:640px){
 	#graph-context{padding:2px 8px}
-	#map-trail button,#scope-ask{font-size:12px;padding-inline:4px;height:32px}
+	#map-trail button,#scope-ask,#theory-home{font-size:12px;padding-inline:4px;height:32px}
 	#map-trail button{max-width:19ch}
 	.theory-list .theory-category{font-size:12px;padding:4px;gap:3px}
 	.theory-list .theory-category .i{display:none}

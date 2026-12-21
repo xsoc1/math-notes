@@ -42,6 +42,8 @@ focus: "怎样消去梯度内积"
 > [!abstract]- 在哪里用到 · 5
 > [[负Laplace算子的基本解#^use-fund-step2|负 Laplace 算子的基本解 · 推导]] · [[调和函数的基本积分公式#^use-repr-step1|调和函数的基本积分公式 · 证明]] · [[DirichletGreen函数#^use-green-step1|Dirichlet Green 函数 · 推导]] · [[Green函数的互易性#^use-sym-step1|Green 函数的互易性 · 证明]] · [[Poisson方程的Green表示#^use-grepr-step1|Poisson 方程的 Green 表示 · 证明]]
 
+**对应题目**　[[数学物理方程/作业/作业十五#题 2：由单位点源和归一化条件求径向基本解|作业十五 · 第 2 题]]
+
 ---
 
 [[格林公式及其应用#分篇索引|03 · 单元索引]] · [[格林公式及其应用#^entries-greenone|单元连读 · 3.1 格林第一公式与第二公式]]

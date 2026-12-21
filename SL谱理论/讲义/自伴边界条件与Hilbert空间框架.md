@@ -678,7 +678,7 @@ $$
 
 **不同的边界条件.** [[正则Sturm-Liouville问题#1.3.1 方程与边界条件|分离条件]] · [[特征值渐近与Weyl公式#9.5 Dirichlet 与 Neumann 的比较|Dirichlet 与 Neumann 比较]] · [[边界条件与Krein模型#^krein-domain|耦合条件]]
 
-**导数与端点.** [[从L2展开到能量空间#^eq-energy-integer-domain|迭代边界条件]] · [[专题一 奇异端点的选解#^legendre-flux-traces|退化端点的通量]]
+**导数与端点.** [[从L2展开到能量空间#^eq-energy-integer-domain|迭代边界条件]] · [[S1 奇异端点的选解#^legendre-flux-traces|退化端点的通量]]
 
 - [[完备性与Fourier收敛#7.5 范数收敛, 端点与一致收敛|算子域上的一致收敛]]
 - [[特征值的变分刻画与单调性#^form-absolute|型域上的绝对一致收敛]]

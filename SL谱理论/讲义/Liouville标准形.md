@@ -1,6 +1,6 @@
 ---
 title: "Liouville 标准形与 Prüfer 变换"
-date: '2026-12-19'
+date: '2026-12-21'
 tags:
 - SL
 - spectral-theory
@@ -9,9 +9,6 @@ aliases:
 - Liouville 标准形
 - Liouville normal form
 stage_type: lecture
-latex_source: F:\LaTeX\SL_Spectral_Theory_Lecture\chapters\02_standard_prufer.tex
-latex_master: F:\LaTeX\SL_Spectral_Theory_Lecture\SL_Spectral_Theory_Lecture_Notes.tex
-latex_pdf: F:\LaTeX\SL_Spectral_Theory_Lecture\SL_Spectral_Theory_Lecture_Notes.pdf
 status: audited
 prerequisites:
 - '[[正则Sturm-Liouville问题]]'
@@ -37,7 +34,7 @@ z''+\bigl[\lambda+Q(s)\bigr]z=0.
 \tag{2.1}
 $$
 
-原势记作 $q$, 变换后的势记作 $Q$. 注意标准形中 $Q$ 前的加号. 若 $p,r$ 只在开区间内光滑且为正, 下列计算仍可在内部进行, 但端点要另作分析.
+原势记作 $q$, 变换后的势记作 $Q$. 注意标准形中 $Q$ 前的加号. 若 $p,r$ 只在开区间内光滑且为正, 可把积分下限取在区间内部作局部换元, 端点则要另作分析.
 
 ### 2.1.1 自变量变换
 
@@ -45,11 +42,11 @@ $$
 
 $$
 s=\int_a^x\sqrt{\frac{r(t)}{p(t)}}\,dt,\qquad
-c=\int_a^b\sqrt{\frac{r(t)}{p(t)}}\,dt,
+\ell_{\mathrm L}=\int_a^b\sqrt{\frac{r(t)}{p(t)}}\,dt,
 \tag{2.2}
 $$
 
-其中 $c$ 称为 Liouville 长度. 由于 $s'>0$, 这给出从 $[a,b]$ 到 $[0,c]$ 的严格递增双射, 逆函数记为 $x=x(s)$. 在原方程
+其中 $\ell_{\mathrm L}$ 称为 Liouville 长度. 由于 $s'>0$, 这给出从 $[a,b]$ 到 $[0,\ell_{\mathrm L}]$ 的严格递增双射, 逆函数记为 $x=x(s)$. 在原方程
 
 $$
 -\bigl(p y'\bigr)'+q y=\lambda r y
@@ -129,42 +126,47 @@ $$
 
 例如 $p=r=1$ 时, $s=x-a$, $F=1$, 因而 $Q(s)=-q(x(s))$, 正好恢复 $-y''+qy=\lambda y$ 的符号.
 
-边界条件也要随之变换. 将任一端的条件写成 $B_0y-B_1(py')=0$. 按第 1 章的记号, 左端取 $(B_0,B_1)=(K,L/p(a))$, 右端取 $(M,-N/p(b))$. 由 $y=z/F$ 与 $py'=Fz'-F'z$ 得
+在端点 $e=a,b$, 令 $\sigma=s(e)$, $\gamma$ 分别取[[正则Sturm-Liouville问题#^regular-separated|原边界角]] $\alpha,\beta$. 若给定的条件用的是普通导数, 如 $d_0y(e)-d_1y'(e)=0$, 就用 $(d_0,d_1/p(e))$ 作通量条件的系数对, 再归一化. 由 $y=z/F$, $py'=Fz'-F'z$ 得
 
 $$
-\left(\frac{B_0}{F}+B_1F'\right)z-B_1Fz'=0.
+y(e)\cos\gamma-(py')(e)\sin\gamma
+=C_\gamma z(\sigma)-S_\gamma z'(\sigma),
 $$
 
-这里 $F,F'$ 在对应端点取值. 两个系数与 $\lambda$ 无关, 且因 $F>0$ 不会同时为零. Dirichlet 条件仍为 $z=0$, Neumann 条件则成为 $Fz'-F'z=0$, 仅在该端 $F'=0$ 时才等价于 $z'=0$. [[特征值渐近与Weyl公式#^eq-bc-transformed|第 9 章]]把变换后的两个边界角记为 $\alpha',\beta'$.
+其中 $C_\gamma=\cos\gamma/F(\sigma)+F'(\sigma)\sin\gamma$, $S_\gamma=F(\sigma)\sin\gamma$. 若 $\gamma=0$, 则 $C_\gamma>0$, $S_\gamma=0$; 否则 $S_\gamma>0$. 所以将 $(C_\gamma,S_\gamma)$ 除以其长度, 就唯一确定了 $(\cos\gamma',\sin\gamma')$, $0\le\gamma'<\pi$. 两端所得的角记为 $\alpha',\beta'$, 都与 $\lambda$ 无关. 变换后的条件为
+
+$$
+z(0)\cos\alpha'-z'(0)\sin\alpha'=0,\qquad
+z(\ell_{\mathrm L})\cos\beta'-z'(\ell_{\mathrm L})\sin\beta'=0.
+$$
+
+Dirichlet 条件仍为 Dirichlet 条件. 当 $\gamma\ne0$ 时,
+
+$$
+\cot\gamma'=\frac{F'(\sigma)}{F(\sigma)}+\frac{\cot\gamma}{F(\sigma)^2}.
+$$
+
+特别地, 原来的 Neumann 条件变成 $z'=(F'/F)z$, 只有在该端 $F'=0$ 时才仍是 Neumann 条件.
 
 > [!note] 推论 2.1. Liouville 变换与带权内积
-> 正则情形下, $U:L^2_r(a,b)\to L^2(0,c)$, $(Uy)(s)=F(s)y(x(s))$, 是酉算子. 在对应的边界条件下, 它把 $r^{-1}L$ 变为 $-d^2/ds^2-Q$.
+> 在本节的正则假设下, Liouville 变换把 $C^2[a,b]$ 双射到 $C^2[0,\ell_{\mathrm L}]$, 并保持带权内积与边界配对.
 
 ^liouville-unitary
 
-**证明.**
-
-因 $F(s(x))^2s'(x)=r(x)$, 换元得
+**证明.** 因 $s$ 与逆函数均为 $C^2$ 函数, $F>0$ 且 $F\in C^2[0,\ell_{\mathrm L}]$, $z(s)=F(s)y(x(s))$ 与 $y(x)=z(s(x))/f(x)$ 互为逆变换. 若 $v$ 对应于 $w$, 由 $F(s(x))^2s'(x)=r(x)$ 得
 
 $$
-\int_0^c|Uy(s)|^2\,ds=\int_a^b r(x)|y(x)|^2\,dx .
+\int_0^{\ell_{\mathrm L}} z(s)\overline{w(s)}\,ds
+=\int_a^b r(x)y(x)\overline{v(x)}\,dx.
 $$
 
-逆映射为 $y(x)=z(s(x))/f(x)$. 在 $C^2$ 函数上, 上述求导公式给出
+把 $py'=Fz'-F'z$ 与 $pv'=Fw'-F'w$ 代入边界配对, 含 $F'$ 的两项相消, 故在对应点有
 
 $$
-U(r^{-1}Ly)=-z''-Qz,\qquad z=Uy.
+p(y\overline{v'}-y'\bar v)=z\overline{w'}-z'\bar w.
 $$
 
-若 $w=Uv$, 同一点上的边界配对也满足
-
-$$
-p(y\overline{v'}-y'\bar v)=z\overline{w'}-z'\bar w .
-$$
-
-这里左边对 $x$ 求导, 右边对 $s$ 求导. 代入 $py'=Fz'-F'z$ 即可看到含 $F'$ 的两项相消.
-
-对于[[自伴边界条件与Hilbert空间框架#^operator-domain|第 5 章的正则算子域]], 上述等式仍成立. 事实上, $s(x)$ 和 $x(s)$ 都有有界的一、二阶导数, 一阶导数还有正下界; $F$ 和 $1/F$ 均为 $C^2$ 函数. 对有绝对连续一阶导数的函数应用乘积与链式法则, 二阶导数是原函数及其前两阶导数换元后的有界系数线性组合. 换元在两个方向均保持平方可积性, 故 $U$ 把两侧的 $H^2$ 空间互相映满. 再用前面的端点公式即得定义域的对应. $\square$
+左边的撇号表示对 $x$ 求导, 右边的撇号表示对 $s$ 求导. $\square$
 
 > [!example] 例 2.1. Bessel 型方程: 变密度弦与 Bessel 函数
 > 取 $p=1$, $r=x^2$, $q=0$, $0<x<1$. 取积分常数使 $s(0)=0$, 则
@@ -203,7 +205,7 @@ $$
 
 #### 变密度弦的端点
 
-$\alpha>-1$ 保证 Liouville 长度有限, 而 $r$ 在 $x=0$ 附近可积要求 $2\alpha>-1$. 即使这两个条件都成立, 变换后的势也未必有界. 例如 $\alpha=1$ 时 $V=-3/(16s^2)$. [[正交多项式与Krein-Sobolev系#13.6.2 同一个逆平方项对应哪一种能量|第 13 章]]将比较同一逆平方项在弦与径向问题中对应的两种能量.
+$\alpha>-1$ 保证 Liouville 长度有限, 而 $r$ 在 $x=0$ 附近可积要求 $2\alpha>-1$. 即使这两个条件都成立, 变换后的势也未必有界. 例如 $\alpha=1$ 时 $V=-3/(16s^2)$. [[专题一 奇异端点的选解#^bessel-legendre-endpoints|专题一]]将比较同一逆平方项在弦与径向问题中对应的两种能量.
 
 #### 与 Bessel 函数的联系
 
@@ -233,7 +235,7 @@ $$
 于是 $J_\mu(t)$ 的首项是 $t^\mu$ 的非零倍数. 乘回 $\sqrt{x}$ 后, 两支分别以 $x$ 和常数为首项, 故线性无关且都有界. 若要求 $y(0)=0$, 就只剩 $J_{1/4}$ 这一支, 右端条件再决定允许的 $\lambda$.
 
 > [!example] 例 2.2. Legendre 方程: 球面调和与 Legendre 多项式
-> 取 $p=1-x^2$, $q=0$, $r=1$, $x\in(-1,1)$. 在这个局部例子中把积分常数选为 $s(0)=0$, 则
+> 本例用 $n=0,1,\ldots$ 表示多项式次数. 取 $p=1-x^2$, $q=0$, $r=1$, $x\in(-1,1)$. 在这个局部例子中把积分常数选为 $s(0)=0$, 则
 >
 > $$
 > s=\arcsin x,\qquad
@@ -254,11 +256,11 @@ $$
 \tag{2.19}
 $$
 
-令 $x=\cos\vartheta$, $Y(\vartheta)=y(x)$, 则 $\sin\vartheta\,dY/d\vartheta=-(1-x^2)y'(x)$, 故 $-((1-x^2)y')'=\lambda y$. 在两极取零通量条件, 即要求 $(1-x^2)y'$ 在两端趋于零, 得到 $\lambda=n(n+1)$, $Y(\vartheta)=P_n(\cos\vartheta)$, $n=0,1,\dots$. 这里 $n$ 是多项式次数, 常数 $P_0$ 对应零特征值. 这些轴对称球谐函数出现在静电场与引力场的多极展开以及氢原子的角向问题中.
+令 $x=\cos\vartheta$, $Y(\vartheta)=y(x)$, 则 $\sin\vartheta\,dY/d\vartheta=-(1-x^2)y'(x)$, 故 $-((1-x^2)y')'=\lambda y$. 在两极取零通量条件, 即要求 $(1-x^2)y'$ 在两端趋于零. 按谱序号排列, 这个轴对称问题的特征值和对应的角向解为 $\lambda_{n+1}=n(n+1)$, $Y(\vartheta)=P_n(\cos\vartheta)$, $n\ge0$. 常数 $P_0$ 对应 $\lambda_1=0$. 这些轴对称球谐函数出现在静电场与引力场的多极展开以及氢原子的角向问题中.
 
 #### Legendre 方程的端点
 
-$p=1-x^2$ 在两端为零, $1/p$ 不可积, 且换元后 $Q$ 发散. 第 7 章的正则谱定理不直接适用. 第 13 章先用多项式逼近证明[[正交多项式与Krein-Sobolev系#^poly-legendre|Legendre 多项式的完备性]], 再由[[正交多项式与Krein-Sobolev系#^legendre-zero-flux|零通量条件]]确定算子域和全部特征值. 更一般的扩张问题见[[现代左定理论的阅读入口#^modern-entry|第 17 章]].
+$p=1-x^2$ 在两端为零, $1/p$ 不可积, 且换元后 $Q$ 发散. 第 7 章的正则谱定理不直接适用. [[专题一 奇异端点的选解#^bessel-legendre-endpoints|专题一]]从零通量条件确定算子域和全部特征值. [[正交多项式与Krein-Sobolev系#^poly-legendre|第 13 章]]从正交多项式出发推导 Legendre 方程, 并证明这些多项式的完备性. 更一般的自伴扩张问题见[[专题二 一般左定理论与插值空间#^modern-entry|专题二]].
 
 #### 与其他特殊函数的联系
 
@@ -283,13 +285,13 @@ $p=1-x^2$ 在两端为零, $1/p$ 不可积, 且换元后 $Q$ 发散. 第 7 章�
 ## 2.2 Prüfer 变换: 把二阶方程变成一阶相位方程
 
 > [!note] 注 2.3. 物理动机: 无限深势阱与弦的谐波
-> 取适当单位, 宽度为 $L$ 的无限深势阱满足 $-\psi''=E\psi$, $\psi(0)=\psi(L)=0$. 能级 $E_n=(n\pi/L)^2$ 对应 $\psi_n(x)=\sin(n\pi x/L)$. 它在 $(0,L)$ 内有 $n-1$ 个零点. 怎样在没有显式解时也数出这些零点?
+> 取适当单位, 宽度为 $L$ 的无限深势阱满足 $-\psi''=E\psi$, $\psi(0)=\psi(L)=0$. 对 $n=1,2,\ldots$, 能级 $E_n=(n\pi/L)^2$ 对应 $\psi_n(x)=\sin(n\pi x/L)$. 它在 $(0,L)$ 内有 $n-1$ 个零点. 怎样在没有显式解时也数出这些零点?
 >
 > 两端固定的均匀弦有同样的模态, 波速为 $v$ 时频率为 $f_n=nv/(2L)$. 两端开口的理想管中, 声压的振动也具有这样的谐波列.
 
 ### 2.2.1 极坐标表示
 
-回到 $s\in[0,c]$ 上的标准形. 本节取 $\lambda\in\mathbb R$, $Q$ 为实值函数. 除特别说明外, $Q$ 连续. 函数上的撇号表示对 $s$ 求导. 用 $\alpha,\beta\in[0,\pi)$ 表示变换后的边界角, 即第 9 章的 $\alpha',\beta'$. 考虑
+回到 $s\in[0,\ell_{\mathrm L}]$ 上的标准形. 本节取 $\lambda\in\mathbb R$, $Q$ 为实值连续函数. 函数上的撇号表示对 $s$ 求导. 沿用变换后的边界角 $\alpha',\beta'\in[0,\pi)$. 考虑
 
 $$
 z''+\bigl[\lambda+Q(s)\bigr]z=0.
@@ -353,30 +355,30 @@ $$
 分离条件规定的是一条过原点的直线, 所以只确定相位模 $\pi$ 的值. 若左端条件为
 
 $$
-\varphi(0)\cos\alpha-\varphi'(0)\sin\alpha=0,
+\varphi(0)\cos\alpha'-\varphi'(0)\sin\alpha'=0,
 \tag{2.26}
 $$
 
 代入极坐标, 约去 $\rho(0,\lambda)>0$, 在 $s=0$ 处有
 
 $$
-\sin\theta\cos\alpha-\cos\theta\sin\alpha=0
+\sin\theta\cos\alpha'-\cos\theta\sin\alpha'=0
 \quad\Longleftrightarrow\quad
-\sin(\theta-\alpha)=0,
+\sin(\theta-\alpha')=0,
 \tag{2.27}
 $$
 
 即
 
 $$
-\theta(0,\lambda)=\alpha+j\pi,\qquad j\in\mathbb Z.
+\theta(0,\lambda)=\alpha'+j\pi,\qquad j\in\mathbb Z.
 \tag{2.28}
 $$
 
-取初值 $\varphi(0,\lambda)=\sin\alpha$, $\varphi'(0,\lambda)=\cos\alpha$, 并选 $\theta(0,\lambda)=\alpha$. 满足左端条件的非零解都是这个解的非零倍数. 同理, 右端条件等价于
+取初值 $\varphi(0,\lambda)=\sin\alpha'$, $\varphi'(0,\lambda)=\cos\alpha'$, 并选 $\theta(0,\lambda)=\alpha'$. 满足左端条件的非零解都是这个解的非零倍数. 同理, 右端条件等价于
 
 $$
-\theta(c,\lambda)=\beta+k\pi,\qquad k\in\mathbb Z.
+\theta(\ell_{\mathrm L},\lambda)=\beta'+k\pi,\qquad k\in\mathbb Z.
 \tag{2.29}
 $$
 
@@ -385,7 +387,7 @@ $$
 ### 2.2.3 相位的参数单调性与特征值的存在性
 
 > [!note] 定理 2.2. 相位单调性
-> 设 $Q$ 连续有界, $\theta(s,\lambda)$ 由与参数无关的初值 $\theta(0,\lambda)=\alpha$ 确定. 则对每个固定的 $s\in(0,c]$, $\theta(s,\lambda)$ 关于 $\lambda$ 严格递增.
+> 设 $Q$ 连续有界, $\theta(s,\lambda)$ 由与参数无关的初值 $\theta(0,\lambda)=\alpha'$ 确定. 则对每个固定的 $s\in(0,\ell_{\mathrm L}]$, $\theta(s,\lambda)$ 关于 $\lambda$ 严格递增.
 
 ^prufer-parameter
 
@@ -410,71 +412,66 @@ $$
 记右端相位为
 
 $$
-w(\lambda):=\theta(c,\lambda).
+w(\lambda):=\theta(\ell_{\mathrm L},\lambda).
 \tag{2.32}
 $$
 
 单调性保证每个水平至多到达一次. 要使所有充分高的水平都能达到, 还须证明 $w$ 向上无界.
 
-> [!note] 引理 2.1. 相位增长下界
-> 设 $Q\in L^1(0,c)$, $\theta(0,\lambda)=\alpha$. 则存在只依赖于 $\alpha,c$ 的常数 $C$, 使得对 $\lambda>0$,
+> [!note] 引理 2.1. 右端相位的增长
+> 设 $Q\in C[0,\ell_{\mathrm L}]$, 左端初值 $\theta(0,\lambda)=\alpha'$ 固定. 则
 >
 > $$
-> \theta(c,\lambda)
-> 	\ge c\sqrt{\lambda}-C
-> 	-\frac{1}{\sqrt{\lambda}}\int_0^c|Q(s)|\,ds.
+> \lim_{\lambda\to+\infty}\theta(\ell_{\mathrm L},\lambda)=+\infty.
 > \tag{2.33}
 > $$
->
-> 特别地, 当 $\lambda\to+\infty$ 时, $\theta(c,\lambda)\to+\infty$.
 
 ^prufer-growth
 
-**证明.** 对可积的 $Q$, 用积分方程确定相位. 相位方程的右端及其对 $\theta$ 的偏导数的绝对值都不超过 $g=1+|\lambda|+|Q|$. 固定 $\lambda$, 将区间分成有限段, 使 $g$ 在每段的积分小于 $1/2$. 从每段的左端初值出发, 逐次代入积分方程. 由中值定理, 相邻两次迭代之差的最大值每步至少减半. 故迭代一致收敛, 极限满足积分方程, 从而绝对连续. 对两个解之差用同一估计即得唯一性. 逐段接续即可. 以下求导几乎处处成立.
-
-令 $\kappa=\sqrt\lambda$. 为使 $Q=0$ 时的角速度等于 $\kappa$, 将纵坐标缩放为原来的 $\kappa$ 倍. 取 $(\cos\theta,\kappa\sin\theta)$ 的连续辐角 $\phi$, 使 $|\phi(0,\lambda)-\alpha|<\pi/2$. 两方向的内积为 $\cos^2\theta+\kappa\sin^2\theta>0$, 故由连续性, 始终有 $|\phi-\theta|<\pi/2$. 该向量绝对连续且与原点的距离至少为 $\min(1,\kappa)$, 从而局部取光滑辐角可知 $\phi$ 绝对连续. 由[[#^prufer-phase|辐角求导公式]],
+**证明.** 相位在 $\theta=k\pi$ 处的速度总是 $1$. 要看它能否转过任意多个半圈, 估计转过一个半圈所需的时间即可. 取 $\lambda>-\min Q$, 令 $\kappa=\sqrt{\lambda+\min Q}$. 由相位方程,
 
 $$
-\phi'=\frac{\kappa\theta'}{\cos^2\theta+\kappa^2\sin^2\theta},\qquad
-\sin^2\phi=\frac{\kappa^2\sin^2\theta}{\cos^2\theta+\kappa^2\sin^2\theta}.
+\theta'\ge g_\kappa(\theta),\qquad
+g_\kappa(u)=\cos^2u+\kappa^2\sin^2u>0.
 \tag{2.34}
 $$
 
-^scaled-angle
-
-将 $\theta'=\cos^2\theta+\kappa^2\sin^2\theta+Q\sin^2\theta$ 代入, 得
+函数 $1/g_\kappa$ 以 $\pi$ 为周期. 在 $(-\pi/2,\pi/2)$ 上令 $v=\tan u$, 得
 
 $$
-\phi'=\sqrt{\lambda}+\frac{Q}{\sqrt{\lambda}}\sin^2\phi.
+\int_{\alpha'}^{\alpha'+\pi}\frac{du}{g_\kappa(u)}
+=\int_{-\infty}^{+\infty}\frac{dv}{1+\kappa^2v^2}
+=\frac{\pi}{\kappa}.
 \tag{2.35}
 $$
 
-积分并用 $Q\sin^2\phi\ge-|Q|$, 得
+固定正整数 $j$. 若右端相位不超过 $\alpha'+j\pi$, 则因 $\theta$ 严格递增,
 
 $$
-\phi(c,\lambda)\ge\phi(0,\lambda)+c\sqrt{\lambda}
--\frac{1}{\sqrt{\lambda}}\int_0^c|Q(s)|\,ds.
+\ell_{\mathrm L}\le\int_0^{\ell_{\mathrm L}}\frac{\theta'}{g_\kappa(\theta)}\,ds
+=\int_{\alpha'}^{\theta(\ell_{\mathrm L},\lambda)}\frac{du}{g_\kappa(u)}
+\le\frac{j\pi}{\kappa}.
 \tag{2.36}
 $$
 
-由 $\phi(0,\lambda)>\alpha-\pi/2$ 和 $\theta(c,\lambda)>\phi(c,\lambda)-\pi/2$, 可取 $C=|\alpha|+\pi$. $\square$
+但 $\lambda\to+\infty$ 时右端趋于零. 因此对每个 $j$, 只要 $\lambda$ 充分大就有 $\theta(\ell_{\mathrm L},\lambda)>\alpha'+j\pi$. $\square$
 
 > [!note] 定理 2.3. 特征值存在性
-> 设 $Q\in C[0,c]$. 则 $w(\lambda)=\theta(c,\lambda)$ 连续且严格递增, 并在 $\lambda\to+\infty$ 时趋于 $+\infty$. 因此对每个充分大的整数 $k$, 方程
+> 设 $Q\in C[0,\ell_{\mathrm L}]$. 则 $w(\lambda)=\theta(\ell_{\mathrm L},\lambda)$ 连续且严格递增, 并在 $\lambda\to+\infty$ 时趋于 $+\infty$. 因此对每个充分大的整数 $k$, 方程
 >
 > $$
-> w(\lambda)=\beta+k\pi
+> w(\lambda)=\beta'+k\pi
 > \tag{2.37}
 > $$
 >
 > 恰有一个解, 可记为 $\lambda^{(k)}$. 这些解随相位整数 $k$ 增大而趋于 $+\infty$.
 
-**证明.** 由[[#^prufer-parameter|相位单调性]]及其证明, $w$ 连续且严格递增. 由[[#^prufer-growth|相位增长下界]], 只要 $\beta+k\pi>w(0)$, 介值定理便给出唯一的正解. 若这些解有共同上界 $B$, 就有 $\beta+k\pi\le w(B)$, 与 $k$ 可以任意大矛盾. 解随 $k$ 严格递增, 故趋于正无穷. $\square$
+**证明.** 由[[#^prufer-parameter|相位单调性]]及其证明, $w$ 连续且严格递增. 由[[#^prufer-growth|右端相位的增长]], 只要 $\beta'+k\pi>w(0)$, 介值定理便给出唯一的正解. 若这些解有共同上界 $B$, 就有 $\beta'+k\pi\le w(B)$, 与 $k$ 可以任意大矛盾. 解随 $k$ 严格递增, 故趋于正无穷. $\square$
 
-水平 $\beta+k\pi=w(0)$ 对应零特征值, 更低的水平若能达到, 则对应负特征值. 例如在标准形中, 若 $Q=0$ 且两端取 Neumann 条件, $\alpha=\beta=\pi/2$, 常数解的相位恒为 $\pi/2$, 此时 $k=0$ 对应 $\lambda_1=0$. 可见相位整数 $k$ 未必等于从 $1$ 开始的谱序号.
+水平 $\beta'+k\pi=w(0)$ 对应零特征值, 更低的水平若能达到, 则对应负特征值. 例如在标准形中, 若 $Q=0$ 且两端取 Neumann 条件, $\alpha'=\beta'=\pi/2$, 常数解的相位恒为 $\pi/2$, 此时 $k=0$ 对应 $\lambda_1=0$. 可见相位整数 $k$ 未必等于从 $1$ 开始的谱序号.
 
 > [!note] 推论 2.2. 结点计数
-> 若 $\lambda+Q(s)>0$ 在 $[0,c]$ 上成立, 则 $\theta(s,\lambda)$ 关于 $s$ 严格递增. 若又有 $\theta(0,\lambda)=0$, $\theta(c,\lambda)=k\pi$, $k$ 为正整数, 则相应特征函数在 $(0,c)$ 内恰有 $k-1$ 个零点.
+> 若 $\lambda+Q(s)>0$ 在 $[0,\ell_{\mathrm L}]$ 上成立, 则 $\theta(s,\lambda)$ 关于 $s$ 严格递增. 若又有 $\theta(0,\lambda)=0$, $\theta(\ell_{\mathrm L},\lambda)=k\pi$, $k$ 为正整数, 则相应特征函数在 $(0,\ell_{\mathrm L})$ 内恰有 $k-1$ 个零点.
 
 **证明.** 当 $\lambda+Q>0$ 时, $\theta'=\cos^2\theta+(\lambda+Q)\sin^2\theta>0$, 故 $\theta$ 严格递增. $\varphi=0$ 等价于 $\theta\in\pi\mathbb Z$. 在开区间内, 相位恰好经过 $\pi,2\pi,\dots,(k-1)\pi$ 各一次, 故有 $k-1$ 个零点. $\square$
 
@@ -483,7 +480,7 @@ $$
 
 即使 $\lambda+Q$ 变号, 在 $\theta=k\pi$ 处仍有 $\theta'=1$. 给定两端相位后, 要数内部零点, 只需知道相位在这些水平上的穿越方向.
 
-[[完备性与Fourier收敛#^dirichlet-oscillation|第 7 章的振荡定理]]直接在原变量中取 $(pu',u)$ 的辐角, 只需 $p\in C^1$, $q,r$ 连续且 $p,r>0$. 两端取 Dirichlet 条件时, 从左端角 $0$ 出发, 第 $n$ 个特征值对应右端角 $n\pi$, 包括可能的负特征值和零特征值. [[特征值渐近与Weyl公式#^moving-end-phase-index|第 9 章]]进一步证明: 固定左端条件后, 右端取 Dirichlet 条件 ($\beta=0$) 时 $k=n$, 取 Robin 条件 ($0<\beta<\pi$) 时 $k=n-1$.
+[[完备性与Fourier收敛#^dirichlet-oscillation|第 7 章的振荡定理]]直接在原变量中取 $(pu',u)$ 的辐角, 只需 $p\in C^1$, $q,r$ 连续且 $p,r>0$. 两端取 Dirichlet 条件时, 从左端角 $0$ 出发, 第 $n$ 个特征值对应右端角 $n\pi$, 包括可能的负特征值和零特征值. [[特征值渐近与Weyl公式#^moving-end-phase-index|第 9 章]]进一步证明: 固定左端条件后, 右端取 Dirichlet 条件 ($\beta'=0$) 时 $k=n$, 取 Robin 条件 ($0<\beta'<\pi$) 时 $k=n-1$.
 
 ## 2.3 习题
 
@@ -491,7 +488,7 @@ $$
 
 [[#习题 2.1 的解答|查看解答]]
 
-**[基础]** 当 $p=r=1$, $q=0$ 时, 计算 Liouville 变换中的 $s$ 与 $c$, 并验证标准形就是原方程.
+**[基础]** 当 $p=r=1$, $q=0$ 时, 计算 Liouville 变换中的 $s$ 与 $\ell_{\mathrm L}$, 并验证标准形就是原方程.
 
 ##### 习题 2.2
 
@@ -521,25 +518,32 @@ $$
 
 [[#习题 2.6 的解答|查看解答]]
 
-**[主线]** 由 $\varphi=\rho\sin\theta$, $\varphi'=\rho\cos\theta$ 推导 $\theta'=\cos^2\theta+[\lambda+Q(s)]\sin^2\theta$.
+**[主线]** 设 $\varphi$ 是标准形的非零实解. 推导振幅方程 $\rho'/\rho=(1-\lambda-Q)\sin\theta\cos\theta$, 并证明对 $0\le t\le s\le\ell_{\mathrm L}$ 有
+
+$$
+\left|\log\frac{\rho(s)}{\rho(t)}\right|
+\le\frac12\int_t^s|1-\lambda-Q(u)|\,du.
+$$
+
+由此估计 $|\varphi(s)|$ 和 $|\varphi'(s)|$.
 
 ##### 习题 2.7
 
 [[#习题 2.7 的解答|查看解答]]
 
-**[主线]** 对非零实解, 证明边界条件 $z(c)\cos\beta-z'(c)\sin\beta=0$ 等价于 $\theta(c)=\beta+k\pi$, $k\in\mathbb Z$.
+**[主线]** 在 $[0,1]$ 上取 $p=1$, $r=(1+x)^2$, $q=0$. 将右端条件 $y'(1)=0$ 化为标准形的相位条件. 此时是否有 $\theta(\ell_{\mathrm L})\equiv\pi/2\pmod\pi$? 若希望换元后是 Neumann 条件, 原右端应取什么条件?
 
 ##### 习题 2.8
 
 [[#习题 2.8 的解答|查看解答]]
 
-**[主线]** 对 $Q\equiv0$, $[0,c]=[0,\pi]$, 取两端 Dirichlet 条件及 $\theta(0,\lambda)=0$. 对 $\lambda>0$ 写出连续相位 $\theta(s,\lambda)$, 求首个特征值, 并说明 $\lambda\le0$ 被排除.
+**[主线]** 对 $Q\equiv0$, $[0,\ell_{\mathrm L}]=[0,\pi]$, 取两端 Dirichlet 条件及 $\theta(0,\lambda)=0$. 对 $\lambda>0$ 写出连续相位 $\theta(s,\lambda)$, 求首个特征值, 并说明 $\lambda\le0$ 被排除.
 
 ##### 习题 2.9
 
 [[#习题 2.9 的解答|查看解答]]
 
-**[拓展]** 设 $\lambda>0$, $Q\in C[0,c]$, $\theta(0,\lambda)=\alpha$ 固定. 取 $(\cos\theta,\sqrt{\lambda}\sin\theta)$ 的连续辐角 $\phi$, 使 $|\phi(0)-\alpha|<\pi/2$. 验证 $\phi'=\sqrt{\lambda}+(Q/\sqrt{\lambda})\sin^2\phi$, 并用它证明当 $\lambda\to+\infty$ 时 $\theta(c,\lambda)\to+\infty$.
+**[拓展]** 设实函数 $Q$ 在 $[0,\ell_{\mathrm L}]$ 上分段连续, 仅有有限个跳点. 将标准形的非零实解逐段接续, 使 $\varphi,\varphi'$ 在接口处连续. 连续相位 $\theta$ 是否一定属于 $C^1[0,\ell_{\mathrm L}]$? 给出充要条件和一个不满足该条件的例子.
 
 本节各题均可跳转到本页末的[[#习题解答|习题解答]].
 
@@ -551,9 +555,11 @@ $$
 
 [[#习题 2.5|2.5]] 由 $x=\sin s$ 得 $F=\sqrt{\cos s}$, 可先求 $F'/F$.
 
+[[#习题 2.6|2.6]] 对 $\rho^2=\varphi^2+\varphi'^2$ 求导, 再估计 $|\sin(2\theta)|$.
+
 [[#习题 2.8|2.8]] 取 $\sqrt\lambda\cos(\sqrt\lambda s)+i\sin(\sqrt\lambda s)$ 从零角出发的连续辐角, 再用分部积分检查非正参数.
 
-[[#习题 2.9|2.9]] 用两方向的内积控制 $\phi-\theta$, 再积分估计 $\phi$ 的增量.
+[[#习题 2.9|2.9]] 在同一跳点分别取相位方程的左右极限, 区分 $\varphi$ 在该点是否为零.
 
 ## 本章小结
 
@@ -569,13 +575,13 @@ $$
 
 [[#习题 2.1|返回题目]]
 
-**[基础]** 在 $[a,b]$ 上有 $s=x-a$, $c=b-a$, $F=1$, $Q=0$. 故 $z(s)=y(a+s)$ 满足 $z''+\lambda z=0$, 只是平移了坐标原点.
+**[基础]** 在 $[a,b]$ 上有 $s=x-a$, $\ell_{\mathrm L}=b-a$, $F=1$, $Q=0$. 故 $z(s)=y(a+s)$ 满足 $z''+\lambda z=0$, 只是平移了坐标原点.
 
 #### 习题 2.2 的解答
 
 [[#习题 2.2|返回题目]]
 
-**[基础]** 因 $x>0$, 有 $s'(x)=\sqrt{x^2}=x$. 由 $s(0)=0$ 得 $s=\int_0^x t\,dt=x^2/2$, $c=1/2$. 若再改用 $2s=x^2$ 作自变量, 标准形中的谱参数也要变成 $\lambda/4$.
+**[基础]** 因 $x>0$, 有 $s'(x)=\sqrt{x^2}=x$. 由 $s(0)=0$ 得 $s=\int_0^x t\,dt=x^2/2$, $\ell_{\mathrm L}=1/2$. 若再改用 $2s=x^2$ 作自变量, 标准形中的谱参数也要变成 $\lambda/4$.
 
 #### 习题 2.3 的解答
 
@@ -620,26 +626,31 @@ $$
 
 [[#习题 2.6|返回题目]]
 
-**[主线]** 令 $X=\varphi'=\rho\cos\theta$, $Y=\varphi=\rho\sin\theta$. 对两式求导, 交叉相减得到 $XY'-YX'=\rho^2\theta'$. 由 $\rho>0$ 及 $\varphi''=-(\lambda+Q)\varphi$ 得
+**[主线]** 由 $\rho^2=\varphi^2+\varphi'^2$ 及 $\varphi''=-(\lambda+Q)\varphi$, 有
 
 $$
-\theta'=\frac{\varphi'^2-\varphi\varphi''}{\varphi'^2+\varphi^2}
-=\cos^2\theta+(\lambda+Q)\sin^2\theta.
+\rho\rho'=\varphi'(\varphi+\varphi'')=(1-\lambda-Q)\varphi\varphi'.
 $$
 
-这里没有除以 $\varphi'$, 所以在竖直方向公式仍成立.
+因 $\rho>0$, 两边除以 $\rho^2$ 得
+
+$$
+(\log\rho)'=(1-\lambda-Q)\sin\theta\cos\theta
+=\tfrac12(1-\lambda-Q)\sin(2\theta).
+$$
+
+在 $[t,s]$ 上积分, 利用 $|\sin(2\theta)|\le1$ 即得所求不等式. 取指数得到增长界
+
+$$
+\max\{|\varphi(s)|,|\varphi'(s)|\}
+\le\rho(s)\le\rho(t)\exp\!\left(\frac12\int_t^s|1-\lambda-Q(u)|\,du\right).
+$$
 
 #### 习题 2.7 的解答
 
 [[#习题 2.7|返回题目]]
 
-**[主线]** 由 $z=\rho\sin\theta$, $z'=\rho\cos\theta$ 得
-
-$$
-z(c)\cos\beta-z'(c)\sin\beta=\rho(c)\sin(\theta(c)-\beta).
-$$
-
-因 $\rho(c)>0$, 左端为零当且仅当 $\theta(c)=\beta+k\pi$, $k\in\mathbb Z$.
+**[主线]** 由 $s=x+x^2/2$, $F(s)=\sqrt{1+x(s)}$, 得 $\ell_{\mathrm L}=3/2$ 且 $F'/F=1/[2(1+x)^2]$, 这里 $F'$ 对 $s$ 求导. 因 $py'=Fz'-F'z$, 原 Neumann 条件给出 $z'(\ell_{\mathrm L})=z(\ell_{\mathrm L})/8$. 非零解的端点数据不同时为零, 故 $\cot\theta(\ell_{\mathrm L})=1/8$, 即 $\theta(\ell_{\mathrm L})=\arctan 8+k\pi$, $k\in\mathbb Z$. 反过来, $z'(\ell_{\mathrm L})=0$ 给出 $y'(1)=-F(\ell_{\mathrm L})F'(\ell_{\mathrm L})y(1)=-y(1)/4$.
 
 #### 习题 2.8 的解答
 
@@ -660,26 +671,19 @@ $$
 
 [[#习题 2.9|返回题目]]
 
-**[拓展]** 令 $X=\cos\theta$, $Y=\sqrt\lambda\sin\theta$, $S=X^2+Y^2>0$. 由 $XY'-YX'=\sqrt\lambda\,\theta'$ 及 $\theta'=S+Q\sin^2\theta$, 得
+**[拓展]** 不一定. 初值唯一性逐段成立, 故 $(\varphi',\varphi)$ 在接口处也不为零. 取连续辐角后, $\theta$ 在各段内部为 $C^1$ 函数, 导数在两端有单侧极限. 在内跳点 $t$ 处, 左右相位相同, 由相位方程得
 
 $$
-\phi'=\frac{\sqrt\lambda\,\theta'}{S}
-=\sqrt\lambda+\frac{Q}{\sqrt\lambda}\frac{Y^2}{S}
-=\sqrt\lambda+\frac{Q}{\sqrt\lambda}\sin^2\phi.
+\theta'_+(t)-\theta'_-(t)=\bigl(Q(t+)-Q(t-)\bigr)\sin^2\theta(t).
 $$
 
-缩放前后两方向的内积为 $\cos^2\theta+\sqrt\lambda\sin^2\theta>0$, 由连续性, 初值所选的分支始终满足 $|\phi-\theta|<\pi/2$. 对 $\phi'$ 的表达式积分, 再用 $Q\sin^2\phi\ge-|Q|$, 得
+因 $\rho(t)>0$, 两个单侧导数相等当且仅当 $\varphi(t)=0$. 故 $\theta\in C^1[0,\ell_{\mathrm L}]$ 当且仅当每个内跳点都是解的零点.
 
-$$
-\phi(c,\lambda)\ge\phi(0,\lambda)+c\sqrt{\lambda}
--\frac{1}{\sqrt{\lambda}}\int_0^c|Q(s)|\,ds.
-$$
-
-又 $\phi(0,\lambda)>\alpha-\pi/2$, $\theta(c,\lambda)>\phi(c,\lambda)-\pi/2$, 故 $\theta(c,\lambda)\to+\infty$ ($\lambda\to+\infty$). 结合[[#^prufer-parameter|相位单调性]], 每个充分高的水平 $\beta+k\pi$ 恰好给出一个特征值.
+例如取 $\ell_{\mathrm L}=2$, $\lambda=0$. 令 $Q$ 在 $[0,1)$ 上为 $0$, 在 $[1,2]$ 上为 $1$. 取 $\varphi(s)=1$ ($s\le1$), $\varphi(s)=\cos(s-1)$ ($s\ge1$). 两段在 $1$ 处有相同的值和导数, 但从 $\pi/2$ 出发的相位在左段恒为 $\pi/2$, 在右段为 $\pi/2+s-1$, 在 $1$ 处不可微.
 
 ## 相关链接
 
-- [[特征值渐近与Weyl公式#9.2.2 常势相位的显式解|缩放相位在 Weyl 估计中的应用]]
+- [[特征值渐近与Weyl公式#^scaled-angle|缩放相位在 Weyl 估计中的应用]]
 - [[SL · 正则问题与振荡|返回第 1–3 章]]
 - [[正则Sturm-Liouville问题|上一章]]
 - [[Sturm比较定理与零点交错|下一章]]

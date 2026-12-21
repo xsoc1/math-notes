@@ -1,6 +1,6 @@
 ---
 title: "紧自伴谱定理与特征函数完备性"
-date: '2026-12-19'
+date: '2026-12-21'
 tags:
 - SL
 - spectral-theory
@@ -10,9 +10,6 @@ aliases:
 - 特征函数完备性
 - Fourier 收敛
 stage_type: lecture
-latex_source: F:\LaTeX\SL_Spectral_Theory_Lecture\chapters\07_completeness.tex
-latex_master: F:\LaTeX\SL_Spectral_Theory_Lecture\SL_Spectral_Theory_Lecture_Notes.tex
-latex_pdf: F:\LaTeX\SL_Spectral_Theory_Lecture\SL_Spectral_Theory_Lecture_Notes.pdf
 status: audited
 prerequisites:
 - '[[Green函数预解式与紧性]]'
@@ -157,7 +154,7 @@ $$
 (Tf,g)_r=(u,(A-\zeta I)v)_r=((A-\zeta I)u,v)_r=(f,Tg)_r.
 $$
 
-故 $T$ 自伴. 取 $g=f\ne0$, 型下界又给出 $(Tf,f)_r=Q[u]-\zeta\|u\|_r^2>0$.
+故 $T$ 自伴. 取 $g=f\ne0$, 型下界又给出 $(Tf,f)_r=\mathfrak q[u]-\zeta\|u\|_r^2>0$.
 
 由[[#^compact-spectral|紧自伴谱定理]], 残留的正交补是 $\ker T=\{0\}$. 按[[特征函数正交性与广义Fourier级数#^orthogonal-completeness|第 4 章的完备性判据]], 所得的 $e_n$ 构成 $H$ 的正交规范基. 又因 $H$ 无限维, 基向量有无穷多个. 相应的特征值 $\mu_n=(Te_n,e_n)_r$ 都为正, 依次排成 $\mu_n\downarrow0$.
 
@@ -539,7 +536,7 @@ $$
 
 [[#习题 7.2 的解答|查看解答]]
 
-**[主线]** 若 $T$ 紧且自伴, 证明对任意 $\varepsilon>0$, 模长至少为 $\varepsilon$ 的特征值对应的特征空间总维数有限.
+**[主线]** 设 $T$ 是紧自伴算子, $\varepsilon>0$. 欲用有限秩算子 $R$ 使 $\|T-R\|<\varepsilon$, 所需的最小秩是多少? 将它表示成满足 $|\lambda|\ge\varepsilon$ 的特征值按重数计的个数, 再对[[#习题 7.1|习题 7.1]] 的算子算出此数. 若将严格小于改成小于等于, 答案如何改变?
 
 ##### 习题 7.3
 
@@ -551,7 +548,7 @@ $$
 
 [[#习题 7.4 的解答|查看解答]]
 
-**[主线]** 设 $f\in D(A)$. 由 [[#^spectral-domain|(7.4)]] 证明部分和 $f_N$ 在图范数下收敛到 $f$, 并解释为什么仅知 $f\in L^2_r$ 时不能逐项应用 $A$.
+**[主线]** 在 $(0,\pi)$ 上取 Dirichlet 算子 $A=-d^2/dx^2$, $e_n=\sqrt{2/\pi}\sin nx$. 令 $f_N=\sum_{n=1}^N n^{-5/2}e_n$. 证明 $f_N$ 在 $C^1[0,\pi]$ 中收敛. 估计 $\|Af_N\|_2$ 的增长阶, 判断极限是否属于 $D(A)$. 将指数 $5/2$ 换成 $p>2$ 时, 哪些 $p$ 能给出图范数收敛?
 
 ##### 习题 7.5
 
@@ -593,7 +590,7 @@ Dirichlet 问题从最低特征值起编号. 右端相位在 $\lambda_n$ 处为 
 
 [[#习题 7.2|返回题目]]
 
-**[主线]** 若总维数无限, 可选无限个正交的单位特征向量 $e_j$, 对应 $|\mu_j|\ge\varepsilon$. 同一特征空间内用正交化选取, 不同特征空间由自伴性自动正交. 当 $j\ne k$ 时, $\|Te_j-Te_k\|^2=|\mu_j|^2+|\mu_k|^2\ge2\varepsilon^2$, 所以像列没有收敛子列, 与紧性矛盾.
+**[主线]** 令 $E$ 为满足 $|\lambda|\ge\varepsilon$ 的本征空间的和. 由[[#^compact-spectral|紧自伴谱定理]], 它是有限维的. 取 $R=TP_E$, 则余下的特征值模长的上确界严格小于 $\varepsilon$, 因为非零谱点只能在零处聚集. 若 $\operatorname{rank}R<\dim E$, 则 $E$ 中有单位向量 $u$ 满足 $Ru=0$. 此时 $\|(T-R)u\|=\|Tu\|\ge\varepsilon$, 所以最小秩为 $\dim E$. 若允许误差等于 $\varepsilon$, 同一论证只计 $|\lambda| >\varepsilon$ 的特征值. 对[[#习题 7.1|习题 7.1]] 中的 $1/n$, 两个答案依次为 $\lfloor1/\varepsilon\rfloor$ 和 $\lceil1/\varepsilon\rceil-1$.
 
 #### 习题 7.3 的解答
 
@@ -612,14 +609,13 @@ $$
 
 [[#习题 7.4|返回题目]]
 
-**[主线]** 由 [[#^spectral-domain|(7.4)]], 对 $f\in D(A)$ 有 $Af_N=P_NAf$. 因此 $f_N$ 与 $Af_N$ 分别逼近 $f$ 与 $Af$, 且
+**[主线]** 当 $p>2$ 时, 函数项和导数项的上确界范数分别不超过 $\sqrt{2/\pi}\,n^{-p}$ 和 $\sqrt{2/\pi}\,n^{1-p}$. 两列上界均可求和, 故部分和在 $C^1$ 中收敛. 但
 
 $$
-\|f-f_N\|_A^2=\|f-P_Nf\|_r^2+\|Af-P_NAf\|_r^2
-=\sum_{n>N}(1+\lambda_n^2)|c_n|^2\longrightarrow0.
+\|Af_N\|_2^2=\sum_{n=1}^N n^{4-2p}.
 $$
 
-若只知 $f\in H$, 则 $\sum_n|c_n|^2<\infty$, 但乘上权 $\lambda_n^2$ 后未必仍收敛. 例如 $[0,\pi]$ 上 $-u''$ 的 Dirichlet 问题取 $c_n=1/n$, 则 $f=\sum_n c_ne_n\in L^2$, 而 $\lambda_n=n^2$ 给出 $\sum_n\lambda_n^2|c_n|^2=\sum_n n^2=\infty$. 这里 $\|Af_N\|_2^2=\sum_{n\le N}n^2\to\infty$, 逐项作用 $A$ 所得级数不在 $L^2$ 中收敛.
+当 $p=5/2$ 时, 右边为 $\log N+O(1)$, 故 $\|Af_N\|_2\sim\sqrt{\log N}$. 由[[#^spectral-domain|谱系数域判据]], 极限不属于 $D(A)$. 一般地, 图范数收敛当且仅当 $4-2p<-1$, 即 $p>5/2$. 边界值和一阶导数都一致收敛, 仍不足以保证二阶导数在 $L^2$ 中收敛.
 
 #### 习题 7.5 的解答
 

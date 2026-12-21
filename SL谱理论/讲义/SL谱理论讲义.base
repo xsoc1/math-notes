@@ -2,7 +2,7 @@ filters:
   and:
   - file.hasTag("sl-lecture")
   - file.ext == "md"
-  - stage_type == "lecture" || note_type == "专题导读"
+  - stage_type == "lecture" || note_type == "专题导读" || note_type == "选读专题"
 formulas:
   prereq_count: if(prerequisites, prerequisites.length, 0)
   status_icon: if(status == "published", "✅", if(status == "audited", "🔍", if(status
@@ -141,3 +141,12 @@ views:
   order:
   - file.name
   - source_chapter
+- type: table
+  name: 两篇选读专题
+  filters: 'note_type == "选读专题"'
+  order:
+  - file.name
+  - source_chapter
+  sort:
+  - property: file.name
+    direction: ASC

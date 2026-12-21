@@ -1,6 +1,6 @@
 ---
 title: "Green 函数, 紧预解式与自伴性"
-date: '2026-12-19'
+date: '2026-12-21'
 tags:
 - SL
 - spectral-theory
@@ -12,9 +12,6 @@ aliases:
 stage_type: lecture
 prerequisites:
 - '[[自伴边界条件与Hilbert空间框架]]'
-latex_source: F:\LaTeX\SL_Spectral_Theory_Lecture\chapters\06_green.tex
-latex_master: F:\LaTeX\SL_Spectral_Theory_Lecture\SL_Spectral_Theory_Lecture_Notes.tex
-latex_pdf: F:\LaTeX\SL_Spectral_Theory_Lecture\SL_Spectral_Theory_Lecture_Notes.pdf
 status: audited
 lecture_chapter: 6
 ---
@@ -48,7 +45,7 @@ $$
 固定实数 $\zeta<-C_0$, 其中 $C_0$ 来自[[自伴边界条件与Hilbert空间框架#^form-lower|型的下界估计]]. 对 $u\in D(A)$, 由[[自伴边界条件与Hilbert空间框架#^operator-form|能量恒等式]],
 
 $$
-((A-\zeta I)u,u)_r=Q[u]-\zeta\|u\|_r^2
+((A-\zeta I)u,u)_r=\mathfrak q[u]-\zeta\|u\|_r^2
 \ge(-C_0-\zeta)\|u\|_r^2.
 $$
 
@@ -242,8 +239,9 @@ $$
 这就是[[特征函数正交性与广义Fourier级数#^energy-point-kernel|第 4 章的点值表示]]在一般内点的形式. [[特征值的变分刻画与单调性#^green-evaluation|第 8 章]]将把端点也包括进来.
 
 ![[fig_green.svg|460]]
-
 **图 6.1.** $-u''$ 的 Dirichlet Green 核截面: 函数连续, 导数在点源处有负跳量.
+
+^fig-green-kernel
 
 > [!note] 定理 6.2. 逆算子的存在性与正则性
 
@@ -306,7 +304,7 @@ $T$ 有界且定义在整个 $H$ 上, 由[[自伴边界条件与Hilbert空间框
 
 $$
 (Tf,f)_r=(u,(A-\zeta I)u)_r
-=Q[u]-\zeta\|u\|_r^2\ge(-C_0-\zeta)\|u\|_r^2>0.
+=\mathfrak q[u]-\zeta\|u\|_r^2\ge(-C_0-\zeta)\|u\|_r^2>0.
 $$
 
 这里控制的是 $\|u\|_r=\|Tf\|_r$, 不是 $\|f\|_r$. 由[[#^green-inverse|逆算子的正则性]], $T$ 把 $H$ 的有界列送到 $H^2$ 的有界列, 因而也在 $H^1$ 中有界. 利用[[自伴边界条件与Hilbert空间框架#^sobolev-compact|紧嵌入]], 就能选出在 $H$ 中收敛的子列.
@@ -447,7 +445,7 @@ $$
 
 [[#习题 6.1 的解答|查看解答]]
 
-**[主线]** 对 $t\in(a,b)$, 由 [[#^green-formula|(6.1)]] 逐项验证连续性, 通量跳量和两端边界条件.
+**[主线]** 在 $[0,1]$ 上取 $p(x)=1+x$, $q=0$, $r=1$, 两端取 Dirichlet 条件. 求 $-((1+x)u')'=f$ 的 Green 核. 对 $0<t<1$, 分别求在 $x=t$ 处核的一阶导数跳量和通量跳量. 若误将导数跳量取为 $-1$, 点源的强度将是多少?
 
 ##### 习题 6.2
 
@@ -465,7 +463,7 @@ $$
 
 [[#习题 6.4 的解答|查看解答]]
 
-**[基础]** 推导 [[#^neumann-kernel|Neumann 平移核]], 并证明它对 $t$ 的积分为 $1/\kappa^2$.
+**[基础]** 设 $\kappa>0$, $n=0,1,\ldots$. 对[[#^neumann-kernel|Neumann 平移核]]求 $\int_0^1G_{-\kappa^2}(x,t)\cos(n\pi t)\,dt$. 当 $\kappa\downarrow0$ 时, 哪些频率的响应有界?
 
 ##### 习题 6.5
 
@@ -501,14 +499,13 @@ $$
 
 [[#习题 6.1|返回题目]]
 
-**[主线]** 由 [[#^green-formula|(6.1)]], 在 $x=t$ 处, 左右两段同取值 $-\varphi(t)\psi(t)/D$. 通量的右极限减去左极限为
+**[主线]** 令 $h(x)=\log(1+x)$, $L=h(1)$. 左右齐次解可取 $h$ 和 $L-h$, 通量分别为 $1,-1$. 于是加权 Wronskian 为 $-L$. 由[[#^green-formula|两段解的拼接公式]],
 
 $$
-p(t)\bigl(G_x(t+,t)-G_x(t-,t)\bigr)
-=-\frac{p(t)}D\bigl(\varphi(t)\psi'(t)-\varphi'(t)\psi(t)\bigr)=-1.
+G(x,t)=\frac{h(\min\{x,t\})[L-h(\max\{x,t\})]}{L}.
 $$
 
-左端处 $G(\cdot,t)$ 的数据 $(G,pG_x)$ 是 $\varphi$ 对应数据的 $-\psi(t)/D$ 倍, 右端处则是 $\psi$ 对应数据的 $-\varphi(t)/D$ 倍, 故两端条件均成立. 这里 $t$ 是内点; $t=a,b$ 处的取值不影响积分算子.
+它在两端为零, 在 $x=t$ 连续. 对 $x$ 求导, 右极限减去左极限为 $-h'(t)=-1/(1+t)$. 乘以 $p(t)$ 得通量跳量 $-1$. 若导数跳量改为 $-1$, 则负的通量跳量为 $1+t$, 对应强度为 $1+t$ 的点源.
 
 #### 习题 6.2 的解答
 
@@ -539,7 +536,13 @@ $$
 
 [[#习题 6.4|返回题目]]
 
-**[基础]** 取 $\varphi(x)=\cosh(\kappa x)$, $\psi(x)=\cosh(\kappa(1-x))$, 则 $\varphi'(0)=\psi'(1)=0$. 在 $x=0$ 算得 $D=W=-\kappa\sinh\kappa$, 代入[[#^green-formula|左右解公式]]即得所求核. 取 $f=1$, 则 $y(x)=\int_0^1G_{-\kappa^2}(x,t)\,dt$ 满足 $-y''+\kappa^2y=1$ 及两端 Neumann 条件. 常数 $1/\kappa^2$ 也是解. 两解之差 $w$ 满足 $\int_0^1(|w'|^2+\kappa^2|w|^2)\,dx=0$, 所以 $w=0$, 核积分恒为 $1/\kappa^2$.
+**[基础]** 记所求积分为 $y_n(x)$. 由[[#^green-inverse|Green 表示]], $-y_n''+\kappa^2 y_n=\cos(n\pi x)$, 且 $y_n'(0)=y_n'(1)=0$. 将余弦函数乘以常数代入, 由解的唯一性得
+
+$$
+y_n(x)=\frac{\cos(n\pi x)}{\kappa^2+n^2\pi^2}.
+$$
+
+零频率的响应恒为 $1/\kappa^2$. 当 $n\ge1$ 时, $|y_n(x)|\le1/\pi^2$, 故无界性只来自常数模态.
 
 #### 习题 6.5 的解答
 

@@ -1,6 +1,6 @@
 ---
 title: "正交补、对偶性与完备性"
-date: '2026-12-19'
+date: '2026-12-21'
 tags:
 - SL
 - spectral-theory
@@ -10,9 +10,6 @@ aliases:
 - SL 特征函数正交性
 - 广义 Fourier 级数
 stage_type: lecture
-latex_source: F:\LaTeX\SL_Spectral_Theory_Lecture\chapters\04_fourier.tex
-latex_master: F:\LaTeX\SL_Spectral_Theory_Lecture\SL_Spectral_Theory_Lecture_Notes.tex
-latex_pdf: F:\LaTeX\SL_Spectral_Theory_Lecture\SL_Spectral_Theory_Lecture_Notes.pdf
 status: audited
 prerequisites:
 - '[[Sturm比较定理与零点交错]]'
@@ -237,15 +234,15 @@ $$
 
 ^annihilator-test
 
-给定 Hilbert 空间 $H$ 中的函数族 $\mathcal F$, 令 $M=\overline{\operatorname{span}\mathcal F}$. 由正交分解和 Riesz 表示,
+给定 Hilbert 空间 $H$ 中的函数族 $\mathcal G$, 令 $M=\overline{\operatorname{span}\mathcal G}$. 由正交分解和 Riesz 表示,
 
 $$
-M=H \quad\Longleftrightarrow\quad \mathcal F^\perp=\{0\}
+M=H \quad\Longleftrightarrow\quad \mathcal G^\perp=\{0\}
 \quad\Longleftrightarrow\quad
-\{\ell\in H^*:\ell|_{\mathcal F}=0\}=\{0\}.
+\{\ell\in H^*:\ell|_{\mathcal G}=0\}=\{0\}.
 $$
 
-$\mathcal F$ 无须正交. [[第二第三左定空间中的完备性#^sparse-density-two|第 14 章]]用正交补导出矩递推, [[高阶左定空间中的构造与删项#^tail-functional|第 20 章]]用对偶求出删项后的全部限制.
+$\mathcal G$ 无须正交. [[第二第三左定空间中的完备性#^sparse-density-two|第 14 章]]用正交补导出矩递推, [[高阶左定空间中的构造与删项#^tail-functional|第 20 章]]用对偶求出删项后的全部限制.
 
 > [!note] 定理 4.4. Bessel 不等式, 最佳逼近与完备性判据
 

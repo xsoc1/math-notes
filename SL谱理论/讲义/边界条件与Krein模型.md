@@ -1,6 +1,6 @@
 ---
 title: "Krein 边界条件与移位模型"
-date: '2026-12-19'
+date: '2026-12-21'
 tags:
 - SL
 - spectral-theory
@@ -8,9 +8,6 @@ tags:
 stage_type: lecture
 status: audited
 lecture_chapter: 12
-latex_source: F:\LaTeX\SL_Spectral_Theory_Lecture\chapters\12_krein.tex
-latex_master: F:\LaTeX\SL_Spectral_Theory_Lecture\SL_Spectral_Theory_Lecture_Notes.tex
-latex_pdf: F:\LaTeX\SL_Spectral_Theory_Lecture\SL_Spectral_Theory_Lecture_Notes.pdf
 prerequisites:
 - '[[右定算子与左定空间]]'
 ---
@@ -36,9 +33,9 @@ S_{\min}^*&=S_{\max},\qquad D(S_{\max})=H^2(-1,1).
 \end{aligned}
 $$
 
-两个算子都按 $f\mapsto-f^{\prime\prime}$ 作用. 这里的 $H^k$ 是普通 Sobolev 空间, $\|\cdot\|_2$ 表示 $L^2$ 范数. 最大算子的核是 $F=\operatorname{span}\{1,x\}$. 最小算子的核却为零: 两端都取零值的仿射函数只能是零函数.
+两个算子都按 $f\mapsto-f^{\prime\prime}$ 作用. 这里的 $H^k$ 是普通 Sobolev 空间, $\|\cdot\|_2$ 表示 $L^2$ 范数. 最大算子的核是 $\mathcal F=\operatorname{span}\{1,x\}$. 最小算子的核却为零: 两端都取零值的仿射函数只能是零函数.
 
-称 $T$ 为 $S_{\min}$ 的扩张, 是指 $D(S_{\min})\subseteq D(T)$ 且 $T$ 在最小域上与 $S_{\min}$ 一致, 记作 $S_{\min}\subseteq T$. 将伴随等式限制到最小域就得到 $T^*\subseteq S_{\min}^*$.
+由[[自伴边界条件与Hilbert空间框架#^min-max-adjoints|边界配对判据]], 每个自伴扩张都由一个二维边界数据空间决定. 仿射零解已经有两个自由参数. 它们的边界数据能否直接给出这样一个空间?
 
 > [!example] 例 12.1. 常数与直线同时满足边界条件
 
@@ -48,20 +45,20 @@ $$
 f'(-1)=f'(1)=b=\frac{\Delta f}{2}.
 $$
 
-给它加上任意 $h\in D(S_{\min})$, 两端的函数值和斜率都不变. 因此 $D(S_{\min})+F$ 中每个函数都满足上面的耦合条件.
+给它加上任意 $h\in D(S_{\min})$, 两端的函数值和斜率都不变. 因此 $D(S_{\min})+\mathcal F$ 中每个函数都满足上面的耦合条件.
 
 > [!note] 推论 12.1. 保留全部仿射零解的自伴实现
 
 ^krein-direct-sum
 
-$S_{\min}$ 只有一个自伴扩张以 $F$ 为核. 它是 $S_{\max}$ 在下列域上的限制:
+$S_{\min}$ 只有一个自伴扩张以 $\mathcal F$ 为核. 它是 $S_{\max}$ 在下列域上的限制:
 
 $$
-D(S_{\min})\dotplus F
+D(S_{\min})\dot{+} \mathcal F
 =\{f\in H^2(-1,1):f'(-1)=f'(1)=\Delta f/2\}.
 $$
 
-这里 $\dotplus$ 表示代数直和.
+这是代数直和, 不要求两部分在 $L^2$ 中正交.
 
 **证明.**
 
@@ -71,9 +68,11 @@ $$
 (P_{\partial}f)(x)=\frac{f(1)+f(-1)}2+\frac{\Delta f}2x.
 $$
 
-若 $f$ 属于右边的域, 则 $f-P_{\partial}f$ 的四个迹都为零, 所以它属于 $D(S_{\min})$. 反向包含已由上例证明. 又 $D(S_{\min})\cap F=\{0\}$, 故分解唯一.
+若 $f\in H^2(-1,1)$ 满足上述边界条件, 则 $f-P_{\partial}f$ 的四个端点迹都为零, 故属于 $D(S_{\min})$. 反向包含已由上例证明. 又 $D(S_{\min})\cap\mathcal F=\{0\}$, 所以分解唯一.
 
-为什么不能再放宽条件? 设 $T$ 是 $S_{\min}$ 的对称扩张且 $F\subseteq\ker T$. 由 $S_{\min}\subseteq T\subseteq T^*\subseteq S_{\max}$, 每个 $f\in D(T)$ 都属于 $H^2$, 且 $Tf=-f''$. 依次用 $1,x$ 测试对称性, 得
+本题的四个端点迹是 $\gamma_{\partial} f=(f(-1),f'(-1),f(1),f'(1))$, 令 $E=\gamma_{\partial}\mathcal F$. 仿射函数由两个可任意指定的端值唯一确定, 故 $\dim E=2$. 由于 $S_{\max}$ 在 $\mathcal F$ 上为零, [[自伴边界条件与Hilbert空间框架#^lagrange-boundary|边界配对]]在 $E$ 上恒为零. 由[[自伴边界条件与Hilbert空间框架#^min-max-adjoints|第 5 章的自伴判据]], 将 $S_{\max}$ 限制在满足 $\gamma_{\partial} f\in E$ 的函数上就得到一个自伴算子. 这正是上述域, 其核为 $\mathcal F$.
+
+再证唯一性. 只要扩张 $T$ 对称, 就有 $S_{\min}\subseteq T\subseteq T^*\subseteq S_{\max}$. 若它保留 $1,x$ 为零解, 则对 $f\in D(T)$ 用这两个函数测试对称性, 得
 
 $$
 \begin{aligned}
@@ -82,9 +81,7 @@ $$
 \end{aligned}
 $$
 
-这恰好迫使两个端点的导数都等于 $\Delta f/2$. 又 $D(T)$ 必含上述直和, 故只能取这个域.
-
-反过来, 在此直和上限制 $S_{\max}$, 所得算子稠定. 只要两个向量中有一个属于最小域, [[自伴边界条件与Hilbert空间框架#^lagrange-boundary|边界形式]]就为零; 两个仿射向量又都被 $S_{\max}$ 送到零. 因而限制算子对称. 若 $f$ 在它的伴随域中, 同样先有 $f\in D(S_{\max})$, 再用 $1,x$ 测试伴随等式并取共轭, 就得到上面两个方程. 故伴随域包含在原域中, 结合对称性即得自伴性. $\square$
+这两式迫使 $f'(\pm1)=\Delta f/2$, 而 $D(T)$ 已包含整个直和, 故只能取上述域. $\square$
 
 > [!note] 定义 12.1. 移位 Krein 算子
 
@@ -98,9 +95,9 @@ $$
 
 ^krein-domain
 
-$A_c$ 也记作 $K_c$. 下标 $c$ 表示移位量, 左定空间的阶数另用 $s$ 表示.
+[[Zettl参考映射#^src-jones-ii|Jones 等人 (2025)]] 记作 $\mathcal{K}_c$. 下标 $c$ 表示移位量, 左定空间的阶数另用 $s$ 表示.
 
-顺序在这里很重要. 先选 $A_0$ 再加 $cI$, 定义域不变, $A_c$ 在 $F$ 上等于 $cI$. 若先把最小算子改成 $S_{\min}+cI$, 它的伴随是 $S_{\max}+cI$, 对应的零解空间变成
+顺序在这里很重要. 先选 $A_0$ 再加 $cI$, 定义域不变, $A_c$ 在 $\mathcal F$ 上等于 $cI$. 若先把最小算子改成 $S_{\min}+cI$, 它的伴随是 $S_{\max}+cI$, 对应的零解空间变成
 
 $$
 \ker(S_{\max}+cI)=
@@ -142,7 +139,7 @@ $$
 $$
 (A_cf,f)_{L^2}=\int_{-1}^1|f'|^2\,dx
 -\frac{|\Delta f|^2}{2}+c\int_{-1}^1|f|^2\,dx
-\ge c\|f\|_{L^2}^2.
+\ge c\|f\|_2^2.
 \tag{12.2}
 $$
 
@@ -174,37 +171,34 @@ $$
 
 ^krein-resolvent
 
-$A_c$ 在 $L^2(-1,1)$ 中稠密定义且自伴, $A_c\ge cI$. 逆算子 $A_c^{-1}$ 处处定义, 有界且紧. $A_c$ 的谱是离散的, 其本征函数构成完备系.
+设 $c>0$. 算子 $A_c$ 在 $L^2(-1,1)$ 中稠定且自伴, $A_c\ge cI$. 它有处处定义的紧逆 $B=A_c^{-1}$, 且
+
+$$
+\|B\|_{L^2\to L^2}=1/c,\qquad \|Bh\|_{H^2}\le C_c\|h\|_2.
+$$
+
+$A_c$ 的谱是离散的, 其本征函数构成完备系.
 
 **证明.**
 
-由[[#^krein-direct-sum|未移位实现的自伴性]], 加上有界自伴算子 $cI$ 后伴随域不变, $A_c^*=A_0^*+cI=A_c$. 为了求出紧逆, 下面直接解方程. 这个计算也给出另一种自伴性检验.
+由推论 [[#^krein-direct-sum|12.1]], $A_0$ 稠定且自伴. 实移位 $cI$ 有界自伴, 不改变定义域和伴随域, 故 $A_c$ 仍自伴. 下界由 [[#^krein-energy|(12.2)]] 给出.
 
-$C_c^\infty(-1,1)\subset D(A_c)$ 保证定义域稠密. 对 $f,g\in D(A_c)$, [[自伴边界条件与Hilbert空间框架#^lagrange-boundary|Green 边界形式]]为
-
-$$
-[-f'\overline g+f\overline{g'}]_{-1}^1
-=-\tfrac12\Delta f\overline{\Delta g}
-+\tfrac12\Delta f\overline{\Delta g}=0,
-$$
-
-所以 $A_c$ 对称.
-
-给定 $h\in L^2$, 先解 $-f''+cf=h$. 记 $\kappa=\sqrt c$. 由变参数公式可取特解
+给定 $h\in L^2(-1,1)$, 记 $\kappa=\sqrt c$. 由变参数公式, $-f''+cf=h$ 的通解为
 
 $$
-F_h(x)=-\int_{-1}^x\frac{\sinh(\kappa(x-t))}{\kappa}h(t)\,dt.
+\begin{aligned}
+f(x)&=F_h(x)+a\cosh(\kappa x)+b\sinh(\kappa x),\\
+F_h(x)&=-\int_{-1}^x\frac{\sinh(\kappa(x-t))}{\kappa}h(t)\,dt.
+\end{aligned}
 $$
 
-核在 $t=x$ 时为零, 故 $F_h'(x)=-\int_{-1}^x\cosh(\kappa(x-t))h(t)\,dt$. 两个核有界, $h$ 在有限区间上可积, 所以 $F_h,F_h'$ 有界. 再求导得 $F_h''=cF_h-h\in L^2$, 故 $F_h\in H^2$. 通解为 $F_h(x)+a\cosh(\kappa x)+b\sinh(\kappa x)$. 令 $f'(\pm1)-\Delta f/2=0$, 得到关于 $a,b$ 的两个线性方程. 若系数矩阵不可逆, 齐次问题就有非零解, 与 [[#^krein-energy|(12.2)]] 矛盾. 因而解存在且唯一.
+积分核在对角线上为零, 故 $F_h'(x)=-\int_{-1}^x\cosh(\kappa(x-t))h(t)\,dt$. 两个核在 $-1\le t\le x\le1$ 上都有界, 且 $F_h''=cF_h-h$ 几乎处处成立, 因而 $\|F_h\|_{H^2}\le C_c\|h\|_2$.
 
-由 $c\|f\|_2^2\le(h,f)_{L^2}\le\|h\|_2\|f\|_2$, 逆算子 $B=A_c^{-1}$ 满足 $\|B\|\le1/c$. 取 $h=1$ 时 $Bh=1/c$, 故 $\|B\|=1/c$. 将 $f=Bh$, $g=Bk$ 代入 $A_c$ 的对称性等式得 $(Bh,k)=(h,Bk)$, 故 $B$ 自伴.
+把通解代入 [[#^krein-domain|(12.1)]], 得到关于 $a,b$ 的二元线性方程组. 由正下界, 齐次问题只有零解, 所以系数矩阵可逆. 它只依赖于 $c$, 右端只含 $F_h$ 的[[自伴边界条件与Hilbert空间框架#^sobolev-traces|端点迹]], 故 $|a|+|b|\le C_c\|h\|_2$. 于是 $Bh=f$ 定义了有界映射 $B:L^2\to H^2$. 再用[[自伴边界条件与Hilbert空间框架#^sobolev-compact|紧嵌入]] $H^1\hookrightarrow L^2$, 得 $B$ 在 $L^2$ 上紧.
 
-此时可直接用[[Green函数预解式与紧性#^real-surjectivity|实满射点判据]]. 用 $B$ 写出这一步: 由对称性已有 $A_c\subset A_c^*$. 若 $v\in D(A_c^*)$ 且 $A_c^*v=w$, 对任意 $h\in L^2$ 取 $f=Bh$, 则 $(h,v)=(Bh,w)=(h,Bw)$. 故 $v=Bw\in D(A_c)$, 从而 $A_c=A_c^*$.
+由 $c\|f\|_2^2\le(h,f)_{L^2}\le\|h\|_2\|f\|_2$ 及 $B1=1/c$, 得 $\|B\|_{L^2\to L^2}=1/c$. 作为自伴算子的有界逆, $B$ 自伴且单射.
 
-还要证明 $B$ 紧. 对 $f=Bh$, 由 $f''=cf-h$ 得 $\|f''\|_2\le2\|h\|_2$. 写 $f=a+bx+R$, 其中 $R(0)=R'(0)=0$, $R''=f''$. 从 $0$ 积分两次得 $\|R\|_{H^2}\le C\|f''\|_2$, 又 $2|a|^2+2|b|^2/3=\|f-R\|_2^2$. 因此 $B\colon L^2\to H^2$ 有界, 再用[[自伴边界条件与Hilbert空间框架#^sobolev-compact|紧嵌入]] $H^1\hookrightarrow L^2$ 即得紧性.
-
-$B$ 单射, 由[[完备性与Fourier收敛#^compact-spectral|紧自伴谱定理]]可取完备正交规范本征系. 若 $Be=\eta e$, 则 $\eta\ne0$, $e=\eta^{-1}Be\in D(A_c)$, $A_ce=\eta^{-1}e$. 由 $A_c\ge cI$ 知 $\eta>0$. 因 $B$ 的本征值趋于零, 其倒数趋于正无穷. 故[[右定算子与左定空间#^leftdef-spectrum|第 11 章的谱刻画]]适用于 $A_c$, 这些倒数就是它的全部谱点. $\square$
+由[[完备性与Fourier收敛#^compact-spectral|紧自伴谱定理]], $L^2$ 有完备正交规范基 $(e_j)_{j\ge1}$, 满足 $Be_j=\eta_je_j$, 其中 $\eta_j\ne0$, 每个本征值的重数有限, 且 $\eta_j\to0$. 于是 $e_j=\eta_j^{-1}Be_j\in D(A_c)$, $A_ce_j=\eta_j^{-1}e_j$. 这些倒数都不小于 $c$, 按重数排列后趋于正无穷. 在[[右定算子与左定空间#^leftdef-resolvent-points|第 11 章的预解点判定]]中取 $s=0$, 可知这些倒数就是全部谱点. $\square$
 
 ## 12.4 显式谱与奇偶分解
 
@@ -220,7 +214,7 @@ $$
 
 ^krein-spectrum-table
 
-其中 $\mu_n$ 是 $\tan\mu=\mu$ 在 $(n\pi,n\pi+\pi/2)$ 内的唯一根. 按重数列出全谱, 前两项对应仿射函数, 以后余弦支与正弦支交替出现:
+其中对每个 $n\ge1$, $\mu_n$ 是 $\tan\mu=\mu$ 在 $(n\pi,n\pi+\pi/2)$ 内的唯一根. 按重数列出全谱, 前两项对应仿射函数, 以后余弦支与正弦支交替出现:
 
 $$
 \lambda_1=\lambda_2=c,\qquad
@@ -230,15 +224,22 @@ $$
 
 **证明.**
 
-由 $A_c\ge cI$, 写本征值为 $c+k^2$, $k\ge0$. 当 $k=0$ 时恰得仿射函数. 设 $k>0$, 则 $f(x)=a\cos kx+b\sin kx$, $\Delta f/2=b\sin k$. 将两个端点的条件相减和相加, 分别得到
+由 $A_c\ge cI$, 写本征值为 $c+\mu^2$, $\mu\ge0$. 当 $\mu=0$ 时, 方程退化为 $-f''=0$, 恰得两个方向 $1,x$. 当 $\mu>0$ 时, 令 $f(x)=a\cos(\mu x)+b\sin(\mu x)$, 则 $\Delta f/2=b\sin\mu$. 将两端条件相减和相加, 分别得到
 
 $$
-ak\sin k=0,\qquad b(k\cos k-\sin k)=0.
+a\mu\sin\mu=0,\qquad b(\mu\cos\mu-\sin\mu)=0.
 $$
 
-偶部非零时, $k=n\pi$ 且 $b=0$. 奇部非零时, $\cos k\ne0$, $\tan k=k$, 此时 $a=0$.
+偶部非零时, $\mu=n\pi$ ($n\ge1$) 且 $b=0$. 奇部非零时, $\cos\mu\ne0$, $\tan\mu=\mu$, 此时 $a=0$.
 
-对 $n\ge1$, $\tan k-k$ 在 $(n\pi,n\pi+\pi/2)$ 上的导数为 $\tan^2 k>0$, 函数值从 $-n\pi$ 趋向正无穷, 故恰有一根. 在 $(0,\pi/2)$ 上该函数从零严格增加; 其余半周期内 $\tan k<0$, 故无遗漏. 由 $n\pi<\mu_n<(n+1)\pi$ 得上述排序. 不同本征值的本征函数由自伴性相互正交, $1$ 与 $x$ 也正交. 完备性由[[#^krein-resolvent|紧逆的谱分解]]保证. $\square$
+对 $n\ge1$, $\tan\mu-\mu$ 在 $(n\pi,n\pi+\pi/2)$ 上的导数为 $\tan^2\mu>0$, 函数值从 $-n\pi$ 趋向正无穷, 故恰有一根 $\mu_n$. 在 $(0,\pi/2)$ 上该函数从零严格增加, 在每个 $((n-1/2)\pi,n\pi)$ 上 $\tan\mu<0$. 这就列出了全部正根, 且 $n\pi<\mu_n<(n+1)\pi$. 不同本征值的本征函数由自伴性相互正交, $1$ 与 $x$ 也正交. 完备性由[[#^krein-resolvent|紧逆的谱分解]]保证. $\square$
+
+图 [[#^fig-krein-roots|12.1]] 中, 原点也是两条曲线的交点. 直接把 $\mu=0$ 代入 $\sin(\mu x)$ 只得到零函数. 改用 $\sin(\mu x)/\mu$, 令 $\mu\to0$ 就得到奇模态 $x$. 虽然 $\tan\mu-\mu=\mu^3/3+O(\mu^5)$, 特征值 $c$ 的重数却由仿射解空间的维数给出, 等于二.
+
+![[fig_krein_roots.svg|900]]
+**图 12.1.** 上图的横轴是频率 $\mu$, 虚线为正切函数的三条渐近线. 下图按 $\lambda=c+\mu^2$ 标出特征值, 方块表示偶支, 圆点表示奇支. 两个符号在 $c$ 处重合, 此特征值的重数为二.
+
+^fig-krein-roots
 
 > [!example] 例 12.3. 重数二不是两个不同的特征值
 
@@ -260,7 +261,7 @@ $$
 
 ^krein-form
 
-由[[自伴边界条件与Hilbert空间框架#^sobolev-traces|迹定理]], $\Delta f,\Delta g$ 均有意义. 记 $\mathcal H_c^s=D(A_c^{s/2})$, 相应的内积和范数分别记为 $(\cdot,\cdot)_{s,c}$ 和 $\|\cdot\|_{s,c}$.
+由[[自伴边界条件与Hilbert空间框架#^sobolev-traces|迹定理]], $\Delta f,\Delta g$ 均有意义. 对 $s\ge0$, 记 $\mathcal H_c^s=D(A_c^{s/2})$, 相应的内积和范数分别记为 $(\cdot,\cdot)_{s,c}$ 和 $\|\cdot\|_{s,c}$.
 
 > [!note] 定理 12.2. 第一左定空间与普通 $H^1$
 
@@ -280,19 +281,19 @@ $$
 由 [[#^krein-derivative-variance|(12.3)]], $c\|f\|_2^2\le q_c(f,f)\le\|f'\|_2^2+c\|f\|_2^2$. 要反过来控制 $\|f'\|_2$, 还得估计被扣掉的平均斜率. 取[[#^krein-direct-sum|端点插值]] $\ell=P_{\partial}f=a+bx$, $h=f-\ell\in H_0^1(-1,1)$. 因 $b=\Delta f/2$, $h'=f'-b$, 有
 
 $$
-q_c(f,f)=\|h'\|_{L^2}^2+c\|f\|_{L^2}^2.
+q_c(f,f)=\|h'\|_2^2+c\|f\|_2^2.
 $$
 
 由 $h(x)=\int_{-1}^x h'(t)\,dt$ 得 $\|h\|_2\le2\|h'\|_2$. 又 $\int_{-1}^1x\ell(x)\,dx=2b/3$ 且 $\int_{-1}^1 h'=0$, 故
 
 $$
-|b|\le\sqrt{3/2}(\|f\|_{L^2}+\|h\|_{L^2}),\qquad
-\|f'\|_{L^2}^2=2|b|^2+\|h'\|_{L^2}^2.
+|b|\le\sqrt{3/2}(\|f\|_2+\|h\|_2),\qquad
+\|f'\|_2^2=2|b|^2+\|h'\|_2^2.
 $$
 
 代入 $\|h'\|_2^2\le q_c(f,f)$ 和 $\|f\|_2^2\le q_c(f,f)/c$, 得 $\|f\|_{H^1}^2\le C_c q_c(f,f)$. 故两种范数等价, $H^1$ 在 $q_c$ 下也完备.
 
-下面仿照[[特征值的变分刻画与单调性#^form-parseval|型 Parseval 恒等式]]的证明, 但须重新处理耦合边界项. 取 $A_c$ 的 $L^2$ 完备正交规范本征系 $e_j$, 对应本征值为 $\lambda_j$. 对 $f\in H^1$ 分部积分时, 只用 $e_j$ 的边界条件:
+下面仿照[[特征值的变分刻画与单调性#^form-parseval|型 Parseval 恒等式]]的证明, 但须重新处理耦合边界项. 取 $A_c$ 的 $L^2$ 完备正交规范本征系 $(e_j)_{j\ge1}$, 对应本征值为 $\lambda_j$. 对 $f\in H^1$ 分部积分时, 只用 $e_j$ 的边界条件:
 
 $$
 [f\overline{e_j'}]_{-1}^1=\tfrac12\Delta f\overline{\Delta e_j},\qquad
@@ -359,7 +360,7 @@ $$
 
 最后一步用到 $f'-z'$ 是常数而 $\int_{-1}^1z'=0$. 由 [[#^krein-derivative-variance|(12.3)]], 加上 $c\|f\|_2^2$ 即得所需比较.
 
-令 $L=T+cI$. 由 $\|Lf\|_2\ge c\|f\|_2$ 和[[右定算子与左定空间#^selfadjoint-closed|闭性]], 若 $Lf_j$ 收敛, 则 $f_j$ 也收敛且极限仍在 $D(L)$ 中, 所以 $\operatorname{ran}L$ 闭. 又 $(\operatorname{ran}L)^\perp=\ker L^*=\ker L=\{0\}$, 故 $L$ 满射且逆有界. 把 $L^{-1}h,L^{-1}k$ 代入 $L$ 的对称性等式, 得 $(L^{-1}h,k)=(h,L^{-1}k)$, 所以 $L^{-1}$ 自伴.
+令 $L=T+cI$. 由 $\|Lf\|_2\ge c\|f\|_2$ 和[[右定算子与左定空间#^selfadjoint-closed|闭性]], 若 $Lf_j$ 收敛, 则 $f_j$ 也收敛且极限仍在 $D(L)$ 中, 所以 $\operatorname{ran}L$ 闭. 又由[[Green函数预解式与紧性#^real-surjectivity|实满射点判据证明中的正交关系]], $(\operatorname{ran}L)^\perp=\ker L^*=\ker L=\{0\}$, 故 $L$ 满射且逆有界. 把 $L^{-1}h,L^{-1}k$ 代入 $L$ 的对称性等式, 得 $(L^{-1}h,k)=(h,L^{-1}k)$, 所以 $L^{-1}$ 自伴.
 
 给定 $h\in L^2$, 取 $v=L^{-1}h$, $u=A_c^{-1}h$. 由[[#^krein-form-recovery|能量配对公式]],
 
@@ -414,7 +415,13 @@ $$
 (g,v)_{s,c}=c^s(g,v)_{L^2}.
 $$
 
-所以在每一层上, 到 $F$ 的正交投影仍是 $\Pi$ 在该层的限制. $f-P_{\partial}f$ 的四个端点迹为零, 但平均值为 $8/15$; $f-\Pi f$ 的两个矩为零, 但两端的值均为 $-8/15$.
+令 $\mathcal Z=\mathcal F^{\perp_{L^2}}$. 在每一层上, 到 $\mathcal F$ 的正交投影仍是 $\Pi$ 在该层的限制, 因而有正交直和
+
+$$
+\mathcal H_c^s=\mathcal F\oplus(\mathcal Z\cap\mathcal H_c^s).
+$$
+
+对本例, $f-P_{\partial}f$ 的四个端点迹为零, 但平均值为 $8/15$; $f-\Pi f$ 的两个矩为零, 但两端的值均为 $-8/15$.
 
 [[#^two-affine-maps|这个多项式]]也能区分 $\mathcal H_c^2$ 和 $D(A_{c,2})$. 因为 $f''=12x^2-4$, 有 $\Delta(f'')=0$ 而 $f'''(\pm1)=\pm24$. 所以 $f''$ 不满足 Krein 条件, $f\notin D(A_{c,2})$. 反过来把阶数降低, 端点插值和正交投影是否仍然连续?
 
@@ -426,7 +433,7 @@ $$
 
 **证明.**
 
-$\Pi$ 是到非零子空间 $F$ 的正交投影, 故范数为 $1$. 映射 $v\mapsto(v(-1),v(1))$ 把 $F$ 线性双射到 $\mathbb C^2$, 它与其逆在有限维空间上均有界. 因而 $P_{\partial}$ 有界当且仅当两个端点值泛函都有界.
+$\Pi$ 是到非零子空间 $\mathcal F$ 的正交投影, 故范数为 $1$. 映射 $v\mapsto(v(-1),v(1))$ 把 $\mathcal F$ 线性双射到 $\mathbb C^2$, 它与其逆在有限维空间上均有界. 因而 $P_{\partial}$ 有界当且仅当两个端点值泛函都有界.
 
 由[[#^krein-spectrum-table|本征函数表]], 归一化的余弦模态在两端的绝对值均为 $1$. 仅这一支就要求 $\sum_{n\ge1}n^{-2s}<\infty$, 即 $s>1/2$, 这是[[右定算子与左定空间#^scale-functional|有界泛函的谱判据]]给出的必要条件.
 
@@ -447,7 +454,7 @@ $$
 
 [[#习题 12.1 的解答|查看解答]]
 
-**[基础]** 直接验证 $x^2\in\mathcal H_c^1$ 但 $x^2\notin\mathcal H_c^2$.
+**[基础]** 验证 $x^2\in\mathcal H_c^1$ 但 $x^2\notin\mathcal H_c^2$. 加上仿射函数能否使它进入第二层? 若改加 $t x^4$, 应取什么 $t$?
 
 ##### 习题 12.2
 
@@ -459,7 +466,7 @@ $$
 
 [[#习题 12.3 的解答|查看解答]]
 
-**[主线]** 证明 $\|\sin(\mu_nx)\|_{L^2(-1,1)}^2=\mu_n^2/(1+\mu_n^2)$.
+**[主线]** 对 $\tan\mu=\mu$ 的第 $n$ 个正根 $\mu_n$ ($n\ge1$, 见图 [[#^fig-krein-roots|12.1]]), 求 $\|\sin(\mu_n x)\|_2^2$ 和归一化后在 $x=1$ 处的值. 再将 $\sin(tx)$ 按 $L^2$ 范数归一化, 求实参数 $t\downarrow0$ 时的一致极限. 为什么不能直接套用正根处的范数公式?
 
 ##### 习题 12.4
 
@@ -473,7 +480,7 @@ $$
 
 ## 标准参考与延伸阅读
 
-[[Zettl参考映射#^src-jones-ii|Jones–Littlejohn–Quintero Roba]], *Krein–Sobolev Orthogonal Polynomials II*, Axioms 14 (2025), 115, 第 1–3 节, 特别是式 (2)–(4), (7)–(10). 文中的 $\mathcal K_c$ 即本章的 $A_c$. 自伴性, 逆算子的紧性和型域的刻画均在本章直接证明.
+[[Zettl参考映射#^src-jones-ii|Jones–Littlejohn–Quintero Roba]], *Krein–Sobolev Orthogonal Polynomials II*, Axioms 14 (2025), 115. 第 1–2 节式 (2)–(4), (7)–(10) 给出能量型, 边界条件和谱表; 第 6 节式 (25) 及其后的内积可与习题 [[#习题 12.4|12.4]] 对照.
 
 ## 习题解答
 
@@ -482,6 +489,8 @@ $$
 [[#习题 12.1|返回题目]]
 
 **[基础]** 令 $f(x)=x^2$. 由[[#^krein-first-scale|型域的刻画]], $f\in H^1=\mathcal H_c^1$. 虽有 $f\in H^2$, 但 $f'(-1)=-2$, $f'(1)=2$, 均不等于 $\Delta f/2=0$. 等价地, 减去端点插值直线 $1$ 后, $x^2-1$ 仍不在最小域中, 由[[#^krein-direct-sum|直和分解]]得 $f\notin\mathcal H_c^2$.
+
+任意仿射函数已经属于 $D(A_c)$, 加上它不会改变两端残差. 改取 $x^2+t x^4$, 两端值相同, 右端导数为 $2+4t$, 左端导数为其相反数. 因而恰在 $t=-1/2$ 时进入第二层.
 
 #### 习题 12.2 的解答
 
@@ -502,6 +511,8 @@ $$
 
 由 $\sin\mu_n=\mu_n\cos\mu_n$ 得 $\sin(2\mu_n)/(2\mu_n)=\cos^2\mu_n=1/(1+\mu_n^2)$, 故所求范数的平方为 $\mu_n^2/(1+\mu_n^2)=\sin^2\mu_n$. 再看[[#^krein-spectrum-table|谱表]]中 $\mu_n$ 所在的区间, 可知归一化后的奇模态在 $x=1$ 处取值 $(-1)^n$.
 
+
+当 $t\downarrow0$ 时, $\sin(tx)/t$ 在 $[-1,1]$ 上一致趋于 $x$, 故 $\|\sin(tx)\|_2/t\to\|x\|_2=\sqrt{2/3}$. 归一化后得到的极限是 $\sqrt{3/2}\,x$. 这里 $\|\sin(tx)\|_2^2\sim 2t^2/3$, 而 $t^2/(1+t^2)\sim t^2$. 前面的化简用到了根方程, 而 $(0,\pi/2)$ 内并没有正根.
 #### 习题 12.4 的解答
 
 [[#习题 12.4|返回题目]]

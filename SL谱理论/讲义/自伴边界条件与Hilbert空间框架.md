@@ -1,6 +1,6 @@
 ---
 title: "一维 Sobolev 空间, 算子域与边界形式"
-date: '2026-12-19'
+date: '2026-12-21'
 tags:
 - SL
 - spectral-theory
@@ -10,9 +10,6 @@ aliases:
 - SL 算子
 - Sturm-Liouville 算子
 stage_type: lecture
-latex_source: F:\LaTeX\SL_Spectral_Theory_Lecture\chapters\05_self_adjoint.tex
-latex_master: F:\LaTeX\SL_Spectral_Theory_Lecture\SL_Spectral_Theory_Lecture_Notes.tex
-latex_pdf: F:\LaTeX\SL_Spectral_Theory_Lecture\SL_Spectral_Theory_Lecture_Notes.pdf
 status: audited
 prerequisites:
 - '[[特征函数正交性与广义Fourier级数]]'
@@ -218,7 +215,7 @@ $$
 
 ^robin-convention
 
-左右两端的外法向相反, 向外的通量分别为 $-p(a)u'(a)$ 和 $p(b)u'(b)$. 参数为零就得到 Neumann 条件. 选 Dirichlet 条件的端点不写相应的 $h$ 项.
+左右两端的外法向相反, 向外的通量分别为 $-p(a)u'(a)$ 和 $p(b)u'(b)$. 若边界角非零, 则 $h_a=\cot\alpha$, $h_b=-\cot\beta$. 参数为零就得到 Neumann 条件. 选 Dirichlet 条件的端点不写相应的 $h$ 项.
 
 > [!note] 定义 5.3. 算子域与型域
 
@@ -244,7 +241,7 @@ $$
 
 ^sl-form
 
-这是 Hermite 型, 即它对第一变量线性且 $\mathfrak a(v,u)=\overline{\mathfrak a(u,v)}$. 记 $Q[u]=\mathfrak a(u,u)$.
+这是 Hermite 型, 即它对第一变量线性且 $\mathfrak a(v,u)=\overline{\mathfrak a(u,v)}$. 记 $\mathfrak q[u]=\mathfrak a(u,u)$.
 
 由[[#^sobolev-traces|迹定理]], $V$ 在 $H^1$ 中闭. 由于 $0<\min r\le r\le\max r$, $H$ 与普通 $L^2$ 的范数等价. 又 $C_c^\infty(a,b)\subset D(A)\subset V$, 所以 $D(A)$ 和 $V$ 都在 $H$ 中稠密. 在 $V$ 的 $H^1$ 范数下则不同: 只要有一个 Robin 端点, [[#^zero-trace-closure|测试函数的闭包]] $H_0^1$ 就是 $V$ 的真子空间, 因为可取仿射函数在该端为 $1$, 另一端为 $0$.
 
@@ -323,13 +320,13 @@ $$
 
 $$
 \mathfrak a(u,v)=\int_0^1u'\overline{v'}\,dx+u(1)\overline{v(1)},\qquad
-Q[u]=\int_0^1|u'|^2\,dx+|u(1)|^2\quad(u,v\in V).
+\mathfrak q[u]=\int_0^1|u'|^2\,dx+|u(1)|^2\quad(u,v\in V).
 $$
 
-例如 $Q[x]=2$, 而对 $\phi$ 可同时从两边计算
+例如 $\mathfrak q[x]=2$, 而对 $\phi$ 可同时从两边计算
 
 $$
-Q[\phi]=\frac7{27}+\frac19=\frac{10}{27}
+\mathfrak q[\phi]=\frac7{27}+\frac19=\frac{10}{27}
 =(A\phi,\phi)=\frac43\int_0^1\left(x-\frac23x^2\right)\,dx.
 $$
 
@@ -340,10 +337,10 @@ $$
 取 $p=r=1,q=0$, 区间 $[0,1]$, 两端 Robin. 则
 
 $$
-Q[u]=\int_0^1|u'|^2\,dx+h_a|u(0)|^2+h_b|u(1)|^2.
+\mathfrak q[u]=\int_0^1|u'|^2\,dx+h_a|u(0)|^2+h_b|u(1)|^2.
 $$
 
-当 $h_a,h_b\ge0$ 时, 型非负, 端点项是弹性势能. 若 $h_a+h_b<0$, 取 $u=1$ 即有 $Q[1]<0$. 波动方程的守恒能量须包含端点项; 自伴性本身并不保证正性.
+当 $h_a,h_b\ge0$ 时, 型非负, 端点项是弹性势能. 若 $h_a+h_b<0$, 取 $u=1$ 即有 $\mathfrak q[1]<0$. 波动方程的守恒能量须包含端点项; 自伴性本身并不保证正性.
 
 ## 5.4 下界, 图范数与闭算子
 
@@ -354,7 +351,7 @@ $$
 存在 $c_0>0,C_0\ge0$, 对所有 $u\in V$ 有
 
 $$
-Q[u]\ge c_0\|u'\|_2^2-C_0\|u\|_r^2.
+\mathfrak q[u]\ge c_0\|u'\|_2^2-C_0\|u\|_r^2.
 \tag{5.11}
 $$
 
@@ -367,7 +364,7 @@ $$
 令 $p_-=\min p$, $r_-=\min r$. 取 $B$ 为负 Robin 参数绝对值的最大值, 没有负参数时取 $B=0$. 由[[#^trace-epsilon|迹估计]], 对 $0<\delta\le b-a$ 有
 
 $$
-Q[u]\ge(p_- -4B\delta)\|u'\|_2^2
+\mathfrak q[u]\ge(p_- -4B\delta)\|u'\|_2^2
 -\bigl(\|q\|_\infty+4B/\delta\bigr)\|u\|_2^2.
 $$
 
@@ -434,17 +431,19 @@ $$
 
 在 $H=L^2_r(a,b)$ 中, 令 $S_0u=r^{-1}Lu$, $D(S_0)=C_c^\infty(a,b)$. 将 $S_0$ 的图在 $H\oplus H$ 中取闭包. 由于闭包仍包含在[[#^elliptic-closed|闭算子]] $A$ 的图中, 它也是一个算子的图. 这个算子称为最小算子 $S_{\min}$, 它包含在 $S_0$ 的每个闭扩张中. 最大算子 $S_{\max}u=r^{-1}Lu$ 的域为整个 $H^2(a,b)$, 不加边界条件.
 
-对 $u\in H^2$ 和 $e=a,b$ 记 $\gamma_e u=(u(e),(pu')(e))$, 合记 $\Gamma u=(\gamma_a u,\gamma_b u)$. 对 $\mathbb C^2$ 中的两对数据置
+对 $u\in H^2$ 和 $e=a,b$ 记 $\gamma_e u=(u(e),(pu')(e))$, 合记 $\gamma_{\partial} u=(\gamma_a u,\gamma_b u)$. 对 $\mathbb C^2$ 中的两对数据置
+
+^endpoint-data
 
 $$
-[(z,w),(Z,W)]=z\overline W-w\overline Z.
+[(z_1,w_1),(z_2,w_2)]=z_1\overline{w_2}-w_1\overline{z_2}.
 $$
 
 令 $\omega(X,Y)=[X_b,Y_b]-[X_a,Y_a]$, 其中 $X=(X_a,X_b)$, $Y=(Y_a,Y_b)$ 属于 $\mathbb C^2\oplus\mathbb C^2$. 对子空间 $E\subseteq\mathbb C^4$, 记
 
 $$
 E^\omega=\{Y:\omega(X,Y)=0\ (X\in E)\},\qquad
-S_E=S_{\max}\big|_{\{u\in H^2:\Gamma u\in E\}}.
+S_E=S_{\max}\big|_{\{u\in H^2:\gamma_{\partial} u\in E\}}.
 $$
 
 这里的最大域也可由方程读出. 若 $u\in H$, $u,pu'$ 在开区间内局部绝对连续且 $r^{-1}Lu=f\in H$, 则 $(pu')'=qu-rf\in L^2$. 从任一内点积分, 得 $pu'$ 在闭区间上有绝对连续代表且属于 $H^1$. 乘以 $1/p\in C^1$ 得 $u'\in H^1$, 再积分便知 $u\in H^2$. 反之, $u\in H^2$ 时 $pu'\in H^1$, 上述条件都满足.
@@ -456,7 +455,7 @@ $$
 在 [[#^regular-coefficients|(5.4)]] 下,
 
 $$
-D(S_{\min})=H_0^2=\ker\Gamma,\qquad
+D(S_{\min})=H_0^2=\ker\gamma_{\partial},\qquad
 S_0^*=S_{\min}^*=S_{\max},\qquad S_{\max}^*=S_{\min}.
 $$
 
@@ -474,7 +473,7 @@ $$
 
 ^regular-core
 
-在任何一个固定的[[#^operator-domain|分离域]] $D(A)$ 上, [[#^graph-h2|图范数]]与 $H^2$ 范数等价. 又 $A$ 闭, 故 $D(S_{\min})$ 就是测试函数在 $D(A)$ 中按图范数, 也即按 $H^2$ 范数所得的闭包. 由[[#^zero-trace-closure|零迹逼近]], 所得的域正是 $H_0^2$. 因 $p(a),p(b)>0$, 这也就是 $\ker\Gamma$.
+在任何一个固定的[[#^operator-domain|分离域]] $D(A)$ 上, [[#^graph-h2|图范数]]与 $H^2$ 范数等价. 又 $A$ 闭, 故 $D(S_{\min})$ 就是测试函数在 $D(A)$ 中按图范数, 也即按 $H^2$ 范数所得的闭包. 由[[#^zero-trace-closure|零迹逼近]], 所得的域正是 $H_0^2$. 因 $p(a),p(b)>0$, 这也就是 $\ker\gamma_{\partial}$.
 
 对固定的 $v,f\in H$, 若 $(S_0u,v)_r=(u,f)_r$ 在测试函数上成立, 沿图收敛取极限, 等式就对 $S_{\min}$ 及其域中的所有 $u$ 成立. 反过来只需限制到测试函数, 故 $S_0^*=S_{\min}^*$.
 
@@ -515,16 +514,16 @@ $$
 
 ^regular-boundary-adjoint
 
-映射 $\Gamma:H^2\to\mathbb C^4$ 满射. 事实上, 次数至多三的多项式若在两端的值和导数全为零, 就有两个二重零点, 只能是零多项式. 由维数知这四个数据可任意指定, 导数换成通量也一样. 对上述中间算子 $S$, 令 $E=\Gamma D(S)$. 凡 $\Gamma u\in E$, 都有 $w\in D(S)$ 使 $\Gamma u=\Gamma w$, 从而 $u-w\in\ker\Gamma\subseteq D(S)$. 故 $S=S_E$, 满射性又保证 $E$ 唯一.
+映射 $\gamma_{\partial}:H^2\to\mathbb C^4$ 满射. 事实上, 次数至多三的多项式若在两端的值和导数全为零, 就有两个二重零点, 只能是零多项式. 由维数知这四个数据可任意指定, 导数换成通量也一样. 对上述中间算子 $S$, 令 $E=\gamma_{\partial} D(S)$. 凡 $\gamma_{\partial} u\in E$, 都有 $w\in D(S)$ 使 $\gamma_{\partial} u=\gamma_{\partial} w$, 从而 $u-w\in\ker\gamma_{\partial}\subseteq D(S)$. 故 $S=S_E$, 满射性又保证 $E$ 唯一.
 
 将 $S_E$ 的伴随恒等式限制到 $D(S_{\min})$, 得 $S_E^*\subseteq S_{\min}^*=S_{\max}$. 对 $v\in H^2$, 由[[#^lagrange-boundary|边界形式]],
 
 $$
 (S_Eu,v)_r-(u,S_{\max}v)_r
-=\omega(\Gamma u,\Gamma v)\qquad(u\in D(S_E)).
+=\omega(\gamma_{\partial} u,\gamma_{\partial} v)\qquad(u\in D(S_E)).
 $$
 
-右端对一切这样的 $u$ 为零恰好等价于 $\Gamma v\in E^\omega$. 故 $S_E^*=S_{E^\omega}$. 让 $X$ 逐一取四个坐标向量, $\omega(X,Y)$ 就逐一给出 $Y$ 各坐标的共轭或其相反数. 故配对非退化, $\dim E^\omega=4-\dim E$. 取 $E=\mathbb C^4$ 得 $S_{\max}^*=S_{\min}$. 一般地, $E=E^\omega$ 等价于 $E\subseteq E^\omega$ 且 $\dim E=2$, 即所述判据. $\square$
+右端对一切这样的 $u$ 为零恰好等价于 $\gamma_{\partial} v\in E^\omega$. 故 $S_E^*=S_{E^\omega}$. 让 $X$ 逐一取四个坐标向量, $\omega(X,Y)$ 就逐一给出 $Y$ 各坐标的共轭或其相反数. 故配对非退化, $\dim E^\omega=4-\dim E$. 取 $E=\mathbb C^4$ 得 $S_{\max}^*=S_{\min}$. 一般地, $E=E^\omega$ 等价于 $E\subseteq E^\omega$ 且 $\dim E=2$, 即所述判据. $\square$
 
 在 $[-1,1]$ 上取 $p=1$, 此时 $s(x)=x+1$. 上面[[#^regular-adjoint-domain|两次积分的计算]]给出
 
@@ -568,13 +567,13 @@ $$
 
 [[#习题 5.2 的解答|查看解答]]
 
-**[主线]** 证明 [[#^trace-epsilon|(5.3)]], 并说明对每个 $\varepsilon>0$, 可将右侧换成 $\varepsilon\|u'\|_2^2+C_\varepsilon\|u\|_2^2$.
+**[主线]** 设 $0<\varepsilon<(b-a)/2$. 将[[#^trace-epsilon|迹估计]]的右端改为 $\varepsilon\|u'\|_2^2+C_\varepsilon\|u\|_2^2$. 求最佳常数 $C_\varepsilon$ 在 $\varepsilon\downarrow0$ 时的阶. 提示: 在 $[a,a+2\varepsilon]$ 上取线性函数, 再延拓为零.
 
 ##### 习题 5.3
 
 [[#习题 5.3 的解答|查看解答]]
 
-**[主线]** 将[[#^mixed-domain-example|混合模型]]的右端条件改为 $u'(1)+hu(1)=0$, $h\in\mathbb R$. 写出 $A_h=-d^2/dx^2$ 的算子域, 型域和型 $Q_h$, 判断何时 $x\in D(A_h)$, 并求使 $Q_h[u]\ge0$ 对所有 $u\in V$ 成立的全部 $h$. 提示: 从 $u(1)=\int_0^1u'$ 出发, 再用 $u=x$ 检查条件的必要性.
+**[主线]** 将[[#^mixed-domain-example|混合模型]]的右端条件改为 $u'(1)+hu(1)=0$, $h\in\mathbb R$. 写出 $A_h=-d^2/dx^2$ 的域、型域和二次型. 何时 $x\in D(A_h)$? 求使 $\mathfrak q_h[u]\ge0$ 对所有 $u\in V$ 成立的 $h$. 提示: 用 $u(1)=\int_0^1u'$ 估计, 以 $u=x$ 检验.
 
 ##### 习题 5.4
 
@@ -594,7 +593,7 @@ $$
 
 ## 标准参考与延伸阅读
 
-本章用到实变函数中的积分基本定理, Fubini 定理和基本的 $L^p$ 逼近. 延伸阅读: [[Zettl参考映射#^src-teschl-quantum|G. Teschl]], *Mathematical Methods in Quantum Mechanics*, 作者在线的 2009 版, §2.2–§2.3 (伴随, 闭算子和二次型), §2.7 (绝对连续函数).
+[[Zettl参考映射#^src-teschl-quantum|Teschl]], 2009 年版, §2.2–§2.3 (伴随、闭算子与二次型), §2.7 (绝对连续函数).
 
 ## 习题解答
 
@@ -616,7 +615,15 @@ $|x|$ 与其弱导数 $\operatorname{sgn}x$ 都平方可积, 故 $|x|\in H^1$. �
 
 [[#习题 5.2|返回题目]]
 
-**[主线]** 对 $x\in[a,a+\delta]$, 由 $u(a)=u(x)-\int_a^x u'$ 得 $|u(a)|^2\le2|u(x)|^2+2\delta\|u'\|_2^2$. 在左端小区间上积分并除以 $\delta$, 得 $|u(a)|^2\le(2/\delta)\|u\|_2^2+2\delta\|u'\|_2^2$. 右端同理, 相加即得 [[#^trace-epsilon|(5.3)]]. 给定 $\varepsilon>0$, 取 $\delta=\min\{b-a,\varepsilon/4\}$, 则 $4\delta\le\varepsilon$, 可取 $C_\varepsilon=4/\delta$.
+**[主线]** 在[[#^trace-epsilon|迹估计]]中取 $\delta=\varepsilon/4$, 得 $C_\varepsilon=16/\varepsilon$ 可用. 反过来, 令 $u$ 在 $[a,a+2\varepsilon]$ 上从 $1$ 线性降至 $0$, 在其余部分恒为零. 此时
+
+$$
+|u(a)|^2+|u(b)|^2=1,\qquad
+\|u'\|_2^2=\frac1{2\varepsilon},\qquad
+\|u\|_2^2=\frac{2\varepsilon}3.
+$$
+
+代入得 $1\le1/2+2\varepsilon C_\varepsilon/3$, 即 $C_\varepsilon\ge3/(4\varepsilon)$. 故最佳常数与 $1/\varepsilon$ 同阶.
 
 #### 习题 5.3 的解答
 
@@ -634,11 +641,11 @@ $$
 故 $x\in D(A_h)$ 当且仅当 $1+h=0$. 对任意 $u\in V$, 由 $u(1)=\int_0^1 u'\,dx$ 可得
 
 $$
-Q_h[u]=\int_0^1|u'|^2\,dx+h|u(1)|^2
+\mathfrak q_h[u]=\int_0^1|u'|^2\,dx+h|u(1)|^2
 =\int_0^1|u'-u(1)|^2\,dx+(1+h)|u(1)|^2.
 $$
 
-所以 $h\ge-1$ 时型非负. 若 $h<-1$, 取 $u=x\in V$ 就有 $Q_h[x]=1+h<0$. 故充要条件是 $h\ge-1$.
+所以 $h\ge-1$ 时型非负. 若 $h<-1$, 取 $u=x\in V$ 就有 $\mathfrak q_h[x]=1+h<0$. 故充要条件是 $h\ge-1$.
 
 #### 习题 5.4 的解答
 
@@ -671,7 +678,7 @@ $$
 
 **不同的边界条件.** [[正则Sturm-Liouville问题#1.3.1 方程与边界条件|分离条件]] · [[特征值渐近与Weyl公式#9.5 Dirichlet 与 Neumann 的比较|Dirichlet 与 Neumann 比较]] · [[边界条件与Krein模型#^krein-domain|耦合条件]]
 
-**导数与端点.** [[从L2展开到能量空间#^eq-energy-integer-domain|迭代边界条件]] · [[正交多项式与Krein-Sobolev系#^legendre-flux-traces|退化端点的通量]]
+**导数与端点.** [[从L2展开到能量空间#^eq-energy-integer-domain|迭代边界条件]] · [[专题一 奇异端点的选解#^legendre-flux-traces|退化端点的通量]]
 
 - [[完备性与Fourier收敛#7.5 范数收敛, 端点与一致收敛|算子域上的一致收敛]]
 - [[特征值的变分刻画与单调性#^form-absolute|型域上的绝对一致收敛]]

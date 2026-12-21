@@ -1,6 +1,6 @@
 ---
 title: "从物理问题到正则 SL 问题"
-date: '2026-12-19'
+date: '2026-12-21'
 tags:
 - SL
 - spectral-theory
@@ -9,9 +9,6 @@ aliases:
 - 正则 SL 问题
 - SL 边值问题
 stage_type: lecture
-latex_source: F:\LaTeX\SL_Spectral_Theory_Lecture\chapters\01_physics_to_sl.tex
-latex_master: F:\LaTeX\SL_Spectral_Theory_Lecture\SL_Spectral_Theory_Lecture_Notes.tex
-latex_pdf: F:\LaTeX\SL_Spectral_Theory_Lecture\SL_Spectral_Theory_Lecture_Notes.pdf
 status: audited
 prerequisites: []
 lecture_chapter: 1
@@ -196,10 +193,10 @@ $$
 > \tag{1.17}
 > $$
 >
-> 且在两端满足**分离型边界条件** (Separated Boundary Conditions):
+> 且满足用通量 $py'$ 表示的**分离型边界条件** (Separated Boundary Conditions):
 >
 > $$
-> K y(a)-L y'(a)=0,\qquad M y(b)+N y'(b)=0,
+> K y(a)-L(py')(a)=0,\qquad M y(b)+N(py')(b)=0,
 > \tag{1.18}
 > $$
 >
@@ -215,7 +212,7 @@ $$
 ^regular-separated
 
 > [!note] 注 1.2. 分离条件的角度表示
-> 分别将两个端点的系数归一化. 令
+> 每一端的两个系数同时变号不改变条件. 先分别选取符号, 使 $(K,L)$ 和 $(M,-N)$ 的第二分量非负; 第二分量为零时, 令第一分量为正. 再归一化, 取 $\alpha,\beta\in[0,\pi)$ 使
 >
 > $$
 > \cos\alpha=\frac{K}{\sqrt{K^2+L^2}},\qquad
@@ -234,18 +231,18 @@ $$
 > 则边界条件等价于
 >
 > $$
-> y(a)\cos\alpha-y'(a)\sin\alpha=0,
-> \qquad
-> y(b)\cos\beta-y'(b)\sin\beta=0.
+> y(a)\cos\alpha-(py')(a)\sin\alpha=0,\qquad
+> y(b)\cos\beta-(py')(b)\sin\beta=0.
 > \tag{1.22}
 > $$
-> 同一端点的两个系数同时变号不改变条件, 故边界角只需确定到模 $\pi$. 例如可取 $\alpha,\beta\in[0,\pi)$, 也可取 $\alpha\in[0,\pi)$, $\beta\in(0,\pi]$. 若改用通量 $py'$ 代替 $y'$, 须将上式中导数的系数分别除以 $p(a)$ 和 $p(b)$. 将所得的两对系数重新归一化, 即得[[特征值渐近与Weyl公式#^bc-original|第 9 章按通量定义的边界角]]. 换到新变量时, [[Liouville标准形#2.2.2 边界条件变成角度方程|相位的端点条件]]也要相应改变.
+>
+> 在任一端点 $e$, 角 $\gamma$ 为 $0$ 时有 $y(e)=0$; 否则 $(py')(e)=y(e)\cot\gamma$. 这里 $\gamma$ 在左端为 $\alpha$, 在右端为 $\beta$.
 
 > [!note] 注 1.3. 物理动机: 边界条件的含义
 > 以小振幅弦振动为例, $p$ 是张力, $py'$ 表示张力的横向分量.
 > - **固定端** (Dirichlet): $y=0$, 端点位移为零. 在热传导中这对应给定零温度.
 > - **自由端** (Neumann): $py'=0$, 即 $y'=0$. 在热传导中这对应绝热端.
-> - **弹性支撑** (Robin): 若两端各接一根弹簧, 两端的外法向相反, 故[[自伴边界条件与Hilbert空间框架#^robin-convention|边界条件]]为 $(py')(a)=h_a y(a)$, $(py')(b)=-h_b y(b)$, 其中 $h_a,h_b$ 为弹簧刚度.
+> - **弹性支撑** (Robin): 若两端各接一根弹簧, 两端的外法向相反, 故[[自伴边界条件与Hilbert空间框架#^robin-convention|边界条件]]为 $(py')(a)=h_a y(a)$, $(py')(b)=-h_b y(b)$, 其中 $h_a,h_b$ 为弹簧刚度. 因而 $h_a=\cot\alpha$, $h_b=-\cot\beta$.
 > - **周期条件**: $y(a)=y(b)$, $(py')(a)=(py')(b)$ 把两端连在一起, 不属于分离条件. 只有当 $p(a)=p(b)$ 时, 通量相等才可等价地写成 $y'(a)=y'(b)$.
 >
 > 振动方程中, 正特征值 $\lambda$ 对应角频率 $\sqrt\lambda$, 零特征值对应零频率. [[特征函数正交性与广义Fourier级数#^sl-simple-separated|特征值实性与不同特征值的模态正交性]]来自分部积分. 对于有唯一静态响应的保守弦, 交换施力点和测量点不改变位移响应, 这就是[[Green函数预解式与紧性#^green-formula|Green 核的对称性]]所表达的互易性 (Reciprocity).
@@ -253,7 +250,7 @@ $$
 ### 1.3.2 例子
 
 > [!example] 例 1.1. Dirichlet 问题
-> 取 $[0,l]$, $p=r=1$, $q=0$, 两端都令位移为零:
+> 取 $[a,b]=[0,l]$, $p=r=1$, $q=0$, 从 $n=1$ 起给特征值编号. 两端都令位移为零:
 >
 > $$
 > -y''=\lambda y,\qquad y(0)=y(l)=0.
@@ -277,7 +274,7 @@ $$
 > 用积化和差公式积分可知, 这些函数在 $[0,l]$ 上关于权 $1$ 两两正交.
 
 > [!example] 例 1.2. 自由端的零模态
-> 在 $[0,\pi]$ 上取 Neumann 条件:
+> 在 $[0,\pi]$ 上, 谱序号仍从 $n=1$ 起, 但自由端允许频率 $k=0$. 考察 Neumann 问题:
 > $$
 > -y''=\lambda y,\qquad y'(0)=y'(\pi)=0.
 > $$
@@ -289,7 +286,7 @@ $$
 > $$
 > \lambda_{k+1}=k^2,\qquad y_{k+1}(x)=\cos(kx),\qquad k=0,1,2,\ldots.
 > $$
-> 自然频率 $k$ 从 $0$ 起, 谱序号 $n=k+1$ 从 $1$ 起. 两个例子中的微分表达式相同, 不同的是端点是否允许非零常数解.
+> 因而频率 $k$ 的谱序号是 $n=k+1$. 两个例子中的微分表达式相同, 不同的是端点是否允许非零常数解.
 
 > [!note] 定理 1.1. 实分离条件下的经典特征值为实数
 > 在本章的[[#^regular-separated|正则假设]]与实分离边界条件下, 每个特征值 $\lambda$ 都是实数.
@@ -301,7 +298,7 @@ $$
 	=\int_a^b(p|y'|^2+q|y|^2)\,dx-[py'\overline y]_a^b.
 $$
 
-每个端点或者 $y=0$, 或者 $y'=hy$ 且 $h$ 为实数. 因而 $py'\overline y$ 或为零, 或为 $ph|y|^2$, 右边为实数. 由 $r>0$ 和 $y\not\equiv0$ 知左边的积分严格为正, 所以 $\lambda$ 为实数. $\square$
+在角为 $\gamma$ 的端点, 若 $\gamma=0$ 则 $y=0$; 否则 $py'\overline y=|y|^2\cot\gamma$. 因此边界项为实数. 由 $r>0$ 和 $y\not\equiv0$ 知 $\int_a^b r|y|^2\,dx>0$, 故 $\lambda$ 为实数. $\square$
 
 实性不保证非负性. 例如在自由端的例子中把 $q=0$ 改成 $q=-1$, 常数特征函数的特征值就从 $0$ 变为 $-1$.
 
@@ -487,13 +484,13 @@ $$
 
 [[#习题 1.7|返回题目]]
 
-**[主线]** 在 $x=a$ 处, 向量 $(u(a),(pu')(a))$ 与 $(v(a),(pv')(a))$ 都满足 $K\xi_1-L\xi_2=0$. 因 $(K,L)\ne(0,0)$, 其解空间是一维的, 故两向量线性相关, 即
+**[主线]** 由[[#^regular-separated|分离条件]], 在 $x=a$ 处, 向量 $(u(a),(pu')(a))$ 与 $(v(a),(pv')(a))$ 都满足 $K\xi_1-L\xi_2=0$. 这条直线由 $(\sin\alpha,\cos\alpha)$ 张成, 故两向量线性相关, 即
 
 $$
 [u,v](a)=u(a)(pv')(a)-(pu')(a)v(a)=0.
 $$
 
-同理, 在 $x=b$ 处用 $M\xi_1+N\xi_2=0$ 得
+在 $x=b$ 处, $M\xi_1+N\xi_2=0$ 给出由 $(\sin\beta,\cos\beta)$ 张成的直线, 同理得
 
 $$
 [u,v](b)=u(b)(pv')(b)-(pu')(b)v(b)=0.

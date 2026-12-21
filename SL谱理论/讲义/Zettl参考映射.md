@@ -1,4 +1,4 @@
-# 参考文献、物理模型对照与 Zettl 专著章节映射
+# 文献与来源说明
 
 ## 与 Zettl《Sturm--Liouville Theory》的章节对照
 
@@ -15,7 +15,8 @@
 | [[完备性与Fourier收敛\|第 7 章]] | 紧自伴谱定理与特征函数完备性 | Ch. 4 §4.11–§4.12; Ch. 16 | 紧自伴谱定理与特征展开; 振荡定理另参阅[[#^src-teschl-ode\|Teschl]] 第 5.5 节 |
 | [[特征值的变分刻画与单调性\|第 8 章]] | 变分原理, 系数单调性与方向导数 | Ch. 4 §4.9; Ch. 5 §5.5–§5.6; Ch. 3 §3.6 | 单调性定理, 特征值不等式与可微性 |
 | [[特征值渐近与Weyl公式\|第 9 章]] | 特征值渐近与 Weyl 公式 | Ch. 4 §4.3, §4.5, §4.8; Ch. 3 §3.7 | Prüfer 相位比较, Weyl 计数与特征值渐近, 比值下确界 |
-| 第 10–17 章 | 左定空间与指定族的完备性 | 另见[[#理论来源层次说明\|现代文献与未刊文稿]] | 区分变号权问题与正自伴算子的幂域 |
+| [[专题一 奇异端点的选解\|专题一]] | 奇异端点的选解 | 由第 2, 5, 9 章的例子继续 | 局部解、端点通量与自伴实现 |
+| 第 10–17 章及专题二 | 左定空间与指定族的完备性 | 另见[[#理论来源层次说明\|现代文献与未刊文稿]] | 区分变号权问题与正自伴算子的幂域 |
 | 第 18–20 章 | 稳定基, 宽度与高阶删项 | 书内推导, 非逐节对照 | 用第 12–17 章的谱表, 消元与投影构造近似 |
 
 ## 物理模型与数学概念对照表
@@ -27,9 +28,9 @@
 | 简支压杆 | $EIy''''+Py''=0$ | $-EIy''=Py$ | 第 1 章: 临界载荷 |
 | 弦的端点 | 固定, 自由, 弹性支撑 | 分离型边界条件 | 第 1, 5 章: 边界能量 |
 | 变密度弦 | $\rho u_{tt}=(Tu_x)_x$ | $-(Ty')'=\omega^2\rho y$ | 第 1, 2, 8 章: Rayleigh 商 |
-| 圆膜 | $u_{tt}=v^2\Delta u$ | Bessel 方程 | 第 2, 13 章: 径向模态 |
+| 圆膜 | $u_{tt}=v^2\Delta u$ | Bessel 方程 | 第 2 章, [[专题一 奇异端点的选解#^eq-radial-bessel-model\|专题一]]: 径向模态 |
 | 均匀悬挂链 | $u_{tt}=g(xu_x)_x$ | $-(xy')'=(\omega^2/g)y$ | 第 2 章: 自由端的有界解 |
-| 球面角向问题 | 球坐标下的 Laplace 方程 | Legendre 方程 | 第 2, 13 章: 端点选解 |
+| 球面角向问题 | 球坐标下的 Laplace 方程 | Legendre 方程 | 第 2 章, [[专题一 奇异端点的选解#^legendre-zero-flux\|专题一]]: 端点选解 |
 | 无限深势阱 | $-\psi''=E\psi$, 两端为零 | $p=r=1$, $q=0$ | 第 2, 3, 7 章: 能级与零点 |
 | 弦与管乐器 | $u_{tt}=v^2u_{xx}$ | $-y''=(\omega/v)^2y$ | 第 2, 3 章: 谐波与零点 |
 | 热传导 | $c\rho u_t=(ku_x)_x$ | $-(ky')'=\lambda c\rho y$ | 第 4, 7 章: 衰减与展开 |
@@ -106,36 +107,40 @@ Hilbert 空间的正交投影, 基与稳定性属于经典理论. 第 17 章的�
 
 ^src-heil
 
-[[#^src-jones-ii|已发表的 Krein–Sobolev 论文]]与第 14–16 章所据的六篇未刊文稿分别列出. 关于谱测度, 插值与扩张理论的引用结果, 见[[现代左定理论的阅读入口#^modern-entry|第 17 章]].
+[[#^src-jones-ii|Jones 等人]]在第 6 节提出第二左定空间的多项式稠密性问题. 第 14–16 章的证明来源见下列手稿 [17]–[22]. 谱表示、插值与扩张理论的引文见[[专题二 一般左定理论与插值空间#^modern-entry|专题二]].
 
-第 4 章的[[特征函数正交性与广义Fourier级数#^kernel-dichotomy|单泛函闭包判据]]与第 16 章的[[约束与删项后的完备性#^finite-dual|有限条件版本]]、[[约束与删项后的完备性#^finite-moment-gram|有限矩阵判据]]均由对偶性和正交分解导出. 第 8–10 章的核展开, 移动零点与 Fourier 误差, 第 13 章的端点算例和第 18–20 章的逼近估计均在书内证明. 第 20 章用经典 Müntz 型方法求单项式距离, 借[[高阶左定空间中的构造与删项#^muntz-transfer|积分映射]]传递稠密性, 用[[高阶左定空间中的构造与删项#^strip-estimates|微分变换]]估计删项误差.
+第 4 章的[[特征函数正交性与广义Fourier级数#^kernel-dichotomy|单泛函闭包判据]]与第 16 章的[[约束与删项后的完备性#^finite-dual|有限条件版本]]、[[约束与删项后的完备性#^finite-moment-gram|有限矩阵判据]]均由对偶性和正交分解导出. 第 8–10 章的核展开, 移动零点与 Fourier 误差, 专题一的端点算例和第 18–20 章的逼近估计均在书内证明. 第 20 章用经典 Müntz 型方法求单项式距离, 借[[高阶左定空间中的构造与删项#^muntz-transfer|积分映射]]传递稠密性, 用[[高阶左定空间中的构造与删项#^strip-estimates|微分变换]]估计删项误差.
 
-## 配套研究项目证明文稿索引（BVE Research）
+## 未刊研究手稿
 
-以下六份 BVE research 项目文稿未署个人作者. 题名与日期依各稿题名页列出. “固定版本”链接指向讲义所用的 2026-09-22 仓库快照中的对应源码.
+以下手稿均出自 BVE research 研究组, 未署个人作者. 每条手稿附有所引版本的链接. 手稿标题中的 $H^2,H^3$ 沿用原记号, 分别指本书的 $\mathcal H_c^2,\mathcal H_c^3$.
 
-### BVE-H2
+**[17]** BVE research. *第二左定空间 $H^2[-1,1]$ 中多项式基的解析完备性: 证明文档*. 2026-08-04. [未刊研究手稿](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/2a81b608d53e3decee04c46716a8d8f8c2d9b1b4/docs/SL_h2_completeness_proof.tex). 第 14 章的等距传输与矩递推见第 2–4 节.
 
- BVE research 项目文稿. *第二左定空间 $H^2[-1,1]$ 中多项式基的解析完备性: 证明文档*. 2026-08-04. 未刊证明文稿. [固定版本](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/2a81b608d53e3decee04c46716a8d8f8c2d9b1b4/docs/SL_h2_completeness_proof.tex); 仓库内位置: `docs/SL_h2_completeness_proof.tex`.
+^ms-second
 
-### BVE-H3
+**[18]** BVE research. *第三左定空间 $H^3[-1,1]$ 中多项式基的解析完备性: 证明文档*. 2026-08-04 初稿, 2026-09-20 修订. [未刊研究手稿](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/2a81b608d53e3decee04c46716a8d8f8c2d9b1b4/docs/SL_h3_completeness_proof.tex). 第 14 章的第三阶证明见第 2–5 节.
 
- BVE research 项目文稿. *第三左定空间 $H^3[-1,1]$ 中多项式基的解析完备性: 证明文档*. 2026-08-04 初稿, 2026-09-20 修订. 未刊证明文稿. [固定版本](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/2a81b608d53e3decee04c46716a8d8f8c2d9b1b4/docs/SL_h3_completeness_proof.tex); 仓库内位置: `docs/SL_h3_completeness_proof.tex`.
+^ms-third
 
-### BVE-FRAC
+**[19]** BVE research. *稀疏多项式族的完整非负阶稠密窗口与成员阈值*. 2026-08-05 初稿, 2026-09-20 勘误, 2026-09-21 补证. [未刊研究手稿](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/2a81b608d53e3decee04c46716a8d8f8c2d9b1b4/docs/SL_fractional_left_definite.tex). 第 15 章的成员阈值、图核心及稠密区间见第 3–5 节.
 
- BVE research 项目文稿. *稀疏多项式族的完整非负阶稠密窗口与成员阈值*. 2026-08-05 初稿, 2026-09-20 勘误, 2026-09-21 补证. 未刊证明文稿. [固定版本](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/2a81b608d53e3decee04c46716a8d8f8c2d9b1b4/docs/SL_fractional_left_definite.tex); 仓库内位置: `docs/SL_fractional_left_definite.tex`.
+^ms-fractional
 
-### BVE-COF
+**[20]** BVE research. *第二左定空间中余有限稀疏子族的精确闭包*. 2026-09-21. [未刊研究手稿](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/2a81b608d53e3decee04c46716a8d8f8c2d9b1b4/docs/SL_cofinite_left_definite.tex). 第 16 章的两迹分类与 Green 表示见第 3–6 节.
 
- BVE research 项目文稿. *第二左定空间中余有限稀疏子族的精确闭包*. 2026-09-21. 未刊证明文稿. [固定版本](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/2a81b608d53e3decee04c46716a8d8f8c2d9b1b4/docs/SL_cofinite_left_definite.tex); 仓库内位置: `docs/SL_cofinite_left_definite.tex`.
+^ms-cofinite
 
-### BVE-PROJ
+**[21]** BVE research. *投影稠密性与有限矩检验的修复证明*. 2026-09-21. [未刊研究手稿](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/2a81b608d53e3decee04c46716a8d8f8c2d9b1b4/docs/SL_projection_moment_repairs.tex). 第 16 章的投影、三角尾部与有限表示元条件见第 2–3, 6–7 节.
 
- BVE research 项目文稿. *投影稠密性与有限矩检验的修复证明*. 2026-09-21. 未刊证明文稿. [固定版本](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/2a81b608d53e3decee04c46716a8d8f8c2d9b1b4/docs/SL_projection_moment_repairs.tex); 仓库内位置: `docs/SL_projection_moment_repairs.tex`.
+^ms-projection
 
-### BVE-MOM
+**[22]** BVE research. *边界约束 Hilbert 空间中多项式稠密的一般准则: 充分条件, 矩刻画与临界指数*. 2026-08-05 初稿, 2026-09-20 修订, 所引版本含 2026-09-21 补充. [未刊研究手稿](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/2a81b608d53e3decee04c46716a8d8f8c2d9b1b4/docs/SL_denseness_criteria.tex). 第 16 章的形式矩与对角临界指数见第 2, 6 节.
 
- BVE research 项目文稿. *边界约束 Hilbert 空间中多项式稠密的一般准则: 充分条件, 矩刻画与临界指数*. 2026-08-05 初稿, 题名页标注 2026-09-20 修订; 所引文件含 2026-09-21 补充. 未刊证明文稿. [固定版本](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/2a81b608d53e3decee04c46716a8d8f8c2d9b1b4/docs/SL_denseness_criteria.tex); 仓库内位置: `docs/SL_denseness_criteria.tex`.
+^ms-moments
+
+**[23]** BVE research. *全序列相邻特征值比值的下确界: $\inf_{n,\rho}\lambda_{n+1}/\lambda_n=1$*. 2026-08-05. [未刊研究手稿](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/2a81b608d53e3decee04c46716a8d8f8c2d9b1b4/docs/SL_inf_ratio_proof.tex). 第 9 章关于谱序号与密度的联合下确界问题见第 1–2 节.
+
+^ms-ratio
 
 返回 [[SL谱理论讲义总览]].

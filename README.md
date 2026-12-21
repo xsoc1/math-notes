@@ -20,7 +20,7 @@
 
 | 课程与主题 | 讲义 |
 | --- | ---: |
-| [SL 谱理论](SL谱理论/讲义/SL谱理论讲义总览.md)　Sturm–Liouville 谱理论与左定空间：自伴实现、函数系完备性与多项式逼近 | [20 篇](https://xsoc1.github.io/math-notes/#course/SL谱理论/1) |
+| [SL 谱理论](SL谱理论/讲义/SL谱理论讲义总览.md)　Sturm–Liouville 谱理论与左定空间：自伴实现、函数系完备性与多项式逼近（20 章、2 篇选读专题） | [22 篇](https://xsoc1.github.io/math-notes/#course/SL谱理论/1) |
 | [变分法](变分法/讲义/变分法基本引理.md)　测试函数与变分法基本引理 | [全文](https://xsoc1.github.io/math-notes/#note/变分法/讲义/变分法基本引理) |
 | [代数几何初步](代数几何初步/讲义/Undergraduate%20Algebraic%20Geometry.md)　Reid 代数几何双语讲义 | [全文](https://xsoc1.github.io/math-notes/#note/代数几何初步/讲义/Undergraduate%20Algebraic%20Geometry) |
 | [代数几何 · 浙大暑校](2026浙大暑期学校/课程总结.md)　平面曲线、仿射簇与专题习题解析 | [2 篇](https://xsoc1.github.io/math-notes/#course/代数几何课程记录/1) |

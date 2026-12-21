@@ -1,9 +1,10 @@
 import {el,collection,button,small,link,select,field,toggle,tasks,copy} from "./qa-ui.js";
 import {session_store,new_thread,export_thread} from "./qa-store.js";
-import {client,models,message,money,estimate} from "./qa-client.js";
+import {client,models,message,money,estimate,cost_hint} from "./qa-client.js";
 import {materials,outbound} from "./qa-sources.js";
 import {looks_secret,prepare,submit,generate} from "./qa-session.js";
 import {settings} from "./qa-settings.js";
+import {panel_resize} from "./qa-resize.js";
 import {cited_path} from "./usage.js";
 import {bubble} from "./qa-answers.js";
 import {material_editor,review_source,symbol_notes,local_work} from "./qa-materials.js";
@@ -29,9 +30,11 @@ export async function questions(panel,host)
 	const close=small("收起答疑",host.close,"x");
 	const expand=small("展开答疑",()=>
 	{
+		host.pin();
 		const large=panel.classList.toggle("large");
 		expand.title=large?"缩小答疑":"展开答疑";
 		expand.setAttribute("aria-label",expand.title);
+		reflow();
 	},"expand");
 	expand.classList.add("qa-expand");
 	top.append(back,name,history,fresh,setup,expand,close);
@@ -55,6 +58,10 @@ export async function questions(panel,host)
 	const bottom=collection("qa-footer",notice,supplements,composer,charge);
 	chat.append(topic,feed,bottom);
 	panel.replaceChildren(top,chat,detail);
+	const resize=panel_resize(panel,host.pin,()=>
+	{
+		if(!chat.hidden){height();reflow();}
+	});
 	try
 	{
 		store=await session_store();
@@ -68,7 +75,8 @@ export async function questions(panel,host)
 			threads.set(t.id,t);
 		}
 		const device=await store.device();
-		if(device) connection=client(device);
+		if(device) connection=client(device,true,auth=>
+			store.update_expiry(auth).catch(()=>notify("本机未能更新授权期限，可在连接设置中重新查询。")));
 	}
 	catch {store=null;}
 	function save(t=thread)
@@ -110,10 +118,11 @@ export async function questions(panel,host)
 	document.addEventListener("visibilitychange",()=>{if(document.hidden) flush();});
 	function keyboard()
 	{
-		if(panel.hidden || !window.visualViewport) return;
+		if(panel.hidden) return;
 		const v=window.visualViewport;
-		const keyboard=v.scale===1?Math.max(0,innerHeight-v.height-v.offsetTop):0;
+		const keyboard=v?.scale===1?Math.max(0,innerHeight-v.height-v.offsetTop):0;
 		document.body.style.setProperty("--qa-keyboard",keyboard+"px");
+		resize.sync();
 	}
 	window.visualViewport?.addEventListener("resize",keyboard);
 	window.visualViewport?.addEventListener("scroll",keyboard);
@@ -147,7 +156,7 @@ export async function questions(panel,host)
 		send.setAttribute("aria-label",busy?"停止生成":"发送问题");
 		const cost=estimate(outbound(thread,""));
 		charge.textContent=(connection?"已连接":"未连接")+"  ·  预估 "+money(cost.expected);
-		charge.title="按输入字节与输出上限估算，实际以账单为准。网关暂时预留 "+money(cost.hold);
+		charge.title=cost_hint(connection?.budget,cost.hold);
 		notice.textContent=active && !busy?"另一条会话正在生成回答。":saveError || !store?"本机存储不可用，请及时导出对话。":
 			!navigator.onLine?"当前离线，可以保存草稿、查看历史和本地核验。":thread.temporary?"无痕会话，收起后清除。":"";
 		notice.hidden=!notice.textContent;
@@ -238,7 +247,7 @@ export async function questions(panel,host)
 	function show_materials()
 	{
 		const root=page("本轮材料");
-		material_editor(root,{thread,host,source,save:()=>save(),attach,review:s=>review(s,show_materials),back:room});
+		material_editor(root,{thread,host,source,connection,save:()=>save(),attach,review:s=>review(s,show_materials),back:room});
 	}
 	function tools_view()
 	{
@@ -480,6 +489,7 @@ export async function questions(panel,host)
 			use(saved || new_thread(key,host.by_path.get(key)?.title || "新会话"));
 		}
 		opened=true;
+		keyboard();
 		const t=thread,id=++ticket;
 		room();timeline();
 		if(action==="path")
@@ -521,7 +531,6 @@ export async function questions(panel,host)
 			if(!input.value && t.draft) input.value=t.draft;
 			sync();
 		}
-		keyboard();
 	}
 	input.oninput=()=>{thread.draft=input.value;later();height();sync();};
 	input.onkeydown=e=>
@@ -538,6 +547,7 @@ export async function questions(panel,host)
 	});
 	return {open,leave()
 	{
+		resize.cancel();
 		flush();opened=false;ticket++;held=null;
 		detail.replaceChildren();detailBack=null;
 		if(thread?.temporary)

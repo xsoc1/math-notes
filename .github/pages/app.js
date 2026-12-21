@@ -199,6 +199,18 @@ function align_block(block,offset,pane=scroll)
 	lock.observe(pane===scroll?$("sheet"):$("reference"));
 	pins.set(pane,lock);
 }
+function pin_readers()
+{
+	function pin(article,pane,margin)
+	{
+		if(pane.scrollTop<=8 || article.closest("[hidden]")) return;
+		const top=pane.getBoundingClientRect().top;
+		const block=first_visible(article,top+margin+12);
+		if(block) align_block(block,block.getBoundingClientRect().top-top,pane);
+	}
+	if(current) pin(paper,scroll,inset());
+	if(other) pin($("reference"),side_scroll,0);
+}
 const inset=()=>$("pathbar").offsetHeight;
 function jump(node,pane=scroll)
 {
@@ -1090,14 +1102,12 @@ async function start()
 			if(snapshots.has(n) || by_path.get(n.p)?.version!==n.version) throw Error("stale");
 			return root;
 		},
+		pin:pin_readers,
 		layout(show)
 		{
-			const top=scroll.getBoundingClientRect().top;
-			const block=current && !paper.closest("[hidden]") && scroll.scrollTop>8 && first_visible(paper,top+inset()+12);
-			const offset=block && block.getBoundingClientRect().top-top;
+			pin_readers();
 			document.body.classList.toggle("qa-open",show);
 			$("qa-panel").hidden=!show;
-			if(block) align_block(block,offset);
 		}
 	});
 	$("show-favorites").disabled=false;

@@ -31,6 +31,16 @@ export async function session_store()
 		remove:id=>run("threads",s=>s.delete(id)),
 		clear:()=>run("threads",s=>s.clear()),
 		device:()=>run("auth",s=>s.get("device"),"readonly"),
+		update_expiry:({id,expires})=>run("auth",s=>
+		{
+			const req=s.get("device");
+			req.onsuccess=()=>
+			{
+				// A different tab may already have disconnected or paired again.
+				if(req.result?.id===id) s.put({...req.result,expires},"device");
+			};
+			return req;
+		}),
 		bind:device=>run("auth",s=>device?s.put(device,"device"):s.delete("device"))
 	};
 }

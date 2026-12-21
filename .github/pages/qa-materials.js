@@ -1,7 +1,7 @@
 import {outbound} from "./qa-sources.js";
 import {note_url} from "./common.js";
 import {button,collection,copy,el,field,link,tasks,toggle} from "./qa-ui.js";
-import {estimate,money} from "./qa-client.js";
+import {estimate,money,cost_hint} from "./qa-client.js";
 import {render_answer} from "./qa-render.js";
 
 export function symbol_notes(root,formula,sources,review)
@@ -55,7 +55,7 @@ export function review_source(root,source,{host,visit,compare})
 	}
 }
 
-export function material_editor(root,{thread,source,save,host,attach,review,back})
+export function material_editor(root,{thread,source,connection,save,host,attach,review,back})
 {
 	const options=collection("qa-actions");
 	const stack=el("div","","qa-materials");
@@ -137,7 +137,7 @@ export function material_editor(root,{thread,source,save,host,attach,review,back
 		const data=el("pre",JSON.stringify({任务:tasks[request.mode],问题:request.question,材料:request.sources,历史:request.history},null,2));
 		const {size,expected,hold}=estimate(request);
 		payload.replaceChildren(el("summary","查看发送文本 · "+Math.ceil(size/1024)+" KiB · 约 "+money(expected)),data,
-			el("p","本轮临时预留 "+money(hold)+" 的网关额度，收到用量后结算。实际费用以服务商账单为准。","qa-hint"),
+			el("p",cost_hint(connection?.budget,hold),"qa-hint"),
 			button("复制发送文本",()=>copy(data.textContent,host.notify),"qa-secondary"));
 	}
 	const formulas=el("details","","qa-formula-find"),tex=el("input"),found=el("div","","qa-suggest");

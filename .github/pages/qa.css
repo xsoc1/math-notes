@@ -1,5 +1,8 @@
 /* The assistant shares the existing rail. Nothing overlays a proof or canvas. */
-body.qa-open{--qa-width:clamp(352px,31vw,480px);--qa-height:min(49dvh,540px)}
+body.qa-open{
+	--qa-width:var(--qa-user-width,clamp(352px,31vw,480px));
+	--qa-height:var(--qa-user-height,min(49dvh,540px))
+}
 body.qa-open #reader,body.qa-open #graph{margin-right:var(--qa-width)}
 body.qa-open #reader{--rail:0px}
 body.qa-open #graph{padding:0!important}
@@ -15,16 +18,70 @@ body.qa-open #graph .toolbar{flex-wrap:wrap;gap:6px}
 body.qa-open #graph .direction button{padding-inline:7px}
 body.qa-open #graph .toolbar .locate{min-width:108px;flex:1}
 @media(min-width:981px){
+	body.qa-open #scroll{container:qa-reader / inline-size}
+	body.qa-open #reader.split{container:qa-spread / inline-size;grid-template-rows:repeat(2,minmax(0,1fr))}
+	body.qa-open #reader.split :is(#scroll,#side){grid-row:1/-1}
+	body.qa-open #graph{container:qa-map / inline-size}
 	body.qa-open #graph #sky-search input{width:clamp(130px,14vw,220px)}
 }
 body.qa-open #graph #map-views{--view-gap:7px}
+/* The reader and the canvas can be considerably narrower than the viewport. */
+@container qa-spread (max-width:740px){
+	body.qa-open #reader.split #scroll{grid-area:1/1/2/-1}
+	body.qa-open #reader.split #side{grid-area:2/1/3/-1;border-left:0;border-top:2px solid var(--border)}
+	#reader.split #side-head{background:var(--panel)}
+}
+@container qa-spread (max-width:850px){
+	#reader.split #sheet,#reader.split #reference{padding-inline:18px}
+}
+@container qa-reader (max-width:750px){
+	#scroll #catalog{padding-inline:22px}
+	#catalog .banner svg{max-width:120px;top:0}
+	#catalog .subject{flex-wrap:wrap;gap:9px 12px;padding:14px 0}
+	#catalog .subject-name{flex-basis:calc(100% - 52px)}
+	#catalog .subject a{width:auto;flex:1;padding:7px 9px;gap:6px;background:var(--panel);white-space:nowrap}
+	#catalog .subject .structured{flex:1.35}
+}
+@container qa-map (max-width:780px){
+	#graph #map-head{padding-inline:10px}
+	#graph #map-views button{gap:4px;padding-inline:6px;font-size:13px}
+	body.qa-open #graph #sky-search input{width:clamp(92px,calc(100cqw - 410px),174px)}
+	body.qa-open #graph #free-tools.toolbar{
+		display:grid;gap:6px;margin:10px 10px 0;font-size:13px;
+		grid-template-columns:74px 66px minmax(120px,1fr) minmax(190px,1.5fr)
+	}
+	#free-tools #mode{grid-area:1/1/2/3}
+	#free-tools #picker{grid-area:1/3/2/4}
+	#free-tools .direction{grid-area:1/4/2/5}
+	body.qa-open #graph #free-tools .direction button{padding-inline:3px}
+	#free-tools :is(#mode,#course,#compare,#paths,.locate label){padding-inline:7px;white-space:nowrap}
+	#free-tools :is(#compare,#paths) .i,#free-tools .direction span{display:none}
+	#free-tools #depth{justify-content:space-between;padding-inline:4px;gap:0}
+	#free-tools #depth label{margin:0}
+	#free-tools .locate input{width:100%;min-width:0}
+	#graph #star-legend .sky-tally,#graph #star-legend .band-label{display:none}
+	#graph #star-legend .band-short{display:block}
+	#graph #star-tools{inset:9px 10px auto;gap:5px;flex-wrap:wrap}
+	#graph #star-tools button,#graph #star-legend button{padding-inline:7px;font-size:12.5px}
+	#graph #star-zoom{bottom:calc(20px + var(--control))}
+	#graph #star-legend{bottom:9px;left:10px;max-width:calc(100% - 20px)}
+}
 #qa-panel{
 	--qa-inset:17px;
+	container:qa-panel / size;
 	position:fixed;right:0;top:var(--header);bottom:calc(var(--bottom) + var(--qa-keyboard,0px));z-index:8;
 	display:flex;flex-direction:column;width:var(--qa-width);min-height:0;
 	color:var(--text);background:var(--bg);border-left:1px solid var(--border);font-size:14px;line-height:1.65;
 	isolation:isolate;overflow:hidden;overflow-wrap:anywhere;text-align:left
 }
+.qa-grip{
+	position:absolute;inset:0 auto 0 0;width:11px;display:grid;place-items:center;z-index:1;
+	cursor:col-resize;touch-action:none;user-select:none;-webkit-user-select:none;outline-offset:-2px
+}
+.qa-grip::before{content:"";width:4px;height:46px;background:var(--wire);border-radius:5px}
+.qa-grip::after{content:"";position:absolute;width:22px;height:84px}
+.qa-grip:is(:hover,:focus-visible,.moving)::before{background:var(--accent)}
+.qa-grip.moving::after{position:fixed;inset:0;width:auto;height:auto}
 #qa-panel button{
 	width:auto;height:auto;min-width:0;min-height:34px;line-height:1.45;font-size:13px;
 	justify-content:center;gap:6px;padding:5px 9px;font-weight:500
@@ -159,6 +216,10 @@ body.qa-open #graph #map-views{--view-gap:7px}
 	body.qa-open.drawer #shade{display:block!important;inset:0;position:absolute;background:#171b3550;z-index:3}
 }
 @media(max-width:980px){
+	.qa-grip{position:relative;inset:auto;flex:none;width:100%;height:16px;cursor:row-resize}
+	.qa-grip::before{width:46px;height:4px}
+	.qa-grip::after{width:90px;height:24px}
+	#qa-panel.large .qa-grip{display:none}
 	body.qa-open:has(#qa-panel.large){--qa-height:calc(var(--workspace) - var(--qa-keyboard,0px))}
 	body.qa-open :is(#reader,#graph){
 		margin-right:0;height:max(0px,calc(var(--workspace) - var(--qa-height) - var(--qa-keyboard,0px)))
@@ -191,12 +252,21 @@ body.qa-open #graph #map-views{--view-gap:7px}
 	#qa-panel .qa-welcome .qa-active-source span{display:none}
 	#qa-panel .qa-welcome .qa-prompt{min-height:32px}
 }
-@media(max-height:570px) and (max-width:980px){
+@media(max-height:485px) and (max-width:980px){
 	body.qa-open{--qa-height:calc(var(--workspace) - var(--qa-keyboard,0px))}
+	#qa-panel :is(.qa-grip,.qa-expand){display:none}
 }
 @media(max-height:520px){
 	#qa-panel .qa-topic{display:none}
 	#qa-panel .qa-bar{padding-block:3px}
 	#qa-panel .qa-footer{padding-block:0}
 	#qa-panel #qa-input{min-height:38px;max-height:75px}
+}
+@container qa-panel (max-height:440px){
+	#qa-panel .qa-topic{display:none}
+	#qa-panel .qa-bar{min-height:42px;padding-block:2px}
+	#qa-panel .qa-compose{gap:3px;padding:5px}
+	#qa-panel .qa-footer{padding-block:1px}
+	#qa-panel #qa-input{min-height:40px;max-height:clamp(40px,calc(100cqh - 280px),110px)}
+	#qa-panel .qa-feed{padding-block:8px}
 }

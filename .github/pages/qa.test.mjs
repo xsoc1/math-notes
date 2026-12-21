@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {JSDOM} from "jsdom";
-import {read_answer,pairing,estimate} from "./qa-client.js";
+import {read_answer,pairing,estimate,usage_summary,cost_hint} from "./qa-client.js";
+import {panel_resize} from "./qa-resize.js";
 import {new_thread} from "./qa-store.js";
 import {materials,selection_text} from "./qa-sources.js";
 import {submit,prepare,generate} from "./qa-session.js";
@@ -10,6 +11,81 @@ import {verify,find_math} from "./qa-tools.js";
 import {local_work} from "./qa-materials.js";
 
 const site=new URL("https://xsoc1.github.io/math-notes/");
+test("usage reports distinguish no ceiling, a finite budget and an unqueried gateway",()=>
+{
+	const unlimited={used:26700000,limit:null},limited={used:7000000,limit:20000000};
+	assert.equal(usage_summary(unlimited),"本月估算 ¥26.7000 · 无月度上限");
+	assert.equal(usage_summary(limited),"本月已用及预留 ¥7.0000 / ¥20.0000");
+	assert.doesNotMatch(usage_summary(null),/¥|无月度上限/);
+	assert.doesNotMatch(cost_hint(unlimited,2000000),/预留/);
+	assert.match(cost_hint(limited,2000000),/预留 ¥2.0000/);
+});
+
+test("the QA divider keeps separate sizes across rotation, cancelled drags, keyboard and reset",t=>
+{
+	const {window}=new JSDOM('<header></header><aside id="qa-panel"></aside>',{url:site});
+	let frame,room=1100;
+	Object.assign(globalThis,{document:window.document,window,location:window.location,
+		localStorage:window.localStorage,innerWidth:1194,requestAnimationFrame:fn=>{frame=fn;return 1;},
+		cancelAnimationFrame:()=>{frame=null;}});
+	t.after(()=>
+	{
+		window.close();
+		for(const k of ["document","window","location","localStorage","innerWidth","requestAnimationFrame","cancelAnimationFrame"]) delete globalThis[k];
+	});
+	const panel=document.querySelector("aside");
+	panel.getBoundingClientRect=()=>({bottom:room});
+	const {sync}=panel_resize(panel,()=>{},()=>{});
+	sync();
+	const grip=panel.querySelector('[role="separator"]'),size=()=>Number(grip.getAttribute("aria-valuenow"));
+	grip.setPointerCapture=()=>{};
+	const point=(x,y)=>({pointerType:"touch",pointerId:5,isPrimary:true,button:0,clientX:x,clientY:y,preventDefault(){}});
+	const key=key=>grip.dispatchEvent(new window.KeyboardEvent("keydown",{key}));
+	assert.equal(size(),370);
+	grip.onpointerdown(point(824,300));
+	grip.onpointermove(point(700,302));
+	frame();
+	assert.equal(size(),494);
+	grip.onpointerup(point(700,302));
+	globalThis.innerWidth=834;
+	sync();
+	assert.equal(grip.getAttribute("aria-orientation"),"horizontal");
+	assert.equal(size(),540);
+	grip.onpointerdown(point(406,560));
+	grip.onpointerup(point(409,420));
+	assert.equal(size(),680);
+	room=440;
+	sync();
+	assert.equal(size(),343);
+	room=1100;
+	sync();
+	assert.equal(size(),680);
+	document.body.classList.add("graph-mode");
+	sync();
+	assert.equal(grip.getAttribute("aria-valuemax"),"760");
+	document.body.classList.remove("graph-mode");
+	sync();
+	grip.onpointerdown(point(400,400));
+	grip.onpointermove(point(400,500));
+	grip.onpointercancel(point(400,500));
+	assert.equal(frame,null);
+	assert.equal(size(),680);
+	globalThis.innerWidth=1194;
+	sync();
+	assert.equal(size(),494);
+	key("ArrowRight");
+	assert.equal(size(),478);
+	key("Home");
+	assert.equal(size(),328);
+	key("Enter");
+	assert.equal(size(),370);
+	globalThis.innerWidth=834;
+	sync();
+	assert.equal(size(),680);
+	grip.ondblclick();
+	assert.equal(size(),540);
+});
+
 test("pairing accepts only complete Worker origins; the upstream key is not a credential here",()=>
 {
 	const origin="https://study.personal.workers.dev",code="5".repeat(64);

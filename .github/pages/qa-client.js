@@ -3,7 +3,7 @@ export const models={"deepseek-flash":"Flash","deepseek-v4-pro":"Pro"};
 const rates={"deepseek-flash":[2,8],"deepseek-v4-pro":[9,27]};
 const codes={
 	pair:"配对码无效、已使用或已过期。请重新生成。",
-	configuration:"请在自己的 Cloudflare 控制台检查网关 Secret 和额度配置。",
+	configuration:"请检查个人网关的 Secret、月度预算和设备授权设置。",
 	unavailable:"网关暂不可用，请检查网关设置。",
 	device:"设备授权已过期或被撤销，请重新配对。",
 	session:"本次授权已失效，请重新连接后再试。",
@@ -26,6 +26,17 @@ const codes={
 };
 export const message=code=>codes[code] || "网关未能完成请求，请核对状态。";
 export const money=fee=>"¥"+(fee/1e6).toFixed(4);
+export function usage_summary(info)
+{
+	if(!info) return "查询本月用量和设备授权状态，不调用模型。";
+	if(info.limit===null) return "本月估算 "+money(info.used)+" · 无月度上限";
+	return "本月已用及预留 "+money(info.used)+" / "+money(info.limit);
+}
+export function cost_hint(budget,hold)
+{
+	if(budget?.limit!=null) return "本轮预留 "+money(hold)+"，收到用量后结算。实际费用以 DeepSeek 账单为准。";
+	return "按输入字节与输出上限估算，实际费用以 DeepSeek 账单为准。";
+}
 export function estimate(request)
 {
 	const [input,output]=rates[request.model],size=utf8.encode(JSON.stringify(request)).length;
@@ -107,7 +118,7 @@ export async function read_answer(body,delta)
 
 // The private CryptoKey never leaves the browser. The gateway grants a
 // short session for a fresh challenge and checks revocation on every use.
-export function client(device)
+export function client(device,remember,on_expiry)
 {
 	gateway_origin(device.origin,location);
 	let session;
@@ -115,14 +126,23 @@ export function client(device)
 	{
 		if(session && session.expires>Date.now()+30000) return session;
 		const origin=gateway_origin(device.origin,location);
-		const {challenge}=await post(origin,"challenge",{device:device.id},null,signal);
-		const signed=utf8.encode(["math-notes-v1",origin,device.id,challenge].join("\n"));
+		const {challenge,permanent}=await post(origin,"challenge",{device:device.id},null,signal);
+		const proof=["math-notes-v1",origin,device.id,challenge];
+		const renew=remember && permanent===true;
+		if(renew) proof.push("permanent");
+		const signed=utf8.encode(proof.join("\n"));
 		const signature=hex(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},device.privateKey,signed));
-		const info=await post(origin,"session",{device:device.id,challenge,signature},null,signal);
+		const info=await post(origin,"session",{device:device.id,challenge,signature,remember:renew},null,signal);
 		if(info.protocol!==1 || !/^[a-f0-9]{64}$/.test(info.session) ||
+			!(info.budget===null || Number.isSafeInteger(info.budget) && info.budget>0) || !Number.isSafeInteger(info.used) ||
 			Object.entries(rates).some(([id,[input,output]])=>info.models?.[id]?.input!==input || info.models?.[id]?.output!==output))
 			fail("price");
 		session=info;
+		if((info.deviceExpires===null || Number.isSafeInteger(info.deviceExpires)) && device.expires!==info.deviceExpires)
+		{
+			device.expires=info.deviceExpires;
+			on_expiry?.(device);
+		}
 		return session;
 	}
 	async function call(path,data,signal)
@@ -132,7 +152,7 @@ export function client(device)
 		catch(e){if(e.code==="session") session=null;throw e;}
 	}
 	return {
-		device,
+		device,remember,
 		get budget(){return session && {limit:session.budget,used:session.used};},
 		async verify(){session=null;await authorize();},
 		async ask(request,signal,delta)
@@ -140,7 +160,11 @@ export function client(device)
 			if(estimate(request).size>65536) fail("too_large");
 			const response=await call("ask",request,signal);
 			const result=await read_answer(response.body,delta);
-			if(session) session.used=result.used;
+			if(session)
+			{
+				session.used=result.used;
+				session.budget=result.budget;
+			}
 			return result;
 		},
 		status:requestId=>call("status",{requestId}),
@@ -149,12 +173,12 @@ export function client(device)
 	};
 }
 
-export async function connect({origin,code},label)
+export async function connect({origin,code},label,remember)
 {
 	const keys=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},false,["sign","verify"]);
 	const {x,y}=await crypto.subtle.exportKey("jwk",keys.publicKey);
-	const {device,expires}=await post(origin,"pair",{code,label,key:{x,y}});
-	const connection=client({origin,id:device,expires,privateKey:keys.privateKey,label});
+	const {device,expires}=await post(origin,"pair",{code,label,key:{x,y},remember});
+	const connection=client({origin,id:device,expires,privateKey:keys.privateKey,label},remember);
 	await connection.verify();
 	return connection;
 }

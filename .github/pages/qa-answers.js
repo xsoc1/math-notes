@@ -67,6 +67,7 @@ export function bubble(t,ctx)
 	}
 	if(t.usage) turn.append(el("small","输入 "+t.usage.input+" · 输出 "+t.usage.output+" tokens · 网关估算 "+money(t.fee),"qa-usage"));
 	else if(t.fee) turn.append(el("small","未收到用量，本月预留 "+money(t.fee),"qa-usage"));
+	else if(t.fee===null) turn.append(el("small","未返回用量，费用请核对 DeepSeek 账单。","qa-usage"));
 	if(t.sources.length)
 	{
 		const list=el("details","","qa-tree");

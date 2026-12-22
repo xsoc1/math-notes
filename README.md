@@ -14,7 +14,7 @@
 | [拓扑学 · Munkres](拓扑学%20Munkres/拓扑学总览.md)　连通性、紧致性与度量化 | [306 篇](https://xsoc1.github.io/math-notes/#course/拓扑学%20Munkres/0) | [41 篇](https://xsoc1.github.io/math-notes/#course/拓扑学%20Munkres/1) |
 | [高等概率论](高等概率论/高等概率论总览.md)　[上册：测度与积分](高等概率论/结构化笔记/01_上册_测度论基础/上册总览.md) · [下册：条件期望与极限定理](高等概率论/结构化笔记/02_下册_高等概率论/下册总览.md) | [471 篇](https://xsoc1.github.io/math-notes/#course/高等概率论/0) | [3 篇](https://xsoc1.github.io/math-notes/#course/高等概率论/1) |
 | [数学物理方程](数学物理方程/课程笔记总览.md)　调和方程、热方程与波动方程 | [174 篇](https://xsoc1.github.io/math-notes/#course/数学物理方程/0) | [18 篇](https://xsoc1.github.io/math-notes/#course/数学物理方程/1) |
-| [李代数](李代数/李代数课程总览.md)　根系、Dynkin 图与 Kac–Moody 代数 | [162 篇](https://xsoc1.github.io/math-notes/#course/李代数/0) | [15 篇](https://xsoc1.github.io/math-notes/#course/李代数/1) |
+| [李代数](李代数/李代数课程总览.md)　根系、Dynkin 图与 Kac–Moody 代数 | [175 篇](https://xsoc1.github.io/math-notes/#course/李代数/0) | [16 篇](https://xsoc1.github.io/math-notes/#course/李代数/1) |
 
 ### 其他课程讲义
 

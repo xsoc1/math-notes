@@ -218,6 +218,13 @@ views:
       - property: source_chapter
         direction: ASC
   - type: table
+    name: 第十五讲推导要点
+    filters: 'file.hasTag("lie-structured") && !file.hasTag("navigation") && source_chapter.startsWith("§21.")'
+    order: [file.name, note_type, source_chapter, focus]
+    sort:
+      - property: sequence
+        direction: ASC
+  - type: table
     name: 讲义定义
     filters:
       and:

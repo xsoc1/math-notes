@@ -46,3 +46,6 @@ $$
 
 > [!info]- 在哪些地方用到
 > [[简单根的Gram矩阵与Cartan整数#^use-gram-two|简单根的 Gram 矩阵与 Cartan 整数]]
+
+> [!info]- 使用处 · 第十五讲
+> - [[仿射型的规范化标准不变型#^use-aff-form-proof|21.6 确定规范化：推导]]

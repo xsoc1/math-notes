@@ -2,7 +2,7 @@
 title: "课记与作业 · 矩阵判型与 Dynkin 图"
 tags: [lie-algebra, lie-navigation, mathematics/lie-algebras, navigation]
 note_type: "课次索引"
-source_chapter: "第 8—14 讲"
+source_chapter: "第 8—15 讲"
 ---
 
 # 课记与作业 · 矩阵判型与 Dynkin 图
@@ -25,6 +25,7 @@ source_chapter: "第 8—14 讲"
 | [[作业/作业13\|作业 13]] | 四种仿射型的 GCM 与中心；两种 C 型的 Cartan 配对，附解答 |
 | [[李代数第十四讲课程记录\|第十四讲：根的几何与标准不变双线性型]] | 从对偶同构到根长、夹角与标准商上的不变配对 |
 | [[作业/作业14\|作业 14]] | 两类根平面的配对与面积；生成元上的不变性，附解答 |
+| [[李代数第十五讲课程记录\|第十五讲：仿射型的标准不变双线性型]] | Kac 标数与对偶标数、典范中心元、标度元素、零号基本权和本原正虚根 |
 
 ^notes
 

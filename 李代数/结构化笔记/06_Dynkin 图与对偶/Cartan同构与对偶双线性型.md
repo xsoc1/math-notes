@@ -56,3 +56,9 @@ $$
 
 > [!info]- 在哪些地方用到
 > [[简单根的Gram矩阵与Cartan整数#^la-root-gram|简单根的 Gram 矩阵与 Cartan 整数]] · [[简单根的Gram矩阵与Cartan整数#^use-gram-eval|从哪个下标读出根长]] · [[根空间的正交性与相反根的括号#^use-opp-test|用零权空间测试括号]] · [[Cartan配对的不变延拓定理#^use-ext-unique|延拓的唯一性]]
+
+> [!info]- 使用处 · 第十五讲
+> - [[仿射型的Cartan同构与对偶配对#^la-aff-nu|21.10 计算对偶配对：陈述]]
+> - [[仿射型的Cartan同构与对偶配对#^use-aff-nu-proof|21.10 计算对偶配对：推导]]
+> - [[实根与虚根#^use-real-imag-proof-2|21.12 辨认实根：推导]]
+> - [[仿射标数和是正虚根#^use-delta-root-proof-3|21.13 构造非零根向量：推导]]

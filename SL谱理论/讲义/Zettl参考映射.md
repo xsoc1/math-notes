@@ -113,7 +113,7 @@ Hilbert 空间的正交投影, 基与稳定性属于经典理论. 第 17 章的�
 
 ## 未刊研究手稿
 
-以下手稿均出自 BVE research 研究组, 未署个人作者. 每条手稿附有所引版本的链接. 手稿标题中的 $H^2,H^3$ 沿用原记号, 分别指本书的 $\mathcal H_c^2,\mathcal H_c^3$.
+以下手稿均出自 BVE research 研究组, 未署个人作者. 点击各条中的“未刊研究手稿”可在 GitHub 查看所引版本的 LaTeX 源稿. 手稿标题中的 $H^2,H^3$ 沿用原记号, 分别指本书的 $\mathcal H_c^2,\mathcal H_c^3$.
 
 **[17]** BVE research. *第二左定空间 $H^2[-1,1]$ 中多项式基的解析完备性: 证明文档*. 2026-08-04. [未刊研究手稿](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/2a81b608d53e3decee04c46716a8d8f8c2d9b1b4/docs/SL_h2_completeness_proof.tex). 第 14 章的等距传输与矩递推见第 2–4 节.
 

@@ -20,6 +20,8 @@ properties:
     displayName: 审阅
   note.lecture_chapter:
     displayName: 章号
+  note.exercises:
+    displayName: 配套习题
   note.title:
     displayName: 章名
   file.name:
@@ -147,6 +149,7 @@ views:
   order:
   - file.name
   - source_chapter
+  - note.exercises
   sort:
   - property: file.name
     direction: ASC

@@ -1,6 +1,6 @@
 ---
 title: "紧自伴谱定理与特征函数完备性"
-date: '2026-12-21'
+date: '2026-12-22'
 tags:
 - SL
 - spectral-theory
@@ -590,7 +590,7 @@ Dirichlet 问题从最低特征值起编号. 右端相位在 $\lambda_n$ 处为 
 
 [[#习题 7.2|返回题目]]
 
-**[主线]** 令 $E$ 为满足 $|\lambda|\ge\varepsilon$ 的本征空间的和. 由[[#^compact-spectral|紧自伴谱定理]], 它是有限维的. 取 $R=TP_E$, 则余下的特征值模长的上确界严格小于 $\varepsilon$, 因为非零谱点只能在零处聚集. 若 $\operatorname{rank}R<\dim E$, 则 $E$ 中有单位向量 $u$ 满足 $Ru=0$. 此时 $\|(T-R)u\|=\|Tu\|\ge\varepsilon$, 所以最小秩为 $\dim E$. 若允许误差等于 $\varepsilon$, 同一论证只计 $|\lambda| >\varepsilon$ 的特征值. 对[[#习题 7.1|习题 7.1]] 中的 $1/n$, 两个答案依次为 $\lfloor1/\varepsilon\rfloor$ 和 $\lceil1/\varepsilon\rceil-1$.
+**[主线]** 令 $E$ 为满足 $|\lambda|\ge\varepsilon$ 的本征空间的和. 由[[#^compact-spectral|紧自伴谱定理]], 它是有限维的. 取 $R=TP_E$. 若没有剩余的非零特征值, 则 $T-R=0$. 否则, 非零谱点只能在零处聚集, 故 $\|T-R\|$ 等于剩余特征值模长的最大值, 严格小于 $\varepsilon$. 若 $\operatorname{rank}R<\dim E$, 则 $E$ 中有单位向量 $u$ 满足 $Ru=0$. 此时 $\|(T-R)u\|=\|Tu\|\ge\varepsilon$, 所以最小秩为 $\dim E$. 若允许误差等于 $\varepsilon$, 同一论证只计 $|\lambda| >\varepsilon$ 的特征值. 对[[#习题 7.1|习题 7.1]] 中的 $1/n$, 两个答案依次为 $\lfloor1/\varepsilon\rfloor$ 和 $\lceil1/\varepsilon\rceil-1$.
 
 #### 习题 7.3 的解答
 

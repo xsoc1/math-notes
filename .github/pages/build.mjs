@@ -9,7 +9,7 @@ import footnote from "markdown-it-footnote";
 import {parse} from "yaml";
 import {forceSimulation,forceManyBody,forceLink,forceX,forceY,forceCollide} from "d3-force";
 import {note_url,anchor_key} from "./common.js";
-import {index_note} from "./citations.mjs";
+import {index_note,add_prerequisites} from "./citations.mjs";
 import {graph_layers} from "./usage.js";
 import {title_math} from "./favorites.js";
 import {build_previews} from "./preview-build.mjs";
@@ -31,7 +31,7 @@ const version = text=>hash("blake2s256",text,"hex").slice(0,24);
 const sizes = new Map();
 const git = (args,input) => execFileSync("git",args,{input,maxBuffer:128*1024*1024});
 const rev = git(["rev-parse","--short","HEAD"]).toString().trim();
-const anchors=[],uses={},bookmarks={},bookmark_math={};
+const anchors=[],statementsById=[],uses={},bookmarks={},bookmark_math={};
 const files = new Map(), by_name = new Map(), notes = [], missing = new Set();
 const basename = p=>path.basename(p).replace(/\.md$/i,"");
 const encode = p=>p.split("/").map(encodeURIComponent).join("/");
@@ -336,7 +336,8 @@ async function render_note(file)
 		return '<blockquote'+attrs+' class="call '+name+(fold==="-"?' folded':'')+'">'+head+(m.endsWith("\n")?'<p>':'');
 	});
 	const data=file.data;
-	const {refs,proof,search,saved,tex}=index_note(restore(html,fragments,"index"),data);
+	const {refs,proof,statement,search,saved,tex}=index_note(restore(html,fragments,"index"),data);
+	statementsById[data.id]=statement;
 	if(tex?.length) file.tex=tex;
 	const lazy=await prepare_math(file,fragments);
 	if(saved.length)
@@ -450,6 +451,7 @@ await MathJax.init({
 });
 const search=[];
 for(const n of notes) search.push(await render_note(files.get(n.p)));
+add_prerequisites(notes,statementsById);
 for(const n of notes) for(const id of n.out) notes[id].in.push(n.id);
 const styles=MathJax.startup.adaptor.textContent(MathJax.chtmlStylesheet()).replaceAll("@mathjax/mathjax-newcm-font/","./mathjax-newcm/");
 write("formulas.css",styles);

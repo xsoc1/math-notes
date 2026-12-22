@@ -459,7 +459,7 @@ export function graph_views(layers,layouts,{link,el,icon,previews,questions,appl
 			const range=scope?.multi?scope:null;
 			left.append(button(range?"所选课程":"全部课程","library",range?drill:courses),el("span",
 				(range?.chosen||model.courses).length+" 门课 · "+number(range?.ids.size??model.ids.length)+" 篇 · "+
-				number((range?.inside||model.edges).length)+" 条推导关系","sky-tally"));
+				number((range?.inside||model.edges).length)+" 条依赖关系","sky-tally"));
 			if(view.rows.length) right.append(button("跨课引用 "+view.rows.length,"compare",cross_list));
 			legend.append(el("span","定义","sky-definition"),el("span","结论","sky-result"));
 			if(model.ids.some(id=>!["定义","定理"].includes(model.nodes[id].n.kind))) legend.append(el("span","条目","sky-other"));

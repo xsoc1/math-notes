@@ -1,5 +1,5 @@
 import {note_url} from "./common.js";
-import {citation_url} from "./usage.js";
+import {citation_url,evidence_section} from "./usage.js";
 
 const $=id=>document.getElementById(id);
 
@@ -18,8 +18,9 @@ export function graph_rail({previews,el,icon,locate,indicate,mark,allNotes})
 		const node=model.nodes[note.id],line=el("div","","rail-row");
 		const title=el("button"),dot=el("i","","sky-dot");
 		if(node) dot.style.background=model.courses[node.c].color;
-		const text=el("span");
-		text.append(el("strong",note.title),el("small",node?model.bands[node.band].name:note.course));
+		const text=el("span"),course=node?model.bands[node.band].name:note.course;
+		const section=source&&!full?evidence_section(source[1],source[0])+" · ":"";
+		text.append(el("strong",note.title),el("small",section+course));
 		title.append(dot,text);
 		title.dataset.preview=note_url(note.p);
 		title.onclick=()=>open(note);
@@ -48,13 +49,13 @@ export function graph_rail({previews,el,icon,locate,indicate,mark,allNotes})
 		{
 			const {name,ids,inside,labels,counts}=scope;
 			const head=el("div","","rail-summary");
-			head.append(el("strong",name),el("span",ids.size+" 篇结构化笔记 · "+inside.length+" 条推导关系"),
+			head.append(el("strong",name),el("span",ids.size+" 篇结构化笔记 · "+inside.length+" 条依赖关系"),
 				el("span",labels[0]+" "+counts[0]+"　"+labels[1]+" "+counts[1]));
 			idle.append(head);
 		}
 		const top=full?layers.all.filter(n=>n.in.length).sort((a,b)=>b.in.length-a.in.length):
 			model.leaders.filter(id=>model.nodes[id].uses.length && (!scope||scope.ids.has(id))).map(id=>layers.core[id]);
-		if(top.length) idle.append(el("h3",full?"全库常被引用的笔记":scope?"范围内常用的依据":"常用的证明依据"));
+		if(top.length) idle.append(el("h3",full?"全库常被引用的笔记":scope?"范围内常用的依据":"常用依据"));
 		for(const n of top.slice(0,9))
 		{
 			const line=item(n);
@@ -64,8 +65,13 @@ export function graph_rail({previews,el,icon,locate,indicate,mark,allNotes})
 	}
 	function caption(note,via,badge,subtitle)
 	{
-		if(via) return "引用原段 · "+subtitle;
 		const p=model.nodes[note.id];
+		if(via)
+		{
+			const source=model.by_path.get(via);
+			const role=!full && source && p?.basis.includes(source.id)?evidence_section(p.n,source):"引用";
+			return role+"原段 · "+subtitle;
+		}
 		if(!p) return subtitle;
 		const course=model.bands[p.band].name,section=model.units[p.u].title;
 		return [badge,course,section===course?"":section].filter(Boolean).join(" · ");
@@ -86,7 +92,7 @@ export function graph_rail({previews,el,icon,locate,indicate,mark,allNotes})
 		links.scrollTop=0;
 		const node=model.nodes[id],notes=full?layers.all:layers.core,note=notes[id];
 		if(!note){links.hidden=true;return;}
-		const groups=[note.out,note.in],labels=full?["本篇引用","引用本篇"]:["证明依据","用到本篇"];
+		const groups=[note.out,note.in],labels=full?["本篇引用","引用本篇"]:["本篇依据","用到本篇"];
 		const [before,after]=groups;
 		const empty=!before.length&&!after.length;
 		links.hidden=empty&&!node;

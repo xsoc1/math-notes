@@ -13,7 +13,7 @@ aliases: ["袁书上册 · 多维 Lebesgue–Stieltjes 函数"]
 # 多维 Lebesgue–Stieltjes 函数
 
 > [!note] 定义 · 04.04.01
-> 实值 $F:\mathbb{R}^d\to\mathbb{R}$ 从上连续（$x_n\downarrow x$ 时函数值趋于 $F(x)$），且每个[[半环#^semi|右闭盒]] $(a,b]$ 的混合差分 $\Delta_a^b F=\prod_{i=1}^d(D_{b_i}^i-D_{a_i}^i)F\ge0$，其中 $D_c^i$ 把坐标 $i$ 代为 $c$。
+> 实值 $F:\mathbb{R}^d\to\mathbb{R}$ 从上连续（$x_n\downarrow x$ 时函数值趋于 $F(x)$），且每个%%旁引%%[[半环#^semi|右闭盒]] $(a,b]$ 的混合差分 $\Delta_a^b F=\prod_{i=1}^d(D_{b_i}^i-D_{a_i}^i)F\ge0$，其中 $D_c^i$ 把坐标 $i$ 代为 $c$。
 
 ^ls
 

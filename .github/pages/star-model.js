@@ -36,7 +36,7 @@ export function star_model(notes,outline)
 		}
 		return course;
 	});
-	// In the knowledge layer, A -> B means B's argument uses A.
+	// A -> B means B needs A's definition or uses A in its argument.
 	const edges=[],cross=[],links=[];
 	for(const b of ids)
 	{

@@ -73,7 +73,7 @@ export function local_graph(note,layers,box,direction)
 	if(!ids.length)
 	{
 		const type=n.kind?"结构化笔记":"笔记";
-		box.textContent=direction==="out"?"暂无其他"+type+"用到本篇":n.kind?"本篇的证明或推导未引用其他条目":"本篇未引用其他笔记";
+		box.textContent=direction==="out"?"暂无其他"+type+"用到本篇":n.kind?"本篇暂无已标出的依据":"本篇未引用其他笔记";
 		return;
 	}
 	const points=new Map([[n.id,[132,98]]]);

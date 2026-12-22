@@ -3,17 +3,25 @@ import {note_url} from "./common.js";
 export const returns=title=>/^\s*(?:在哪些地方用到|哪些笔记用到了本条|在哪里用到|使用处)/.test(title);
 
 // Preserve the reader's full link index. Every knowledge view, including
-// the small graph before the atlas downloads, uses the same proof edges.
+// the small graph before the atlas downloads, uses the same dependencies.
 export function graph_layers(notes)
 {
 	const core=notes.map(n=>
 	{
 		if(!n.kind) return null;
-		const out=n.out.filter(i=>Object.hasOwn(n.proof,i)),incoming=[];
-		return {...n,out,in:incoming,links:out,back:incoming,uses:n.proof};
+		const uses=n.terms?{...n.terms,...n.proof}:n.proof;
+		const out=n.out.filter(i=>Object.hasOwn(uses,i)),incoming=[];
+		return {...n,out,in:incoming,links:out,back:incoming,uses};
 	});
 	for(const n of core) if(n) for(const id of n.out) core[id].in.push(n.id);
 	return {core,all:notes};
+}
+
+// A and B can use each other in different places, e.g. a definition in
+// one statement and a theorem in the other note's derivation.
+export function evidence_section(citing,source)
+{
+	return Object.hasOwn(citing.proof,source.id)?"推导":"陈述";
 }
 
 // Unanchored citations count occurrences of this target, excluding backlinks.

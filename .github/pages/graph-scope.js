@@ -72,7 +72,7 @@ export function scope_material(scope,model)
 {
 	const {kind,name,ids,inside,sides,counts,labels,parts}=scope;
 	const summary=[name+" · "+ids.size+" 篇结构化笔记，内部 "+inside.length+" 条引用。",
-		"只统计证明或推导中实际用到的依据，同一方向的笔记对只计一次。箭头从依据指向使用处，一步可能还需其他条件。"];
+		"统计陈述所需的定义和证明、推导中实际用到的依据。箭头从依据指向使用处，同向的笔记对只计一次。区分定义前提和证明步骤。"];
 	for(const [i,side] of sides.entries())
 	{
 		const rows=side.map(g=>

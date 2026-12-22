@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {begin_frame,network,neighborhood,course_pairs,layer_edges,path_highlighter,gestures} from "./graph.js";
 import {simple_paths,pages} from "./paths.js";
-import {index_note} from "./citations.mjs";
-import {graph_layers} from "./usage.js";
+import {index_note,add_prerequisites} from "./citations.mjs";
+import {graph_layers,evidence_section} from "./usage.js";
 import {arrange_bundle,label_position,motion_tile,map_lines,route_bundle} from "./atlas.js";
 
 // 0 and 1 cite each other. The only shortcut from 0 to 3 runs through course C.
@@ -170,7 +170,61 @@ test("return boxes do not create citations or erase a citation elsewhere",()=>
 	}
 });
 
-test("only uses in arguments enter the knowledge layer, without hiding body links",()=>
+test("a definition used by a main statement is a prerequisite, not a reverse reading suggestion",()=>
+{
+	const block=(label,id,content)=>'<blockquote class="call note" data-block="^'+id+
+		'"><div class="call-title">'+label+'</div><p>'+content+'</p></blockquote>';
+	const a=(name,at="")=>'<a href="#note/'+name+(at?'?at=%5E'+at:'')+'">'+name+'</a>';
+	const data=["result","metric","ball","lemma","other"].map((name,id)=>({
+		p:name+".md",title:name,id,kind:id===0||id===3?"定理":"定义",proof:{}
+	}));
+	const html=[
+		block("命题","claim",a("ball","b")+a("metric","d")+a("lemma")+a("other","example"))+
+			'<h2>1. 证明</h2><p data-block="^step"><strong>证明：</strong>由'+a("metric","d")+'</p>',
+		block("定义","d","由距离可以定义"+a("ball","b")),
+		block("定义","b",a("metric","d")+'<i data-reason="aside"></i>'+a("other")),
+		block("定理","l",a("other")+a("other"))+'<h2>例题</h2>'+block("定义","later",a("ball")),
+		block("定义","o","定义内容")+block("例题","example",a("ball"))
+	];
+	const index=data.map((n,id)=>index_note(html[id],n));
+	for(const n of data)
+	{
+		const entry=index[n.id];
+		n.out=data.filter(m=>entry.refs.has("#note/"+m.title)).map(m=>m.id);
+		for(const m of data) if(entry.proof.has("#note/"+m.title)) n.proof[m.id]=entry.proof.get("#note/"+m.title);
+	}
+	add_prerequisites(data,index.map(item=>item.statement));
+	const {core,all}=graph_layers(data);
+	assert.deepEqual(core[0].uses,{1:"^step",2:"^claim"});
+	assert.equal(evidence_section(core[0],core[1]),"推导");
+	assert.equal(evidence_section(core[0],core[2]),"陈述");
+	assert.deepEqual(core[1].out,[]);
+	assert.deepEqual(core[1].in,[0,2]);
+	assert.deepEqual(core[2].out,[1]);
+	assert.deepEqual(core[4].in,[3]);
+	assert.deepEqual(core[3].uses,{4:"^l"});
+	assert.deepEqual(all[0].out,[1,2,3,4]);
+	assert.deepEqual(all[1].out,[2]);
+	assert.deepEqual(all[2].out,[1,4]);
+});
+
+test("examples, navigation, linked captions and nested callouts cannot supply statement links",()=>
+{
+	const a='<a href="#note/tool">工具</a>';
+	const box=(tag,content)=>'<blockquote class="call '+tag+'"><div class="call-title">定义'+a+'</div>'+content+'</blockquote>';
+	const nested=box("note",box("example",a));
+	assert.deepEqual(index_note(nested,{kind:"定义"}).statement.links,[]);
+	for(const cue of ["由此可定义","另见：","下一节将引入"])
+		assert.deepEqual(index_note(box("note",cue+a),{kind:"定义"}).statement.links,[]);
+	const mixed=index_note(box("note","详见"+a+"。设空间满足"+a),{kind:"定理"});
+	assert.deepEqual(mixed.statement.links,[{url:"#note/tool",anchor:null,at:2}]);
+	for(const html of [box("example",a),'<h2>例题</h2>'+box("note",a),
+		'<blockquote class="call"><div class="call-title">使用处</div>'+a+'</blockquote>'])
+		assert.equal(index_note(html,{kind:"定理"}).statement,undefined);
+	assert.equal(index_note(box("note",a),{kind:""}).statement,undefined);
+});
+
+test("proof extraction still excludes teaching material without hiding body links",()=>
 {
 	const a=name=>'<a href="#note/'+name+'">'+name+'</a>';
 	const proof='<strong>证明：</strong>',end='<span class="formula">\\(\\square\\)</span>';

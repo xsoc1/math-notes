@@ -1,4 +1,5 @@
 import {note_url} from "./common.js";
+import {evidence_section} from "./usage.js";
 import {note_tone,course_key,title,subjects} from "./reading.js";
 import {animate,middle,reduced,travel} from "./map-motion.js";
 
@@ -92,7 +93,7 @@ export function lineage({el,link,icon,button,quote,select,back,change,choose,dri
 	}
 	function wing(parent,list,side)
 	{
-		const label=category?category.labels[side]:side?"用到本篇":"证明依据",total=Math.ceil(list.length/size);
+		const label=category?category.labels[side]:side?"用到本篇":"本篇依据",total=Math.ceil(list.length/size);
 		pages[side]=Math.min(pages[side],Math.max(0,total-1));
 		const page=pages[side],head=el("div","","wing-head"),cards=el("div","","wing-cards");
 		parent.setAttribute("aria-label",label);
@@ -127,12 +128,12 @@ export function lineage({el,link,icon,button,quote,select,back,change,choose,dri
 			box.dataset.node=id;
 			open.dataset.preview=note_url(n.p);
 			const sub=el("small",kind(n)+" · "+title(course_key(n)),note_tone(n));
-			if(a.basis.includes(b.id)) sub.append(el("span","互引"));
+			sub.append(el("span",evidence_section(b.n,a.n)+(a.basis.includes(b.id)?" · 互引":"")));
 			open.append(el("strong",n.title),sub);
 			box.append(open,quote(a,b,true));
 			cards.append(box);
 		}
-		if(!list.length) cards.append(el("div",category?"暂无此方向的引用":side?"暂无其他条目的证明或推导用到本篇":"本篇没有标出其他条目作为证明依据","wing-empty"));
+		if(!list.length) cards.append(el("div",category?"暂无此方向的引用":side?"暂无其他条目用到本篇":"本篇暂无已标出的依据","wing-empty"));
 		parent.replaceChildren(head,cards);
 	}
 	function render(movement)

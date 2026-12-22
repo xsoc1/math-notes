@@ -13,7 +13,7 @@ aliases: ["袁书上册 · Hausdorff 空间"]
 # Hausdorff 空间
 
 > [!note] 定义 · 02.05.02
-> 任意不同两点有不相交的开邻域，称 Hausdorff，必满足 [[T1 分离性#^one|T1 分离性]]。
+> 任意不同两点有不相交的开邻域，称 Hausdorff，必满足 %%旁引%%[[T1 分离性#^one|T1 分离性]]。
 
 ^haus
 

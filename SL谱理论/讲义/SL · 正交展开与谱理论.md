@@ -22,4 +22,6 @@ source_chapter: "第 4–9 章"
 
 **两条求逆路线.** 从[[自伴边界条件与Hilbert空间框架#^min-max-adjoints|互为伴随的最小与最大算子]]出发, 对照[[Green函数预解式与紧性#^form-resolvent|型域中的解]]与[[Green函数预解式与紧性#^green-inverse|由两个齐次解构造的核]]. 再读[[特征值的变分刻画与单调性#^green-evaluation|点值的表示公式]], 看[[特征值渐近与Weyl公式#^one-point-cut|增加一个内点约束]]怎样改变预解算子.
 
+**零点与谱序.** 从[[完备性与Fourier收敛#^dirichlet-oscillation|两端 Dirichlet]]出发, 用[[特征值渐近与Weyl公式#^moving-end-phase-index|左端固定时的相位编号]]得到[[特征值渐近与Weyl公式#^separated-oscillation|一般实分离条件的零点计数]].
+
 **从正则到奇异.** [[Liouville标准形#^liouville-explicit|第 2 章的换元]]在光滑函数上给出微分恒等式, [[特征值渐近与Weyl公式#^liouville-operators|引理 9.1]] 再检验两个算子域是否对应. 当端点处的系数退化时, 转到[[S1 奇异端点的选解|专题一]], 比较有限能量与零通量的要求. 可分别用[[S1 奇异端点的选解#习题 S1.1|习题 S1.1]]选择有限能量解, 用[[S1 奇异端点的选解#习题 S1.2|习题 S1.2]]判断零通量方程的可解性.

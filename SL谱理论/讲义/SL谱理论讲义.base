@@ -20,6 +20,8 @@ properties:
     displayName: 审阅
   note.lecture_chapter:
     displayName: 章号
+  note.key_results:
+    displayName: 核心结论
   note.exercises:
     displayName: 配套习题
   note.title:
@@ -133,6 +135,7 @@ views:
   order:
   - note.lecture_chapter
   - file.name
+  - note.key_results
   - note.prerequisites
   sort:
   - property: note.lecture_chapter

@@ -14,6 +14,8 @@ status: audited
 prerequisites:
 - '[[特征值的变分刻画与单调性]]'
 lecture_chapter: 9
+optional_reading:
+  - "[[特征值渐近与Weyl公式#^motion-of-zeros|9.8.3 移动端点与追踪零点]]"
 ---
 
 # 第 9 章 特征值渐近与 Weyl 公式
@@ -944,7 +946,7 @@ $$
 
 奇异端点的分类还要考察可积性条件和最大算子域, 不能只看 $p$ 或 $r$ 在一点的值. [[S1 奇异端点的选解#^bessel-legendre-endpoints|专题一]]以 Bessel 和 Legendre 方程为例, 比较平方可积性、有限能量与端点通量对解的限制. [[S2 一般左定理论与插值空间#^modern-entry|专题二]]再讨论如何选择自伴扩张.
 
-## 9.8 * 特征值交错, 区间单调性与零点的运动
+## 9.8 特征值交错, 区间单调性与零点的运动
 
 ^interlacing-moving-zeros
 
@@ -1049,11 +1051,13 @@ $$
 
 满足左端条件的实本征函数都是上述初值解的倍数. 相位从 $\alpha\in[0,\pi)$ 出发. 若 $\alpha=0$, 则它立即增至正值. 由[[#^moving-end-phase-index|相位编号引理证明中的单向穿越]], 此后相位不能回到零, 每个正整数倍的 $\pi$ 也至多经过一次.
 
-在[[#^moving-end-phase-index|相位编号引理]]中取 $t=b$. 右端为 Dirichlet 时, 终相位为 $n\pi$, 最后一次穿越在端点, 不计入内部. 右端为 Robin 时, 终相位为 $(n-1)\pi+\beta_h$, 严格介于 $(n-1)\pi$ 与 $n\pi$ 之间. 两种情形下, 在内部经过的整数倍恰好都是 $j\pi$ $(1\le j\le n-1)$, 每个对应一个零点. $\square$
+在[[#^moving-end-phase-index|相位编号引理]]中取 $t=b$. 右端为 Dirichlet 时, 终相位为 $n\pi$; 右端为 Robin 时, 终相位为 $(n-1)\pi+\beta_h\in((n-1)\pi,n\pi)$. 若相位在内部已达到 $n\pi$, 由单向穿越, 此后便始终大于 $n\pi$, 与终相位不超过 $n\pi$ 矛盾. 由连续性, 内部经过的整数倍恰好是 $j\pi$ $(1\le j\le n-1)$, 每个对应一个零点. $\square$
 
 [[完备性与Fourier收敛#^dirichlet-oscillation|第 7 章]]从低于全谱的参数开始计数, 这里用单端交错找出 Robin 谱支的起始位置. 两种方法都包括零特征值和负特征值. 周期条件把两端耦合起来, 不在这条推论的假设内.
 
-### 9.8.3 移动端点与追踪零点
+### 9.8.3 * 移动端点与追踪零点
+
+^motion-of-zeros
 
 > [!note] 定理 9.5. 移动 Dirichlet 端点与零点速度
 

@@ -16,7 +16,7 @@ source_chapter: "第 4–9 章"
 | 6 | [[Green函数预解式与紧性\|Green 函数, 紧预解式与自伴性]] | [[Green函数预解式与紧性#^form-resolvent\|型域与预解算子]] |
 | 7 | [[完备性与Fourier收敛\|紧自伴谱定理与特征函数完备性]] | [[完备性与Fourier收敛#^dirichlet-oscillation\|谱序号与零点数]] |
 | 8 | [[特征值的变分刻画与单调性\|变分原理, 系数单调性与方向导数]] | [[特征值的变分刻画与单调性#^projection-point-error\|点值的截断误差]] |
-| 9 | [[特征值渐近与Weyl公式\|特征值渐近与 Weyl 公式]] | [[特征值渐近与Weyl公式#^piecewise-weyl\|分段系数的渐近式]] |
+| 9 | [[特征值渐近与Weyl公式\|特征值渐近与 Weyl 公式]] | [[特征值渐近与Weyl公式#^piecewise-weyl\|分段系数的渐近式]], [[特征值渐近与Weyl公式#^moving-dirichlet-zero-speed\|移动端点与追踪零点]] |
 
 ^chapters
 

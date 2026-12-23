@@ -22,6 +22,8 @@ properties:
     displayName: 章号
   note.key_results:
     displayName: 核心结论
+  note.optional_reading:
+    displayName: 选读入口
   note.exercises:
     displayName: 配套习题
   note.title:
@@ -146,6 +148,16 @@ views:
   order:
   - file.name
   - source_chapter
+- type: table
+  name: 章内选读
+  filters: 'stage_type == "lecture" && !optional_reading.isEmpty()'
+  order:
+  - note.lecture_chapter
+  - file.name
+  - note.optional_reading
+  sort:
+  - property: note.lecture_chapter
+    direction: ASC
 - type: table
   name: 两篇选读专题
   filters: 'note_type == "选读专题"'

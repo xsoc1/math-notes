@@ -25,7 +25,7 @@
 | [代数几何初步](代数几何初步/讲义/Undergraduate%20Algebraic%20Geometry.md)　Reid 代数几何双语讲义 | [全文](https://xsoc1.github.io/math-notes/#note/代数几何初步/讲义/Undergraduate%20Algebraic%20Geometry) |
 | [代数几何 · 浙大暑校](2026浙大暑期学校/课程总结.md)　平面曲线、仿射簇与专题习题解析 | [2 篇](https://xsoc1.github.io/math-notes/#course/代数几何课程记录/1) |
 | [黎曼几何 · 浙大暑校](2026浙大暑期学校/黎曼几何课程记录/讲义/单值化定理.md)　曲率、曲面、单值化定理与刚性 | [9 篇](https://xsoc1.github.io/math-notes/#course/黎曼几何课程记录/1) |
-| [MATLAB](MATLAB/README.md)　数值计算、程序设计、可视化与实验 · 期末专项：[矩阵读写](MATLAB/期末备考/专项讲义/F01_矩阵的两条轴.md) · [数组化](MATLAB/期末备考/专项讲义/F02_把循环里的判断写成矩阵.md) · [函数设计](MATLAB/期末备考/专项讲义/F03_从调用方式设计多功能函数.md) | [26 篇](https://xsoc1.github.io/math-notes/#course/MATLAB/1) |
+| [MATLAB](MATLAB/README.md)　数值计算、程序设计、可视化与实验 · 期末专项：[矩阵读写](MATLAB/期末备考/专项讲义/F01_矩阵的两条轴.md) · [数组化](MATLAB/期末备考/专项讲义/F02_把循环里的判断写成矩阵.md) · [函数设计](MATLAB/期末备考/专项讲义/F03_从调用方式设计多功能函数.md) · [符号计算](MATLAB/期末备考/专项讲义/F04_符号计算与三大变换.md) | [26 篇](https://xsoc1.github.io/math-notes/#course/MATLAB/1) |
 
 ## 跨课阅读：从调和函数到连通性
 

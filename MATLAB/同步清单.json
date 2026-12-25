@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "source": "F:\\MATLAB course",
   "target": "F:\\Obsidian Storage\\数学\\MATLAB",
   "materials": 90,
   "lectures": 42,
-  "review_notes": 7,
+  "review_notes": 8,
   "files": {
     "期末备考/专项讲义/F01_矩阵的两条轴.md": {
       "source_sha256": "c3c4a240c930518db7335ac54e40bf33e3423a430c704b04665d5bc8c6a09c76",
@@ -39,6 +39,13 @@
       "copy_sha256": "decb964d25f76fd39490a7daf9cb6da1f2d132468ae4ec9d138a2dc6a2d82204",
       "source_bytes": 6648,
       "copy_bytes": 7042,
+      "mode": "obsidian_navigation"
+    },
+    "期末备考/专项讲义/F06_素数筛与蒙特卡洛.md": {
+      "source_sha256": "4ca8862780cf0f045942579d0916040a245f7acf8ce0e469c40675e2a728ede5",
+      "copy_sha256": "3022476887fd746af11664dd54db52f7ace3f1fa9a8d2ed0abe4fd069ca26770",
+      "source_bytes": 6143,
+      "copy_bytes": 6540,
       "mode": "obsidian_navigation"
     },
     "期末备考/考前速查/MATLAB常用命令.md": {
@@ -981,12 +988,12 @@
     }
   },
   "generated": {
-    "README.md": "047934b9f5c3abaa9830b50d21490c856f65182056db4da78271ed0c683d594d",
+    "README.md": "e658869d59728e2a7e052bc9d9f018132cb1d65c45833f0093cbc6d651d6099d",
     "MATLAB课程笔记.base": "f23dbf49dffcbf7e4c8b312df7eb998e6ab6ff8023cf1c0d76957c225fb745f0"
   },
   "links": {
-    "local_targets_checked": 195,
-    "wikilinks": 141,
+    "local_targets_checked": 199,
+    "wikilinks": 145,
     "file_links": 54
   },
   "stale_copies_retained": [],

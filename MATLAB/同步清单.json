@@ -4,7 +4,7 @@
   "target": "F:\\Obsidian Storage\\数学\\MATLAB",
   "materials": 90,
   "lectures": 42,
-  "review_notes": 9,
+  "review_notes": 10,
   "files": {
     "期末备考/专项讲义/F01_矩阵的两条轴.md": {
       "source_sha256": "c3c4a240c930518db7335ac54e40bf33e3423a430c704b04665d5bc8c6a09c76",
@@ -53,6 +53,13 @@
       "copy_sha256": "ef7346b3ae2b6ec2520f386d7a3eda73d94618a1238c76e828aa10e695b7222f",
       "source_bytes": 6547,
       "copy_bytes": 6935,
+      "mode": "obsidian_navigation"
+    },
+    "期末备考/专项讲义/F08_欧拉法与微分方程数值解.md": {
+      "source_sha256": "f773236533e4d796b8ed8fd74e311fe7f180d0b7c0fc2fc8d0d95c748e631ef7",
+      "copy_sha256": "6ae41ba35fa901f0864cea5bfe50e2b602c38246d2a3a4b9532060f481a9bf4d",
+      "source_bytes": 6356,
+      "copy_bytes": 6763,
       "mode": "obsidian_navigation"
     },
     "期末备考/考前速查/MATLAB常用命令.md": {
@@ -995,12 +1002,12 @@
     }
   },
   "generated": {
-    "README.md": "dc1fe412fcb06c0b26b1bde89baaaa65212e30df63688ff02478f54561eb8245",
+    "README.md": "8786bd07cebb85f7ebac17794747c05a58de748447fe21539765d164e5218d0d",
     "MATLAB课程笔记.base": "f23dbf49dffcbf7e4c8b312df7eb998e6ab6ff8023cf1c0d76957c225fb745f0"
   },
   "links": {
-    "local_targets_checked": 203,
-    "wikilinks": 149,
+    "local_targets_checked": 206,
+    "wikilinks": 152,
     "file_links": 54
   },
   "stale_copies_retained": [],

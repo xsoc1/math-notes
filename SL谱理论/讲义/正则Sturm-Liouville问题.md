@@ -82,8 +82,11 @@ $$
 若只控制平方平均误差, 同一修正却可能破坏收敛. 取 $f=0$, $v_j(x)=\tau^j$ ($j=1,2,\ldots$). 直接积分得
 
 $$
-\|v_j\|_2^2=\frac{b-a}{2j+1}\longrightarrow0,\qquad
-w_j(x)=\tau^j-\tau\longrightarrow -\tau\quad\text{于 } L^2(a,b).
+\begin{gathered}
+\|v_j\|_2^2=\frac{b-a}{2j+1}\longrightarrow0,\\
+w_j(x)=\tau^j-\tau\longrightarrow -\tau\\
+\text{于 } L^2(a,b).
+\end{gathered}
 \tag{1.6}
 $$
 
@@ -513,8 +516,11 @@ $$
 对不同的非负整数 $m,n$, 有
 
 $$
-\int_0^\pi\cos(mx)\cos(nx)\,dx
-=\frac12\int_0^\pi\bigl[\cos((m-n)x)+\cos((m+n)x)\bigr]\,dx=0,
+\begin{gathered}
+\int_0^\pi\cos(mx)\cos(nx)\,dx\\
+=\frac12\int_0^\pi\bigl[\cos((m-n)x)\\
++\cos((m+n)x)\bigr]\,dx=0,
+\end{gathered}
 $$
 
 因为 $m-n$ 和 $m+n$ 都是非零整数.

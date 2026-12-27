@@ -93,8 +93,11 @@ $$
 把[[#^krein-direct-sum|推论 12.1 中的未移位实现]]记为 $A_0$, 称为本区间上的 Krein 算子. 固定 $c>0$, 令 $A_c=A_0+cI$, 即
 
 $$
-A_cf=-f''+cf,\qquad
-D(A_c)=\{f\in H^2(-1,1):f'(-1)=f'(1)=\Delta f/2\}.
+\begin{gathered}
+A_cf=-f''+cf,\\
+D(A_c)=\{f\in H^2(-1,1):\\
+f'(-1)=f'(1)=\Delta f/2\}.
+\end{gathered}
 \tag{12.1}
 $$
 
@@ -146,9 +149,11 @@ $$
 若 $f\in D(A_c)$, 则
 
 $$
-(A_cf,f)_{L^2}=\int_{-1}^1|f'|^2\,dx
--\frac{|\Delta f|^2}{2}+c\int_{-1}^1|f|^2\,dx
+\begin{gathered}
+(A_cf,f)_{L^2}=\int_{-1}^1|f'|^2\,dx\\
+-\frac{|\Delta f|^2}{2}+c\int_{-1}^1|f|^2\,dx\\
 \ge c\|f\|_2^2.
+\end{gathered}
 \tag{12.2}
 $$
 
@@ -296,8 +301,10 @@ $$
 由 $h(x)=\int_{-1}^x h'(t)\,dt$ 得 $\|h\|_2\le2\|h'\|_2$. 又 $\int_{-1}^1x\ell(x)\,dx=2b/3$ 且 $\int_{-1}^1 h'=0$, 故
 
 $$
-|b|\le\sqrt{3/2}(\|f\|_2+\|h\|_2),\qquad
+\begin{gathered}
+|b|\le\sqrt{3/2}(\|f\|_2+\|h\|_2),\\
 \|f'\|_2^2=2|b|^2+\|h'\|_2^2.
+\end{gathered}
 $$
 
 代入 $\|h'\|_2^2\le q_c(f,f)$ 和 $\|f\|_2^2\le q_c(f,f)/c$, 得 $\|f\|_{H^1}^2\le C_c q_c(f,f)$. 故两种范数等价, $H^1$ 在 $q_c$ 下也完备.
@@ -305,8 +312,10 @@ $$
 下面仿照[[特征值的变分刻画与单调性#^form-parseval|型 Parseval 恒等式]]的证明, 但须重新处理耦合边界项. 取 $A_c$ 的 $L^2$ 完备正交规范本征系 $(e_j)_{j\ge1}$, 对应本征值为 $\lambda_j$. 对 $f\in H^1$ 分部积分时, 只用 $e_j$ 的边界条件:
 
 $$
-[f\overline{e_j'}]_{-1}^1=\tfrac12\Delta f\overline{\Delta e_j},\qquad
+\begin{gathered}
+[f\overline{e_j'}]_{-1}^1=\tfrac12\Delta f\overline{\Delta e_j},\\
 q_c(f,e_j)=(f,A_ce_j)_{L^2}=\lambda_j(f,e_j)_{L^2}.
+\end{gathered}
 $$
 
 第一式中的边界贡献恰与 [[#^krein-form|(12.5)]] 中的边界项抵消. 由第二式, $e_j/\sqrt{\lambda_j}$ 在 $q_c$ 下正交规范. 若 $f$ 与它们全都 $q_c$ 正交, 则 $f$ 与全部 $e_j$ 都 $L^2$ 正交, 所以 $f=0$. 由[[特征函数正交性与广义Fourier级数#^orthogonal-completeness|正交补判据]], 这组向量在 $H^1$ 中完备. Parseval 等式给出

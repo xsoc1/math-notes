@@ -55,8 +55,10 @@ $$
 边界条件取分离型自伴形式
 
 $$
-y(a)\cos\alpha-(py')(a)\sin\alpha=0,\qquad
+\begin{gathered}
+y(a)\cos\alpha-(py')(a)\sin\alpha=0,\\
 y(b)\cos\beta-(py')(b)\sin\beta=0,
+\end{gathered}
 \tag{9.2}
 $$
 
@@ -71,7 +73,11 @@ $$
 沿用[[Liouville标准形#^liouville-explicit|Liouville 变换]], 令
 
 $$
-s(x)=\int_a^x\sqrt{\frac{r(t)}{p(t)}}\,dt,\qquad \ell_{\mathrm L}=s(b),\qquad z(s)=F(s)y(x(s)),
+\begin{gathered}
+s(x)=\int_a^x\sqrt{\frac{r(t)}{p(t)}}\,dt,\\
+\ell_{\mathrm L}=s(b),\\
+z(s)=F(s)y(x(s)),
+\end{gathered}
 \tag{9.3}
 $$
 
@@ -89,9 +95,10 @@ $$
 变换后的方程为
 
 $$
-z''(s)+\bigl[\lambda+Q(s)\bigr]z(s)=0,
-\qquad
+\begin{gathered}
+z''(s)+\bigl[\lambda+Q(s)\bigr]z(s)=0,\\
 Q(s)=-\frac{q(x(s))}{r(x(s))}-\frac{F''(s)}{F(s)}.
+\end{gathered}
 \tag{9.5}
 $$
 
@@ -100,8 +107,11 @@ $$
 由 [[#^eq-positivity|(9.1)]], $ds/dx=\sqrt{r/p}$ 为正且属于 $C^2[a,b]$. 所以 $s(x)$ 及其逆 $x(s)$ 都是 $C^3$ 函数, $F\in C^2[0,\ell_{\mathrm L}]$ 且处处为正. 因而 $Q\in C[0,\ell_{\mathrm L}]$, 可取
 
 $$
-m=\min_{[0,\ell_{\mathrm L}]}Q,\qquad M=\max_{[0,\ell_{\mathrm L}]}Q,
-\qquad m\le Q(s)\le M,\quad s\in[0,\ell_{\mathrm L}].
+\begin{gathered}
+m=\min_{[0,\ell_{\mathrm L}]}Q,\\
+M=\max_{[0,\ell_{\mathrm L}]}Q,\\
+m\le Q(s)\le M,\quad s\in[0,\ell_{\mathrm L}].
+\end{gathered}
 \tag{9.6}
 $$
 
@@ -118,8 +128,10 @@ $$
 在假设 (A) 下, 记 $A$ 为[[自伴边界条件与Hilbert空间框架#^operator-domain|正则算子]], 取边界条件 [[#^bc-original|(9.2)]]. 映射 $U:L^2_r(a,b)\to L^2(0,\ell_{\mathrm L})$, $(Uy)(s)=F(s)y(x(s))$, 是酉算子. 变换后的两端条件为
 
 $$
-z(0)\cos\alpha'-z'(0)\sin\alpha'=0,\qquad
+\begin{gathered}
+z(0)\cos\alpha'-z'(0)\sin\alpha'=0,\\
 z(\ell_{\mathrm L})\cos\beta'-z'(\ell_{\mathrm L})\sin\beta'=0.
+\end{gathered}
 \tag{9.7}
 $$
 
@@ -199,7 +211,11 @@ $$
 撇号表示对 $s$ 求导. 振幅 $\rho$ 和连续相位 $\theta$ 来自 $(z',z)$, 而[[完备性与Fourier收敛#^dirichlet-phase-crossing|原变量的相位]]用的是 $(py',y)$. 这里的 $z$ 对应标准形极坐标图中的解 $\varphi$, 下文另用 $\varphi$ 表示缩放相位. 于是
 
 $$
-z(s)=\rho(s)\sin\theta(s),\qquad z'(s)=\rho(s)\cos\theta(s),\qquad \rho(s)>0.
+\begin{gathered}
+z(s)=\rho(s)\sin\theta(s),\\
+z'(s)=\rho(s)\cos\theta(s),\\
+\rho(s)>0.
+\end{gathered}
 \tag{9.11}
 $$
 
@@ -264,7 +280,11 @@ $$
 若从标准形的解出发, 缩放相位 $\varphi$ 就是 $(z'/\kappa,z)$ 的辐角, 因为这个向量等于 $(\rho/\kappa)(\cos\theta,\kappa\sin\theta)$. 取 $Q\equiv Q_0$ 时, 这个辐角的变化率恒为 $\kappa$. 记
 
 $$
-X=\cos\theta,\qquad Y=\kappa\sin\theta,\qquad S=X^2+Y^2\ge\min\{1,\kappa^2\}>0.
+\begin{gathered}
+X=\cos\theta,\qquad Y=\kappa\sin\theta,\\
+S=X^2+Y^2\\
+\ge\min\{1,\kappa^2\}>0.
+\end{gathered}
 \tag{9.16}
 $$
 
@@ -305,12 +325,14 @@ $$
 将 $\varphi'$ 的等式从 $0$ 积分到 $s$, 对整个区间上的 $s$ 都有
 
 $$
-\begin{aligned}
-|\theta(s)-\kappa s|
-&\le |\theta(s)-\varphi(s)|+|\varphi(0)|+
+\begin{gathered}
+|\theta(s)-\kappa s|\\
+\le |\theta(s)-\varphi(s)|+|\varphi(0)|\\
++
 \frac{1}{\kappa}\int_0^s|Q(u)-Q_0|\,du\\
-&\le |\alpha'|+\pi+\frac{1}{\kappa}\int_0^s|Q(u)-Q_0|\,du.
-\end{aligned}
+\le |\alpha'|+\pi\\
++\frac{1}{\kappa}\int_0^s|Q(u)-Q_0|\,du.
+\end{gathered}
 \tag{9.20}
 $$
 
@@ -325,8 +347,11 @@ $$
 设 $Q_1,Q_2\in C[0,\ell_{\mathrm L}]$, $Q_1\le Q_2$. 令 $\theta_j$ 为下列初值问题
 
 $$
-\theta_j'=\cos^2\theta_j+(\lambda+Q_j)\sin^2\theta_j,\qquad
+\begin{gathered}
+\theta_j'=\cos^2\theta_j\\
++(\lambda+Q_j)\sin^2\theta_j,\\
 \theta_j(0)=\alpha',\qquad j=1,2
+\end{gathered}
 \tag{9.21}
 $$
 
@@ -422,9 +447,13 @@ $$
 把两端的根式都换成 $\sqrt\lambda$, 就得到一致估计
 
 $$
-\bigl|\theta(\ell_{\mathrm L},\lambda)-\ell_{\mathrm L}\sqrt\lambda\bigr|\le C_1
-\quad(\lambda\ge\lambda_*),\qquad
-C_1:=C_\theta+\ell_{\mathrm L}\max\{|m|,|M|\}.
+\begin{gathered}
+\bigl|\theta(\ell_{\mathrm L},\lambda)-\ell_{\mathrm L}\sqrt\lambda\bigr|\\
+\le C_1
+\quad(\lambda\ge\lambda_*),\\
+C_1:=C_\theta\\
++\ell_{\mathrm L}\max\{|m|,|M|\}.
+\end{gathered}
 \tag{9.29}
 $$
 
@@ -476,8 +505,11 @@ $$
 取整数 $k_0$ 使 $\beta'+k_0\pi>\theta(\ell_{\mathrm L},0)$. 则每个整数 $k\ge k_0$ 恰好对应 [[#^eq-eig-cond|(9.32)]] 的一个解 $\lambda^{(k)}$, 这些解随 $k$ 严格递增. 由[[完备性与Fourier收敛#^sl-spectral|正则 SL 谱定理]], 这些特征值都是单重的, 且严格低于 $\lambda^{(k_0)}$ 的特征值只有有限个, 记其个数为 $m_0$. 所以 $\lambda^{(k_0)}$ 的序号是 $m_0+1$, 未必是 $k_0$. 令 $X=(\theta(\ell_{\mathrm L},\lambda)-\beta')/\pi$. 对 $\lambda\ge\lambda^{(k_0)}$ 有
 
 $$
-N(\lambda)=m_0+\#\{k\in\mathbb Z:k_0\le k\le X\}
+\begin{gathered}
+N(\lambda)=m_0\\
++\#\{k\in\mathbb Z:k_0\le k\le X\}\\
 =m_0+\lfloor X\rfloor-k_0+1.
+\end{gathered}
 \tag{9.33}
 $$
 
@@ -526,9 +558,11 @@ $$
 在假设 (A) 下, 从 $n=1$ 起排列的特征值满足
 
 $$
-\lambda_n=\Bigl(\frac{n\pi}{\ell_{\mathrm L}}\Bigr)^2\bigl(1+o(1)\bigr)
-=\frac{n^2\pi^2}{\bigl(\int_a^b\sqrt{r/p}\,dx\bigr)^2}\bigl(1+o(1)\bigr),
-\qquad n\to\infty.
+\begin{gathered}
+\lambda_n=\Bigl(\frac{n\pi}{\ell_{\mathrm L}}\Bigr)^2\bigl(1+o(1)\bigr)\\
+=\frac{n^2\pi^2}{\bigl(\int_a^b\sqrt{r/p}\,dx\bigr)^2}\bigl(1+o(1)\bigr),\\
+n\to\infty.
+\end{gathered}
 \tag{9.36}
 $$
 
@@ -581,9 +615,11 @@ $$
 设 $\lambda_1<\lambda_2<\cdots$ 是严格递增且趋于无穷大的正数列, $A>0$. 则
 
 $$
-N(\lambda)\sim A\sqrt\lambda\quad(\lambda\to+\infty)
-\qquad\Longleftrightarrow\qquad
+\begin{gathered}
+N(\lambda)\sim A\sqrt\lambda\quad(\lambda\to+\infty)\\
+\Longleftrightarrow\\
 \lambda_n\sim\Bigl(\frac nA\Bigr)^2\quad(n\to\infty).
+\end{gathered}
 \tag{9.41}
 $$
 
@@ -908,8 +944,10 @@ $$
 对上述两次限制中的任意一次, 记原空间为 $E$, 限制后为 $E_0$. 由于 $E_0\subset E$, $P_E-P_{E_0}$ 是 $V_N$ 中到 $E\cap E_0^\perp$ 的正交投影, 正交性按 $\mathfrak a_\zeta$ 计算. 因此
 
 $$
-R_E-R_{E_0}=J(P_E-P_{E_0})J^*,\qquad
+\begin{gathered}
+R_E-R_{E_0}=J(P_E-P_{E_0})J^*,\\
 ((R_E-R_{E_0})h,h)_r=\|(P_E-P_{E_0})J^*h\|_{\mathfrak a_\zeta}^2.
+\end{gathered}
 $$
 
 投影的秩为 $m-1$. 乘上 $J^*$ 后会不会少掉某些方向? 因为 $(\operatorname{ran}J^*)^\perp=\ker J=\{0\}$, $J^*H$ 在 $V_N$ 中稠密. 它的投影在 $E\cap E_0^\perp$ 中稠密, 又是有限维子空间, 所以等于整个 $E\cap E_0^\perp$. 最后乘上单射 $J$ 仍保持维数. $\square$

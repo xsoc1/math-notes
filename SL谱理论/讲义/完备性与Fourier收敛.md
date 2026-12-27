@@ -174,8 +174,11 @@ $$
 算子域与 $A$ 在其上的作用为
 
 $$
-D(A)=\left\{f\in H:\sum_{n=1}^\infty\lambda_n^2|c_n|^2<\infty\right\},
-\qquad Af=\sum_{n=1}^\infty\lambda_nc_ne_n.
+\begin{gathered}
+D(A)=\bigl\{f\in H:\\
+\sum_{n=1}^\infty\lambda_n^2|c_n|^2<\infty\bigr\},\\
+Af=\sum_{n=1}^\infty\lambda_nc_ne_n.
+\end{gathered}
 \tag{7.4}
 $$
 

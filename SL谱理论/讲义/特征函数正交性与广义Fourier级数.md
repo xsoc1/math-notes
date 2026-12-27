@@ -164,8 +164,11 @@ $$
 在原点两侧分部积分, 得
 
 $$
-(u,k)_E=u(-1)\bigl(k(-1)-k'(-1)\bigr)+u(1)k'(1)
+\begin{gathered}
+(u,k)_E=u(-1)\bigl(k(-1)-k'(-1)\bigr)\\
++u(1)k'(1)
 +u(0)\bigl(k'(0^-)-k'(0^+)\bigr).
+\end{gathered}
 $$
 
 两端项消失, 原点的导数跳跃留下 $u(0)$. 这就是左 Robin, 右 Neumann 问题的 Green 核在源点 $0$ 的截面. 后面还会从[[Green函数预解式与紧性#^green-formula|左右齐次解]]构造核, 说明它怎样[[特征值的变分刻画与单调性#^green-evaluation|表示点值]].
@@ -215,9 +218,11 @@ $$
 在 $L^2(-1,1)$ 中取 $M=\operatorname{span}\{1,x\}$. 两个方向正交, 范数平方分别为 $2$ 和 $2/3$. 因此
 
 $$
-P_Mf=\ell_0(f)\,1+\ell_1(f)\,x,\qquad
-\ell_0(f)=\frac12\int_{-1}^1 f(x)\,dx,\quad
+\begin{gathered}
+P_Mf=\ell_0(f)\,1+\ell_1(f)\,x,\\
+\ell_0(f)=\frac12\int_{-1}^1 f(x)\,dx,\\
 \ell_1(f)=\frac32\int_{-1}^1xf(x)\,dx.
+\end{gathered}
 \tag{4.1}
 $$
 
@@ -254,8 +259,10 @@ $$
 若 $\mathcal G=(e_n)$ 是正交规范系, 对 $f\in H$ 令 $c_n=(f,e_n)$, $P_Nf=\sum_{n=1}^Nc_ne_n$. 由正交投影的勾股等式得
 
 $$
-\|f-P_Nf\|^2=\|f\|^2-\sum_{n=1}^N|c_n|^2,
-\qquad \sum_{n=1}^\infty|c_n|^2\le\|f\|^2.
+\begin{gathered}
+\|f-P_Nf\|^2=\|f\|^2-\sum_{n=1}^N|c_n|^2,\\
+\sum_{n=1}^\infty|c_n|^2\le\|f\|^2.
+\end{gathered}
 \tag{4.2}
 $$
 
@@ -495,8 +502,11 @@ $$
 **[基础]** 在 $U$ 给出的直和坐标下, 取值 $u(t)=u(-1)+\int_{-1}^tu'$ 由 $(1,\mathbf1_{(-1,t)})$ 表示. 因此
 
 $$
-k_t(x)=1+\int_{-1}^x\mathbf1_{(-1,t)}(y)\,dy=2+\min\{x,t\},\qquad
+\begin{gathered}
+k_t(x)=1+\int_{-1}^x\mathbf1_{(-1,t)}(y)\,dy\\
+=2+\min\{x,t\},\\
 \|\delta_t\|=\sqrt{k_t(t)}=\sqrt{2+t}.
+\end{gathered}
 $$
 
 左导数为 $1$, 右导数为 $0$, 所以从左到右的跳量为 $-1$.

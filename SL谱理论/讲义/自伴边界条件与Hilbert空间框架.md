@@ -254,8 +254,12 @@ $$
 $L=0$ 即 $\alpha=0$, $N=0$ 即 $\beta=0$. 零角给出 Dirichlet 条件, 该端不设 $h$, 下文的型中也省去该端的边界项; $h=0$ 则对应角 $\pi/2$, 即 Neumann 条件. 综上,
 
 $$
-u(a)=0\ \text{或}\ p(a)u'(a)=h_au(a),\qquad
-u(b)=0\ \text{或}\ p(b)u'(b)=-h_bu(b).
+\begin{gathered}
+u(a)=0\ \text{或}\\
+p(a)u'(a)=h_au(a),\\
+u(b)=0\ \text{或}\\
+p(b)u'(b)=-h_bu(b).
+\end{gathered}
 \tag{5.5}
 $$
 
@@ -270,8 +274,11 @@ $$
 记 $Lu=-(pu')'+qu$. 在 $H=L^2_r(a,b)$ 中, 按 [[#^robin-convention|(5.5)]] 选定两端条件后, 定义
 
 $$
-Au=r^{-1}Lu,\qquad
-D(A)=\{u\in H^2(a,b):u\text{ 满足所选的两端条件}\}.
+\begin{gathered}
+Au=r^{-1}Lu,\\
+D(A)=\{u\in H^2(a,b):\\
+u\text{ 满足所选的两端条件}\}.
+\end{gathered}
 \tag{5.6}
 $$
 
@@ -365,8 +372,10 @@ $$
 [[#^sl-form|能量型]]只需要一阶导数和函数的端点值:
 
 $$
-\mathfrak a(u,v)=\int_0^1u'\overline{v'}\,dx+u(1)\overline{v(1)},\qquad
+\begin{gathered}
+\mathfrak a(u,v)=\int_0^1u'\overline{v'}\,dx+u(1)\overline{v(1)},\\
 \mathfrak q[u]=\int_0^1|u'|^2\,dx+|u(1)|^2\quad(u,v\in V).
+\end{gathered}
 $$
 
 例如 $\mathfrak q[x]=2$, 而对 $\phi$ 可同时从两边计算

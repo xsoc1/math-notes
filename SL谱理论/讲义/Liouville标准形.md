@@ -67,8 +67,11 @@ $$
 并记
 
 $$
-f(x)=\bigl(p(x)r(x)\bigr)^{1/4},\qquad
-\tau(x)=s'(x)=\sqrt{\frac{r(x)}{p(x)}},\qquad F(s)=f(x(s)).
+\begin{gathered}
+f(x)=\bigl(p(x)r(x)\bigr)^{1/4},\\
+\tau(x)=s'(x)=\sqrt{\frac{r(x)}{p(x)}},\\
+F(s)=f(x(s)).
+\end{gathered}
 \tag{2.5}
 $$
 
@@ -359,9 +362,11 @@ $$
 因为 $\varphi''=-[\lambda+Q]\varphi$, 且 $\varphi'^2+\varphi^2=\rho^2$, 所以
 
 $$
+\begin{gathered}
 \theta'
-	=\frac{\rho^2\cos^2\theta+\bigl[\lambda+Q\bigr]\rho^2\sin^2\theta}{\rho^2}
+	=\frac{\begin{gathered}\rho^2\cos^2\theta\\ +\bigl[\lambda+Q\bigr]\rho^2\sin^2\theta\end{gathered}}{\rho^2}\\
 	=\cos^2\theta+\bigl[\lambda+Q\bigr]\sin^2\theta.
+\end{gathered}
 \tag{2.25}
 $$
 

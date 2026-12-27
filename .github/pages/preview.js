@@ -24,11 +24,36 @@ export function* anchors(root)
 	}
 }
 
+// Count before pruning the outline: an omitted subheading in the book's
+// front matter can have the very same title as a chapter further down.
+function* heading_targets(root)
+{
+	const seen=new Map();
+	for(const heading of root.querySelectorAll("[data-heading]"))
+	{
+		if(heading.closest(".preview")) continue;
+		const key=heading.dataset.heading;
+		const index=(seen.get(key)||0)+1;
+		seen.set(key,index);
+		yield {heading,at:index===1?key:"小节:"+index+":"+key};
+	}
+}
+
+export function outline_entries(root)
+{
+	const entries=[...heading_targets(root)].filter(({heading})=>heading.matches("h2,h3,h4"));
+	if(entries.length<=30) return entries;
+	const chapters=entries.filter(({heading})=>heading.tagName!=="H4");
+	return chapters.length?chapters:entries;
+}
+
 export function target(root,at)
 {
 	if(at.startsWith("引用:")) return citation_target(root,at);
 	const key=preview_key(at);
 	for(const [name,node] of anchors(root)) if(key===name) return node;
+	if(at.startsWith("小节:"))
+		for(const entry of heading_targets(root)) if(entry.at===at) return entry.heading;
 }
 
 export function* section_nodes(start,peek=false)

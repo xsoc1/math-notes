@@ -75,6 +75,7 @@
 			<div id="sheet">
 				<div id="pathbar">
 					<button id="toggle" data-icon="panel" title="切换课程目录" aria-label="切换课程目录" aria-controls="sidebar"></button>
+					<button id="main-outline" data-icon="list" title="主笔记目录" aria-label="主笔记目录" aria-haspopup="dialog" aria-controls="contents"></button>
 					<div id="crumbs"></div>
 					<button id="parallel" data-icon="split" title="并排阅读" aria-label="并排阅读" aria-haspopup="dialog"><span>并排</span></button>
 					<button id="save-offline" data-icon="download" title="保存离线副本" aria-label="保存离线副本" disabled></button>
@@ -91,13 +92,14 @@
 		<aside id="side" aria-label="对照笔记" hidden>
 			<div id="side-head" class="row">
 				<button id="side-back" data-icon="arrow" aria-label="返回上篇对照笔记" title="返回上篇对照笔记" hidden></button>
-				<button id="side-outline" data-icon="list" aria-label="对照笔记目录" title="对照笔记目录" aria-haspopup="dialog"></button>
+				<button id="side-outline" data-icon="list" aria-label="对照笔记目录" title="对照笔记目录" aria-haspopup="dialog" aria-controls="contents"></button>
 				<a id="side-title" title="在主栏打开"></a>
+				<button id="swap-panes" data-icon="swap" title="交换左右位置" aria-label="交换左右位置" aria-controls="scroll side"><span>交换</span></button>
 				<button id="side-change" data-icon="search" aria-label="更换对照笔记" title="更换对照笔记"></button>
 				<button id="side-save" data-icon="bookmark"><span hidden></span></button>
 				<button id="side-close" data-icon="x" aria-label="退出并排阅读" title="退出并排阅读"></button>
 			</div>
-			<div id="side-scroll"><article id="reference"></article></div>
+			<div id="side-scroll"><article id="reference"></article><footer id="side-backlinks" hidden></footer></div>
 		</aside>
 
 	</div>
@@ -229,7 +231,11 @@
 				<a id="mini-count" hidden></a>
 				<div class="legend"><span>当前</span><span>定义</span><span>结论</span><span id="mini-other" hidden>其他</span></div>
 			</div>
-			<div id="outline"><b data-icon="list">本页目录</b><div id="toc"></div></div>
+			<div id="outline">
+				<b data-icon="list">本页目录</b>
+				<div id="outline-switch" class="outline-switch" role="group" aria-label="选择笔记目录" hidden></div>
+				<div id="toc"></div>
+			</div>
 			<button id="incoming" data-icon="links"></button>
 		</section>
 		<section id="graph-rail" aria-label="图谱预览" hidden>
@@ -244,9 +250,10 @@
 	<button id="qa-selection" data-icon="ask" hidden>问这段</button>
 	<dialog id="contents" class="collection" aria-labelledby="contents-title">
 		<div class="row">
-			<h2 id="contents-title" data-icon="list">本页目录</h2>
+			<h2 id="contents-title" data-icon="list">阅读目录</h2>
 			<button id="contents-close" data-icon="x" aria-label="关闭目录" autofocus></button>
 		</div>
+		<div id="contents-switch" class="outline-switch" role="group" aria-label="选择笔记目录"></div>
 		<div id="contents-list"></div>
 	</dialog>
 	<dialog id="modal">

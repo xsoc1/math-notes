@@ -547,7 +547,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	{
 		const panel=card.closest("dialog"),a=e.target.closest("a");
 		if(!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
-		if(active?.link.closest("#side-scroll") && a.hash?.startsWith("#note/"))
+		if(active?.link.closest('#side-scroll,#rail[data-pane="reference"]') && a.hash?.startsWith("#note/"))
 		{
 			e.preventDefault();
 			return compare_note(a.hash);

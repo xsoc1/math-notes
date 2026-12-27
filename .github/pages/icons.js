@@ -7,6 +7,7 @@ const icons={
 	quote:"M4 5v14M9 6h11M9 12h11M9 18h7",
 	forward:"M3 12h17m-7-7 7 7-7 7",back:"m10 5-7 7 7 7M4 12h16",
 	split:"M3 4h18v16H3ZM12 4v16M6 8h3M6 12h3m6-4h3m-3 4h3",
+	swap:"M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4",
 	download:"M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
 	check:"m5 12 4 4L19 6",
 	path:"M6 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm12 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM9 5h8a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 0 0 7h8",

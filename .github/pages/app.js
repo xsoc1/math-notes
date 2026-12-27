@@ -1,4 +1,5 @@
 import {workspace} from "./panels.js";
+import {reading_outlines} from "./reading-outline.js";
 import {paginate,sections,reading_position,block_at,heading_index,first_visible} from "./lecture.js";
 import {catalog_view,elements,pretty} from "./catalog-view.js";
 import {icon} from "./icons.js";
@@ -64,7 +65,7 @@ $("copy").onclick=async()=>
 	try {await navigator.clipboard.writeText(href);notify("已复制笔记链接");}
 	catch {prompt("复制笔记链接",href);}
 };
-const scroll=$("scroll"),side_scroll=$("side-scroll"),toc=$("toc");
+const scroll=$("scroll"),side_scroll=$("side-scroll");
 let paper=$("paper");
 const snapshots=new Set();
 class Unavailable extends Error {}
@@ -127,7 +128,7 @@ export function reading_context({pane="main",range,hash}={})
 	if(!n || article.closest("[hidden]") || snapshots.has(n) || by_path.get(n.p)?.version!==n.version) return null;
 	const selection=range?passage(article,range):null;
 	if(range && !selection) return null;
-	const headings=side?[...article.querySelectorAll("h2,h3,h4")].filter(h=>!h.closest(".preview")):titles;
+	const headings=side?[...article.querySelectorAll("h2,h3,h4")].filter(h=>!h.closest(".preview")):outlines.headings;
 	const top=(side?side_scroll:scroll).getBoundingClientRect().top+(side?70:90);
 	const h=headings[heading_index(headings,top)];
 	const at=selection?.at || (h && h.getBoundingClientRect().top<=top?h.dataset.heading:"");
@@ -249,7 +250,7 @@ function preview_pack(note,slot,needed)
 async function prepare_preview(note,section)
 {
 	const key=preview_key(section);
-	const slot=note.previews && !section?.startsWith("引用:") && preview_slot(key,note.previews.length);
+	const slot=note.previews && !/^(引用:|小节:\d+:)/.test(section) && preview_slot(key,note.previews.length);
 	const hint=note.previews?.[slot];
 	const [fonts,...needed]=hint || [note.fonts];
 	const pack=hint?preview_pack(note,slot,needed):warm_note(note);
@@ -326,74 +327,6 @@ async function diagrams(nodes)
 	const api=await diagram;
 	await api.run({nodes,suppressErrors:true});
 }
-let titles=[];
-function track()
-{
-	const top=scroll.getBoundingClientRect().top+90;
-	const next=toc.children[heading_index(titles,top)];
-	const prev=toc.querySelector(".here");
-	if(next===prev) return;
-	prev?.classList.remove("here");
-	next?.classList.add("here");
-	if(next && toc.scrollHeight>toc.clientHeight) next.scrollIntoView({block:"nearest"});
-}
-let tracking=false;
-scroll.onscroll=()=>
-{
-	if(tracking) return;
-	tracking=true;
-	requestAnimationFrame(()=>{tracking=false;track();});
-};
-function build_outline(article,n,list)
-{
-	list.replaceChildren();
-	let headings=[...article.querySelectorAll("h2,h3,h4")].filter(h=>!h.closest(".preview"));
-	if(headings.length>30) headings=headings.filter(t=>t.tagName!=="H4");
-	for(const h of headings)
-	{
-		const row=el("a","",h.tagName);
-		row.href=note_url(n.p,h.dataset.heading);
-		// Reuse typeset math, never nest a heading's links or bookmark controls.
-		const copy=h.cloneNode(true);
-		for(const node of copy.querySelectorAll("button,.i")) node.remove();
-		for(const a of copy.querySelectorAll("a")) a.replaceWith(...a.childNodes);
-		row.append(...copy.childNodes);
-		if(!row.querySelector(".formula")) row.title=row.textContent;
-		list.append(row);
-	}
-	return headings;
-}
-function outline(n)
-{
-	titles=build_outline(paper,n,toc);
-	$("outline").hidden=!titles.length;
-}
-function show_outline(side)
-{
-	previews.dismiss();
-	const panel=$("contents"),list=$("contents-list");
-	const heads=side?build_outline($("reference"),other.note,list):titles;
-	if(!side) list.replaceChildren(...[...toc.children].map(row=>row.cloneNode(true)));
-	else
-	{
-		const top=$("side-scroll").getBoundingClientRect().top+70;
-		const active=heading_index(heads,top);
-		list.children[Math.max(0,active)]?.classList.add("here");
-	}
-	$("contents-title").lastChild.textContent=side?"对照笔记目录":"本页目录";
-	list.onclick=e=>
-	{
-		const a=e.target.closest("a");
-		if(!a || e.ctrlKey || e.metaKey) return;
-		panel.close();
-		if(side) {e.preventDefault();compare_note(a.hash);}
-	};
-	panel.showModal();
-	list.querySelector(".here")?.scrollIntoView({block:"center"});
-}
-$("side-outline").onclick=()=>show_outline(true);
-$("contents-close").onclick=()=>$("contents").close();
-$("contents").onclick=e=>{if(e.target===$("contents")) $("contents").close();};
 function amend(n,paper)
 {
 	let h=paper.querySelector("h1");
@@ -457,14 +390,15 @@ function surroundings(n)
 		if($("crumbs").children.length) $("crumbs").insertAdjacentHTML("beforeend",icon("arrow"));
 		$("crumbs").append(el("span",s));
 	}
-	$("expand").href=$("focus-graph").href="#graph/"+encodeURIComponent(n.p);
-	local_graph(n,layers,$("mini"),direction);
+	$("focus-graph").href="#graph/"+encodeURIComponent(n.p);
 	page_turns(n);
-	const foot=$("backlinks");
+	backlinks(n,$("backlinks"));
+}
+function backlinks(n,foot)
+{
 	foot.replaceChildren();
-	$("incoming").hidden=foot.hidden=!n.back.length;
-	$("incoming").innerHTML=icon("links")+"反向链接 · "+n.back.length;
-	$("incoming").onclick=()=>foot.scrollIntoView({block:"start"});
+	foot.hidden=!n?.back.length;
+	if(foot.hidden) return;
 	foot.append(el("b","反向链接 · "+n.back.length));
 	for(const id of n.back)
 	{
@@ -473,6 +407,22 @@ function surroundings(n)
 		foot.append(a);
 	}
 }
+function outline_context()
+{
+	const side=outlines.reference;
+	const n=side?by_path.get(other.note.p):current;
+	$("incoming").hidden=!n?.back.length;
+	if(!n) {$("near").hidden=true;return;}
+	$("expand").href="#graph/"+encodeURIComponent(n.p);
+	local_graph(n,layers,$("mini"),direction);
+	$("incoming").innerHTML=icon("links")+"反向链接 · "+n.back.length;
+}
+$("incoming").onclick=()=>
+{
+	const side=outlines.reference;
+	release(side?side_scroll:scroll);
+	$(side?"side-backlinks":"backlinks").scrollIntoView({block:"start"});
+};
 let match="";
 let math;
 function math_ready()
@@ -611,7 +561,8 @@ async function compare_note(hash,restore)
 	{
 		const at=new URLSearchParams(hash.split("?")[1]).get("at");
 		let article=$("reference");
-		if(other?.note!==note)
+		const replaced=other?.note!==note;
+		if(replaced)
 		{
 			article=await article_for(note,"reference",()=>id===side_id);
 			if(!article) return;
@@ -632,14 +583,15 @@ async function compare_note(hash,restore)
 		$("side-title").textContent=pretty(note.title);
 		$("side-title").href=hash;
 		$("side-title").title="在主栏打开："+note.title;
-		$("side-outline").hidden=!article.querySelector("h2,h3,h4");
 		split_layout(true);
-		if(other?.note!==note)
+		other={note,hash};
+		if(replaced)
 		{
 			$("reference").replaceWith(article);
+			backlinks(note,$("side-backlinks"));
+			outlines.mount(article,note);
 			render_math(article,side_scroll);
 		}
-		other={note,hash};
 		if(restore)
 		{
 			const block=block_at(article,restore.index);
@@ -648,6 +600,7 @@ async function compare_note(hash,restore)
 		}
 		else if(at) jump(target(article,at),side_scroll);
 		else side_scroll.scrollTop=0;
+		outlines.locate(article,at);
 	}
 	catch {notify("未能打开对照笔记，请检查网络或离线副本");}
 }
@@ -661,8 +614,10 @@ function close_side()
 	observers.delete(side_scroll);
 	split_layout(false);
 	$("reference").replaceChildren();
+	$("side-backlinks").replaceChildren();
 	other=null;
 	side_stack.length=0;
+	outlines.close();
 }
 side_scroll.onclick=e=>
 {
@@ -714,13 +669,12 @@ async function open_note(n,at,id,key,saved)
 		if(!cached) amend(n,article);
 		bookmarks.mount(n,article,cached);
 		if(!cached) paginate(article);
-		titles=[];
 		paper.replaceWith(article);
 		paper=article;
 		current=n;
 		surroundings(n);
 		menu.reveal(n);
-		outline(n);
+		outlines.mount(paper,n);
 		render_math(paper);
 		if(snapshots.has(n)) notify("正在阅读离线副本");
 	}
@@ -742,7 +696,7 @@ async function open_note(n,at,id,key,saved)
 		if(item) jump(item);else scroll.scrollTop=0;
 	}
 	else scroll.scrollTop=0;
-	track();
+	outlines.locate(paper,at);
 	journal.record(n.p);
 }
 $("sheet").onclick=e=>
@@ -844,6 +798,8 @@ function apply_edition(added,library)
 	current=next && next.version===previous.version && next.kind===previous.kind?next:null;
 	// An unchanged article keeps its live DOM, typeset formulas and scroll position.
 	if(current) surroundings(current);
+	if(other) backlinks(by_path.get(other.note.p),$("side-backlinks"));
+	outline_context();
 	if(browsing) show_catalog(scrollState);
 	else if(!$("graph").hidden)
 	{
@@ -997,6 +953,7 @@ const previews=link_previews({
 	linked_note,preview_content,prepare_preview,warm_note,bookmarks,fill_math,pretty,icon,compare_note,
 	pinned:node=>pins.has(node)
 });
+const outlines=reading_outlines({compare:compare_note,dismiss:()=>previews.dismiss(),changed:outline_context});
 const desk=workspace({pin:pin_readers,previews,questions:()=>questions,graphView:()=>graph});
 let finder;
 // Offer the original targets near the current paragraph before asking the
@@ -1087,7 +1044,7 @@ async function start()
 	{
 		direction=value;
 		previews.interrupt();
-		if(current) local_graph(current,layers,$("mini"),direction);
+		outline_context();
 		if(!$("graph").hidden) graph?.set_direction(direction);
 	});
 	offline=offline_controls({rev,by_path,courses,groups,el,icon,link,notify,snapshot,removed:forget_snapshot,check_edition});

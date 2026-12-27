@@ -132,6 +132,26 @@ test("reader previews stay by the hovered or held link in its own reading pane",
 	assert.equal(card.style.top,"174px");
 });
 
+test("following the reference outline preview stays in the comparison pane",async t=>
+{
+	const {document,el}=preview_page(t);
+	const compare=t.mock.fn(),note={p:"a.md",title:"积分",course:"分析"};
+	const previews=link_previews({
+		linked_note:()=>note,bookmarks:{preview(){}},pretty:x=>x,prepare_preview:async()=>null,
+		preview_content:async()=>({part:document.createDocumentFragment()}),compare_note:compare
+	});
+	el("desk").hidden=el("rail").hidden=false;
+	el("rail").dataset.pane="reference";
+	const row=document.createElement("a");
+	row.href="#note/a?at=proof";
+	el("toc").append(row);
+	previews.inspect(row,row.hash);
+	await setImmediate();
+	assert.equal(el("peek").hidden,false);
+	el("peek-open").click();
+	assert.deepEqual(compare.mock.calls[0].arguments,[row.hash]);
+});
+
 test("a slow sweep along one title is not a pause; small jitter is allowed",t=>
 {
 	t.mock.timers.enable({apis:["setTimeout"]});

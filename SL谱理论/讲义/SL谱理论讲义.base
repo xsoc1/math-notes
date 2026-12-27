@@ -214,6 +214,28 @@ views:
   - property: note.lecture_chapter
     direction: ASC
 - type: table
+  name: 端点与算子域
+  filters:
+    or:
+    - lecture_chapter == 1
+    - lecture_chapter == 2
+    - lecture_chapter == 4
+    - lecture_chapter == 5
+    - lecture_chapter == 6
+    - lecture_chapter == 7
+    - lecture_chapter == 9
+    - lecture_chapter == 10
+    - lecture_chapter == 11
+    - lecture_chapter == 12
+    - lecture_chapter == 15
+  order:
+  - note.lecture_chapter
+  - file.name
+  - note.key_results
+  sort:
+  - property: note.lecture_chapter
+    direction: ASC
+- type: table
   name: 章内选读
   filters: 'stage_type == "lecture" && !optional_reading.isEmpty()'
   order:

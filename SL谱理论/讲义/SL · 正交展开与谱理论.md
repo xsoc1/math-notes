@@ -14,9 +14,9 @@ source_chapter: "第 4–9 章"
 | 4 | [[特征函数正交性与广义Fourier级数\|正交补、对偶性与完备性]] | [[特征函数正交性与广义Fourier级数#^kernel-dichotomy\|核的闭包]], [[特征函数正交性与广义Fourier级数#^constraint-combinations\|连续组合]], [[特征函数正交性与广义Fourier级数#^legendre-common\|Legendre 本征方向]] |
 | 5 | [[自伴边界条件与Hilbert空间框架\|一维 Sobolev 空间, 算子域与边界形式]] | [[自伴边界条件与Hilbert空间框架#^min-max-adjoints\|最小与最大算子]], [[自伴边界条件与Hilbert空间框架#^boundary-dictionary\|边界角和 Robin 参数]] |
 | 6 | [[Green函数预解式与紧性\|Green 函数, 紧预解式与自伴性]] | [[Green函数预解式与紧性#^form-resolvent\|型域与预解算子]] |
-| 7 | [[完备性与Fourier收敛\|紧自伴谱定理与特征函数完备性]] | [[完备性与Fourier收敛#^dirichlet-phase-lambda\|相位和归一化]], [[完备性与Fourier收敛#^dirichlet-oscillation\|谱序号与零点数]], [[完备性与Fourier收敛#^compact-review\|＊紧自伴谱定理的证明]] |
+| 7 | [[完备性与Fourier收敛\|紧自伴谱定理与特征函数完备性]] | [[完备性与Fourier收敛#^dirichlet-phase-lambda\|相位和归一化]], [[完备性与Fourier收敛#^dirichlet-oscillation\|谱序号与零点数]], [[完备性与Fourier收敛#^compact-review\|＊紧自伴谱分解与截断误差]] |
 | 8 | [[特征值的变分刻画与单调性\|变分原理, 系数单调性与方向导数]] | [[特征值的变分刻画与单调性#^projection-point-error\|点值的截断误差]], [[特征值的变分刻画与单调性#^dirichlet-poincare\|Poincaré 不等式]] |
-| 9 | [[特征值渐近与Weyl公式\|特征值渐近与 Weyl 公式]] | [[特征值渐近与Weyl公式#^fig-nodal-string\|中点测量]], [[特征值渐近与Weyl公式#^piecewise-weyl\|分段系数的渐近式]], [[特征值渐近与Weyl公式#^moving-dirichlet-zero-speed\|＊移动端点与追踪零点]], [[特征值渐近与Weyl公式#^integrable-ivp\|可积系数下的初值问题]] |
+| 9 | [[特征值渐近与Weyl公式\|特征值渐近与 Weyl 公式]] | [[特征值渐近与Weyl公式#^fig-nodal-string\|中点测量]], [[特征值渐近与Weyl公式#^piecewise-weyl\|分段系数的渐近式]], [[特征值渐近与Weyl公式#^moving-dirichlet-zero-speed\|＊移动端点与追踪零点]], [[特征值渐近与Weyl公式#^integrable-ivp\|可积系数下的紧预解式]] |
 
 ^chapters
 
@@ -27,3 +27,5 @@ source_chapter: "第 4–9 章"
 **零点与谱序.** 从[[完备性与Fourier收敛#^dirichlet-oscillation|两端 Dirichlet]]出发, 用[[特征值渐近与Weyl公式#^moving-end-phase-index|左端固定时的相位编号]]得到[[特征值渐近与Weyl公式#^separated-oscillation|一般实分离条件的零点计数]].
 
 **从正则到奇异.** [[Liouville标准形#^liouville-explicit|第 2 章的换元]]在光滑函数上给出微分恒等式, [[特征值渐近与Weyl公式#^liouville-operators|引理 9.1]] 再检验两个算子域是否对应. 当端点处的系数退化时, 转到[[S1 奇异端点的选解|专题一]], 比较有限能量与零通量的要求. 可分别用[[S1 奇异端点的选解#习题 S1.1|习题 S1.1]]选择有限能量解, 用[[S1 奇异端点的选解#习题 S1.2|习题 S1.2]]判断零通量方程的可解性.
+
+从[[特征值渐近与Weyl公式#^integrable-regular|有限区间的紧预解式]]进入[[S1 奇异端点的选解#^weyl-alternative|Weyl 端点分类]]. 在无穷远处怎样选解? 把[[S1 奇异端点的选解#^weyl-data|两端的 Weyl 系数]]代回 Green 核, 再读[[S1 奇异端点的选解#^weyl-halfline|半线的谱变换]].

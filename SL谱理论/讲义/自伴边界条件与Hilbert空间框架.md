@@ -1,6 +1,6 @@
 ---
 title: "一维 Sobolev 空间, 算子域与边界形式"
-date: '2026-12-27'
+date: '2026-12-28'
 tags:
 - SL
 - spectral-theory
@@ -665,7 +665,7 @@ $\omega$ 对第一变量线性, 对第二变量共轭线性, 且 $\omega(Y,X)=-\
 
 ## 标准参考与延伸阅读
 
-[[Zettl参考映射#^src-teschl-quantum|Teschl]], 2009 年版, §2.2–§2.3 (伴随、闭算子与二次型), §2.7 (绝对连续函数).
+[[Zettl参考映射#^src-teschl-quantum|Teschl]] [3], 2009 年版, §2.2–§2.3 (伴随、闭算子与二次型), §2.7 (绝对连续函数).
 
 ## 习题解答
 

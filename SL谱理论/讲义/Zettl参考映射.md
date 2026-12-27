@@ -2,7 +2,7 @@
 
 ## 与 Zettl《Sturm--Liouville Theory》的章节对照
 
-第 1–9 章对照 A. Zettl 的 2005 年版. “主要用途”指可对照的主题, 不表示本书照录了该处的证明.
+经典 SL 理论主要参照[[#^src-zettl|Zettl]] [1]. 下表给出相近的主题和原书节号.
 
 | 讲义章节 | 主题 | Zettl 章节 | 主要用途 |
 |---|---|---|---|
@@ -12,10 +12,10 @@
 | [[特征函数正交性与广义Fourier级数\|第 4 章]] | 正交补、对偶性与完备性 | Ch. 3 §3.2–§3.3; Ch. 4 §4.11–§4.12; Ch. 16 | Green 核算子, 正交展开与完备性 |
 | [[自伴边界条件与Hilbert空间框架\|第 5 章]] | 一维 Sobolev 空间, 算子域与边界形式 | Ch. 4 §4.2, §4.10, §4.12; Ch. 10 §10.2–§10.4 | 边界条件标准形, 重数与奇异自伴扩张 |
 | [[Green函数预解式与紧性\|第 6 章]] | Green 函数, 紧预解式与自伴性 | Ch. 3 §3.8; Ch. 4 §4.11–§4.12; Ch. 10 §10.9–§10.10 | Green 函数, 预解式与自伴实现 |
-| [[完备性与Fourier收敛\|第 7 章]] | 紧自伴谱定理与特征函数完备性 | Ch. 4 §4.11–§4.12; Ch. 16 | 紧自伴谱定理与特征展开; 振荡定理另参阅[[#^src-teschl-ode\|Teschl]] 第 5.5 节 |
+| [[完备性与Fourier收敛\|第 7 章]] | 紧自伴谱定理与特征函数完备性 | Ch. 4 §4.11–§4.12; Ch. 16 | 紧自伴谱定理与特征展开; 振荡定理另参阅[[#^src-teschl-ode\|Teschl]] [2] 第 5.5 节 |
 | [[特征值的变分刻画与单调性\|第 8 章]] | 变分原理, 系数单调性与方向导数 | Ch. 4 §4.9; Ch. 5 §5.5–§5.6; Ch. 3 §3.6 | 单调性定理, 特征值不等式与可微性 |
 | [[特征值渐近与Weyl公式\|第 9 章]] | 特征值渐近与 Weyl 公式 | Ch. 4 §4.3, §4.5, §4.8; Ch. 3 §3.7 | Prüfer 相位比较, Weyl 计数与特征值渐近, 比值下确界 |
-| [[S1 奇异端点的选解\|专题一]] | 奇异端点的选解 | 由第 2, 5, 9 章的例子继续 | 局部解、端点通量与自伴实现 |
+| [[S1 奇异端点的选解\|专题一]] | 奇异端点的选解 | Ch. 7, Ch. 10; 另见[[#^src-egnt-weyl\|文献 28]] | Weyl 圆、分离自伴条件与谱测度 |
 | 第 10–17 章及专题二 | 左定空间与指定族的完备性 | 另见[[#理论来源层次说明\|现代文献与未刊文稿]] | 区分变号权问题与正自伴算子的幂域 |
 | 第 18–20 章 | 稳定基, 宽度与高阶删项 | 书内推导, 非逐节对照 | 用第 12–17 章的谱表, 消元与投影构造近似 |
 
@@ -25,7 +25,7 @@
 
 | 物理系统 | 方程或条件 | 对应的谱问题 | 相关章节 |
 |---|---|---|---|
-| 简支压杆 | $EIy''''+Py''=0$ | $-EIy''=Py$ | 第 1 章: 临界载荷 |
+| 简支压杆 | $M=Py$, $M\simeq-By''$ | $-y''=(P/B)y$ | [[正则Sturm-Liouville问题#^column-model\|第 1 章]]: 临界载荷 |
 | 弦的端点 | 固定, 自由, 弹性支撑 | 分离型边界条件 | 第 1, 5 章: 边界能量 |
 | 变密度弦 | $\rho u_{tt}=(Tu_x)_x$ | $-(Ty')'=\omega^2\rho y$ | 第 1, 2, 8 章: Rayleigh 商 |
 | 圆膜 | $u_{tt}=v^2\Delta u$ | Bessel 方程 | 第 2 章, [[S1 奇异端点的选解#^eq-radial-bessel-model\|专题一]]: 径向模态 |
@@ -42,7 +42,7 @@
 | 术语 | 在本讲义模型中的含义 |
 |---|---|
 | 互易性 | 互换施力点和测量点, 响应相同. 对实系数自伴问题的实预解参数, 这表现为 $G(x,\xi)=G(\xi,x)$. |
-| 屈曲与临界载荷 | 压杆出现非零挠曲平衡形态. 在第 1 章的简支模型中, 临界载荷为 $P_1=EI\lambda_1$, 其中 $\lambda=P/(EI)$. |
+| 屈曲与临界载荷 | 线性化模型出现非零平衡挠度的最低载荷. 两端简支、$B=EI$ 为常数时, $P_1=B(\pi/l)^2$. |
 | 弹性支撑 | 恢复力与位移成正比. 用弦的通量写 Robin 条件时, 左右端的符号由外法向决定. |
 | 节线与波腹 | 一个振动模态中, 位移始终为零的曲线称为节线, 振幅达到局部极大值的位置称为波腹. |
 | 谱隙 | 相邻特征值之差. 在热传导中, 最低模态按 $e^{-\lambda_1 t}$ 演化, 第二模态相对于它多出因子 $e^{-(\lambda_2-\lambda_1)t}$. |
@@ -103,39 +103,13 @@
 
 ^src-chm
 
-## 从算例读到一般定理
-
-**可积系数与奇异端点.** J. Eckhardt, F. Gesztesy, R. Nichols and G. Teschl, [Weyl–Titchmarsh Theory for Sturm–Liouville Operators with Distributional Potentials](https://arxiv.org/pdf/1208.4677v3), 定理 2.2、引理 4.1–4.2 和推论 4.3. 取该文的系数 $s=0$, 拟导数就是 $pu'$. 式 (10.1)–(10.3) 取初始角为零时, 右、左 Weyl 系数的符号与[[S1 奇异端点的选解#^weyl-data|§S1.4.1]] 相同.
-
-^src-egnt-weyl
-
-**Legendre 的整数层.** V. Domínguez, N. Heuer and F.-J. Sayas, [Hilbert Scales and Sobolev Spaces Defined by Associated Legendre Functions](https://arxiv.org/pdf/0909.4266v1#page=14), 第 2 节及第 5 节定理 5.1. 该文用 $m$ 表示连带 Legendre 函数的阶, $k$ 表示空间的阶. 取其 $m=0$, $k$ 为本书的正整数层数, 则 $X_0^k$ 的最高阶条件正是 $(1-x^2)^{k/2}u^{(k)}\in L^2$.
-
-^src-dhs-legendre
-
-$$
-1+n(n+1)\le(2n+1)^2\le4(1+n(n+1)).
-$$
-
-因此固定层数时两组谱权给出同一集合, 范数等价. 本书[[右定算子与左定空间#^eq-legendre-integer-coefficients|式 (11.5)]]的系数对应移位 $+I$. 关于整数层内积与 Legendre–Stirling 数, 另见 W. N. Everitt, L. L. Littlejohn and R. Wellman, [Legendre Polynomials, Legendre–Stirling Numbers, and the Left-Definite Spectral Analysis of the Legendre Differential Expression](https://doi.org/10.1016/S0377-0427%2802%2900582-4), *J. Comput. Appl. Math.* 148 (2002), 213–238.
-
-**非负扩张的次序.** M. S. Ashbaugh, F. Gesztesy, M. Mitrea, R. Shterenberg and G. Teschl, [The Krein–von Neumann Extension and Its Connection to an Abstract Buckling Problem](https://arxiv.org/pdf/0907.1439v2#page=4), 定理 2.1. 该文式 (2.6) 比较扩张本身, 式 (2.13) 比较正移位后的逆, 两者的方向相反. 本书[[边界条件与Krein模型#^krein-inverse-order|命题 12.2]]对区间上的最小算子直接证明后一种次序.
-
-^src-ash-krein
-
 ## 理论来源层次说明
 
-[[#^src-littlejohn-wellman|Littlejohn–Wellman]] [12]研究有正下界的自伴算子生成的左定空间. [[#^src-fg-hl|Fischbacher 等]] [13]第 1 节注 1.2 区分这一定义与允许变号权的左定边值问题, 两种用法见[[右定算子与左定空间#^left-definite-terminology|§11.1]] 和[[S2 一般左定理论与插值空间#^sign-weight|§S2.4.1]]. Legendre 零通量域见 [13] 式 (1.12)–(1.13). 本书在定理 [[右定算子与左定空间#^legendre-weighted-scale|11.3]] 中直接计算前两层, 命题 [[右定算子与左定空间#^legendre-integer-energy|11.3]] 则给出所有整数层的域和内积.
+[[#^src-littlejohn-wellman|Littlejohn–Wellman]] [12]从有正下界的自伴算子构造左定空间. [[#^src-fg-hl|Fischbacher 等]] [13]第 1 节注 1.2 区分这种定义与允许变号权的左定问题, 其式 (1.12)–(1.13) 给出 Legendre 零通量域. 本书用[[右定算子与左定空间#^legendre-weighted-scale|定理 11.3]]统一处理整数层, 再由[[右定算子与左定空间#^legendre-low-layers|推论 11.1]]恢复通量条件. 半线弦的谱变换引自[[#^src-egnt-weyl|文献]] [28], 乘法算子上谱带质量的计算见[[S2 一般左定理论与插值空间#^continuous-band|§S2.1.1]].
 
-Hilbert 空间的正交投影, 基与稳定性属于经典理论. 第 17 章的基概念与刻画可对照 C. Heil, *A Basis Theory Primer*, 1998 年电子稿, Definition 4.2(a), Definition 4.5, Theorem 4.11 与 Theorem 11.9(a), (d), [电子稿](https://heil.math.gatech.edu/papers/bases.pdf). 这里的编号按该电子稿, 与 2011 年扩充版有别.
+[[#^src-jones-ii|Jones 等]] [14]第 6 节提出第二左定空间中的多项式稠密性问题. 第 14–16 章关于稠密性、门槛与删项分类的证明取自下列未刊手稿 [[#^ms-second|文献 17]]–[[#^ms-moments|文献 22]]. [[约束与删项后的完备性#^formal-transport|命题 16.4]]则用边界残差和多项式逆联系两套形式矩. 一般的多重约束判据见引理 [[特征函数正交性与广义Fourier级数#^constraint-combinations|4.1]], 第二层的原点迹见引理 [[约束与删项后的完备性#^finite-dual|16.4]], 有限矩阵判据见引理 [[约束与删项后的完备性#^finite-moment-gram|16.5]].
 
-^src-heil
-
-[[#^src-jones-ii|Jones 等人]]在第 6 节提出第二左定空间的多项式稠密性问题. 第 14–16 章的稠密性、门槛和删项分类等证明来自下列手稿 [17]–[22]. [[约束与删项后的完备性#^formal-transport|两种形式矩的关系]]由书中的边界残差和多项式逆直接导出. 谱表示、插值与扩张理论的引文见[[S2 一般左定理论与插值空间#^modern-entry|专题二]].
-
-由对偶与正交分解可得单泛函闭包判据 (定理 [[特征函数正交性与广义Fourier级数#^kernel-dichotomy|4.1]]), 多重约束判据 (引理 [[特征函数正交性与广义Fourier级数#^constraint-combinations|4.1]])、第二层原点迹的分类 (引理 [[约束与删项后的完备性#^finite-dual|16.4]]) 和有限矩阵判据 (引理 [[约束与删项后的完备性#^finite-moment-gram|16.5]]). 第 8–10 章的核展开、移动零点与 Fourier 误差, 专题一的端点算例及第 18–20 章的逼近结果均在书内证明. 例如, 定理 [[谱逼近与最优子空间#^nodal-sampling|19.3]] 由点值表示与振荡定理确定测点, 引理 [[谱逼近与最优子空间#^disk-zeros|19.3]] 则以圆盘估计处理左半区间采样. 在第 20 章, 引理 [[高阶左定空间中的构造与删项#^muntz-transfer|20.4]] 的积分映射传递稠密性, 引理 [[高阶左定空间中的构造与删项#^strip-estimates|20.5]] 的微分变换配合 Müntz 型距离公式估计整球误差.
-
-积分截断的相对损失与固定缺项的距离见推论 [[边界相容多项式与稳定基#^integrated-sharp-projections|18.2]], [[边界相容多项式与稳定基#^fixed-deletion-limit|18.3]]. [[高阶左定空间中的构造与删项#^sharp-width-ratio|§20.3.1]] 比较相容空间与同维最优空间, 推论 [[高阶左定空间中的构造与删项#^critical-p-four|20.1]] 用插值求临界删项速度. 书末[[项目文档映射表#三个定量结论及其边界|三个定量问题的后续结论]]引自 [24]–[27]. 其中 [27] 固定隔项空间再增添同数目的方向, 第 19 章则从头选择整个试探空间.
+本书第 18–20 章给出积分截断与正交投影的比较、固定删项距离和同维宽度比等推导. [[谱逼近与最优子空间#^nodal-sampling|定理 19.3]]从振型的零点确定最优测点, [[高阶左定空间中的构造与删项#^critical-p-four|推论 20.1]]则用插值求临界删项速度. 书末[[项目文档映射表#三个定量结论及其边界|三个定量问题的后续结论]]引自[[#^a13-limit|文献 24]]–[[#^a13-draft|文献 27]]. 文献[[#^a13-draft|文献 27]]固定隔项空间后再增添方向, 与第 19 章从头选择试探空间的问题不同.
 
 ## 未刊研究手稿
 
@@ -184,5 +158,27 @@ Hilbert 空间的正交投影, 基与稳定性属于经典理论. 第 17 章的�
 **[27]** BVE research. [Optimal finite-dimensional enrichment of sparse polynomial spaces for the shifted Krein Laplacian](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/9428e8833ce527335deee3a5012745804dabc0f6/docs/A13-JAT/v2/krein-enrichment.tex). 2026-12-26, 未刊研究稿第 2 稿. 定理 1.1: 固定维数的增补与首项最优性. [英文稿、中文译稿与对照版](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/releases/tag/a13-draft-2).
 
 ^a13-draft
+
+## 从算例读到一般定理
+
+**[28]** J. Eckhardt, F. Gesztesy, R. Nichols and G. Teschl, *Weyl–Titchmarsh Theory for Sturm–Liouville Operators with Distributional Potentials*, [arXiv:1208.4677v3](https://arxiv.org/pdf/1208.4677v3). 取该文的 $s=0$, 拟导数即 $pu'$. 初值问题与端点判别见定理 2.2, 2.6、引理 4.1, 4.2, 4.4 及推论 4.3, 分离条件与 Green 核见第 5–6 节和定理 7.3. 式 (10.1)–(10.3) 取初始角为零时与[[S1 奇异端点的选解#^weyl-data|§S1.4.3]] 的左右符号相同. 单侧系数、反演公式与谱变换见推论 8.5、引理 9.1–9.2 及定理 9.3.
+
+^src-egnt-weyl
+
+**[29]** V. Domínguez, N. Heuer and F.-J. Sayas, *Hilbert Scales and Sobolev Spaces Defined by Associated Legendre Functions*, [arXiv:0909.4266v1](https://arxiv.org/pdf/0909.4266v1), 第 2 节及定理 5.1. 该文的 $m$ 为连带 Legendre 函数的阶, $k$ 为空间的阶. 取 $m=0$, 则 $X_0^k$ 的最高阶条件为 $(1-x^2)^{k/2}u^{(k)}\in L^2$. 因 $1+n(n+1)\le(2n+1)^2\le4(1+n(n+1))$, 固定层数时两种谱权给出同一集合, 范数等价.
+
+^src-dhs-legendre
+
+**[30]** M. S. Ashbaugh, F. Gesztesy, M. Mitrea, R. Shterenberg and G. Teschl, *The Krein–von Neumann Extension and Its Connection to an Abstract Buckling Problem*, [arXiv:0907.1439v2](https://arxiv.org/pdf/0907.1439v2), 定理 2.1. 式 (2.6) 比较扩张本身, 式 (2.13) 比较正移位后的逆, 方向相反. 区间上的后一种次序见[[边界条件与Krein模型#^krein-inverse-order|命题 12.2]].
+
+^src-ash-krein
+
+**[31]** W. N. Everitt, L. L. Littlejohn and R. Wellman, *Legendre Polynomials, Legendre–Stirling Numbers, and the Left-Definite Spectral Analysis of the Legendre Differential Expression*, *J. Comput. Appl. Math.* 148 (2002), 213–238, [doi:10.1016/S0377-0427(02)00582-4](https://doi.org/10.1016/S0377-0427%2802%2900582-4). 本书[[右定算子与左定空间#^eq-legendre-integer-coefficients|式 (11.5)]]的系数对应移位 $+I$.
+
+^src-everitt-legendre
+
+**[32]** C. Heil, *A Basis Theory Primer*, 1998 年电子稿, [电子稿](https://heil.math.gatech.edu/papers/bases.pdf). 第 17 章参照该稿定义 4.2(a), 4.5 和定理 4.11, 11.9(a), (d); 2011 年扩充版编号不同.
+
+^src-heil
 
 回到[[项目文档映射表#三个定量结论及其边界|三个定量问题]] · 返回 [[SL谱理论讲义总览]].

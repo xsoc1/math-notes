@@ -1,6 +1,6 @@
 ---
 title: "特征值渐近与 Weyl 公式"
-date: '2026-12-27'
+date: '2026-12-28'
 tags:
 - SL
 - spectral-theory
@@ -988,35 +988,53 @@ $$
 
 ^fig-nodal-string
 
-### 9.7.2 可积系数下的初值问题与奇异端点
+### 9.7.2 可积系数下的正则分离问题
 
 ^integrable-ivp
 
-在接口处接续的两个量 $u,pu'$ 在更弱的条件下仍可用作初值. 设 $-\infty<a<b<+\infty$, 系数为实值, $p,r>0$ 几乎处处, 且 $1/p,q,r\in L^1(a,b)$. 给定 $z\in\mathbb C$, 求 $-(pu')'+qu=zru$ 的解, 即求绝对连续的 $u,w_u$ 使 $w_u=pu'$, $w_u'=(q-zr)u$ 几乎处处成立. 写 $Y=(u,w_u)^{\mathsf T}$. 在任意 $s\in[a,b]$ 给定 $Y(s)=\eta\in\mathbb C^2$, 问题等价于
+在接口处接续的是函数值和通量. 若系数只有可积性, 还能用这两个量构造 Green 核吗? 在有限区间 $(a,b)$ 上设 $p,q,r$ 实值, $p,r>0$ 几乎处处, $1/p,q,r\in L^1(a,b)$. 记通量 (拟导数) $w_u=pu'$, $Y_u=(u,w_u)^{\mathsf T}$. 令 $\tau u=r^{-1}(-w_u'+qu)$. 解的含义是 $Y_u$ 绝对连续, 方程几乎处处成立. 端点数据取自这一代表. 在 $s\in[a,b]$ 给定 $Y_u(s)=\eta$, 方程 $\tau u=zu$ ($z\in\mathbb C$) 等价于
 
 $$
 \begin{gathered}
-Y(x)=\eta+\int_s^x M(t,z)Y(t)\,dt,\\
+Y_u(x)=\eta+\int_s^x M(t,z)Y_u(t)\,dt,\\
 M(t,z)=\begin{pmatrix}0&1/p(t)\\q(t)-zr(t)&0\end{pmatrix}.
 \end{gathered}
 $$
 
-因 $\|M(\cdot,z)\|$ 可积, 由积分的绝对连续性可将 $[a,b]$ 分成有限个闭段, 以 $s$ 为分点或端点, 每段 $I$ 上都有 $\int_I\|M(t,z)\|\,dt<1/2$. 从 $s$ 向两侧逐段求解, 在每段用已知的端点和该处的初值替换 $s,\eta$. 上式右端在 $C(I;\mathbb C^2)$ 上对一致范数的 Lipschitz 常数至多为 $\int_I\|M(t,z)\|\,dt$, 故是压缩映射. 由积分式知其唯一不动点绝对连续. 逐段接续便得到 $[a,b]$ 上唯一的绝对连续解. 因此式 [[#^bc-original|(9.2)]] 中的通量端值取自 $w_u$, 不必分别求 $p$ 和 $u'$ 的端值.
+因 $\|M(\cdot,z)\|$ 可积, 可将 $[a,b]$ 分成有限个闭段, 以 $s$ 为分点或端点, 每段 $I$ 上都有 $\int_I\|M(t,z)\|\,dt<1/2$. 以一端的值为初值, 积分式右端在 $C(I;\mathbb C^2)$ 上是压缩映射. 从 $s$ 向两侧逐段接续唯一的不动点, 得到唯一的绝对连续解向量. 对同一 $z$ 的两解, 双线性的 $W_p(u,v)=u w_v-w_u v$ 不取共轭, 且 $W_p'=u(q-zr)v-(q-zr)uv=0$ 几乎处处, 故为常数.
 
-对同一 $z$ 的两解 $u,v$, 双线性的加权 Wronskian $W_p(u,v)=u w_v-w_u v$ 不取共轭. 它绝对连续, 且几乎处处有
+> [!note] 命题 9.4. 可积系数下的紧预解式
+
+^integrable-regular
+
+在 $H=L^2_r(a,b)$ 中取 $Au=\tau u$, 域由满足下列条件的 $u\in H$ 组成: $u,w_u$ 在 $[a,b]$ 上有绝对连续代表, $\tau u\in H$, 两端各对 $Y_u$ 施加一个实分离条件 [[#^bc-original|(9.2)]]. 则 $A$ 自伴, 有紧预解式, 可选取本征函数组成 $H$ 的正交规范基.
+
+**证明.**
+
+对 $u,v\in D(A)$, $[u,v]_p=u\overline{w_v}-w_u\bar v$ 的导数为 $r((Au)\bar v-u\overline{Av})$. 两个端值都为零, 故 $(Au,v)_r=(u,Av)_r$. 固定非实 $z$. 分别取满足左、右端条件的非零解 $\varphi,\psi$. 对称关系排除了同时满足两端条件的非零解, 故 $W_p(\varphi,\psi)\ne0$. 把[[Green函数预解式与紧性#^green-formula|Green 核 (6.1)]]与通量合在一起写. 对 $h\in H$ 令
 
 $$
 \begin{gathered}
-W_p'=u w_v'-w_u'v\\
-=u(q-zr)v-(q-zr)uv=0.
+\binom{u(x)}{w(x)}=-\frac1{W_p(\varphi,\psi)}\\
+\bigl(Y_\psi(x)\int_a^x\varphi h r\\
++Y_\varphi(x)\int_x^b\psi h r\bigr).
 \end{gathered}
+\tag{9.52}
 $$
 
-故 $W_p$ 为常数. 特别地, 在同一点取单位阵为初值, 所得基本解矩阵的行列式恒为 $1$.
+^eq-green-state
 
-初值问题的可解性与高频计数是两件事. 虽由 Cauchy–Schwarz 不等式有 $\ell_{\mathrm L}=\int_a^b\sqrt{r/p}\,dx<\infty$, 但[[#^piecewise-weyl|命题 9.2]]的证明依赖于接口数固定. 将段数增大以逼近一般可积系数时, 计数误差界也随之改变. 仅对每个固定 $n$ 证明特征值收敛, 还不能推出 $n\to\infty$ 时的 Weyl 渐近式.
+两解有界, 且 $\int_a^b |h|r<\infty$, 故变限积分绝对连续. 求导时, 变限项合起来是 $-rh(\varphi Y_\psi-\psi Y_\varphi)/W_p(\varphi,\psi)=(0,-rh)^{\mathsf T}$. 因而 $u'=w/p$, $w'=(q-zr)u-rh$. 端点数据分别是 $Y_\varphi(a),Y_\psi(b)$ 的倍数, 所以 $u\in D(A)$ 且 $(A-zI)u=h$. 所以 $R_z=(A-zI)^{-1}$ 存在, 连续核在有限测度下给出紧算子 (见[[Green函数预解式与紧性#^resolvent-compact-positive|定理 6.3 的证明]]).
 
-若只在内部闭区间上假设上述条件, 就要分别考察两端. 按可积系数的约定, 若 $1/p,q,r$ 在某个有限端点附近都可积, 就称该端点正则, 否则称为奇异端点. 例如 $q=0$ 时, 取 $p=1,r=x^2$, 原点仍正则; 取 $p=r=x$, 则 $1/p$ 在原点不可积. 从[[S1 奇异端点的选解#^bessel-legendre-endpoints|专题一 §S1.1]]起, 我们用 Bessel 和 Legendre 方程比较平方可积性, 有限能量与端点通量对解的限制. 对非实谱参数, 何时仅凭平方可积就能选出唯一的解方向? 见[[S1 奇异端点的选解#^weyl-endpoints|§S1.4.1]]. 要确定自伴实现, 还须在最大域中考察边界形式. [[S2 一般左定理论与插值空间#^two-extension-scales|两种自伴扩张 (例 S2.4)]]则说明边界条件怎样影响幂域.
+#### 从两个满射点判定自伴.
+
+^nonreal-range
+
+这一步对任何满足对称关系且 $A\pm iI$ 均满射的算子都适用. 若 $h\perp D(A)$, 写成 $h=(A-iI)u$, 由 $(h,u)_r=0$ 取虚部得 $u=0$. 故域稠密, $A\subseteq A^*$. 又 $\ker(A^*-iI)=\operatorname{ran}(A+iI)^\perp=\{0\}$, 而 $A-iI$ 已满射, 所以 $A=A^*$.
+
+最后, 在 $(R_i h,g)_r$ 中代入 $g=(A+iI)R_{-i}g$ 得 $R_i^*=R_{-i}$. 将 $2iI=(A+iI)-(A-iI)$ 左右分别乘以两个预解算子, 得 $R_i-R_{-i}=2iR_iR_{-i}=2iR_{-i}R_i$, 可见两者可交换. 对紧正算子 $R_i^*R_i$ 用[[完备性与Fourier收敛#^compact-spectral|定理 7.1]]. 它的核为零, 每个非零特征空间都有限维且对 $R_i,R_i^*$ 不变. 在其中将正规算子 $R_i$ 酉对角化, 就得到 $A$ 的本征基: 若 $R_i e=\mu e$, $e\ne0$, 则 $\mu\ne0$, $e\in D(A)$ 且 $Ae=(i+\mu^{-1})e$. 每个特征值都是单重的, 因为左端条件把初值限制在一条直线上. $\square$
+
+这里构造预解式时固定了 $z$. 若用越来越多的光滑段逼近系数, [[#^piecewise-weyl|命题 9.2]]中的计数误差界依赖于接口数, 不能直接用于这一极限. 可积系数的 Weyl 主项另见章末文献. 若仅假定 $1/p,q,r$ 局部可积, 则在某个有限端点附近三者都可积时称该端点正则, 其余端点称为奇异端点. 例如 $q=0$ 时, $p=1,r=x^2$ 的原点正则, $p=r=x$ 的原点奇异. 奇异端点该加几个条件? [[S1 奇异端点的选解#^weyl-endpoints|专题一 §S1.4]]从局部解回答这个问题.
 
 ## 9.8 特征值交错, 区间单调性与零点的运动
 
@@ -1083,7 +1101,7 @@ u=\rho\sin\Theta,\qquad v=\rho\cos\Theta,\qquad
 \rho>0,\quad\Theta(a,\lambda)=\alpha.
 $$
 
-这里取 $(v,u)$ 而非 $(z_s,z)$ 的辐角. 若 $\alpha=0$, 则 $(u(a),v(a))=(0,1)$, 相位 $\Theta$ 正是引理 [[完备性与Fourier收敛#^dirichlet-phase-crossing|7.3]] 中的 $\theta$.
+这里取 $(v,u)$ 而非 $(z_s,z)$ 的辐角. 若 $\alpha=0$, 则 $(u(a),v(a))=(0,1)$, 相位 $\Theta$ 正是引理 [[完备性与Fourier收敛#^dirichlet-phase-crossing|7.1]] 中的 $\theta$.
 
 > [!note] 引理 9.4. 固定左端条件的相位编号
 
@@ -1286,17 +1304,8 @@ $$
 
 ## 标准参考与延伸阅读
 
-- [[Zettl参考映射#^src-zettl|A. Zettl]], *Sturm–Liouville Theory*, AMS, 2005, Ch. 4 §4.3: 可积系数 $1/p,q,r\in L^1$ 下的正则问题. 用本章的长度记号, $p,r>0$ 几乎处处时的渐近式为 $\lambda_n/n^2\to(\pi/\ell_{\mathrm L})^2$.
-
-- A. Zettl, Ch. 4 §4.5: Prüfer 变换与相位比较.
-
-- A. Zettl, Ch. 4 §4.6: 分离边界条件下的特征值与零点计数.
-
-- A. Zettl, Ch. 4 §4.8: Dirichlet 与其他自伴边界条件下的特征值比较.
-
-- A. Zettl, Ch. 3 §3.7: 有限谱的例子, 可与本章的无穷谱对照.
-
-- A. Zettl, Ch. 7, Ch. 10: 奇异端点分类, 极限圆与极限点, 奇异自伴扩张.
+- [[Zettl参考映射#^src-zettl|Zettl]] [1] 第 4.3 节: $1/p,q,r\in L^1$ 的正则问题, $p,r>0$ 几乎处处时有 $\lambda_n/n^2\to(\pi/\ell_{\mathrm L})^2$. 第 4.5, 4.6, 4.8 节分别讨论相位比较、零点计数和边界条件改变时的特征值比较.
+- 有限谱例子见[[Zettl参考映射#^src-zettl|Zettl]] [1] 第 3.7 节, 奇异端点与自伴扩张见第 7, 10 章. 可积系数的初值问题和预解核分别可对照[[Zettl参考映射#^src-egnt-weyl|Eckhardt 等]] [28]的定理 2.2, 2.6 和定理 7.3.
 
 ## 习题解答
 

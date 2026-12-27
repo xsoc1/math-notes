@@ -1,6 +1,6 @@
 ---
 title: "紧自伴谱定理与特征函数完备性"
-date: '2026-12-27'
+date: '2026-12-28'
 tags:
 - SL
 - spectral-theory
@@ -15,7 +15,7 @@ prerequisites:
 - '[[Green函数预解式与紧性]]'
 lecture_chapter: 7
 optional_reading:
-  - "[[完备性与Fourier收敛#^compact-review|7.1–7.2 紧自伴谱定理的证明]]"
+  - "[[完备性与Fourier收敛#^compact-review|7.1 紧自伴谱分解与截断误差]]"
 ---
 
 # 第 7 章 紧自伴谱定理与特征函数完备性
@@ -30,67 +30,38 @@ optional_reading:
 
 先看[[Green函数预解式与紧性#^neumann-kernel|例 6.2]]中的 Neumann 问题 $-u''+\varepsilon u=1$, $\varepsilon>0$. 解 $u=1/\varepsilon$ 随 $\varepsilon\downarrow0$ 发散. 若将右端换成平均值为零的函数, 解还会这样增长吗? 关键在于分出常数模态.
 
-主线从[[#^sl-spectral|定理 7.2]]读起. 取 $\zeta$ 低于型下界, 由[[Green函数预解式与紧性#^resolvent-compact-positive|定理 6.3]], 分离问题的 $T=(A-\zeta I)^{-1}$ 紧, 自伴且单射. 由[[#^compact-spectral|定理 7.1]], 非零特征值的各个特征空间的公共正交补为 $\ker T=\{0\}$. 前两节选读, 也给出谱截断的误差.
+熟悉紧自伴谱定理的读者可直接从[[#^sl-spectral|正则 SL 谱定理 7.2]]读起.
 
-## 7.1 * 自伴算子范数与极值特征向量
+## 7.1 * 紧自伴谱分解与截断误差
 
 ^compact-review
 
-> [!note] 引理 7.1. 自伴算子的范数由二次型决定
+设 $S$ 是实或复 Hilbert 空间 $H$ 上的有界自伴算子. 记 $Q(u)=(Su,u)$, 则
 
 ^quadratic-norm
 
-设 $T$ 是 Hilbert 空间 $H$ 上的有界自伴算子. 则
-
 $$
-\|T\|=\sup_{\|u\|=1}|(Tu,u)|.
+\|S\|=\sup_{\|u\|=1}|Q(u)|=:M
 \tag{7.1}
 $$
 
 ^selfadjoint-norm
 
-当 $H=\{0\}$ 时约定右端为零.
-
-**证明.**
-
-记右端为 $M$, 则 $M\le\|T\|$. 对 $Tu\ne0$ 的单位向量 $u$, 取 $v=Tu/\|Tu\|$. 由自伴性,
+($H=\{0\}$ 时约定右端为零). 一方面 $M\le\|S\|$. 另一方面, 对 $Su\ne0$ 的单位向量 $u$, 取 $v=Su/\|Su\|$. 由自伴性和平行四边形恒等式,
 
 $$
-\begin{aligned}
-4\|Tu\|&=(T(u+v),u+v)\\
-&\quad-(T(u-v),u-v)\\
-&\le M(\|u+v\|^2+\|u-v\|^2)\\
-&=4M.
-\end{aligned}
+\begin{gathered}
+4\|Su\|=4\operatorname{Re}(Su,v)\\
+=Q(u+v)-Q(u-v)
+\le4M.
+\end{gathered}
 $$
-
-故 $\|T\|\le M$. $\square$
-
-> [!note] 引理 7.2. 非零紧自伴算子有极值特征向量
-
-^extreme-eigenvector
-
-若 $T\ne0$ 紧且自伴, 则存在单位向量 $e$ 和实数 $\mu$ 使 $Te=\mu e$, $|\mu|=\|T\|$.
-
-**证明.**
-
-由式 [[#^selfadjoint-norm|(7.1)]] 及 $(Tu,u)$ 的实性, 可取单位向量列, 必要时取子列, 使 $(Tu_j,u_j)\to\mu$, $|\mu|=\|T\|$. 于是
-
-$$
-\|Tu_j-\mu u_j\|^2\le 2\mu^2-2\mu(Tu_j,u_j)\longrightarrow0.
-$$
-
-紧性使 $Tu_j$ 有收敛子列. 因 $\mu\ne0$, 相应的 $u_j$ 收敛到单位向量 $e$, 且 $Te=\mu e$. $\square$
-
-## 7.2 * 紧自伴谱分解与截断误差
-
-^compact-truncation
 
 > [!note] 定理 7.1. 紧自伴谱分解
 
 ^compact-spectral
 
-设 $T$ 是 Hilbert 空间 $H$ 上的紧自伴算子. 则有有限或可数无穷的正交规范系 $(e_n)$ (允许空系), 满足 $Te_n=\mu_ne_n$, $\mu_n\in\mathbb R\setminus\{0\}$, 且
+设 $T$ 是 $H$ 上的紧自伴算子. 则存在有限或可数无穷的正交规范系 $(e_n)$ (允许空系), $Te_n=\mu_ne_n$, $\mu_n\in\mathbb R\setminus\{0\}$, 使
 
 $$
 \begin{gathered}
@@ -102,60 +73,39 @@ $$
 
 ^compact-decomposition
 
-每个非零特征值的重数有限. 将它们按重数列出, 使 $s_n=|\mu_n|$ 不增; 若只有有限项, 则在 $(s_n)$ 末尾补零. 令 $P_N$ 为到前 $N$ 个向量的线性包的正交投影 (不足 $N$ 个时全取, $P_0=0$). 则
+非零特征值重数有限. 按重数排列, 使 $s_n=|\mu_n|$ 不增, 若只有有限项则在 $(s_n)$ 末尾补零. 记 $P_N$ 为到前 $N$ 个向量的线性包的正交投影 (不足时全取, $P_0=0$), 则 $\|T-TP_N\|=s_{N+1}\to0$.
 
-$$
-\|T-TP_N\|=s_{N+1}\longrightarrow0.
-$$
+^compact-truncation
 
 **证明.**
 
-从 $P_0=0$ 开始. 选出前 $N$ 个向量后, 由 $(Tf,e_j)=(f,Te_j)$ 知 $H_N=(I-P_N)H$ 对 $T$ 不变. 限制 $T|_{H_N}$ 仍紧且自伴. 若它为零, 则 $TP_N=T$, 过程终止. 否则用[[#^extreme-eigenvector|引理 7.2]]取单位特征向量 $e_{N+1}\in H_N$, 使
+对非零紧自伴算子 $S$, 由式 [[#^selfadjoint-norm|(7.1)]] 和 $Q$ 的实值性, 可取单位向量列使 $Q(u_j)\to\mu$, $\mu\in\mathbb R$, $|\mu|=\|S\|$. 此时
+
+^extreme-eigenvector
 
 $$
-|\mu_{N+1}|=\|T|_{H_N}\|=\|T-TP_N\|.
+\|Su_j-\mu u_j\|^2\le2\mu^2-2\mu Q(u_j)\to0.
 $$
 
-这里 $I-P_N$ 把单位球映满 $H_N$ 的单位球. 因 $H_N$ 逐步缩小, $s_n$ 不增. 若 $s_n\downarrow s>0$, 则 $j\ne k$ 时 $\|Te_j-Te_k\|^2=s_j^2+s_k^2\ge2s^2$, 与紧性矛盾.
+由紧性可取 $Su_j$ 的收敛子列. 因 $\mu\ne0$, 相应的 $u_j$ 收敛到单位向量 $e$, 且 $Se=\mu e$.
 
-故 $TP_N\to T$ 于算子范数, 得到 $Tf$ 的展开. 若 $f\perp e_n$ 对所有 $n$ 成立, 则 $Tf=0$; 反之, $Tf=0$ 给出 $\mu_n(f,e_n)=(Tf,e_n)=0$. 由[[特征函数正交性与广义Fourier级数#^orthogonal-projection|定理 4.2]]得式 [[#^compact-decomposition|(7.2)]] 的正交分解. 若 $Tf=\mu f$, $\mu\ne0$, 则 $f=\mu^{-1}Tf$ 属于上述闭线性包. 由 $(\mu-\mu_n)(f,e_n)=0$ 知展开中只剩 $\mu_n=\mu$ 的有限项. $\square$
+从 $N=0$ 开始. 已取 $N$ 个正交规范特征向量时, 自伴性使 $H_N=(I-P_N)H$ 对 $T$ 不变. 限制 $S=T|_{H_N}$ 仍紧且自伴, 且 $\|S\|=\|T-TP_N\|$, 因为 $I-P_N$ 将闭单位球映满 $H_N$ 的闭单位球. 若 $S=0$ 就停止, 否则按上段取 $e_{N+1}\in H_N$, 使 $s_{N+1}=\|S\|$. 随着 $H_N$ 缩小, $s_n$ 不增. 若有无穷项, 则必趋于零, 否则由 $j\ne k$ 时 $\|Te_j-Te_k\|^2=s_j^2+s_k^2$ 知 $(Te_j)$ 无收敛子列.
+
+故 $TP_N\to T$ 于算子范数, 得到 $Tf$ 的展开. 由 $(Tf,e_n)=\mu_n(f,e_n)$, $Tf=0$ 当且仅当 $f$ 正交于所有 $e_n$, 即得[[特征函数正交性与广义Fourier级数#^orthogonal-projection|正交分解]]. 若 $Tf=\mu f$, $\mu\ne0$, 则 $(\mu-\mu_n)(f,e_n)=0$. 因此 $f=\mu^{-1}Tf$ 的展开只含 $\mu_n=\mu$ 的有限项, 相应的 $e_n$ 正好构成该特征空间的一组基. $\square$
 
 > [!example] 例 7.1. 两个模相同的特征值
 
 ^affine-sign-truncation
 
-在式 [[特征函数正交性与广义Fourier级数#^projection-affine-example|(4.1)]] 中改一个符号, 令 $Tf=\ell_0(f)\,1-\ell_1(f)x$. 则 $T1=1$, $Tx=-x$, $\ker T=\operatorname{span}\{1,x\}^\perp$. $T$ 是两个正交投影之差, 有限秩且自伴. 只留一项时误差仍为 $1$; 两项全取时误差为零, 尽管 $1,x$ 在 $L^2(-1,1)$ 中并不完备.
+把式 [[特征函数正交性与广义Fourier级数#^projection-affine-example|(4.1)]] 中的两个正交投影相减, 得 $Tf=\ell_0(f)\,1-\ell_1(f)x$. 因 $T1=1$, $Tx=-x$, 且 $T$ 在 $\operatorname{span}\{1,x\}^\perp$ 上为零, 只留一项时误差仍为 $1$, 两项全取时误差为零.
 
-把截断用在预解算子上, 哪个被舍去的模态决定误差? [[#^spectral-pole|命题 7.1]]还将处理非实的预解点.
-
-### 7.2.1 自检: 紧性与特征值的重数
-
-^compact-exercises
-
-##### 习题 7.1
-
-[[#习题 7.1 的解答|查看解答]]
-
-**[基础]** 在 $\ell^2$ 上定义两个对角算子 $T,S$:
-
-$$
-\begin{gathered}
-(Tx)_n=\frac{x_n}{n},\\
-(Sx)_{2n-1}=\frac{x_{2n-1}}{n},\\
-(Sx)_{2n}=x_{2n}\\
-(n\ge1).
-\end{gathered}
-$$
-
-证明 $T$ 紧, 求 $\ker T$ 与 $\sigma(T)$, 并写出全部特征值及相应的特征空间. 把 $T$ 换成 $S$, 核与谱是否改变? 比较特征值 $1$ 的重数, 判断 $S$ 是否紧.
-
-## 7.3 SL 完备性, 谱与算子域
+## 7.2 正则 SL 完备性与算子域
 
 > [!note] 定理 7.2. 正则 SL 谱定理
 
 ^sl-spectral
 
-对[[Green函数预解式与紧性#^sl-self-adjoint|正则分离问题]]及[[Green函数预解式与紧性#^coupled-resolvent|周期或反周期问题]], $A$ 在 $H=L^2_r(a,b)$ 中有完备正交规范特征函数系 $(e_n)_{n\ge1}$. 特征值按重数排列为
+对[[Green函数预解式与紧性#^sl-self-adjoint|正则分离问题 (推论 6.1)]]及[[Green函数预解式与紧性#^coupled-resolvent|周期或反周期问题 (命题 6.2)]], $A$ 在 $H=L^2_r(a,b)$ 中有完备正交规范特征函数系 $(e_n)_{n\ge1}$. 特征值按重数排列为
 
 $$
 \lambda_1\le\lambda_2\le\cdots,\qquad\lambda_n\longrightarrow+\infty.
@@ -186,27 +136,15 @@ $$
 
 **证明.**
 
-取实数 $\zeta$ 低于相应的型下界. 无论是[[Green函数预解式与紧性#^sl-self-adjoint|分离条件]]还是[[Green函数预解式与紧性#^coupled-resolvent|周期或反周期条件]], $T=(A-\zeta I)^{-1}$ 都紧且单射. 对 $u=Tf$, $v=Tg$, 由 $A$ 对称和 $\zeta$ 实,
+取实数 $\zeta$ 低于相应的[[自伴边界条件与Hilbert空间框架#^form-lower|型下界]] $-C_0$. 由[[Green函数预解式与紧性#^form-resolvent|型域分解 (命题 6.1)]]及其[[Green函数预解式与紧性#^coupled-resolvent|周期和反周期情形 (命题 6.2)]], $T=(A-\zeta I)^{-1}=JJ^*$, 其中 $J$ 是型域到 $H$ 的紧嵌入. 因而 $T$ 紧且自伴. 又 $T$ 单射, 故 $f\ne0$ 时 $J^*f\ne0$, 从而 $(Tf,f)_r=\|J^*f\|_{\mathfrak a_\zeta}^2>0$.
 
-$$
-(Tf,g)_r=(u,(A-\zeta I)v)_r=((A-\zeta I)u,v)_r=(f,Tg)_r.
-$$
+由[[#^compact-spectral|紧自伴谱定理]], 非零特征值的各特征空间的公共正交补为 $\ker T=\{0\}$. 因 $H$ 无限维, 所得正交规范基 $(e_n)_{n\ge1}$ 有无穷项, $Te_n=\mu_ne_n$, $\mu_n>0$, $\mu_n\downarrow0$. 展开式和 Parseval 恒等式随即由[[特征函数正交性与广义Fourier级数#^orthogonal-completeness|定理 4.4]]得到.
 
-故 $T$ 自伴. 取 $g=f\ne0$, 型下界又给出 $(Tf,f)_r=\mathfrak q[u]-\zeta\|u\|_r^2>0$.
+因 $e_n=\mu_n^{-1}Te_n\in D(A)$, 对 $Te_n=\mu_ne_n$ 作用 $A-\zeta I$ 得 $Ae_n=(\zeta+\mu_n^{-1})e_n$. 反之, 若 $Ae=\lambda e$, $e\ne0$, 则 $\lambda\ne\zeta$ 且 $Te=(\lambda-\zeta)^{-1}e$. 对应的特征空间相同, 故 $\lambda_n=\zeta+\mu_n^{-1}$ 给出式 [[#^sl-spectrum|(7.3)]] 的排序. 这里 $H^2$ 特征函数是经典解: $e,e'$ 连续, 而 $e''=((q-\lambda r)e-p'e')/p$ 也有连续代表. 所以分离情形可用[[特征函数正交性与广义Fourier级数#^sl-simple-separated|单重性定理 4.5]].
 
-由[[#^compact-spectral|紧自伴谱定理]], 残留的正交补是 $\ker T=\{0\}$. 按[[特征函数正交性与广义Fourier级数#^orthogonal-completeness|完备性判据]], 所得的 $e_n$ 构成 $H$ 的正交规范基. 又因 $H$ 无限维, 基向量有无穷多个. 相应的特征值 $\mu_n=(Te_n,e_n)_r$ 都为正, 依次排成 $\mu_n\downarrow0$.
+若 $f\in D(A)$, 则 $(Af,e_n)_r=(f,Ae_n)_r=\lambda_nc_n$, 因为 $\lambda_n$ 为实数. 对 $Af$ 用 Parseval 恒等式即得式 [[#^spectral-domain|(7.4)]] 中的必要条件和作用公式. 反之, 若 $\sum_n\lambda_n^2|c_n|^2<\infty$, 则 $f_N=\sum_{n=1}^Nc_ne_n\in D(A)$ 趋于 $f$, 且 $Af_N=\sum_{n=1}^N\lambda_nc_ne_n$ 在 $H$ 中收敛. 由 $A$ 的闭性 ([[自伴边界条件与Hilbert空间框架#^elliptic-closed|定理 5.4]]及[[自伴边界条件与Hilbert空间框架#^periodic-domains|例 5.4]]), $f\in D(A)$. $\square$
 
-由 $e_n=\mu_n^{-1}Te_n$ 可知 $e_n\in D(A)$. 对 $Te_n=\mu_ne_n$ 两边作用 $A-\zeta I$, 得
-
-$$
-Ae_n=(\zeta+\mu_n^{-1})e_n.
-$$
-
-反过来, 若 $Ae=\lambda e$ 且 $e\ne0$, 则 $\lambda\ne\zeta$ 且 $Te=(\lambda-\zeta)^{-1}e$. 因而两个算子的相应特征空间相同, $\lambda_n=\zeta+1/\mu_n$ 给出 [[#^sl-spectrum|(7.3)]] 的排序. 这里 $H^2$ 特征函数是经典解: $e,e'$ 连续, 而 $e''=((q-\lambda r)e-p'e')/p$ 也有连续代表. 所以分离情形可用[[特征函数正交性与广义Fourier级数#^sl-simple-separated|单重性定理]]. 展开式和 Parseval 恒等式由[[特征函数正交性与广义Fourier级数#^orthogonal-completeness|正交规范基的性质]]得到.
-
-若 $f\in D(A)$, 则 $(Af,e_n)_r=(f,Ae_n)_r=\lambda_nc_n$, 这里用到了 $\lambda_n$ 为实数. 对 $Af$ 用 Parseval 恒等式, 即得 [[#^spectral-domain|(7.4)]] 中的必要条件和作用公式.
-
-反过来, 设 $\sum_n\lambda_n^2|c_n|^2<\infty$. 有限和 $f_N=\sum_{n=1}^Nc_ne_n$ 属于 $D(A)$ 且在 $H$ 中收敛到 $f$. 同时 $Af_N=\sum_{n=1}^N\lambda_nc_ne_n$ 在 $H$ 中是 Cauchy 列, 记极限为 $g$. 由[[自伴边界条件与Hilbert空间框架#^elliptic-closed|算子的闭性]], $f\in D(A)$ 且 $Af=g$. $\square$
+## 7.3 预解式, 谱投影与截断误差
 
 > [!note] 推论 7.1. 预解集与预解算子的范数
 
@@ -293,7 +231,7 @@ e_{k+1}(x)=\sqrt{2/\ell}\cos\frac{k\pi(x-a)}\ell,\qquad
 \lambda_{k+1}=(k\pi/\ell)^2,\quad k\ge1.
 $$
 
-事实上, 能量非负排除了负特征值. 当 $\lambda=0$ 时, 解为仿射函数, Dirichlet 条件只允许零解, Neumann 条件留下常数. 当 $\lambda>0$ 时, 左端条件分别选出正弦和余弦, 右端条件都给出 $\sin(\sqrt\lambda\,\ell)=0$. 直接积分即可归一化. 由[[#^sl-spectral|正则 SL 谱定理]], 两组函数各自构成 $L^2$ 的正交规范基. 若删去 Neumann 的常数模态, 余下的函数只在零均值子空间中完备.
+将第 [[正则Sturm-Liouville问题|一]] 章的固定端与自由端问题都取在 $[0,\pi]$ 上, 以 $t=\pi(x-a)/\ell$ 代入其解, 特征值即乘以 $(\pi/\ell)^2$. 非零频率下正弦和余弦的范数平方均为 $\ell/2$. 由[[#^sl-spectral|正则 SL 谱定理]], 两组函数各自构成 $L^2$ 的正交规范基. 若删去 Neumann 的常数模态, 余下的函数只在零均值子空间中完备.
 
 例如在 $(0,\pi)$ 上取 Dirichlet 条件, 只保留第一项. 若 $z=9+i\varepsilon$, $\varepsilon>0$, 离 $z$ 最近的是第三个特征值 $9$. 由[[#^spectral-pole|截断误差公式]], 最大误差为 $1/\varepsilon$, 由 $f=e_3$ 而非 $e_2$ 取到.
 
@@ -332,7 +270,7 @@ $$
 
 沿区间连续选取辐角 $\theta$. 推导[[Liouville标准形#^prufer-phase|标准形的相位方程]]时, 横纵坐标取 $(\varphi',\varphi)$, 撇号表示对 $s$ 求导. 这里用原变量 $x$, 取 $(pu',u)$ 为横纵坐标, 振幅 $\rho$ 是这个向量的长度. 不必先作 Liouville 变换.
 
-> [!note] 引理 7.3. 相位穿越与参数单调性
+> [!note] 引理 7.1. 相位穿越与参数单调性
 
 ^dirichlet-phase-crossing
 
@@ -570,11 +508,30 @@ $$
 
 习题 [[#习题 7.2|7.2]] 的最优秩问题可与引理 [[谱逼近与最优子空间#^approx-width|19.1]] 对读.
 
+^compact-exercises
+
+##### 习题 7.1
+
+[[#习题 7.1 的解答|查看解答]]
+
+**[基础]** 在 $\ell^2$ 上定义两个对角算子 $T,S$:
+
+$$
+\begin{gathered}
+(Tx)_n=\frac{x_n}{n},\\
+(Sx)_{2n-1}=\frac{x_{2n-1}}{n},\\
+(Sx)_{2n}=x_{2n}\\
+(n\ge1).
+\end{gathered}
+$$
+
+证明 $T$ 紧, 求 $\ker T$ 与 $\sigma(T)$, 并写出全部特征值及相应的特征空间. 把 $T$ 换成 $S$, 核与谱是否改变? 比较特征值 $1$ 的重数, 判断 $S$ 是否紧.
+
 ##### 习题 7.2
 
 [[#习题 7.2 的解答|查看解答]]
 
-**[主线]** 设 $T$ 是 Hilbert 空间 $H$ 上的紧自伴算子, $\varepsilon>0$. 用有界线性算子 $R:H\to H$ 逼近 $T$. 证明: 要使 $\|T-R\|<\varepsilon$, $R$ 的最小秩等于 $T$ 在 $|\lambda|\ge\varepsilon$ 范围内的特征值个数 (按重数计). 若改为 $\|T-R\|\le\varepsilon$ 呢? 取 $H=\ell^2$, $(Tx)_n=x_n/n$ ($n\ge1$), 算出这两个最小秩. 反过来, 给定非负整数 $M$, 对任一紧自伴算子 $T$ 求 $\operatorname{rank}R\le M$ 时的最小误差.
+**[主线]** 设 $T$ 是 Hilbert 空间 $H$ 上的紧自伴算子, $R:H\to H$ 为有界线性算子. 给定非负整数 $M$, 求 $\operatorname{rank}R\le M$ 时 $\|T-R\|$ 的最小值. 反过来, 给定 $\varepsilon>0$, 证明: 要使 $\|T-R\|<\varepsilon$, $R$ 的最小秩等于 $T$ 在 $|\lambda|\ge\varepsilon$ 范围内的特征值个数 (按重数计). 若改为 $\|T-R\|\le\varepsilon$ 呢? 对习题 [[#习题 7.1|7.1]] 中的 $T$ 算出这两个最小秩.
 
 ##### 习题 7.3
 
@@ -617,7 +574,7 @@ $$
 
 ## 标准参考与延伸阅读
 
-紧算子谱理论见 [[Zettl参考映射#^src-teschl-quantum|Teschl 的量子力学教材]] (2009 版) §6.2; 振荡定理见其[[Zettl参考映射#^src-teschl-ode|常微分方程教材]] §5.5, 定理 5.17 (由 $E_0$ 编号). 两书的版本见 [[Zettl参考映射#主要参考文献与经典著作|主要参考书]].
+[[Zettl参考映射#^src-teschl-quantum|Teschl]] [3] 第 6.2 节论紧算子; [[Zettl参考映射#^src-teschl-ode|Teschl]] [2] 第 5.5 节定理 5.17 论振荡 (从 $E_0$ 起编号).
 
 ## 习题解答
 
@@ -635,13 +592,13 @@ $$
 
 若 $Tx=\mu x$ 且 $x_k\ne0$, 则 $\mu=1/k$, 其余坐标只能为零. 反过来 $Te_k=e_k/k$, 故全部非零特征值是 $1/k$ ($k\ge1$), 相应特征空间是 $\operatorname{span}\{e_k\}$. 又 $Se_{2k-1}=e_{2k-1}/k$. 由于谱是闭集, 两个算子的谱都包含 $F=\{0\}\cup\{1/k:k=1,2,\ldots\}$. 若 $z\in\mathbb C\setminus F$, 则 $T-zI$ 和 $S-zI$ 的对角元的模都不小于 $\operatorname{dist}(z,F)>0$, 逐坐标求逆得到有界逆. 故 $\sigma(T)=\sigma(S)=F$, 但 $0$ 对两者都不是特征值.
 
-特征值 $1$ 对 $T$ 是单重的, 对 $S$ 的特征空间却由 $e_1$ 和全部 $e_{2k}$ ($k\ge1$) 的闭线性包给出. 特别地, $Se_{2k}=e_{2k}$. 这些像两两相距 $\sqrt{2}$, 没有收敛子列, 故 $S$ 不紧.
+对 $S$, 当 $k\ge2$ 时, 特征值 $1/k$ 的特征空间为 $\operatorname{span}\{e_{2k-1}\}$. 但 $1$ 对 $T$ 是单重的, 对 $S$ 的特征空间却是 $e_1$ 和全部 $e_{2k}$ ($k\ge1$) 的闭线性包. 因 $Se_{2k}=e_{2k}$ 两两相距 $\sqrt{2}$, $S$ 不紧.
 
 #### 习题 7.2 的解答
 
 [[#习题 7.2|返回题目]]
 
-**[主线]** 先固定秩的上界 $M$. 由[[#^compact-spectral|紧自伴谱定理 7.1]], 可取 $(\ker T)^\perp$ 的正交规范基 $(e_j)$, 使 $Te_j=\mu_je_j$, $s_j=|\mu_j|$ 不增. 若只有有限项, 则在 $(s_j)$ 末尾补零. 令 $P_M$ 为到前 $M$ 个基向量的线性包的正交投影 (不足 $M$ 个时全取, $P_0=0$). 则 $TP_M$ 的秩至多为 $M$, 余项中各乘子的模都不超过 $s_{M+1}$, 由 Parseval 恒等式得 $\|T-TP_M\|\le s_{M+1}$. 若 $s_{M+1}=0$, 则 $TP_M=T$. 否则对任一秩至多为 $M$ 的 $R$, 它在 $\operatorname{span}\{e_1,\ldots,e_{M+1}\}$ 上的限制必有非零核. 在核中取单位向量 $u$, 则
+**[主线]** 由[[#^compact-spectral|紧自伴谱定理 7.1]], 将非零特征值 $\mu_j$ 按重数列出, 使 $s_j=|\mu_j|$ 不增, 有限时在 $(s_j)$ 末尾补零. 取相应的正交规范特征向量 $e_j$, 令 $P_M$ 为到前 $M$ 个向量的线性包的正交投影 (不足时全取, $P_0=0$). 则 $TP_M$ 的秩至多为 $M$, 误差恰为 $s_{M+1}$. 若 $s_{M+1}=0$, 已有 $TP_M=T$. 否则对任一秩至多为 $M$ 的 $R$, 它在 $\operatorname{span}\{e_1,\ldots,e_{M+1}\}$ 上的限制必有非零核. 在核中取单位向量 $u$, 则
 
 $$
 \begin{gathered}
@@ -654,7 +611,7 @@ $$
 
 因 $s_j\downarrow0$, 使 $s_{M+1}<\varepsilon$ 的最小 $M$ 是满足 $s_j\ge\varepsilon$ 的指标个数; 要求 $s_{M+1}\le\varepsilon$ 则只计 $s_j>\varepsilon$ 的项.
 
-对 $\ell^2$ 上的 $(Tx)_n=x_n/n$, 对角元为实数, 截断到前 $M$ 项的误差为 $\sup_{j>M}1/j=1/(M+1)\to0$, 故 $T$ 紧且自伴. 此时 $s_j=1/j$, 两个最小秩分别为 $\lfloor1/\varepsilon\rfloor$ 和 $\lceil1/\varepsilon\rceil-1$. 特别地, 当 $\varepsilon=1/k$ ($k$ 为正整数) 时, 两者分别为 $k$ 和 $k-1$.
+习题 [[#习题 7.1|7.1]] 中的 $T$ 有 $s_j=1/j$, 故两个最小秩分别为 $\lfloor1/\varepsilon\rfloor$ 和 $\lceil1/\varepsilon\rceil-1$. 特别地, 当 $\varepsilon=1/k$ ($k$ 为正整数) 时, 两者分别为 $k$ 和 $k-1$.
 
 #### 习题 7.3 的解答
 
@@ -714,7 +671,7 @@ $$
 
 **谱排序的用途.** [[正则Sturm-Liouville问题#1.3.2 例子|常系数的精确谱]] · [[特征值渐近与Weyl公式#^counting|按重数计数]] · [[边界条件与Krein模型#^krein-spectrum-table|仿射模态的重数]]
 
-**怎样换一组完备系.** [[从L2展开到能量空间#^energy-domain-id|能量范数下的展开]] · [[右定算子与左定空间#^scale-properties|加权后的本征系]] · [[正交多项式与Krein-Sobolev系#^poly-legendre|由正弦基证明多项式稠密]]
+**怎样换一组完备系.** [[从L2展开到能量空间#^energy-domain-id|能量范数下的展开]] · [[右定算子与左定空间#^scale-properties|加权后的本征系]] · [[特征函数正交性与广义Fourier级数#^legendre-polynomial-basis|正交化得到的多项式本征基]]
 
 - [[SL · 正交展开与谱理论|返回第 4–9 章]]
 - [[Green函数预解式与紧性|上一章]]

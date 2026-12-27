@@ -1,6 +1,6 @@
 ---
 title: "Green 函数, 紧预解式与自伴性"
-date: '2026-12-27'
+date: '2026-12-28'
 tags:
 - SL
 - spectral-theory
@@ -488,7 +488,7 @@ $$
 
 ## 标准参考与延伸阅读
 
-延伸阅读: [[Zettl参考映射#^src-teschl-quantum|G. Teschl]], *Mathematical Methods in Quantum Mechanics*, 作者在线的 2009 版, §2.4 (预解式), §6.3 (Hilbert–Schmidt 算子), §9.1 (Sturm–Liouville 算子).
+[[Zettl参考映射#^src-teschl-quantum|Teschl]] [3], §2.4 (预解式), §6.3 (Hilbert–Schmidt 算子), §9.1 (Sturm–Liouville 算子).
 
 ## 习题解答
 

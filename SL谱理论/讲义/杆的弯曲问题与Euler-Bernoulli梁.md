@@ -1,6 +1,6 @@
 ---
 title: 杆的弯曲、屈曲与经典 SL 模型
-date: 2026-12-27
+date: 2026-12-28
 tags: [SL, spectral-theory, navigation]
 stage_type: navigation
 status: self-reviewed
@@ -8,7 +8,7 @@ lecture_chapter: 1
 ---
 # 杆的弯曲、屈曲与经典 SL 模型
 
-压杆模型见[[正则Sturm-Liouville问题#^column-model|第 1.2 节]]. 从四阶方程出发, 用两端的简支条件消去两个积分常数, 就能得到二阶特征值问题. 可接着做[[正则Sturm-Liouville问题#习题 1.1|习题 1.1]], 或从[[正则Sturm-Liouville问题|固定弦的振型]]读起.
+压杆模型见[[正则Sturm-Liouville问题#^column-model|第 1.2 节]]. 由弯矩平衡得到 $-y''=(P/B)y$ 后, 用[[正则Sturm-Liouville问题#习题 1.1|中点读数]]区分模态, 再用[[正则Sturm-Liouville问题#习题 1.2|两个正模态的比较]]判断变刚度怎样影响载荷. 对照[[正则Sturm-Liouville问题|弦的振动]], 此时哪一项是权?
 
 ![[正则Sturm-Liouville问题]]
 

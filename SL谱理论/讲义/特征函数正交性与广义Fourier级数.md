@@ -1,6 +1,6 @@
 ---
 title: "正交补、对偶性与完备性"
-date: '2026-12-27'
+date: '2026-12-28'
 tags:
 - SL
 - spectral-theory
@@ -315,7 +315,7 @@ Bessel 不等式已给出 $c_n\to0$. 要检验完备性, 须问所有系数都�
 
 ^legendre-common
 
-式 [[#^projection-affine-example|(4.1)]] 给出 $x^2$ 的仿射投影 $1/3$. 余项 $x^2-1/3$ 恰好满足例 [[Liouville标准形#^legendre-liouville|2.2]] 中的方程, 特征参数为 $6$. 继续正交化, 为什么每一项都能满足同一个微分方程, 只须改变参数?
+把 $x^n$ 投影到次数低于 $n$ 的多项式空间, 余项只有一个可能的方向. 例如式 [[#^projection-affine-example|(4.1)]] 给出的 $q=x^2-1/3$ 满足 $-((1-x^2)q')'=6q$. 为什么等号左边的微分运算保留了余项的方向? 先只在有限维的多项式空间上计算, 看[[Liouville标准形#^legendre-liouville|例 2.2]]中的微分表达式怎样作用于这个正交补.
 
 > [!note] 引理 4.2. Legendre 多项式的正交规范化与本征方程
 
@@ -338,11 +338,11 @@ $$
 (\mathcal L u,v)_{L^2}=\int_J p\,u'\overline{v'}=(u,\mathcal L v)_{L^2}.
 $$
 
-故 $\mathcal L L_n$ 与所有次数小于 $n$ 的多项式正交, 只能是 $L_n$ 的倍数. 比较首项系数, 倍数为 $n(n-1)+2n=\mu_n$, 常数项对应 $\mu_0=0$. 若 $n\ge1$ 且 $L_n$ 在某个 $a\ge1$ 处为零, 写 $L_n=(x-a)r$, 则 $(L_n,r)_{L^2}=\int_J(x-a)|r|^2<0$, 与正交性矛盾. 由首项系数为正即得 $L_n(1)>0$. $\square$
+于是对 $\deg v<n$ 有 $(\mathcal L L_n,v)_{L^2}=(L_n,\mathcal Lv)_{L^2}=0$. 在次数不超过 $n$ 的多项式中, 这个正交补恰好是一维, 故 $\mathcal L L_n$ 是 $L_n$ 的倍数. 比较首项系数, 倍数为 $n(n-1)+2n=\mu_n$, 常数项对应 $\mu_0=0$. 若 $n\ge1$ 且 $L_n$ 在某个 $a\ge1$ 处为零, 写 $L_n=(x-a)r$, 则 $(L_n,r)_{L^2}=\int_J(x-a)|r|^2<0$, 与正交性矛盾. 由首项系数为正即得 $L_n(1)>0$. $\square$
 
-端点归一化的 Legendre 多项式记为 $P_n=L_n/L_n(1)$, 故 $L_n=P_n/\|P_n\|_2$.
+端点归一化的多项式记为 $P_n=L_n/L_n(1)$. [[正交多项式与Krein-Sobolev系#^invariant-flag|命题 13.1]] 将用同一维数论证判别一般的正交化何时产生本征向量.
 
-这里用的是端点因子 $p(\pm1)=0$. 对一般的正则问题, $p$ 在端点为正, 要靠边界条件使分部积分的端项相消.
+这里的对称性来自 $p(\pm1)=0$. 对一般的正则问题, $p$ 在端点为正, 要靠边界条件使分部积分的端项相消.
 
 ## 4.4 分离边界条件与带权正交性
 
@@ -445,7 +445,7 @@ $$
 
 ## 标准参考与延伸阅读
 
-延伸阅读: G. Teschl, *Mathematical Methods in Quantum Mechanics*, 作者在线的 2009 版, §1.2–§1.3 (正交基, 投影与 Riesz 表示).
+[[Zettl参考映射#^src-teschl-quantum|Teschl]] [3], §1.2–§1.3: 正交基, 投影与 Riesz 表示.
 
 ## 习题解答
 

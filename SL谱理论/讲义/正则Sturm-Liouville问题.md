@@ -272,7 +272,7 @@ $$
 > \tag{1.23}
 > $$
 >
-> 分部积分得 $\lambda\int_0^l |y|^2\,dx=\int_0^l |y'|^2\,dx$. 若右边为零, 则 $y$ 是常数, 两端为零迫使 $y\equiv0$. 故 $\lambda>0$, 由[[#1.2.4 受压杆的平衡方程|压杆的计算]]知
+> 分部积分得 $\lambda\int_0^l |y|^2\,dx=\int_0^l |y'|^2\,dx$. 若右边为零, 则 $y$ 是常数, 两端为零迫使 $y\equiv0$. 故 $\lambda>0$, 左端条件只留下 $\sin(\sqrt\lambda x)$ 的倍数, 右端要求 $\sin(\sqrt\lambda l)=0$. 所以
 >
 > $$
 > \lambda_n=\left(\frac{n\pi}{l}\right)^2,\qquad n=1,2,\dots,
@@ -315,7 +315,7 @@ $$
 
 在角为 $\gamma$ 的端点, 若 $\gamma=0$ 则 $y=0$; 否则 $py'\overline y=|y|^2\cot\gamma$. 因此边界项为实数. 由 $r>0$ 和 $y\not\equiv0$ 知 $\int_a^b r|y|^2\,dx>0$, 故 $\lambda$ 为实数. $\square$
 
-实性不保证非负性: 自由端取 $q=-1$ 时, 常数模态对应 $\lambda=-1$.
+实性不保证非负性. 非零常数满足自由端条件, 代入方程后还须 $q=\lambda r$. 例如取 $q=-r$, 常数模态便对应 $\lambda=-1$.
 
 ## 1.4 习题
 

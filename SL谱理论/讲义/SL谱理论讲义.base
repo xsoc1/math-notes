@@ -170,6 +170,22 @@ views:
   - property: note.lecture_chapter
     direction: ASC
 - type: table
+  name: 边界条件与测点
+  filters:
+    or:
+    - lecture_chapter == 5
+    - lecture_chapter == 7
+    - lecture_chapter == 8
+    - lecture_chapter == 9
+    - lecture_chapter == 19
+  order:
+  - note.lecture_chapter
+  - file.name
+  - note.key_results
+  sort:
+  - property: note.lecture_chapter
+    direction: ASC
+- type: table
   name: 章内选读
   filters: 'stage_type == "lecture" && !optional_reading.isEmpty()'
   order:

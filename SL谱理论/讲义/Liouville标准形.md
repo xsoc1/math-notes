@@ -1,6 +1,6 @@
 ---
 title: "Liouville 标准形与 Prüfer 变换"
-date: '2026-12-21'
+date: '2026-12-27'
 tags:
 - SL
 - spectral-theory
@@ -278,9 +278,24 @@ $p=1-x^2$ 在两端为零, $1/p$ 不可积, 且换元后 $Q$ 发散. 第 7 章�
 > -(rR')'+\frac{m^2}{r}R=\lambda rR,\qquad \lambda=\omega^2/v^2.
 > $$
 >
-> 对 $\lambda>0$, 圆心处取有界解 $R(r)=J_m(\sqrt\lambda r)$, 边缘处要求 $J_m(\sqrt\lambda R_0)=0$. 实分离模态的节线可有同心圆和直径, 最低频率对应 $J_0$ 的第一个正零点. 圆柱热传导与圆波导中也出现同一径向方程.
+> 对 $\lambda>0$, 圆心处取有界解 $R(r)=J_m(\sqrt\lambda r)$, 边缘处要求 $J_m(\sqrt\lambda R_0)=0$. 实分离模态的节线可有同心圆和直径. 圆柱热传导与圆波导中也出现同一径向方程.
 >
-> 对上端固定的均匀悬挂链, 从自由下端向上量 $x$, 线密度为 $\rho$, 则张力为 $\rho gx$. 方程 $-(xy')'=\lambda y$ 中 $\lambda=\omega^2/g$. 下端有界的解正比于 $J_0(2\sqrt{\lambda x})$, 故上端零位移条件也用 $J_0$ 的第一个正零点确定基频.
+> 对上端固定的均匀悬挂链, 从自由下端向上量 $x$, 线密度为 $\rho$, 则张力为 $\rho gx$. 方程 $-(xy')'=\lambda y$ 中 $\lambda=\omega^2/g$. 下端有界的解正比于 $J_0(2\sqrt{\lambda x})$, 故上端零位移条件用 $J_0$ 的第一个正零点确定基频.
+
+#### 圆膜的最低频率为什么来自零阶?
+
+^membrane-first
+
+记 $j_{m,1}$ 为 $J_m$ 的第一个正零点. $\lambda=0$ 时有界解正比于 $r^m$, 满足不了固定边缘条件. 对 $\lambda>0$, 每一阶的最低角频率为 $vj_{m,1}/R_0$. 正零点确实存在: 当 $t$ 充分大时, $\sqrt t\,J_m(t)$ 所满足的方程中, 系数 $1+(1/4-m^2)/t^2$ 至少为 $1/2$, 可用[[Sturm比较定理与零点交错#^ode-positive-gap|下一章的零点间距定理]].
+
+现在比较 $m\ge1$ 与 $0$. 取首项系数为正的有界解. 由前面的级数递推 (亦见[[S1 奇异端点的选解#^eq-bessel-small-branch|专题一的原点展开]]), $J_m(t)$ 的首项为正数乘 $t^m$, $tJ_m'(t)=O(t^m)$, 而 $J_0(0)>0$, $J_0'(t)=O(t)$. 将两式 $(tJ_\nu')'=(\nu^2/t-t)J_\nu$ 交叉相乘并相减, 得
+
+$$
+W=t(J_0J_m'-J_0'J_m),\qquad W(0+)=0,\qquad
+W'=\frac{m^2}{t}J_0J_m .
+$$
+
+若 $b=j_{m,1}\le j_{0,1}$, 则 $W'>0$ 于 $(0,b)$, 从而 $W(b)>0$. 可是 $J_m$ 从正值到达零点, 所以 $W(b)=bJ_0(b)J_m'(b)\le0$, 矛盾. 故最低频率来自 $J_0$, 对应的模态与方位角无关.
 
 ## 2.2 Prüfer 变换: 把二阶方程变成一阶相位方程
 
@@ -309,7 +324,7 @@ $$
 > \tag{2.21}
 > $$
 >
-> 其中 $\rho>0$. 由初值唯一性, 向量 $(\varphi',\varphi)$ 处处非零. 选定起始角后沿区间连续取它的辐角 $\theta$. 当 $\varphi'\ne0$ 时,
+> 其中 $\rho>0$. 由初值唯一性, 向量 $(\varphi',\varphi)$ 处处非零. 固定初角后连续选取辐角 $\theta$. 当 $\varphi'\ne0$ 时,
 >
 > $$
 > \theta(s,\lambda)\equiv\arctan\frac{\varphi(s,\lambda)}{\varphi'(s,\lambda)}\pmod{\pi}.
@@ -470,10 +485,10 @@ $$
 
 水平 $\beta'+k\pi=w(0)$ 对应零特征值, 更低的水平若能达到, 则对应负特征值. 例如在标准形中, 若 $Q=0$ 且两端取 Neumann 条件, $\alpha'=\beta'=\pi/2$, 常数解的相位恒为 $\pi/2$, 此时 $k=0$ 对应 $\lambda_1=0$. 可见相位整数 $k$ 未必等于从 $1$ 开始的谱序号.
 
-> [!note] 推论 2.2. 结点计数
-> 若 $\lambda+Q(s)>0$ 在 $[0,\ell_{\mathrm L}]$ 上成立, 则 $\theta(s,\lambda)$ 关于 $s$ 严格递增. 若又有 $\theta(0,\lambda)=0$, $\theta(\ell_{\mathrm L},\lambda)=k\pi$, $k$ 为正整数, 则相应特征函数在 $(0,\ell_{\mathrm L})$ 内恰有 $k-1$ 个零点.
+> [!note] 推论 2.2. 两端 Dirichlet 条件下的结点计数
+> 若 $\lambda+Q(s)>0$ 在 $[0,\ell_{\mathrm L}]$ 上成立, 则 $\theta(s,\lambda)$ 关于 $s$ 严格递增. 若又有 $\theta(0,\lambda)=0$, $\theta(\ell_{\mathrm L},\lambda)=k\pi$, $k$ 为正整数, 则该解是两端 Dirichlet 问题的特征函数, 在 $(0,\ell_{\mathrm L})$ 内恰有 $k-1$ 个零点.
 
-**证明.** 当 $\lambda+Q>0$ 时, $\theta'=\cos^2\theta+(\lambda+Q)\sin^2\theta>0$, 故 $\theta$ 严格递增. $\varphi=0$ 等价于 $\theta\in\pi\mathbb Z$. 在开区间内, 相位恰好经过 $\pi,2\pi,\dots,(k-1)\pi$ 各一次, 故有 $k-1$ 个零点. $\square$
+**证明.** 当 $\lambda+Q>0$ 时, $\theta'=\cos^2\theta+(\lambda+Q)\sin^2\theta>0$, 故 $\theta$ 严格递增. 由 $\varphi=\rho\sin\theta$ 和 $\rho>0$, 两端相位条件给出 $\varphi(0)=\varphi(\ell_{\mathrm L})=0$. 在开区间内, 相位经过 $\pi,2\pi,\dots,(k-1)\pi$ 各一次, 共 $k-1$ 个零点. $\square$
 
 > [!example] 例 2.3. 相位在竖直方向仍有定义
 > 取 $Q=-1$, $\lambda=1$. 解 $\varphi\equiv1$ 对应 $\theta\equiv\pi/2$. 比值 $\varphi/\varphi'$ 无处有定义, 但向量 $(\varphi',\varphi)=(0,1)$ 始终向上, 相位方程也给出 $\theta'=0$. 这说的是相位不随 $s$ 改变. 若固定左端角而增大 $\lambda$, 右端相位仍严格增大.

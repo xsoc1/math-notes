@@ -49,7 +49,7 @@
 | 截止与共振 | 截止频率给出某个波导模态的传播门槛. 共振与系统的固有频率有关. 从特征值换算到频率需看方程中波速的系数. |
 | 多极展开 | 按球谐函数展开远处的场, 分别考察单极, 偶极, 四极等分量. |
 | 听音辨鼓 | 已知鼓的全部固有频率, 能否唯一确定鼓面的形状? 这是逆谱问题的一个例子. |
-| 无阻尼 | 在理想振动模型中略去摩擦等耗散项. 结合相应的边界条件, 可由分部积分验证能量守恒. |
+| 无阻尼 | 在理想振动模型中略去摩擦等耗散项. 配合边界条件, 可用分部积分验证能量守恒. |
 
 ## 主要参考文献与经典著作
 
@@ -81,6 +81,8 @@
 
 **[11]** N. Dunford and J. T. Schwartz, *Linear Operators, Part II: Spectral Theory*, Interscience, New York, 1963.
 
+## 左定理论与插值文献
+
 **[12]** L. L. Littlejohn and R. Wellman, *A General Left-Definite Theory for Certain Self-Adjoint Operators with Applications to Differential Equations*, Journal of Differential Equations 181 (2002), 280–339. [DOI](https://doi.org/10.1006/jdeq.2001.4078).
 
 ^src-littlejohn-wellman
@@ -111,9 +113,11 @@ Hilbert 空间的正交投影, 基与稳定性属于经典理论. 第 17 章的�
 
 第 4 章的[[特征函数正交性与广义Fourier级数#^kernel-dichotomy|单泛函闭包判据]]与第 16 章的[[约束与删项后的完备性#^finite-dual|有限条件版本]]、[[约束与删项后的完备性#^finite-moment-gram|有限矩阵判据]]均由对偶性和正交分解导出. 第 8–10 章的核展开, 移动零点与 Fourier 误差, 专题一的端点算例和第 18–20 章的逼近估计均在书内证明. 第 19 章用[[谱逼近与最优子空间#^disk-zeros|圆盘内的零点估计]]处理左半区间采样. 第 20 章借[[高阶左定空间中的构造与删项#^muntz-transfer|积分映射]]传递稠密性, 用[[高阶左定空间中的构造与删项#^strip-estimates|微分变换]]和 Müntz 型距离公式估计整球误差, 再用[[高阶左定空间中的构造与删项#^weighted-eliminator|加权消元]]与[[高阶左定空间中的构造与删项#^sharp-inverse|分块替换]]研究换基项数.
 
+关于首项常数, [[边界相容多项式与稳定基#^integrated-sharp-projections|积分截断与正交投影的比较]]和[[边界相容多项式与稳定基#^fixed-deletion-limit|固定缺项的距离]]分别用到带状 Gram 阵与导数取值的表示向量. [[高阶左定空间中的构造与删项#^sharp-width-ratio|完整相容多项式空间与宽度之比]]由频率分界两侧的估计得出. 这三个问题在书内给出证明. 书末[[项目文档映射表#三个定量结论及其边界|隔项保留、换基项数与节点密度的后续结论]]引自 [24]–[27], 其中 [27] 比较的是在给定隔项空间上增添相同个数的方向, 与第 19 章从头选择整个试探空间的宽度问题不同.
+
 ## 未刊研究手稿
 
-以下手稿均出自 BVE research 研究组, 未署个人作者. 点击各条中的“未刊研究手稿”可在 GitHub 查看所引版本的 LaTeX 源稿. 手稿标题中的 $H^2,H^3$ 沿用原记号, 分别指本书的 $\mathcal H_c^2,\mathcal H_c^3$.
+下列文稿均来自 BVE research 项目, 未署个人作者. [17]–[23] 的未刊研究手稿链接到 LaTeX 源稿; [24]–[27] 的题名链接到所引版本. 手稿标题中的 $H^2,H^3$ 沿用原记号, 分别指本书的 $\mathcal H_c^2,\mathcal H_c^3$.
 
 **[17]** BVE research. *第二左定空间 $H^2[-1,1]$ 中多项式基的解析完备性: 证明文档*. 2026-08-04. [未刊研究手稿](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/2a81b608d53e3decee04c46716a8d8f8c2d9b1b4/docs/SL_h2_completeness_proof.tex). 第 14 章的等距传输与矩递推见第 2–4 节.
 
@@ -143,4 +147,20 @@ Hilbert 空间的正交投影, 基与稳定性属于经典理论. 第 17 章的�
 
 ^ms-ratio
 
-返回 [[SL谱理论讲义总览]].
+**[24]** BVE research. [A13. 隔项保留的精确误差阶与首项常数](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/9428e8833ce527335deee3a5012745804dabc0f6/results/krein-approximation/A13.md). 2026-12-23, 未刊研究手稿. 定理 2 及第 4–5 节: 第一缺项与整球误差的首项.
+
+^a13-limit
+
+**[25]** BVE research. [A14. 保持每个初段的稳定换基能省多少项](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/9428e8833ce527335deee3a5012745804dabc0f6/results/krein-approximation/A14.md). 2026-12-23, 未刊研究手稿. 定理 2 及第 5 节: 每个长初段末尾的项数估计.
+
+^a14-window
+
+**[26]** BVE research. [A15. 左半区间等距零点的精确密度分界](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/9428e8833ce527335deee3a5012745804dabc0f6/results/krein-approximation/A15.md). 2026-12-23, 未刊研究手稿. 定理 2 及第 4–5 节: 临界及次临界密度下的收敛性.
+
+^a15-threshold
+
+**[27]** BVE research. [Optimal finite-dimensional enrichment of sparse polynomial spaces for the shifted Krein Laplacian](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/blob/9428e8833ce527335deee3a5012745804dabc0f6/docs/A13-JAT/v2/krein-enrichment.tex). 2026-12-26, 未刊研究稿第 2 稿. 定理 1.1: 固定维数的增补与首项最优性. [英文稿、中文译稿与对照版](https://github.com/Zhongshan-Big-Jun/Sturm-Liouville-theory-research/releases/tag/a13-draft-2).
+
+^a13-draft
+
+回到[[项目文档映射表#三个定量结论及其边界|三个定量问题]] · 返回 [[SL谱理论讲义总览]].

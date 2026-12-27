@@ -12,13 +12,15 @@ source_chapter: "第 4–9 章"
 | 章 | 章名 | 章内选读 |
 |---|---|---|
 | 4 | [[特征函数正交性与广义Fourier级数\|正交补、对偶性与完备性]] | [[特征函数正交性与广义Fourier级数#^kernel-dichotomy\|核的闭包]] |
-| 5 | [[自伴边界条件与Hilbert空间框架\|一维 Sobolev 空间, 算子域与边界形式]] | [[自伴边界条件与Hilbert空间框架#^min-max-adjoints\|最小与最大算子]] |
+| 5 | [[自伴边界条件与Hilbert空间框架\|一维 Sobolev 空间, 算子域与边界形式]] | [[自伴边界条件与Hilbert空间框架#^min-max-adjoints\|最小与最大算子]], [[自伴边界条件与Hilbert空间框架#^boundary-dictionary\|边界角和 Robin 参数]] |
 | 6 | [[Green函数预解式与紧性\|Green 函数, 紧预解式与自伴性]] | [[Green函数预解式与紧性#^form-resolvent\|型域与预解算子]] |
-| 7 | [[完备性与Fourier收敛\|紧自伴谱定理与特征函数完备性]] | [[完备性与Fourier收敛#^dirichlet-oscillation\|谱序号与零点数]] |
+| 7 | [[完备性与Fourier收敛\|紧自伴谱定理与特征函数完备性]] | [[完备性与Fourier收敛#^dirichlet-oscillation\|谱序号与零点数]], [[完备性与Fourier收敛#^compact-review\|谱定理的选读证明]] |
 | 8 | [[特征值的变分刻画与单调性\|变分原理, 系数单调性与方向导数]] | [[特征值的变分刻画与单调性#^projection-point-error\|点值的截断误差]] |
 | 9 | [[特征值渐近与Weyl公式\|特征值渐近与 Weyl 公式]] | [[特征值渐近与Weyl公式#^piecewise-weyl\|分段系数的渐近式]], [[特征值渐近与Weyl公式#^moving-dirichlet-zero-speed\|移动端点与追踪零点]] |
 
 ^chapters
+
+**同一根弦.** 对[[谱逼近与最优子空间#习题 19.6|固定总质量下的密度变化]], 少数振型与高频首项要分别用[[特征值的变分刻画与单调性#^eq-fh-full|变分公式]]和[[特征值渐近与Weyl公式#^eq-weyl-count|Weyl 公式]]计算.
 
 **两条求逆路线.** 从[[自伴边界条件与Hilbert空间框架#^min-max-adjoints|互为伴随的最小与最大算子]]出发, 对照[[Green函数预解式与紧性#^form-resolvent|型域中的解]]与[[Green函数预解式与紧性#^green-inverse|由两个齐次解构造的核]]. 再读[[特征值的变分刻画与单调性#^green-evaluation|点值的表示公式]], 看[[特征值渐近与Weyl公式#^one-point-cut|增加一个内点约束]]怎样改变预解算子.
 

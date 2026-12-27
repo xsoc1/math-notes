@@ -1,6 +1,6 @@
 ---
 title: Prüfer 变换、相位单调性与特征值存在性
-date: 2026-09-22
+date: 2026-12-27
 tags: [SL, spectral-theory, navigation]
 stage_type: navigation
 status: self-reviewed
@@ -8,7 +8,7 @@ lecture_chapter: 2
 ---
 # Prüfer 变换、相位单调性与特征值存在性
 
-本页为旧版分节讲义的导航入口。关于 Prüfer 极坐标变换、相位方程关于谱参数的单调性以及正则 Sturm--Liouville 问题特征值存在性的推导，已完整合并至新版讲义第 2 章，正文证明与配套习题解答请直接参阅 [[Liouville标准形]]。
+从[[Liouville标准形#^prufer-phase|相位方程]]到[[Liouville标准形#^ode-variation|参数变分方程]], 可以判定右端相位怎样随谱参数变化. 相位水平如何与全谱序号对应, 见[[完备性与Fourier收敛#^dirichlet-oscillation|第 7.4 节]].
 
 ![[Liouville标准形]]
 

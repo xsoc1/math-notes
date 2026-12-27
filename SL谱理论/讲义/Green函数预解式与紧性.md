@@ -1,6 +1,6 @@
 ---
 title: "Green 函数, 紧预解式与自伴性"
-date: '2026-12-21'
+date: '2026-12-27'
 tags:
 - SL
 - spectral-theory
@@ -12,7 +12,7 @@ aliases:
 stage_type: lecture
 prerequisites:
 - '[[自伴边界条件与Hilbert空间框架]]'
-status: audited
+status: self-reviewed
 lecture_chapter: 6
 ---
 
@@ -26,13 +26,13 @@ lecture_chapter: 6
 >
 > **基本问题.** 型域中没有规定 Robin 导数条件, 解为什么仍满足它? 在 Green 核中, 哪一项产生了给定的右端?
 
-沿用第 5 章的[[自伴边界条件与Hilbert空间框架#^regular-coefficients|正则系数]]与[[自伴边界条件与Hilbert空间框架#^robin-convention|分离边界条件]]. 在 $H=L^2_r(a,b)$ 中取[[自伴边界条件与Hilbert空间框架#^operator-domain|算子]] $Au=r^{-1}Lu$, $Lu=-(pu')'+qu$. 给定 $f\in H$ 和实参数 $\zeta$, 求 $u\in D(A)$ 使
+沿用[[自伴边界条件与Hilbert空间框架#^regular-coefficients|正则系数]]与[[自伴边界条件与Hilbert空间框架#^boundary-dictionary|分离边界条件]]. 在 $H=L^2_r(a,b)$ 中取[[自伴边界条件与Hilbert空间框架#^operator-domain|算子]] $Au=r^{-1}Lu$, $Lu=-(pu')'+qu$. 给定 $f\in H$ 和实参数 $\zeta$, 求 $u\in D(A)$ 使
 
 $$
 (A-\zeta I)u=f,\qquad\text{即}\qquad -(pu')'+(q-\zeta r)u=rf.
 $$
 
-[[自伴边界条件与Hilbert空间框架#^separated-adjoint|边界配对]]已经确定了自伴域. 下面从能量估计出发, 分别用变分法和 Green 核构造解. 两种构造都不以自伴性为前提.
+[[自伴边界条件与Hilbert空间框架#^min-max-adjoints|边界配对]]回答哪些域使算子自伴, 却没有写出给定 $f$ 时的解. 若关心解的能量, 可先在型域中求它; 若关心源点 $t$ 对位置 $x$ 的影响, 可直接拼接两个齐次解. 下面不预先使用自伴性.
 
 ## 6.1 由型域的紧嵌入求预解算子
 
@@ -120,7 +120,7 @@ Dirichlet 端点的项省去, 该端条件已由 $u\in V$ 保证. 在每个 Robi
 
 ^form-two-sided-inverse
 
-$J^*:H\to V$ 给出弱解, $J$ 把它送回 $H$. 上一步证明了 $(A-\zeta I)JJ^*f=f$. 对 $w\in D(A)$, 取 $f=(A-\zeta I)w$, 由齐次问题的唯一性得 $JJ^*(A-\zeta I)w=w$. 于是 $JJ^*$ 是有界双侧逆. 由于 $J$ 紧, $J^*$ 有界且 $(JJ^*)^*=JJ^*$, 这个逆紧且自伴. 又有
+$J$ 把弱解送回 $H$, 故 $(A-\zeta I)JJ^*=I$. 由单射性, 对 $w\in D(A)$ 又有 $JJ^*(A-\zeta I)w=w$. 因 $J$ 紧且 $(JJ^*)^*=JJ^*$, 双侧逆紧且自伴. 又有
 
 $$
 (JJ^*f,f)_r=\|J^*f\|_{\mathfrak a_\zeta}^2,\qquad
@@ -135,11 +135,11 @@ $$
 
 其中 $C_\zeta$ 与 $f$ 无关. $\square$
 
-将 $D(A)$ 看成 $V$ 的子空间, 由双侧逆的两条等式知 $\operatorname{ran}J^*=D(A)$. 它在型内积下的正交补是 $\ker J=\{0\}$, 故 $D(A)$ 在 $V$ 中稠密. 若有 Robin 端点, 这与[[自伴边界条件与Hilbert空间框架#^zero-trace-closure|紧支撑函数的逼近]]不同. 例如在[[自伴边界条件与Hilbert空间框架#^mixed-domain-example|混合模型]]中, 直线 $x$ 可由 $D(A)$ 中的函数按型范数逼近, 却不能由紧支撑函数逼近, 因为后者在右端的零值会保留下来.
+在 $V$ 中, 由双侧逆的性质知 $\operatorname{ran}J^*=D(A)$. 其型正交补为 $\ker J=\{0\}$, 故 $D(A)$ 在 $V$ 中稠密. 若有 Robin 端点, 这与[[自伴边界条件与Hilbert空间框架#^zero-trace-closure|紧支撑函数的逼近]]不同. 例如在[[自伴边界条件与Hilbert空间框架#^mixed-domain-example|混合模型]]中, 直线 $x$ 可由 $D(A)$ 中的函数按型范数逼近, 却不能由紧支撑函数逼近, 因为后者在右端的零值会保留下来.
 
 ## 6.2 Green 核及其测度约定
 
-现在只用齐次问题的唯一性和常微分方程的初值理论, 直接构造双侧逆. 这一次还要算出每个源点的响应. 取满足左端条件的非零实解 $\varphi$ 和满足右端条件的非零实解 $\psi$, 它们都满足齐次方程
+要算出点源的响应, 从两端分别解齐次方程. 取满足左端条件的非零实解 $\varphi$ 和满足右端条件的非零实解 $\psi$, 它们都满足齐次方程
 
 $$
 -(py')'+(q-\zeta r)y=0.
@@ -214,7 +214,7 @@ $$
 
 **证明.**
 
-在 $x=t$ 处两段的函数值同为 $-\varphi(t)\psi(t)/D$, 故 $G$ 连续. 交换 $x,t$ 只会交换两个分支, 故核对称. 对内点 $t$, 左段是 $\varphi$ 的常数倍, 右段是 $\psi$ 的常数倍, 所以各自满足齐次方程和相应的端点条件. 由 $D=pW$, 导数跳量为
+在 $x=t$ 处两段的函数值同为 $-\varphi(t)\psi(t)/D$, 故 $G$ 连续. 交换 $x,t$ 不改核值. 左右两段分别是 $\varphi,\psi$ 的常数倍, 故满足齐次方程和各自的端点条件. 由 $D=pW$, 导数跳量为
 
 $$
 -\frac{\varphi(t)\psi'(t)-\varphi'(t)\psi(t)}D=-\frac1{p(t)}.
@@ -226,9 +226,9 @@ $$
 p(t)\bigl(G_x(t-,t)-G_x(t+,t)\bigr)\eta(t)=\eta(t).
 $$
 
-这里正号来自分部积分的端点顺序: 它取的是左极限减去右极限, 恰与 [[#^green-jump|(6.3)]] 的跳量相反. $\square$
+这里取左极限减右极限, 与 [[#^green-jump|(6.3)]] 的跳量相反. $\square$
 
-取 $t\in(a,b)$. 截面 $G_\zeta(\cdot,t)$ 连续且分段 $C^1$, 在 Dirichlet 端点为零, 所以属于 $V$. 但由 [[#^green-jump|(6.3)]], 它不属于 $H^2$. 点源不能由 $H$ 中的函数表示: 取在 $t$ 处为 $1$, 值在 $[0,1]$ 内且支撑缩到 $t$ 的光滑测试函数, 它们的 $H$ 范数趋于零, 点值却不变.
+对内点 $t$, 截面 $G_\zeta(\cdot,t)$ 连续且分段 $C^1$, 在 Dirichlet 端点为零, 所以属于 $V$. 但由 [[#^green-jump|(6.3)]], 它不属于 $H^2$. 点源不能由 $H$ 中的函数表示: 取在 $t$ 处为 $1$, 值在 $[0,1]$ 内且支撑缩到 $t$ 的[[自伴边界条件与Hilbert空间框架#^smooth-cutoff|光滑截断函数]], 它们的 $H$ 范数趋于零, 点值却不变.
 
 对 $v\in V$, 由 $G_\zeta$ 为实值, 可把上面的分段积分用于 $v$. 两个外端项恰与[[自伴边界条件与Hilbert空间框架#^sl-form|型中的边界项]]抵消, 得
 
@@ -236,7 +236,7 @@ $$
 \mathfrak a_\zeta\bigl(v,G_\zeta(\cdot,t)\bigr)=v(t).
 $$
 
-这就是[[特征函数正交性与广义Fourier级数#^energy-point-kernel|第 4 章的点值表示]]在一般内点的形式. [[特征值的变分刻画与单调性#^green-evaluation|第 8 章]]将把端点也包括进来.
+这把[[特征函数正交性与广义Fourier级数#^energy-point-kernel|原点的表示公式]]推广到一般内点. [[特征值的变分刻画与单调性#^green-evaluation|点值表示引理]]还将处理端点.
 
 ![[fig_green.svg|460]]
 **图 6.1.** $-u''$ 的 Dirichlet Green 核截面: 函数连续, 导数在点源处有负跳量.
@@ -277,7 +277,7 @@ $$
 
 反过来, 对 $u\in D(A)$, 差 $u-T(A-\zeta I)u$ 属于 $D(A)$ 且满足齐次方程. 由单射性, $T(A-\zeta I)u=u$. $\square$
 
-因此 [[#^green-resolvent|(6.2)]] 给出的 $T$ 也是 $R_\zeta$. 两种构造在 $H$ 中给出同一个解, 取[[自伴边界条件与Hilbert空间框架#^weak-primitive|连续代表]]后, 对每个 $x\in[a,b]$ 都有
+因此 [[#^green-resolvent|(6.2)]] 给出的 $T$ 也是 $R_\zeta$. 取[[自伴边界条件与Hilbert空间框架#^weak-primitive|连续代表]]后, 对每个 $x\in[a,b]$ 都有
 
 $$
 (J^*f)(x)=\int_a^bG_\zeta(x,t)f(t)r(t)\,dt.
@@ -293,23 +293,14 @@ $$
 
 **证明.**
 
-由于 $G$ 有界且 $f,g\in L^1(d\mu)$, 下列二重积分绝对收敛. 用 Fubini 定理交换次序, 再用 $G(x,t)=\overline{G(t,x)}$, 得
-
-$$
-(Tf,g)_r=\int_a^b\!\int_a^bG(x,t)f(t)\overline{g(x)}\,d\mu(t)d\mu(x)
-=(f,Tg)_r.
-$$
-
-$T$ 有界且定义在整个 $H$ 上, 由[[自伴边界条件与Hilbert空间框架#^adjoint-operator|伴随的定义]]即得 $T=T^*$. 又因为 $(A-\zeta I)T=I$, 所以 $T$ 单射. 若 $f\ne0$, 则 $u=Tf\ne0$. 由 $A$ 的对称性和型下界,
+$G$ 有界, $f,g\in H\subset L^1(d\mu)$. 因而在 $(Tf,g)_r$ 中可由 Fubini 定理交换积分次序, 用 $G(x,t)=\overline{G(t,x)}$ 得 $(Tf,g)_r=(f,Tg)_r$. 因 $T$ 在整个 $H$ 上有界, 故 $T=T^*$. 若 $f\ne0$, 由[[#^green-inverse|逆算子公式]]知 $u=Tf\ne0$. 于是
 
 $$
 (Tf,f)_r=(u,(A-\zeta I)u)_r
 =\mathfrak q[u]-\zeta\|u\|_r^2\ge(-C_0-\zeta)\|u\|_r^2>0.
 $$
 
-这里控制的是 $\|u\|_r=\|Tf\|_r$, 不是 $\|f\|_r$. 由[[#^green-inverse|逆算子的正则性]], $T$ 把 $H$ 的有界列送到 $H^2$ 的有界列, 因而也在 $H^1$ 中有界. 利用[[自伴边界条件与Hilbert空间框架#^sobolev-compact|紧嵌入]], 就能选出在 $H$ 中收敛的子列.
-
-也可以直接看出连续核为什么给出紧算子. 把 $[a,b]$ 分成小区间, 在每个乘积小矩形中取一点, 用该点的核值代替矩形上的 $G$. 所得阶梯核 $G_m$ 对应的算子 $T_m$ 的值域包含在分段常数空间中. 令最大步长趋于零, 由一致连续性及 Cauchy–Schwarz 不等式,
+紧性也可直接从核读出. 在 $[a,b]^2$ 的矩形网格上, 用各格内的一点取值代替 $G$, 得阶梯核 $G_m$. 相应算子 $T_m$ 的值域包含在有限维分段常数空间中. 最大步长趋于零时, 由一致连续性及 Cauchy–Schwarz 不等式,
 
 $$
 \|T-T_m\|\le\mu([a,b])\|G-G_m\|_\infty\longrightarrow0.
@@ -333,21 +324,13 @@ $$
 
 **证明.**
 
-对任意 $z\in\mathbb C$, 由[[自伴边界条件与Hilbert空间框架#^adjoint-operator|伴随的定义]]有
+由对称性 $A\subseteq A^*$. 对 $g\in D(A^*)$, 由满射性取 $u\in D(A)$ 使 $(A-\zeta I)u=(A^*-\zeta I)g$. 于是
 
 $$
-\bigl(\operatorname{ran}(A-zI)\bigr)^\perp=\ker(A^*-\bar z I).
+g-u\in\ker(A^*-\zeta I)=\operatorname{ran}(A-\zeta I)^\perp=\{0\}.
 $$
 
-事实上, $w$ 属于左边恰好是说 $(Av,w)=(v,\bar z w)$ 对每个 $v\in D(A)$ 成立.
-
-由对称性知 $A\subseteq A^*$. 给定 $g\in D(A^*)$, 利用满射性找 $u\in D(A)$ 使
-
-$$
-(A-\zeta I)u=(A^*-\zeta I)g.
-$$
-
-于是 $g-u\in\ker(A^*-\zeta I)$. 因为 $\zeta$ 是实数, 这正是 $\operatorname{ran}(A-\zeta I)$ 的正交补, 故 $g-u=0$. 这样 $g=u\in D(A)$, 即得反向包含. $\square$
+中间等号来自[[自伴边界条件与Hilbert空间框架#^adjoint-operator|伴随的定义]]: $w$ 与值域正交恰指对一切 $v\in D(A)$ 有 $(Av,w)=(v,\bar\zeta w)$, 而 $\bar\zeta=\zeta$. 因而 $g=u\in D(A)$, 即 $A^*\subseteq A$. $\square$
 
 > [!note] 推论 6.1. 正则分离问题自伴
 
@@ -357,24 +340,24 @@ $$
 
 **证明.**
 
-由[[自伴边界条件与Hilbert空间框架#^boundary-energy|能量恒等式]], 稠定算子 $A$ 对称. [[#^form-resolvent|型域分解]]和[[#^green-inverse|Green 积分公式]]任取其一, 都给出 $A-\zeta I$ 的满射性. 由[[#^real-surjectivity|实满射点判据]]得自伴性. 紧性分别来自 $J$ 的紧性或[[#^resolvent-compact-positive|连续核的有限秩逼近]]. $\square$
+由[[自伴边界条件与Hilbert空间框架#^boundary-energy|能量恒等式]]知稠定算子 $A$ 对称. [[#^form-resolvent|型域分解]]或[[#^green-inverse|Green 公式]]都给出满射性, 故可用[[#^real-surjectivity|实满射点判据]]. 紧性来自 $J$ 的紧性或[[#^resolvent-compact-positive|连续核的有限秩逼近]]. $\square$
 
 > [!note] 命题 6.2. 周期与反周期问题的紧预解式
 
 ^coupled-resolvent
 
-[[自伴边界条件与Hilbert空间框架#^periodic-domains|第 5 章的周期和反周期算子]]也自伴且有紧预解式.
+[[自伴边界条件与Hilbert空间框架#^periodic-domains|周期和反周期算子]]也自伴且有紧预解式.
 
 **证明.**
 
-固定 $\sigma\in\{1,-1\}$, 取实数 $\zeta$ 低于相应的型下界. 在[[#^form-resolvent|变分法]]中, 只须改用 $V_\sigma$ 和不带边界项的型. 恢复 $u\in H^2$ 后, 分部积分给出
+固定 $\sigma\in\{1,-1\}$, 取实数 $\zeta$ 低于相应的型下界. 在[[#^form-resolvent|变分法]]中, 改用闭子空间 $V_\sigma$ 和不带边界项的型. 此时 $J$ 仍紧, 值域仍含测试函数. 恢复 $u\in H^2$ 后, 分部积分给出
 
 $$
 \bigl(\bar\sigma p(b)u'(b)-p(a)u'(a)\bigr)\overline{v(a)}=0
 \qquad(v\in V_\sigma).
 $$
 
-用仿射函数使 $v(a)=1$, $v(b)=\sigma$, 即得 $p(b)u'(b)=\sigma p(a)u'(a)$. 其余论证不变.
+用仿射函数使 $v(a)=1$, $v(b)=\sigma$, 即得 $p(b)u'(b)=\sigma p(a)u'(a)$. 于是 $R_\zeta=JJ^*$ 仍成立.
 
 若从常微分方程出发, 则用一个初值向量同时匹配两端的数据. 令 $Y=(y,py')^{\mathsf T}$, 则 $(A-\zeta I)y=f$ 的微分方程写成
 
@@ -393,7 +376,11 @@ $$
 
 由于 $\Phi,\Phi^{-1}$ 在闭区间上有界, $d$ 绝对连续且 $\|d\|_\infty\le C\|f\|_r$. 再用固定矩阵 $(\Phi(b)-\sigma I)^{-1}$, 得 $|c|+\|Y\|_\infty\le C\|f\|_r$. 由 $Y$ 的第二分量为 $py'$ 和 $(py')'=(q-\zeta r)y-rf$, 得 $\|y\|_{H^2}\le C\|f\|_r$.
 
-因此 $A-\zeta I$ 满射, 而[[自伴边界条件与Hilbert空间框架#^sobolev-compact|紧嵌入]]保证它的逆算子紧. 由于 $C_c^\infty\subset D(A)$ 且两端项相消, $A$ 稠定且对称. 用[[#^real-surjectivity|实满射点判据]]即得自伴性. $\square$
+这给出满射性, 再由[[自伴边界条件与Hilbert空间框架#^sobolev-compact|紧嵌入]]知逆算子紧. 自伴性已由[[自伴边界条件与Hilbert空间框架#^periodic-domains|两端配对相消及边界空间的维数]]给出. $\square$
+
+**三种方法各需要什么?** 用[[自伴边界条件与Hilbert空间框架#^min-max-adjoints|边界配对]]判定自伴域时, 先要证明最小算子与最大算子互为伴随, 且 $D(S_{\min})=\ker\gamma_{\partial}$. 再用最大域上的 Lagrange 恒等式和迹映射的满射性, 就能把分离或耦合条件下的自伴性归结为 $E=E^\omega$. [[#^green-formula|左右解的乘积公式]]利用了每端各有一条独立条件; 周期条件下, 要改为同时匹配两端. [[#^form-resolvent|型域分解]]中改变的是 $V$ 或端点能量, 求弱解的步骤不变.
+
+在高维, 只要平移后的 Hermitian 型使 $V$ 成为 Hilbert 空间, $J:V\to H$ 是连续稠密嵌入, 同样可用 $J^*f$ 求弱解. 要把 $JJ^*$ 认作指定算子的预解算子, 须证明弱方程与该算子域上的方程等价. 要从分解推出紧性, 还须验证 $J$ 紧; 连续积分核的存在也须另证.
 
 ## 6.5 三个可直接验算的核
 
@@ -437,7 +424,7 @@ $$
 G_0(x,t)=2+\min\{x,t\},\qquad G_0(x,0)=2+\min\{x,0\}.
 $$
 
-因此[[特征函数正交性与广义Fourier级数#^energy-point-kernel|第 4 章原点取值的表示元]]正是这个核在 $t=0$ 的截面, 它的导数跳量是 $-1$. 任意内点 $t$ 的情形可与[[特征函数正交性与广义Fourier级数#习题 4.6 的解答|能量内积下的直接计算]]对照.
+因此[[特征函数正交性与广义Fourier级数#^energy-point-kernel|原点取值的表示元]]正是这个核在 $t=0$ 的截面, 它的导数跳量是 $-1$. 任意内点 $t$ 的情形可与[[特征函数正交性与广义Fourier级数#习题 4.6 的解答|能量内积下的直接计算]]对照.
 
 ## 6.6 习题
 
@@ -487,7 +474,7 @@ $$
 
 ## 本章小结
 
-取 $\zeta<-C_0$. 在型域中, $J^*f$ 是弱解, 内部测试恢复两阶导数, 端点测试恢复 Robin 条件, 故 $R_\zeta=JJ^*$. 从左右解出发, 通量跳量 $-1$ 使 Green 积分给出同一个逆. 两条路线都给出一个实满射点和紧自伴的预解算子. [[完备性与Fourier收敛#^compact-spectral|第 7 章]]将用它构造本征基.
+取 $\zeta<-C_0$. 在型域中, $J^*f$ 是弱解, 内部测试恢复两阶导数, 端点测试恢复 Robin 条件, 故 $R_\zeta=JJ^*$. 从左右解出发, 通量跳量 $-1$ 使 Green 积分给出同一个逆. 对这个紧自伴逆作谱分解, 就能构造[[完备性与Fourier收敛#^sl-spectral|原问题的本征基]].
 
 ## 标准参考与延伸阅读
 
@@ -511,7 +498,7 @@ $$
 
 [[#习题 6.2|返回题目]]
 
-**[基础]** 由[[自伴边界条件与Hilbert空间框架#^robin-convention|右端的符号约定]], 取 $\varphi(x)=x$, $\psi(x)=2-x$, 则 $\psi'(1)+\psi(1)=0$, $D=W=-2$. 故
+**[基础]** 由[[自伴边界条件与Hilbert空间框架#^boundary-dictionary|右端的符号约定]], 取 $\varphi(x)=x$, $\psi(x)=2-x$, 则 $\psi'(1)+\psi(1)=0$, $D=W=-2$. 故
 
 $$
 G_0(x,t)=\frac12\begin{cases}x(2-t),&x\le t,\\t(2-x),&t\le x.\end{cases}
@@ -524,7 +511,7 @@ y(x)=\frac{2-x}{2}\int_0^xt\,dt+\frac x2\int_x^1(2-t)\,dt
 =\frac{3x}{4}-\frac{x^2}{2},
 $$
 
-两种计算一致.
+与直接求解所得相同.
 
 #### 习题 6.3 的解答
 

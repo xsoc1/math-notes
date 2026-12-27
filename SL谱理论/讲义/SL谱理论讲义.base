@@ -149,6 +149,27 @@ views:
   - file.name
   - source_chapter
 - type: table
+  name: 从弦到同维逼近
+  filters:
+    or:
+    - lecture_chapter == 1
+    - lecture_chapter == 2
+    - lecture_chapter == 8
+    - lecture_chapter == 9
+    - lecture_chapter == 11
+    - lecture_chapter == 14
+    - lecture_chapter == 18
+    - lecture_chapter == 19
+    - lecture_chapter == 20
+  order:
+  - note.lecture_chapter
+  - file.name
+  - note.key_results
+  - note.optional_reading
+  sort:
+  - property: note.lecture_chapter
+    direction: ASC
+- type: table
   name: 章内选读
   filters: 'stage_type == "lecture" && !optional_reading.isEmpty()'
   order:

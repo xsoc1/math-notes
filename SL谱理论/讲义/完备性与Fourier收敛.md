@@ -1,6 +1,6 @@
 ---
 title: "紧自伴谱定理与特征函数完备性"
-date: '2026-12-23'
+date: '2026-12-27'
 tags:
 - SL
 - spectral-theory
@@ -10,10 +10,12 @@ aliases:
 - 特征函数完备性
 - Fourier 收敛
 stage_type: lecture
-status: audited
+status: self-reviewed
 prerequisites:
 - '[[Green函数预解式与紧性]]'
 lecture_chapter: 7
+optional_reading:
+  - "[[完备性与Fourier收敛#^compact-review|7.1–7.2 紧自伴谱定理的证明]]"
 ---
 
 # 第 7 章 紧自伴谱定理与特征函数完备性
@@ -26,11 +28,13 @@ lecture_chapter: 7
 >
 > **基本问题.** 在特征值附近解 $(A-zI)u=f$ 时, 哪些模态会被放大? 截断级数后, 函数和方程的误差是否一起变小?
 
-先看[[Green函数预解式与紧性#^neumann-kernel|第 6 章的 Neumann 问题]] $-u''+\varepsilon u=1$, $\varepsilon>0$. 解 $u=1/\varepsilon$ 随 $\varepsilon\downarrow0$ 发散. 若将右端换成平均值为零的函数, 解还会这样增长吗? 要回答这个问题, 须把右端沿常数方向和其正交补分开.
+先看[[Green函数预解式与紧性#^neumann-kernel|Neumann 平移问题]] $-u''+\varepsilon u=1$, $\varepsilon>0$. 解 $u=1/\varepsilon$ 随 $\varepsilon\downarrow0$ 发散. 若将右端换成平均值为零的函数, 解还会这样增长吗? 关键在于分出常数模态.
 
-[[Green函数预解式与紧性#^resolvent-compact-positive|第 6 章的预解算子]] $T=(A-\zeta I)^{-1}$ 在实数 $\zeta$ 低于型下界时紧, 自伴且单射. 对它直接用[[#^compact-spectral|紧自伴谱定理]], 非零特征值对应的特征向量的闭线性包就是 $(\ker T)^\perp=H$. 熟悉这一定理可从[[#^sl-spectral|正则 SL 谱定理]]读起. 前两节保留一个证明, 其中对剩余子空间的范数估计也能用来计算截断误差.
+主线从[[#^sl-spectral|正则 SL 谱定理]]开始. 取 $\zeta$ 低于型下界, [[Green函数预解式与紧性#^resolvent-compact-positive|实预解算子]] $T=(A-\zeta I)^{-1}$ 紧且自伴. 由[[#^compact-spectral|紧自伴谱定理]], 非零特征值对应的特征向量张成的空间在 $(\ker T)^\perp=H$ 中稠密. 前两节选读, 证明中对剩余子空间的范数估计也给出了截断误差.
 
-## 7.1 自伴算子范数与极值特征向量
+## 7.1 * 自伴算子范数与极值特征向量
+
+^compact-review
 
 设 $T$ 是 Hilbert 空间 $H$ 上的有界自伴算子. 要在 $T$ 非零且紧时找出模等于 $\|T\|$ 的特征值, 先把范数写成只涉及一个向量的极值.
 
@@ -77,7 +81,7 @@ $$
 
 紧性使 $Su_k$ 有收敛子列. 沿该子列 $Mu_k$ 有相同的极限, 故 $u_k$ 收敛到单位向量 $e$ 且 $Te=sMe$. $\square$
 
-## 7.2 完整的紧自伴谱定理
+## 7.2 * 完整的紧自伴谱定理
 
 > [!note] 定理 7.1. 紧自伴谱分解
 
@@ -120,7 +124,7 @@ $$
 
 ^sl-spectral
 
-对第 5–6 章的正则分离问题, 周期问题或反周期问题, $A$ 在 $H=L^2_r(a,b)$ 中有完备正交规范特征函数系 $(e_n)_{n\ge1}$. 特征值按重数排列为
+对[[Green函数预解式与紧性#^sl-self-adjoint|正则分离问题]]及[[Green函数预解式与紧性#^coupled-resolvent|周期或反周期问题]], $A$ 在 $H=L^2_r(a,b)$ 中有完备正交规范特征函数系 $(e_n)_{n\ge1}$. 特征值按重数排列为
 
 $$
 \lambda_1\le\lambda_2\le\cdots,\qquad\lambda_n\longrightarrow+\infty.
@@ -156,7 +160,7 @@ $$
 
 故 $T$ 自伴. 取 $g=f\ne0$, 型下界又给出 $(Tf,f)_r=\mathfrak q[u]-\zeta\|u\|_r^2>0$.
 
-由[[#^compact-spectral|紧自伴谱定理]], 残留的正交补是 $\ker T=\{0\}$. 按[[特征函数正交性与广义Fourier级数#^orthogonal-completeness|第 4 章的完备性判据]], 所得的 $e_n$ 构成 $H$ 的正交规范基. 又因 $H$ 无限维, 基向量有无穷多个. 相应的特征值 $\mu_n=(Te_n,e_n)_r$ 都为正, 依次排成 $\mu_n\downarrow0$.
+由[[#^compact-spectral|紧自伴谱定理]], 残留的正交补是 $\ker T=\{0\}$. 按[[特征函数正交性与广义Fourier级数#^orthogonal-completeness|完备性判据]], 所得的 $e_n$ 构成 $H$ 的正交规范基. 又因 $H$ 无限维, 基向量有无穷多个. 相应的特征值 $\mu_n=(Te_n,e_n)_r$ 都为正, 依次排成 $\mu_n\downarrow0$.
 
 由 $e_n=\mu_n^{-1}Te_n$ 可知 $e_n\in D(A)$. 对 $Te_n=\mu_ne_n$ 两边作用 $A-\zeta I$, 得
 
@@ -164,7 +168,7 @@ $$
 Ae_n=(\zeta+\mu_n^{-1})e_n.
 $$
 
-反过来, 若 $Ae=\lambda e$ 且 $e\ne0$, 则 $\lambda\ne\zeta$ 且 $Te=(\lambda-\zeta)^{-1}e$. 因而两个算子的相应特征空间相同, $\lambda_n=\zeta+1/\mu_n$ 给出 [[#^sl-spectrum|(7.3)]] 的排序. 这里 $H^2$ 特征函数是经典解: $e,e'$ 连续, 而 $e''=((q-\lambda r)e-p'e')/p$ 也有连续代表. 所以分离情形可用[[特征函数正交性与广义Fourier级数#^sl-simple-separated|第 4 章的单重性]]. 展开式和 Parseval 恒等式由[[特征函数正交性与广义Fourier级数#^orthogonal-completeness|正交规范基的性质]]得到.
+反过来, 若 $Ae=\lambda e$ 且 $e\ne0$, 则 $\lambda\ne\zeta$ 且 $Te=(\lambda-\zeta)^{-1}e$. 因而两个算子的相应特征空间相同, $\lambda_n=\zeta+1/\mu_n$ 给出 [[#^sl-spectrum|(7.3)]] 的排序. 这里 $H^2$ 特征函数是经典解: $e,e'$ 连续, 而 $e''=((q-\lambda r)e-p'e')/p$ 也有连续代表. 所以分离情形可用[[特征函数正交性与广义Fourier级数#^sl-simple-separated|单重性定理]]. 展开式和 Parseval 恒等式由[[特征函数正交性与广义Fourier级数#^orthogonal-completeness|正交规范基的性质]]得到.
 
 若 $f\in D(A)$, 则 $(Af,e_n)_r=(f,Ae_n)_r=\lambda_nc_n$, 这里用到了 $\lambda_n$ 为实数. 对 $Af$ 用 Parseval 恒等式, 即得 [[#^spectral-domain|(7.4)]] 中的必要条件和作用公式.
 
@@ -235,7 +239,7 @@ $$
 
 第二式说明, 让 $z$ 从实轴上或复平面内趋近 $\lambda$, 都有 $(\lambda-z)R_z\to\Pi_{\{\lambda\}}$ 于算子范数. 这里的符号来自 $R_z=(A-zI)^{-1}$.
 
-第一式中若 $z=\zeta<\lambda_1$, 最坏误差是 $1/(\lambda_{N+1}-\zeta)$, 由 $f=e_{N+1}$ 取到. [[谱逼近与最优子空间#^spectral-width|第 19 章]]还将比较同维数的不同试探空间. 对一般的 $z$, 最靠近它的被舍去的特征值未必是第 $N+1$ 个.
+第一式中若 $z=\zeta<\lambda_1$, 最坏误差是 $1/(\lambda_{N+1}-\zeta)$, 由 $f=e_{N+1}$ 取到. [[谱逼近与最优子空间#^spectral-width|谱宽度定理]]还将比较同维数的不同试探空间. 对一般的 $z$, 最靠近它的被舍去的特征值未必是第 $N+1$ 个.
 
 > [!example] 例 7.2. 正弦基与含常数的余弦基
 
@@ -270,11 +274,11 @@ $$
 
 ![[fig_spectrum.svg|490]]
 
-**图 7.1.** 正则分离问题的谱示意. 图中间距仅为示意, 增长速度将在第 9 章讨论.
+**图 7.1.** 正则分离问题的谱示意. 图中间距仅为示意. 在[[特征值渐近与Weyl公式#^eq-positivity|第 9 章的假设 (A)]]下, 特征值的增长速度由[[特征值渐近与Weyl公式#^eq-weyl-count|Weyl 公式]]给出.
 
 ## 7.4 从谱序号到 Dirichlet 零点数
 
-在[[自伴边界条件与Hilbert空间框架#^regular-coefficients|正则系数条件]]下, 两端取 Dirichlet 条件. 我们要证明第 $n$ 个实本征函数在开区间内恰有 $n-1$ 个零点. [[Liouville标准形#^prufer-phase|第 2 章的相位方程]]把零点对应到整数倍 $\pi$, [[Sturm比较定理与零点交错#3.1.1 零点的简单性|第 3 章]]说明零点简单且有限. 现在还需确定从最低特征值开始的谱序号与右端相位的对应关系.
+在[[自伴边界条件与Hilbert空间框架#^regular-coefficients|正则系数条件]]下, 两端取 Dirichlet 条件. 由[[Sturm比较定理与零点交错#3.1.1 零点的简单性|零点的简单性和孤立性]], 非零实解在闭区间内只有有限个零点. 要证明第 $n$ 个实本征函数恰有 $n-1$ 个内部零点, 还须把右端相位同从最低特征值起算的谱序号对应起来.
 
 对每个 $\lambda\in\mathbb R$, 取同一组初值确定实解
 
@@ -288,11 +292,11 @@ $$
 写 $v=pu'$, 则 $u'=v/p$, $v'=(q-\lambda r)u$. 由初值唯一性, 向量 $(v,u)$ 处处非零. 令
 
 $$
-u=R\sin\theta,\qquad v=R\cos\theta,\qquad
-R=(u^2+v^2)^{1/2}>0,\quad\theta(a,\lambda)=0,
+u=\rho\sin\theta,\qquad v=\rho\cos\theta,\qquad
+\rho=(u^2+v^2)^{1/2}>0,\quad\theta(a,\lambda)=0,
 $$
 
-沿区间连续选取辐角 $\theta$. 与第 2 章不同, 这里直接以原变量的通量 $pu'$ 作水平坐标, 不必对 $p,q,r$ 作 Liouville 变换.
+沿区间连续选取辐角 $\theta$. 推导[[Liouville标准形#^prufer-phase|标准形的相位方程]]时, 横纵坐标取 $(\varphi',\varphi)$, 撇号表示对 $s$ 求导. 这里用原变量 $x$, 取 $(pu',u)$ 为横纵坐标, 振幅 $\rho$ 是这个向量的长度. 不必先作 Liouville 变换.
 
 > [!note] 引理 7.3. 相位穿越与参数单调性
 
@@ -321,18 +325,14 @@ $$
 
 **证明.**
 
-以下先说明为什么能对参数求导, 再计算两个导数. 对 $x$ 的导数决定零点处的穿越方向, 对 $\lambda$ 的导数则比较固定位置上的相位.
-
-令 $Y=(u,v)^{\mathsf T}$, $Y_0=(0,1)^{\mathsf T}$. 初值问题等价于积分方程
+写成一阶系统
 
 $$
-Y(x,\lambda)=Y_0+\int_a^x M_\lambda(t)Y(t,\lambda)\,dt,
-\qquad M_\lambda=\begin{pmatrix}0&p^{-1}\\q-\lambda r&0\end{pmatrix}.
+Y' = M(x,\lambda)Y,\qquad Y=\binom{u}{v},\qquad
+M(x,\lambda)=\begin{pmatrix}0&p^{-1}\\q-\lambda r&0\end{pmatrix}.
 $$
 
-逐次代入右端得到迭代积分级数. 在任意有界的参数区间上, 可取与 $t,\lambda$ 无关的常数 $C\ge1$, 同时控制 $\|M_\lambda(t)\|$ 和 $\|\partial_\lambda M_\lambda(t)\|$. 记 $\ell=b-a$. 第 $k$ 重积分的积分域体积为 $(x-a)^k/k!$, 而 $\|Y_0\|=1$, 故这一项的范数不超过 $(C\ell)^k/k!$. 对 $\lambda$ 求导可落在 $k$ 个矩阵中的任意一个上, 故导数的范数不超过 $k(C\ell)^k/k!$.
-
-这两个级数都一致收敛. 原级数的和满足积分方程, 由唯一性就是 $Y$. 逐项求导可知 $Y$ 对 $\lambda$ 连续可微. 记 $U=\partial_\lambda u$, $V=\partial_\lambda v$, 对积分方程求导得
+在任意紧的 $\lambda$ 区间上, $M,\partial_\lambda M$ 连续有界, 初值 $(0,1)^{\mathsf T}$ 固定, 故 $\|Y(x)\|\le e^{(b-a)\sup\|M\|}$. 由[[Liouville标准形#^ode-variation|初值问题的参数变分公式]], $Y$ 关于 $\lambda$ 连续可微. 记 $U=\partial_\lambda u$, $V=\partial_\lambda v$, 则
 
 $$
 U'=V/p,\qquad V'=(q-\lambda r)U-ru,\qquad U(a)=V(a)=0.
@@ -433,9 +433,9 @@ $$
 
 在 $[0,\pi]$ 上取 $p=r=1$, $q=-4$ 和两端 Dirichlet 条件, 则 $\lambda_n=n^2-4$, 可取本征函数 $\sin(nx)$. $\lambda_1=-3$ 时无内部零点, $\lambda_2=0$ 时恰有一个. 排序从最低特征值开始, 经过零时不重新编号. 本例有 $\lambda_n+Q=n^2>0$, 而上面的振荡定理并不要求这一正性条件.
 
-振荡定理数的是本征函数的零点. 用实值有限和去逼近一个实本征函数时, 近似函数一般已不是本征函数. 若它们仍满足两端零值条件, 且函数和一阶导数都一致收敛, [[Sturm比较定理与零点交错#习题 3.2|习题 3.2]] 保证内部零点数最终相同.
+若实值有限和在 $C^1[a,b]$ 中收敛到实本征函数, 且每个有限和都满足两端零值条件, [[Sturm比较定理与零点交错#习题 3.2|简单零点的稳定性]] 保证内部零点数最终相同.
 
-这里的实值条件不可省略. 例如 $\sin(2x)+i k^{-1}\sin x$ 在 $C^1[0,\pi]$ 中趋于 $\sin(2x)$, 两端也都为零, 但虚部在开区间内恒正, 因而没有内部零点. 回到实正弦展开, 哪种范数能同时控制函数和一阶导数的一致收敛? [[右定算子与左定空间#习题 11.6|习题 11.6]] 将给出临界阶的反例.
+这里的实值条件不可省略. 例如 $\sin(2x)+i k^{-1}\sin x$ 在 $C^1[0,\pi]$ 中趋于 $\sin(2x)$, 两端也都为零, 但虚部在开区间内恒正, 因而没有内部零点. 回到实正弦展开, 哪种范数能同时控制函数和一阶导数的一致收敛? [[右定算子与左定空间#习题 11.6|正弦展开的零点稳定性问题]]给出临界阶的反例.
 
 ## 7.5 范数收敛, 端点与一致收敛
 
@@ -469,7 +469,7 @@ v_N=\frac{K_N(\cdot,x_0)}{K_N(x_0,x_0)}\in D,\qquad
 v_N(x_0)=1,\qquad \|v_N\|_2^2=\frac1{K_N(x_0,x_0)}\to0.
 $$
 
-故 $u\mapsto u(x_0)$ 在 $D$ 上关于 $L^2$ 范数无界. 由[[特征函数正交性与广义Fourier级数#^kernel-dichotomy|第 4 章的单泛函闭包定理]], 满足 $u(x_0)=0$ 的有限正弦和仍在 $L^2$ 中稠密. [[特征值的变分刻画与单调性#^projection-point-error|第 8 章]]将用型范数重新计算同一点的误差.
+故 $u\mapsto u(x_0)$ 在 $D$ 上关于 $L^2$ 范数无界. 由[[特征函数正交性与广义Fourier级数#^kernel-dichotomy|单泛函闭包定理]], 满足 $u(x_0)=0$ 的有限正弦和仍在 $L^2$ 中稠密. [[特征值的变分刻画与单调性#^projection-point-error|能量单位球上的点值估计]]将重新计算同一点的误差.
 
 > [!note] 定理 7.4. 算子域上的一致收敛
 
@@ -499,11 +499,11 @@ $$
 
 > [!note] 注 7.1. 较弱假设下的逐点展开另需证明
 
-对一般逐段光滑的函数, 仅由特征函数系在 $L^2_r$ 中完备还不能推出逐点展开. 要研究逐点收敛, 一种办法是另行估计谱投影核. 对型域中的函数, [[特征值的变分刻画与单调性#^form-parseval|第 8 章]]将证明部分和在 $H^1$ 中收敛, 并由[[特征值的变分刻画与单调性#^form-absolute|推论 8.1]] 得到函数级数绝对且一致收敛. 这里导数只保证在 $L^2$ 中收敛.
+即使 $f$ 逐段光滑, 单靠 $L^2_r$ 完备性也推不出逐点展开. 若 $f$ 属于型域, 则由[[特征值的变分刻画与单调性#^form-parseval|型 Parseval 恒等式]]得 $H^1$ 收敛, 进而有[[特征值的变分刻画与单调性#^form-absolute|函数级数的绝对一致收敛]]. 导数级数只保证在 $L^2$ 中收敛.
 
 > [!example] 例 7.4. 常数的正弦展开与端点
 
-代入[[特征函数正交性与广义Fourier级数#^sine-coefficients|第 4 章算出的常数函数的正弦系数]], 由完备性和 Parseval 恒等式得
+代入[[特征函数正交性与广义Fourier级数#^sine-coefficients|常数函数的正弦系数]], 由完备性和 Parseval 恒等式得
 
 $$
 1=\frac4\pi\sum_{k=0}^\infty\frac{\sin((2k+1)x)}{2k+1}
@@ -570,9 +570,9 @@ $$
 
 ## 本章小结
 
-对 $T=R_\zeta$, 紧自伴谱定理把非零特征向量的正交补确定为 $\ker T=\{0\}$. 因而正则 SL 特征函数在 $H$ 中完备. 谱投影取出整个特征空间, 预解算子在各个方向上乘以 $(\lambda_n-z)^{-1}$. 在 $H$ 的单位球上, 预解展开可按算子范数截断, 而方程残量只能保证对每个固定的右端趋于零.
+实预解算子 $T=R_\zeta$ 紧, 自伴且单射, 故正则 SL 特征函数在 $H$ 中完备. 谱投影取出整个特征空间, 预解算子在各个方向上乘以 $(\lambda_n-z)^{-1}$. 预解展开按算子范数收敛, 方程残量却只对每个固定的右端趋于零.
 
-Dirichlet 问题从最低特征值起编号. 右端相位在 $\lambda_n$ 处为 $n\pi$, 第 $n$ 个实本征函数有 $n-1$ 个内部零点. [[特征值渐近与Weyl公式#^separated-oscillation|第 9 章]]再处理一般的实分离边界条件. 对一般 $L^2_r$ 函数, 部分和在一个内点也可能无界; 对 $f\in D(A)$, 部分和及其导数分别一致收敛到 $f,f'$.
+Dirichlet 问题从最低特征值起编号. 右端相位在 $\lambda_n$ 处为 $n\pi$, 第 $n$ 个实本征函数有 $n-1$ 个内部零点. [[特征值渐近与Weyl公式#^separated-oscillation|分离振荡定理]]再处理一般的实分离边界条件. 对一般 $L^2_r$ 函数, 部分和在一个内点也可能无界; 对 $f\in D(A)$, 部分和及其导数分别一致收敛到 $f,f'$.
 
 ## 标准参考与延伸阅读
 
@@ -644,7 +644,7 @@ $$
 
 若 $\alpha\le0$, 没有负特征值或零特征值. 若 $\alpha=m^2$, $m\ge1$ 为整数, 则有 $m-1$ 个负特征值, 且只有 $\lambda_m=0$. 若 $m^2<\alpha<(m+1)^2$, $m\ge0$ 为整数, 则有 $m$ 个负特征值, 没有零特征值. 特别地, $0<\alpha<1$ 时全部特征值仍为正.
 
-与 $\alpha=0$ 相比, 全部特征值都平移了 $-\alpha$, 次序和本征函数不变. $u_n$ 的内部零点恰为 $j\pi/n$, $1\le j\le n-1$, 始终有 $n-1$ 个, 与[[#^dirichlet-oscillation|第 7.4 节的振荡定理]]一致; 经过零值时不重新编号.
+与 $\alpha=0$ 相比, 全部特征值都平移了 $-\alpha$, 次序和本征函数不变. $u_n$ 的内部零点恰为 $j\pi/n$, $1\le j\le n-1$, 始终有 $n-1$ 个, 与[[#^dirichlet-oscillation|Dirichlet 振荡定理]]一致; 经过零值时不重新编号.
 
 ## 相关链接
 

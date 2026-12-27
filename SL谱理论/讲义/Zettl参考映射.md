@@ -87,7 +87,7 @@
 
 ^src-littlejohn-wellman
 
-**[13]** C. Fischbacher, F. Gesztesy, P. Hagelstein and L. L. Littlejohn, *Abstract Left-Definite Theory: A Model Operator Approach, Examples, Fractional Sobolev Spaces, and Interpolation Theory*, arXiv:2408.01514v1. 参阅定理 1.1, 1.3, 注 1.2, 第 2, 4 节及附录 A, B. [arXiv](https://arxiv.org/html/2408.01514v1).
+**[13]** C. Fischbacher, F. Gesztesy, P. Hagelstein and L. L. Littlejohn, *Abstract Left-Definite Theory: A Model Operator Approach, Examples, Fractional Sobolev Spaces, and Interpolation Theory*, [Journal of Differential Equations 428 (2025), 422–482](https://doi.org/10.1016/j.jde.2025.02.013). 以下编号按 arXiv:2408.01514v1. 参阅定理 1.1, 1.3, 注 1.2, 第 2, 4 节及附录 A, B. [arXiv](https://arxiv.org/html/2408.01514v1).
 
 ^src-fg-hl
 
@@ -104,6 +104,8 @@
 ^src-chm
 
 ## 理论来源层次说明
+
+[[#^src-littlejohn-wellman|Littlejohn–Wellman]]研究正下界自伴算子生成的左定空间. [[#^src-fg-hl|Fischbacher 等]]第 1 节注 1.2 区分这一定义与允许变号权的左定边值问题. 本书的[[右定算子与左定空间#^legendre-scale|Legendre 算例]]从谱系数推出前两层的积分内积和域, 零通量算子域可与该文式 (1.12)–(1.13) 对读.
 
 Hilbert 空间的正交投影, 基与稳定性属于经典理论. 第 17 章的基概念与刻画可对照 C. Heil, *A Basis Theory Primer*, 1998 年电子稿, Definition 4.2(a), Definition 4.5, Theorem 4.11 与 Theorem 11.9(a), (d), [电子稿](https://heil.math.gatech.edu/papers/bases.pdf). 这里的编号按该电子稿, 与 2011 年扩充版有别.
 

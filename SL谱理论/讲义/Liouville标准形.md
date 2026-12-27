@@ -126,27 +126,40 @@ $$
 
 例如 $p=r=1$ 时, $s=x-a$, $F=1$, 因而 $Q(s)=-q(x(s))$, 正好恢复 $-y''+qy=\lambda y$ 的符号.
 
-在端点 $e=a,b$, 令 $\sigma=s(e)$, $\gamma$ 分别取[[正则Sturm-Liouville问题#^regular-separated|原边界角]] $\alpha,\beta$. 若给定的条件用的是普通导数, 如 $d_0y(e)-d_1y'(e)=0$, 就用 $(d_0,d_1/p(e))$ 作通量条件的系数对, 再归一化. 由 $y=z/F$, $py'=Fz'-F'z$ 得
+**换元怎样改变边界角?**
+
+^liouville-angles
+
+回到[[正则Sturm-Liouville问题#^regular-separated|两端的分离条件]]. 变换前, 对通量 $py'$ 使用系数对 $(K,L)$ 和 $(M,-N)$, 按[[正则Sturm-Liouville问题#^flux-angles|通量角的约定]]得到 $\alpha,\beta$. 若给的是 $d_0y(e)-d_1y'(e)=0$, 须先把系数对换成 $(d_0,d_1/p(e))$.
+
+在端点 $e=a,b$, 令 $\sigma=s(e)$, $\gamma$ 分别取 $\alpha,\beta$. 由 $y=z/F$, $py'=Fz'-F'z$ 得
 
 $$
 y(e)\cos\gamma-(py')(e)\sin\gamma
 =C_\gamma z(\sigma)-S_\gamma z'(\sigma),
 $$
 
-其中 $C_\gamma=\cos\gamma/F(\sigma)+F'(\sigma)\sin\gamma$, $S_\gamma=F(\sigma)\sin\gamma$. 若 $\gamma=0$, 则 $C_\gamma>0$, $S_\gamma=0$; 否则 $S_\gamma>0$. 所以将 $(C_\gamma,S_\gamma)$ 除以其长度, 就唯一确定了 $(\cos\gamma',\sin\gamma')$, $0\le\gamma'<\pi$. 两端所得的角记为 $\alpha',\beta'$, 都与 $\lambda$ 无关. 变换后的条件为
+其中 $y'$ 对 $x$ 求导, $z',F'$ 对 $s$ 求导, 且
+
+$$
+C_\gamma=\frac{\cos\gamma}{F(\sigma)}+F'(\sigma)\sin\gamma,\qquad
+S_\gamma=F(\sigma)\sin\gamma.
+$$
+
+若 $\gamma=0$, 则 $C_\gamma>0$, $S_\gamma=0$; 否则 $S_\gamma>0$. 将 $(C_\gamma,S_\gamma)$ 除以其长度, 就得到唯一的 $(\cos\gamma',\sin\gamma')$, $0\le\gamma'<\pi$. 这里 $\gamma'$ 表示换元后的角, 不表示导数. 两端的新角 $\alpha',\beta'$ 与 $\lambda$ 无关, 边界条件为
 
 $$
 z(0)\cos\alpha'-z'(0)\sin\alpha'=0,\qquad
 z(\ell_{\mathrm L})\cos\beta'-z'(\ell_{\mathrm L})\sin\beta'=0.
 $$
 
-Dirichlet 条件仍为 Dirichlet 条件. 当 $\gamma\ne0$ 时,
+Dirichlet 条件保持不变. 若 $\gamma\ne0$, 则
 
 $$
 \cot\gamma'=\frac{F'(\sigma)}{F(\sigma)}+\frac{\cot\gamma}{F(\sigma)^2}.
 $$
 
-特别地, 原来的 Neumann 条件变成 $z'=(F'/F)z$, 只有在该端 $F'=0$ 时才仍是 Neumann 条件.
+按[[自伴边界条件与Hilbert空间框架#^robin-convention|Robin 条件的符号约定]], 左端代入 $\cot\alpha=h_a$, 右端代入 $\cot\beta=-h_b$. 特别地, 原 Neumann 条件变为 $z'=(F'/F)z$, 只有在该端 $F'=0$ 时才仍是 Neumann 条件.
 
 > [!note] 推论 2.1. Liouville 变换与带权内积
 > 在本节的正则假设下, Liouville 变换把 $C^2[a,b]$ 双射到 $C^2[0,\ell_{\mathrm L}]$, 并保持带权内积与边界配对.
@@ -260,7 +273,7 @@ $$
 
 #### Legendre 方程的端点
 
-$p=1-x^2$ 在两端为零, $1/p$ 不可积, 且换元后 $Q$ 发散. 第 7 章的正则谱定理不直接适用. [[S1 奇异端点的选解#^bessel-legendre-endpoints|专题一]]从零通量条件确定算子域和全部特征值. [[正交多项式与Krein-Sobolev系#^poly-legendre|第 13 章]]从正交多项式出发推导 Legendre 方程, 并证明这些多项式的完备性. 更一般的自伴扩张问题见[[S2 一般左定理论与插值空间#^modern-entry|专题二]].
+$p=1-x^2$ 在两端为零, $1/p$ 不可积, 且换元后 $Q$ 发散. 第 7 章的正则谱定理不直接适用. [[S1 奇异端点的选解#^legendre-classical|专题一]]将先由两端零通量推出经典解平方可积, 再用[[S1 奇异端点的选解#^legendre-zero-flux|零通量实现]]确定全部特征值. [[正交多项式与Krein-Sobolev系#^poly-legendre|第 13 章]]从正交多项式出发推导 Legendre 方程, 并证明这些多项式的完备性. 更一般的自伴扩张问题见[[S2 一般左定理论与插值空间#^modern-entry|专题二]].
 
 #### 与其他特殊函数的联系
 
@@ -272,30 +285,20 @@ $p=1-x^2$ 在两端为零, $1/p$ 不可积, 且换元后 $Q$ 发散. 第 7 章�
 > [[边界相容多项式与稳定基#^eq-integrated-polynomials|第 18 章]]反过来用归一化的 Legendre 多项式 $L_n$ 构造满足边界条件的函数. 对 $n\ge2$, 令 $u_n(x)=\int_{-1}^x(x-t)L_n(t)\,dt$, 则 $u_n'(x)=\int_{-1}^xL_n(t)\,dt$. 所以 $u_n''=L_n$, 且 $u_n(-1)=u_n'(-1)=0$. 因 $L_n(t)$ 在 $[-1,1]$ 上与 $1$ 和 $1-t$ 正交, 还得到 $u_n(1)=u_n'(1)=0$.
 
 > [!note] 注 2.2. 物理动机: 圆膜, 悬挂链与 Bessel 零点
-> 对边缘固定, 半径为 $R_0$ 的圆膜, 设 $u_{tt}=v^2\Delta u$, $v$ 为波速. 取角频率 $\omega$, 方位角方向取 $m$ 阶谐波 ($m=0,1,\dots$). 以 $r$ 表示半径, 径向方程为
+> 设半径为 $R_0$ 的均匀圆膜边缘固定, 满足 $u_{tt}=v^2\Delta u$, 波速 $v>0$. 取角频率 $\omega$, 以 $r$ 表示半径, 方位角方向取 $m$ 阶谐波 ($m=0,1,\ldots$). 径向因子满足
 >
 > $$
-> -(rR')'+\frac{m^2}{r}R=\lambda rR,\qquad \lambda=\omega^2/v^2.
+> -(rR')'+\frac{m^2}{r}R=\lambda rR,\qquad
+> R(R_0)=0,\qquad \lambda=\omega^2/v^2.
 > $$
 >
-> 对 $\lambda>0$, 圆心处取有界解 $R(r)=J_m(\sqrt\lambda r)$, 边缘处要求 $J_m(\sqrt\lambda R_0)=0$. 实分离模态的节线可有同心圆和直径. 圆柱热传导与圆波导中也出现同一径向方程.
+> 当 $\lambda>0$ 时, 令 $t=\sqrt\lambda r$, 方程就化为 $m$ 阶 Bessel 方程. 在上面的幂级数计算中取 $\nu=\mu=m$, 就得到圆心处有界的一支 $R(r)=J_m(\sqrt\lambda r)$, 边缘条件变成 $J_m(\sqrt\lambda R_0)=0$. 实分离模态的节线可有同心圆和直径. 圆柱热传导与圆波导也有相同的径向方程.
 >
-> 对上端固定的均匀悬挂链, 从自由下端向上量 $x$, 线密度为 $\rho$, 则张力为 $\rho gx$. 方程 $-(xy')'=\lambda y$ 中 $\lambda=\omega^2/g$. 下端有界的解正比于 $J_0(2\sqrt{\lambda x})$, 故上端零位移条件用 $J_0$ 的第一个正零点确定基频.
+> 长为 $L$ 的均匀悬挂链上端固定, 从自由下端向上量 $x$. 线密度为 $\rho$ 时张力为 $\rho gx$, 故 $-(xy')'=\lambda y$, 其中 $\lambda=\omega^2/g$. 当 $\lambda=0$ 时, 通解为 $A+B\log x$. 下端有界迫使 $B=0$, 上端条件 $y(L)=0$ 再给出 $A=0$. 当 $\lambda>0$ 时, 换元 $t=2\sqrt{\lambda x}$ 后, 下端有界的解正比于 $J_0(t)$. 记 $j_{0,1}$ 为 $J_0$ 的第一个正零点. 由 $J_0(2\sqrt{\lambda L})=0$ 得最低角频率 $\omega_{\min}=\tfrac12 j_{0,1}\sqrt{g/L}$.
+>
+> 圆膜允许各个非负整数阶, 为什么最低频率仍来自零阶? 各阶有界解在圆心处的行为不同. [[S1 奇异端点的选解#^membrane-first|专题一的跨阶比较]]将从这里出发比较各阶的第一个正零点.
 
-#### 圆膜的最低频率为什么来自零阶?
-
-^membrane-first
-
-记 $j_{m,1}$ 为 $J_m$ 的第一个正零点. $\lambda=0$ 时有界解正比于 $r^m$, 满足不了固定边缘条件. 对 $\lambda>0$, 每一阶的最低角频率为 $vj_{m,1}/R_0$. 正零点确实存在: 当 $t$ 充分大时, $\sqrt t\,J_m(t)$ 所满足的方程中, 系数 $1+(1/4-m^2)/t^2$ 至少为 $1/2$, 可用[[Sturm比较定理与零点交错#^ode-positive-gap|下一章的零点间距定理]].
-
-现在比较 $m\ge1$ 与 $0$. 取首项系数为正的有界解. 由前面的级数递推 (亦见[[S1 奇异端点的选解#^eq-bessel-small-branch|专题一的原点展开]]), $J_m(t)$ 的首项为正数乘 $t^m$, $tJ_m'(t)=O(t^m)$, 而 $J_0(0)>0$, $J_0'(t)=O(t)$. 将两式 $(tJ_\nu')'=(\nu^2/t-t)J_\nu$ 交叉相乘并相减, 得
-
-$$
-W=t(J_0J_m'-J_0'J_m),\qquad W(0+)=0,\qquad
-W'=\frac{m^2}{t}J_0J_m .
-$$
-
-若 $b=j_{m,1}\le j_{0,1}$, 则 $W'>0$ 于 $(0,b)$, 从而 $W(b)>0$. 可是 $J_m$ 从正值到达零点, 所以 $W(b)=bJ_0(b)J_m'(b)\le0$, 矛盾. 故最低频率来自 $J_0$, 对应的模态与方位角无关.
+^membrane-model
 
 ## 2.2 Prüfer 变换: 把二阶方程变成一阶相位方程
 
@@ -306,7 +309,7 @@ $$
 
 ### 2.2.1 极坐标表示
 
-回到 $s\in[0,\ell_{\mathrm L}]$ 上的标准形. 本节取 $\lambda\in\mathbb R$, $Q$ 为实值连续函数. 函数上的撇号表示对 $s$ 求导. 沿用变换后的边界角 $\alpha',\beta'\in[0,\pi)$. 考虑
+回到 $s\in[0,\ell_{\mathrm L}]$ 上的标准形. 本节取 $\lambda\in\mathbb R$, $Q$ 为实值连续函数. 函数上的撇号表示对 $s$ 求导. 沿用[[#^liouville-angles|换元后的边界角]] $\alpha',\beta'\in[0,\pi)$. 考虑
 
 $$
 z''+\bigl[\lambda+Q(s)\bigr]z=0.
@@ -397,16 +400,88 @@ $$
 \tag{2.29}
 $$
 
-因此只需改变 $\lambda$, 看右端相位何时到达这些水平.
+因此只需改变 $\lambda$, 看右端相位何时到达这些水平. 这里 $k$ 只标记相位水平. 在找出最低的可达水平以前, 还不能把 $k$ 当作从 $1$ 起算的谱序号.
 
 ### 2.2.3 相位的参数单调性与特征值的存在性
+
+**初值问题对参数的可微依赖.**
+
+^ode-variation
+
+为比较两个相近参数下的相位, 先考察解在整个区间上的增量. 以下 $F$ 暂指方程右端, 不指 Liouville 变换中的乘子. 在固定的紧区间 $I=[a,b]$ 上考虑实向量系统
+
+$$
+Y'=F(x,Y,\xi),\qquad Y(a)=g(\xi),\qquad \xi\in U\subset\mathbb R^m.
+$$
+
+设 $U$ 与 $\Omega\subset\mathbb R^d$ 均为开集, $F:I\times\Omega\times U\to\mathbb R^d$ 及其偏导数 $F_Y,F_\xi$ 连续, $g:U\to\Omega$ 为 $C^1$ 映射. 记解为 $Y^\xi=Y(\cdot,\xi)$. 假定每个参数都有一个邻域, 其中各解都在 $I$ 上存在, 且取值于同一个紧集 $K\subset\Omega$.
+
+则 $\xi\mapsto Y^\xi$ 是从 $U$ 到 $C(I;\mathbb R^d)$ 的 $C^1$ 映射. 记
+
+$$
+A^\xi(x)=F_Y(x,Y^\xi(x),\xi),\qquad B^\xi(x)=F_\xi(x,Y^\xi(x),\xi).
+$$
+
+把 $Y^\xi$ 对各参数的偏导数按列排成矩阵 $Z^\xi$, 它满足变分方程
+
+$$
+(Z^\xi)'=A^\xi Z^\xi+B^\xi,\qquad Z^\xi(a)=Dg(\xi).
+$$
+
+特别地, 解与各参数偏导数都在一致范数下连续依赖于参数, 在任意参数紧集上有一致界.
+
+**证明.**
+
+**(i) 控制解的增量.**
+
+^ode-increment
+
+固定 $\xi$, 取上述邻域内以 $\xi$ 为中心的小闭球. 取 $\varepsilon>0$ 使 $K$ 的闭 $\varepsilon$ 邻域 $K_\varepsilon$ 仍含于 $\Omega$. 在 $I$, $K_\varepsilon$ 与参数闭球的乘积上, 用 $M$ 控制 $F_Y,F_\xi$ 的范数, 并令 $M$ 也控制球上 $Dg$ 的范数. 令 $\ell=b-a$, $\Delta=Y^{\xi+h}-Y^\xi$. 取 $h\in\mathbb R^m$ 充分小使 $\xi+h$ 在球内且 $|\Delta(a)|\le M|h|<\varepsilon$. 在 $|\Delta|$ 首次达到 $\varepsilon$ 以前, 连接 $Y^\xi(x)$ 和 $Y^{\xi+h}(x)$ 的线段都在 $K_\varepsilon$ 内. 将积分方程
+
+$$
+Y^\xi(x)=g(\xi)+\int_a^x F(t,Y^\xi(t),\xi)\,dt
+$$
+
+与参数为 $\xi+h$ 时的方程相减, 对被积函数沿线段用均值估计, 得
+
+$$
+|\Delta(x)|\le M(1+\ell)|h|+M\int_a^x|\Delta(t)|\,dt.
+$$
+
+由 Gronwall 不等式, 右端不超过 $M(1+\ell)e^{M\ell}|h|$. 事实上, 上式右端作为 $x$ 的函数, 导数至多是自身的 $M$ 倍. 当 $|h|$ 充分小时, 该上界小于 $\varepsilon$, 故由连续性知 $|\Delta|$ 在整个 $I$ 上都小于 $\varepsilon$. 于是 $\|\Delta\|_\infty=O(|h|)$.
+
+**(ii) 识别导数并证明连续性.**
+
+^ode-derivative
+
+先令 $Z^\xi$ 为上述线性变分方程的唯一解. 沿从 $(Y^\xi(x),\xi)$ 出发, 增量为 $(\Delta(x),h)$ 的线段对 $F$ 的导数积分, 得
+
+$$
+\Delta'=A^\xi\Delta+B^\xi h+R_h,\qquad \|R_h\|_\infty=o(|h|).
+$$
+
+确实, 由一致连续性, 线段上 $F_Y,F_\xi$ 与起点处相应矩阵的差对 $x\in I$ 一致为 $o(1)$, 再乘以 $O(|h|)$ 的增量即得余项估计. 令 $E_h=\Delta-Z^\xi h$, 则 $E_h'=A^\xi E_h+R_h$, 且 $E_h(a)=g(\xi+h)-g(\xi)-Dg(\xi)h=o(|h|)$. 再用 Gronwall 不等式得
+
+$$
+\|E_h\|_\infty\le e^{M\ell}\bigl(|E_h(a)|+\ell\|R_h\|_\infty\bigr)=o(|h|).
+$$
+
+所以导数就是 $h\mapsto Z^\xi h$. 由于 $Y^{\xi+h}\to Y^\xi$ 一致, $A^{\xi+h},B^{\xi+h}$ 也分别一致趋于 $A^\xi,B^\xi$. 两个变分方程相减, 差 $Z^{\xi+h}-Z^\xi$ 的初值趋于零, 系数为 $A^{\xi+h}$, 非齐次项
+
+$$
+(A^{\xi+h}-A^\xi)Z^\xi+B^{\xi+h}-B^\xi
+$$
+
+一致趋于零. 同一估计给出 $\|Z^{\xi+h}-Z^\xi\|_\infty\to0$. 参数紧集上的一致界随即由连续性得到. $\square$
+
+若 $\Omega=\mathbb R^d$, 且 $F$ 对 $Y$ 全局 Lipschitz, 常数 $L$ 在每个参数紧集上可统一选取, 则不必另验解的范围. 在这样的紧集上取 $C$ 同时控制 $|g(\xi)|$ 和 $|F(x,0,\xi)|$. 由 $|F(x,Y,\xi)|\le C+L|Y|$ 和同一积分估计, 在解的存在区间内有 $|Y^\xi(x)|\le C(1+b-a)e^{L(b-a)}$. 故解及其导数都有界, 解在存在区间的右端有有限极限. 取该极限作初值即可接续, 因而解在整个 $I$ 上存在且取值于同一个闭球内. 特别地, 线性系统 $F(x,Y,\xi)=H(x,\xi)Y+G(x,\xi)$ 的系数及其参数偏导数连续时, 可取 $L=\sup\|H(x,\xi)\|$, 上确界在 $I$ 与该参数紧集的乘积上取.
 
 > [!note] 定理 2.2. 相位单调性
 > 设 $Q$ 连续有界, $\theta(s,\lambda)$ 由与参数无关的初值 $\theta(0,\lambda)=\alpha'$ 确定. 则对每个固定的 $s\in(0,\ell_{\mathrm L}]$, $\theta(s,\lambda)$ 关于 $\lambda$ 严格递增.
 
 ^prufer-parameter
 
-**证明.** 相位方程的右端关于相位和参数连续可微, 在任意有界的参数区间上, 右端及这两个偏导数一致有界. 由常微分方程解对参数的可微依赖, 可对[[#^prufer-phase|相位方程]]求参数导数. 记 $D=\partial_\lambda\theta$, 则
+**证明.** 在[[#^prufer-phase|相位方程]]中取 $Y=\theta$, $\xi=\lambda$, 自变量为 $s$. 右端及其对 $\theta,\lambda$ 的偏导数连续, 且在每个紧参数区间上对所有 $s,\theta$ 一致有界. 因而右端对 $\theta$ 全局 Lipschitz, 可用[[#^ode-variation|初值问题的变分方程]]. 记 $D=\partial_\lambda\theta$, 则
 
 $$
 D'=bD+\sin^2\theta,\qquad
@@ -423,6 +498,8 @@ D(s,\lambda)=\int_0^s
 $$
 
 事实上, 指数因子恒正. 若积分为零, 则 $\sin\theta$ 在 $[0,s]$ 上恒为零, 连续的 $\theta$ 只能为常数, 与相位方程给出的 $\theta'=1$ 矛盾. $\square$
+
+固定初角使变分方程的初值为零. 若改为[[特征值的变分刻画与单调性#^branch-continuity|随参数变化的 Robin 条件]], 例如取 $Y=(y,py')^{\mathsf T}$, $Y(a)=(1,h_a(t))^{\mathsf T}$, 则对 $(\lambda,t)$ 求导所得的两列初值分别是零向量和 $(0,h_a'(t))^{\mathsf T}$.
 
 记右端相位为
 
@@ -483,7 +560,7 @@ $$
 
 **证明.** 由[[#^prufer-parameter|相位单调性]]及其证明, $w$ 连续且严格递增. 由[[#^prufer-growth|右端相位的增长]], 只要 $\beta'+k\pi>w(0)$, 介值定理便给出唯一的正解. 若这些解有共同上界 $B$, 就有 $\beta'+k\pi\le w(B)$, 与 $k$ 可以任意大矛盾. 解随 $k$ 严格递增, 故趋于正无穷. $\square$
 
-水平 $\beta'+k\pi=w(0)$ 对应零特征值, 更低的水平若能达到, 则对应负特征值. 例如在标准形中, 若 $Q=0$ 且两端取 Neumann 条件, $\alpha'=\beta'=\pi/2$, 常数解的相位恒为 $\pi/2$, 此时 $k=0$ 对应 $\lambda_1=0$. 可见相位整数 $k$ 未必等于从 $1$ 开始的谱序号.
+若某个水平等于 $w(0)$, 它对应零特征值; 更低的水平若能达到, 则对应负特征值. 例如 $Q=0$ 且两端取 Neumann 条件时, $\alpha'=\beta'=\pi/2$. 常数解的相位恒为 $\pi/2$, 所以 $k=0$ 对应 $\lambda=0$. 此例中分部积分排除了负特征值, 因而这就是全谱的第一项.
 
 > [!note] 推论 2.2. 两端 Dirichlet 条件下的结点计数
 > 若 $\lambda+Q(s)>0$ 在 $[0,\ell_{\mathrm L}]$ 上成立, 则 $\theta(s,\lambda)$ 关于 $s$ 严格递增. 若又有 $\theta(0,\lambda)=0$, $\theta(\ell_{\mathrm L},\lambda)=k\pi$, $k$ 为正整数, 则该解是两端 Dirichlet 问题的特征函数, 在 $(0,\ell_{\mathrm L})$ 内恰有 $k-1$ 个零点.
@@ -493,11 +570,13 @@ $$
 > [!example] 例 2.3. 相位在竖直方向仍有定义
 > 取 $Q=-1$, $\lambda=1$. 解 $\varphi\equiv1$ 对应 $\theta\equiv\pi/2$. 比值 $\varphi/\varphi'$ 无处有定义, 但向量 $(\varphi',\varphi)=(0,1)$ 始终向上, 相位方程也给出 $\theta'=0$. 这说的是相位不随 $s$ 改变. 若固定左端角而增大 $\lambda$, 右端相位仍严格增大.
 
-即使 $\lambda+Q$ 变号, 在 $\theta=k\pi$ 处仍有 $\theta'=1$. 给定两端相位后, 要数内部零点, 只需知道相位在这些水平上的穿越方向.
+即使 $\lambda+Q$ 变号, 在 $\theta=k\pi$ 处仍有 $\theta'=1$. 这决定了相位穿过这些水平的方向. 上面的推论在已知两端相位时给出了内部零点数. 若给定的是从最低特征值起算的谱序号 $n$, 还要确定它对应的右端相位.
 
-[[完备性与Fourier收敛#^dirichlet-oscillation|第 7 章的振荡定理]]直接在原变量中取 $(pu',u)$ 的辐角, 只需 $p\in C^1$, $q,r$ 连续且 $p,r>0$. 两端取 Dirichlet 条件时, 从左端角 $0$ 出发, 第 $n$ 个特征值对应右端角 $n\pi$, 包括可能的负特征值和零特征值. [[特征值渐近与Weyl公式#^moving-end-phase-index|第 9 章]]进一步证明: 固定左端条件后, 右端取 Dirichlet 条件 ($\beta'=0$) 时 $k=n$, 取 Robin 条件 ($0<\beta'<\pi$) 时 $k=n-1$.
+[[完备性与Fourier收敛#^dirichlet-oscillation|Dirichlet 振荡定理]]将直接用原变量中 $(pu',u)$ 的辐角完成这一步, 只需 $p\in C^1$, $q,r$ 连续且 $p,r>0$. 对标准形的一般分离条件, 左端初角固定为 $\alpha'$ 后, 整数 $k$ 与 $n$ 的关系见[[特征值渐近与Weyl公式#^moving-end-phase-index|右端相位编号引理]].
 
 ## 2.3 习题
+
+习题 [[#习题 2.1|2.1]]–[[#习题 2.2|2.2]] 可作换元自检.
 
 ##### 习题 2.1
 
@@ -665,7 +744,20 @@ $$
 
 [[#习题 2.7|返回题目]]
 
-**[主线]** 由 $s=x+x^2/2$, $F(s)=\sqrt{1+x(s)}$, 得 $\ell_{\mathrm L}=3/2$ 且 $F'/F=1/[2(1+x)^2]$, 这里 $F'$ 对 $s$ 求导. 因 $py'=Fz'-F'z$, 原 Neumann 条件给出 $z'(\ell_{\mathrm L})=z(\ell_{\mathrm L})/8$. 非零解的端点数据不同时为零, 故 $\cot\theta(\ell_{\mathrm L})=1/8$, 即 $\theta(\ell_{\mathrm L})=\arctan 8+k\pi$, $k\in\mathbb Z$. 反过来, $z'(\ell_{\mathrm L})=0$ 给出 $y'(1)=-F(\ell_{\mathrm L})F'(\ell_{\mathrm L})y(1)=-y(1)/4$.
+**[主线]** 由 $s=x+x^2/2$, $F(s)=\sqrt{1+x(s)}$, 得 $\ell_{\mathrm L}=3/2$. 注意 $ds/dx=1+x$, 故 $F'/F=1/[2(1+x)^2]$, 这里 $F'$ 对 $s$ 求导. 原右端角为 $\beta=\pi/2$. 由[[#^liouville-angles|边界角的变换公式]],
+
+$$
+\cot\beta'=\frac{F'(\ell_{\mathrm L})}{F(\ell_{\mathrm L})}=\frac18,\qquad
+z'(\ell_{\mathrm L})=\tfrac18 z(\ell_{\mathrm L}).
+$$
+
+非零解的端点数据不能同时为零, 故 $\theta(\ell_{\mathrm L})=\arctan 8+k\pi$ ($k\in\mathbb Z$), 不与 $\pi/2$ 模 $\pi$ 同余. 反过来, 若要求 $z'(\ell_{\mathrm L})=0$, 由 $py'=Fz'-F'z$, $p(1)=1$ 得
+
+$$
+y'(1)=-F(\ell_{\mathrm L})F'(\ell_{\mathrm L})y(1)=-\tfrac14 y(1).
+$$
+
+这就是原变量中 $h_b=1/4$ 的右 Robin 条件.
 
 #### 习题 2.8 的解答
 

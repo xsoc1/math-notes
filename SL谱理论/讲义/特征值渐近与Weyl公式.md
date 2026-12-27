@@ -1,6 +1,6 @@
 ---
 title: "特征值渐近与 Weyl 公式"
-date: '2026-12-23'
+date: '2026-12-27'
 tags:
 - SL
 - spectral-theory
@@ -10,7 +10,7 @@ aliases:
 - 特征值渐近
 - 特征值计数
 stage_type: lecture
-status: audited
+status: self-reviewed
 prerequisites:
 - '[[特征值的变分刻画与单调性]]'
 lecture_chapter: 9
@@ -59,13 +59,13 @@ $$
 
 ^bc-original
 
-其中 $\alpha,\beta\in[0,\pi)$. 角度为零表示 Dirichlet 条件. 角度非零时, 按[[自伴边界条件与Hilbert空间框架#^robin-convention|第 5 章的符号约定]], 左端参数为 $h_a=\cot\alpha$, 右端参数为 $h_b=-\cot\beta$.
+其中 $\alpha,\beta\in[0,\pi)$. 零角表示 Dirichlet 条件. 非零角按[[自伴边界条件与Hilbert空间框架#^boundary-dictionary|原变量的通量约定]]换算: $h_a=\cot\alpha$, $h_b=-\cot\beta$.
 
-在假设 (A) 下, 由[[完备性与Fourier收敛#^sl-spectral|正则 SL 谱定理]], 特征值都是单重实数, 满足 $\lambda_1<\lambda_2<\cdots$ 且 $\lambda_n\to+\infty$. 相应的特征函数系在 $L^2_r(a,b)$ 中完备. 为估计 $\lambda_n$ 的增长速度, 先把方程化到一个新区间上. 这个区间的长度将决定高频的分布.
+在假设 (A) 下, 由[[完备性与Fourier收敛#^sl-spectral|正则 SL 谱定理]], 特征值都是单重实数, 满足 $\lambda_1<\lambda_2<\cdots$ 且 $\lambda_n\to+\infty$. 相应的特征函数系在 $L^2_r(a,b)$ 中完备. 为估计高频分布, 先确定变换后的区间长度.
 
 ### 9.1.2 Liouville 标准形与 Liouville 长度
 
-沿用[[Liouville标准形#^liouville-explicit|第 2 章的 Liouville 变换]], 令
+沿用[[Liouville标准形#^liouville-explicit|Liouville 变换]], 令
 
 $$
 s(x)=\int_a^x\sqrt{\frac{r(t)}{p(t)}}\,dt,\qquad \ell_{\mathrm L}=s(b),\qquad z(s)=F(s)y(x(s)),
@@ -112,7 +112,7 @@ $$
 
 ^liouville-operators
 
-在假设 (A) 下, 记 $A$ 为[[自伴边界条件与Hilbert空间框架#^operator-domain|第 5 章的正则算子]], 取边界条件 [[#^bc-original|(9.2)]]. 映射 $U:L^2_r(a,b)\to L^2(0,\ell_{\mathrm L})$, $(Uy)(s)=F(s)y(x(s))$, 是酉算子. 变换后的两端条件为
+在假设 (A) 下, 记 $A$ 为[[自伴边界条件与Hilbert空间框架#^operator-domain|正则算子]], 取边界条件 [[#^bc-original|(9.2)]]. 映射 $U:L^2_r(a,b)\to L^2(0,\ell_{\mathrm L})$, $(Uy)(s)=F(s)y(x(s))$, 是酉算子. 变换后的两端条件为
 
 $$
 z(0)\cos\alpha'-z'(0)\sin\alpha'=0,\qquad
@@ -133,7 +133,7 @@ $$
 
 **证明.**
 
-先看环境空间. $s(x)$ 和 $x(s)$ 的导数都有界, 故两个方向的换元都把零测集映成零测集. 由[[Liouville标准形#^liouville-unitary|第 2 章的换元关系]] $F(s(x))^2s'(x)=r(x)$ 得
+先看环境空间. $s(x)$ 和 $x(s)$ 的导数都有界, 故两个方向的换元都把零测集映成零测集. 由[[Liouville标准形#^liouville-unitary|换元关系]] $F(s(x))^2s'(x)=r(x)$ 得
 
 $$
 \|Uy\|_2^2=\int_a^b F(s(x))^2 |y(x)|^2s'(x)\,dx=\|y\|_r^2.
@@ -170,7 +170,7 @@ $$
 
 ^eq-9-9
 
-矩阵的行列式为 $1$. 由[[Liouville标准形#^liouville-explicit|第 2 章的变换公式]]及其后的边界角计算, [[#^bc-original|(9.2)]] 与 [[#^eq-bc-transformed|(9.7)]] 等价, 这就确定了 $UD(A)$. 对 $y\in D(A)$, 再对通量求导, 几乎处处有 $(py')'=s'(x)(Fz''-F''z)$. 由 $F^2s'=r$ 得
+矩阵的行列式为 $1$. 由[[Liouville标准形#^liouville-angles|边界角的变换公式]], [[#^bc-original|(9.2)]] 与 [[#^eq-bc-transformed|(9.7)]] 等价, 这就确定了 $UD(A)$. 对 $y\in D(A)$, 再对通量求导, 几乎处处有 $(py')'=s'(x)(Fz''-F''z)$. 由 $F^2s'=r$ 得
 
 $$
 (UAy)(s)=-z''(s)+
@@ -193,7 +193,7 @@ $$
 
 ^eq-9-10
 
-沿区间连续取向量 $(z',z)$ 的辐角, 得到 Prüfer 相位 $\theta$:
+撇号表示对 $s$ 求导. 振幅 $\rho$ 和连续相位 $\theta$ 来自 $(z',z)$, 而[[完备性与Fourier收敛#^dirichlet-phase-crossing|原变量的相位]]用的是 $(py',y)$. 这里的 $z$ 对应标准形极坐标图中的解 $\varphi$, 下文另用 $\varphi$ 表示缩放相位. 于是
 
 $$
 z(s)=\rho(s)\sin\theta(s),\qquad z'(s)=\rho(s)\cos\theta(s),\qquad \rho(s)>0.
@@ -202,7 +202,7 @@ $$
 
 ^eq-prufer
 
-由[[Liouville标准形#^prufer-phase|第 2 章的相位方程]],
+由[[Liouville标准形#^prufer-phase|标准形的相位方程]],
 
 $$
 \theta'(s)=\cos^2\theta(s)+\bigl[\lambda+Q(s)\bigr]\sin^2\theta(s),
@@ -256,9 +256,9 @@ $$
 
 **证明.**
 
-固定 $\lambda$. 相位方程的右端及其对 $\theta$ 的偏导数都由可积函数 $g=1+|\lambda|+|Q|$ 控制. 把区间分成有限段, 使 $g$ 在每段上的积分小于 $1/2$. 在每段上, 把连续函数代入方程右端, 从左端积分再加上该段的初值. 由中值定理, 这个映射在一致范数下的压缩常数不超过 $1/2$. 其唯一不动点绝对连续, 逐段接续就得到所求的解.
+这里允许 $Q$ 仅可积. 固定 $\lambda$, 相位方程的右端及其对 $\theta$ 的偏导都由 $g=1+|\lambda|+|Q|$ 控制. 分成有限个满足 $\int_I g<1/2$ 的小区间 $I$. 在 $C(\overline I)$ 中, 将右端从该段左端积分再加上初值, 所得映射的 Lipschitz 常数至多为 $\int_I g$. 逐段接续唯一的绝对连续不动点即得解.
 
-为什么要缩放纵坐标? 若 $Q\equiv Q_0$, 相位方程的右端正好是缩放后向量的长度平方. 记
+若从标准形的解出发, 缩放相位 $\varphi$ 就是 $(z'/\kappa,z)$ 的辐角, 因为这个向量等于 $(\rho/\kappa)(\cos\theta,\kappa\sin\theta)$. 取 $Q\equiv Q_0$ 时, 这个辐角的变化率恒为 $\kappa$. 记
 
 $$
 X=\cos\theta,\qquad Y=\kappa\sin\theta,\qquad S=X^2+Y^2\ge\min\{1,\kappa^2\}>0.
@@ -340,7 +340,7 @@ $$
 
 **证明.**
 
-对 $\tau\in[0,1]$ 令 $Q_\tau=Q_1+\tau(Q_2-Q_1)$, 用它替换 [[#^eq-two-phase|(9.21)]] 中的 $Q_j$, 记相应的解为 $\theta(s,\tau)$. 初值不变, 方程右端关于 $(\theta,\tau)$ 连续可微. 与[[Liouville标准形#^prufer-parameter|相位单调性的证明]]一样, 利用解对参数的可微依赖, 可得 $w=\partial_\tau\theta$ 存在且满足
+在[[#^eq-two-phase|相位方程]]中取 $Q_\tau=Q_1+\tau(Q_2-Q_1)$, 记解为 $\theta(s,\tau)$. 在含 $[0,1]$ 的紧参数邻域上, 方程右端及其对 $\theta,\tau$ 的偏导连续有界. 初值 $\alpha'$ 固定, 角速度一致有界, 故相位也一致有界. 由[[Liouville标准形#^ode-variation|初值问题的参数变分公式]], $w=\partial_\tau\theta$ 满足
 
 $$
 w'=a(s)w+b(s),\qquad w(0)=0,
@@ -361,7 +361,7 @@ $$
 
 ^eq-9-24
 
-这里 $a$ 来自 $\partial_\theta(\cos^2\theta+(\lambda+Q_\tau)\sin^2\theta)=(\lambda+Q_\tau-1)\sin(2\theta)$, $b$ 来自对 $Q_\tau$ 求导. 解线性方程 [[#^eq-variational|(9.23)]] 得
+解线性方程 [[#^eq-variational|(9.23)]] 得
 
 $$
 w(s)=\int_0^s\exp\Bigl(\int_t^s a(u)\,du\Bigr)b(t)\,dt\ge0,
@@ -444,7 +444,7 @@ $$
 
 谱排序从 $n=1$ 开始, 并按重数计数. 在本章的分离边界条件下谱单重, 所以 $N(\lambda_n)=n$. 对重特征值, $N$ 在该点一次计入整个特征空间的维数; 此时 $N(\lambda_n)$ 等于该重特征值最后一次出现的序号, 未必等于 $n$.
 
-等价地, $N(\lambda)=\dim\operatorname{ran}\Pi_{(-\infty,\lambda]}$, 其中 $\Pi$ 是[[完备性与Fourier收敛#^sl-projection|第 7 章的谱投影]]. 在阈值处取闭端点, 就不会截断一个重特征值的特征空间.
+等价地, $N(\lambda)=\dim\operatorname{ran}\Pi_{(-\infty,\lambda]}$, 其中 $\Pi$ 是[[完备性与Fourier收敛#^sl-projection|谱投影]]. 在阈值处取闭端点, 就不会截断一个重特征值的特征空间.
 
 > [!note] 命题 9.1. 计数函数与右端相位的对应
 
@@ -514,7 +514,7 @@ $$
 
 > [!note] 注 9.4. Liouville 长度
 
-称 $\ell_{\mathrm L}=\int_a^b\sqrt{r/p}\,dx$ 为 Liouville 长度, 在弦振动中可看作等效弦长. 由 [[#^eq-weyl-count|(9.34)]], 计数函数的首项只由 $\ell_{\mathrm L}$ 决定, 与势 $q$ 及边界条件的类型无关. 这说的是 $\lambda\to+\infty$ 时的主项, 固定阈值以下的模态数却可能随边界条件改变.
+称 $\ell_{\mathrm L}=\int_a^b\sqrt{r/p}\,dx$ 为 Liouville 长度, 在弦振动中可看作等效弦长. 由 [[#^eq-weyl-count|(9.34)]], 计数函数的首项只由 $\ell_{\mathrm L}$ 决定, 与势 $q$ 及边界条件的类型无关. 固定阈值下的计数却可能随边界条件改变.
 
 ### 9.4.2 特征值形式
 
@@ -667,7 +667,7 @@ $$
 
 > [!example] 例 9.2. $p=r=1$, $q=0$ 的两种边界条件
 
-在 $[0,L]$ 上取 $p=r=1$, $q=0$, 比较从 $n=1$ 起编号的 Dirichlet 谱和 Neumann 谱. 此时 $\ell_{\mathrm L}=L$, Weyl 公式给出 $N(\lambda)\sim L\sqrt\lambda/\pi$. 两列特征值分别为 $\lambda_n^D=(n\pi/L)^2$ 与 $\lambda_n^N=((n-1)\pi/L)^2$, 都满足 $\lambda_n\sim(n\pi/L)^2$. Neumann 谱多了常数模态 $\lambda_1^N=0$, 其余满足 $\lambda_{n+1}^N=\lambda_n^D$. 若用自然频率编号 $k\ge0$, 就应写成 $\lambda_{k+1}^N=(k\pi/L)^2$.
+在 $[0,L]$ 上取 $p=r=1$, $q=0$. Neumann 谱多出常数模态 $\lambda_1^N=0$, 其余 $\lambda_{n+1}^N=\lambda_n^D$. 用自然频率 $k\ge0$ 编号时, $\lambda_{k+1}^N=(k\pi/L)^2$.
 
 对 $\lambda\ge0$, 直接计数得
 
@@ -705,7 +705,7 @@ $$
 
 **证明.**
 
-两种边界条件都满足假设 (A). 两个问题有相同的 Liouville 长度 $\ell_{\mathrm L}$ 和相同的 $Q$, 只有端点角 $\alpha',\beta'$ 不同. 分别应用 [[#^eq-weyl-count|(9.34)]] 得到 [[#^eq-dn|(9.47)]]. 两式首项相同, 余项分别有界, 相减即得 [[#^eq-dn-diff|(9.48)]]. $\square$
+两种条件下假设 (A) 都成立, 且有相同的 Liouville 长度 $\ell_{\mathrm L}$ 和相同的 $Q$, 只有端点角 $\alpha',\beta'$ 不同. 分别应用 [[#^eq-weyl-count|(9.34)]] 得到 [[#^eq-dn|(9.47)]]. 相减即得 [[#^eq-dn-diff|(9.48)]]. $\square$
 
 > [!note] 推论 9.3. 型域约束与阈值计数
 
@@ -728,7 +728,7 @@ $$
 \mathfrak q[u]-\lambda\|u\|_H^2\le0\qquad(u\in L)
 $$
 
-成立的线性子空间 $L\subset E$ 的最大维数. 事实上, [[完备性与Fourier收敛#^sl-projection|谱投影]] $\Pi_{(-\infty,\lambda]}$ 的值域符合要求. 若维数更大, 就有非零向量与这个值域正交. 它的展开中只剩特征值严格大于 $\lambda$ 的项, 故上式左端严格为正. 这里必须允许等号, 才能把恰好等于阈值的模态也计入.
+成立的线性子空间 $L\subset E$ 的最大维数. 事实上, [[完备性与Fourier收敛#^sl-projection|谱投影]] $\Pi_{(-\infty,\lambda]}$ 的值域符合要求. 若维数更大, 就有非零向量与这个值域正交. 它的展开中只剩特征值严格大于 $\lambda$ 的项, 故上式左端严格为正. 上式允许等号, 才能计入阈值处的模态.
 
 把试探空间限于 $E_0$ 不会增加最大维数. 反过来, 取上面的谱投影值域与 $E_0$ 的交, 至多损失 $d$ 维, 不等式仍成立. 这就证明了计数差的界. 分别在 $\lambda=\lambda_n(E_0)$ 和 $\lambda=\lambda_{n+d}(E)$ 处应用它, 得到两侧的特征值比较. $\square$
 
@@ -741,7 +741,7 @@ $$
 0\le N_N(\lambda)-N_D(\lambda)\le2.
 $$
 
-也可直接由[[特征值的变分刻画与单调性#^courant-fischer|极小极大原理]]读出偏移量: 任取 $(n+2)$ 维 Neumann 试探空间, 与 $H_0^1$ 的交至少有 $n$ 维, 在交中选取 $n$ 维子空间不会增大 Rayleigh 商的最大值. 对原空间取极小就得到右侧的特征值不等式. 两个独立约束只能保证留下 $n$ 维, 单凭这一步不能把 $n+2$ 改成 $n+1$.
+从[[特征值的变分刻画与单调性#^courant-fischer|极小极大原理]]看, 任一 $(n+2)$ 维 Neumann 试探空间与零迹空间的交至少有 $n$ 维, 在交中取 $n$ 维子空间不会增大商的最大值. 单凭这两个约束只能得到偏移量 $2$.
 
 ### 9.5.2 Neumann 的零特征值与一般分离边界
 
@@ -793,19 +793,19 @@ $$
 
 > [!note] 注 9.6. 量词不同的问题
 
-上面的极限先固定一个问题, 再让 $n\to\infty$. 若把密度也作为变量, 下确界又该怎样求? 在固定区间 $(a,b)$ 上, 取两端 Dirichlet 条件和可测密度 $0<a_0\le\rho\le A_0$ (几乎处处). 此时 $-y''=\lambda\rho y$ 是对 $y\in H^2\cap H_0^1$ 要求的几乎处处等式. 密度可以跳跃, 解不必处处二次可微.
+上面的极限先固定一个问题, 再让 $n\to\infty$. 若把密度也作为变量, 下确界又该怎样求? 在固定区间 $(a,b)$ 上, 取 $p=1$, $q=0$, 两端 Dirichlet 条件和可测密度 $0<a_0\le r\le A_0$ (几乎处处). 此时 $-y''=\lambda r y$ 是对 $y\in H^2\cap H_0^1$ 要求的几乎处处等式. 密度可以跳跃, 解不必处处二次可微.
 
-设 $S$ 是普通 $L^2$ 中两端 Dirichlet 算子 $-d^2/dx^2$ 的逆. 由[[完备性与Fourier收敛#^spectral-resolvent|第 7 章的预解展开]], $S$ 紧, 正且单射. 在 $H=L^2_\rho$ 中令 $Tf=S(\rho f)$. 乘以 $\rho$ 从 $H$ 到 $L^2$ 有界, 两个范数又等价, 故 $T$ 在 $H$ 上紧. 由
+设 $S$ 是普通 $L^2$ 中两端 Dirichlet 算子 $-d^2/dx^2$ 的逆. 由[[完备性与Fourier收敛#^spectral-resolvent|预解展开]], $S$ 紧, 正且单射. 在 $H=L^2_r$ 中令 $Tf=S(r f)$. 乘以 $r$ 从 $H$ 到 $L^2$ 有界, 两个范数又等价, 故 $T$ 在 $H$ 上紧. 由
 
 $$
-(Tf,g)_\rho=(S(\rho f),\rho g)_{L^2}
+(Tf,g)_r=(S(r f),r g)_{L^2}
 $$
 
-可见 $T$ 自伴, 且 $f\ne0$ 时 $(Tf,f)_\rho>0$. 由[[完备性与Fourier收敛#^compact-spectral|紧自伴谱定理]], $T$ 有趋于零的正特征值列. 由 $Tf=\mu f$, $\mu>0$, 得 $f=\mu^{-1}S(\rho f)\in H^2\cap H_0^1$, 且 $-f''=\mu^{-1}\rho f$. 反过来, 弦的特征值由能量恒等式知为正, 对方程作用 $S$ 即得 $Tf=\lambda^{-1}f$.
+可见 $T$ 自伴, 且 $f\ne0$ 时 $(Tf,f)_r>0$. 由[[完备性与Fourier收敛#^compact-spectral|紧自伴谱定理]], $T$ 有趋于零的正特征值列. 由 $Tf=\mu f$, $\mu>0$, 得 $f=\mu^{-1}S(r f)\in H^2\cap H_0^1$, 且 $-f''=\mu^{-1}r f$. 反过来, 弦的特征值由能量恒等式知为正, 对方程作用 $S$ 即得 $Tf=\lambda^{-1}f$.
 
-左端值为零的解由初始斜率唯一确定. 事实上, 两个同初值解之差 $w$ 满足 $w(x)=-\lambda\int_a^x(x-t)\rho(t)w(t)\,dt$. 在长度为 $h$ 的首段上, $\max|w|\le|\lambda|A_0h^2\max|w|/2$. 取 $h$ 使系数小于 $1$, 再逐段重复, 得 $w=0$. 所以谱单重, 每个相邻比值都大于 $1$.
+左端值为零的解由初始斜率唯一确定. 事实上, 两个同初值解之差 $w$ 满足 $w(x)=-\lambda\int_a^x(x-t)r(t)w(t)\,dt$. 在长度为 $h$ 的首段上, $\max|w|\le|\lambda|A_0h^2\max|w|/2$. 取 $h$ 使系数小于 $1$, 再逐段重复, 得 $w=0$. 所以谱单重, 每个相邻比值都大于 $1$.
 
-只取一个容许的常密度并令 $n\to\infty$, 比值就趋于 $1$. 故对 $(n,\rho)$ 同时取下确界得到 $1$. 这不需要关于密度一致的 Weyl 余项, 也没有给出固定 $n$ 时的最优密度.
+只取一个容许的常密度并令 $n\to\infty$, 比值就趋于 $1$. 故对 $(n,r)$ 同时取下确界得到 $1$. 这里只用了一条常密度弦的渐近式. 固定 $n$ 后再优化密度是另一个问题.
 
 ## 9.7 弱正则与退化情形
 
@@ -842,21 +842,21 @@ $$
 \qquad(h\in H,\ v\in E).
 $$
 
-所以 $J_E^*h=P_EJ^*h$. 仿照[[Green函数预解式与紧性#^form-resolvent|第 6 章的型分解]], 令
+所以 $J_E^*h=P_EJ^*h$. 仿照[[Green函数预解式与紧性#^form-resolvent|型域分解]], 在固定的移位量 $\zeta$ 下记
 
 $$
-B_E=J_EJ_E^*=JP_EJ^*:H\to H.
+R_E=J_EJ_E^*=JP_EJ^*:H\to H.
 $$
 
-这就给出了上面弱方程的唯一解在 $H$ 中的像. $B_E$ 紧且自伴, 并且
+于是 $R_Eh$ 是弱解 $J_E^*h$ 在 $H$ 中的像. $R_E$ 紧且自伴, 并且
 
 $$
-(B_Eh,h)_r=\|J_E^*h\|_{\mathfrak a_\zeta}^2.
+(R_Eh,h)_r=\|J_E^*h\|_{\mathfrak a_\zeta}^2.
 $$
 
-若右端为零, 则 $h\perp_r J_E(E)$, 由稠密性得 $h=0$. 因此 $B_E$ 单射, 且 $(\operatorname{ran}B_E)^\perp=\ker B_E=\{0\}$.
+若右端为零, 则 $h\perp_r J_E(E)$, 由稠密性得 $h=0$. 因此 $R_E$ 单射, 且 $(\operatorname{ran}R_E)^\perp=\ker R_E=\{0\}$.
 
-在稠密域 $\operatorname{ran}B_E$ 上令 $A_E=B_E^{-1}+\zeta I$. 由 $B_E$ 自伴, 对 $u=B_Eh$, $v=B_Ek$ 有 $(A_Eu,v)_r=(u,A_Ev)_r$. 又 $A_E-\zeta I$ 映满 $H$, 由[[Green函数预解式与紧性#^real-surjectivity|实满射点判据]]知 $A_E$ 自伴, $B_E$ 正是它在 $\zeta$ 处的预解算子. 把 $E$ 中的函数与其在 $H$ 中的像等同, 则
+在稠密域 $\operatorname{ran}R_E$ 上令 $A_E=R_E^{-1}+\zeta I$. 由 $R_E$ 自伴, 对 $u=R_Eh$, $v=R_Ek$ 有 $(A_Eu,v)_r=(u,A_Ev)_r$. 又 $A_E-\zeta I$ 映满 $H$, 由[[Green函数预解式与紧性#^real-surjectivity|实满射点判据]]知 $A_E$ 自伴, $R_E$ 正是它在 $\zeta$ 处的预解算子. 把 $E$ 中的函数与其在 $H$ 中的像等同, 则
 
 $$
 u\in D(A_E),\quad A_Eu=f
@@ -866,7 +866,7 @@ $$
 
 事实上, 两侧都等价于 $u=J_E^*(f-\zeta u)$ 在 $E$ 中成立.
 
-由[[完备性与Fourier收敛#^compact-spectral|紧自伴谱定理]], $B_E$ 的正交规范本征基 $(e_n)$ 满足 $B_Ee_n=\mu_ne_n$, $\mu_n>0$, $\mu_n\downarrow0$. 于是 $A_Ee_n=\lambda_ne_n$, 其中 $\lambda_n=\zeta+\mu_n^{-1}$. 将[[特征值的变分刻画与单调性#^form-parseval|型 Parseval 恒等式的证明]]用于 $J_E$, 得 $e_n/\sqrt{\lambda_n-\zeta}$ 是 $E$ 中的正交规范基. 因而[[特征值的变分刻画与单调性#^courant-fischer|极小极大公式]]及[[#^form-count-constraint|余维计数估计]]都适用.
+由[[完备性与Fourier收敛#^compact-spectral|紧自伴谱定理]], $R_E$ 的正交规范本征基 $(e_n)$ 满足 $R_Ee_n=\mu_ne_n$, $\mu_n>0$, $\mu_n\downarrow0$. 于是 $A_Ee_n=\lambda_ne_n$, 其中 $\lambda_n=\zeta+\mu_n^{-1}$. 将[[特征值的变分刻画与单调性#^form-parseval|型 Parseval 恒等式的证明]]用于 $J_E$, 得 $e_n/\sqrt{\lambda_n-\zeta}$ 是 $E$ 中的正交规范基. 因而[[特征值的变分刻画与单调性#^courant-fischer|极小极大公式]]及[[#^form-count-constraint|余维计数估计]]都适用.
 
 现在辨认各个算子的边界条件. 对 $u\in D(A_V)$, 在每段内部用紧支撑光滑函数测试, 得 $-(pu')'+qu=rA_Vu$. 于是每段上 $pu'\in H^1$, 再乘以 $1/p$ 得 $u'|_{I_j}\in H^1(I_j)$, 即 $u|_{I_j}\in H^2(I_j)$. 逐段分部积分时, 内接口 $x_j$ 留下
 
@@ -898,15 +898,15 @@ $$
 
 ^resolvent-cuts
 
-沿用[[#^piecewise-weyl|分段问题]]的记号, 在同一个充分低的实预解点 $\zeta$ 处, $B_{V_N}-B_V$ 和 $B_V-B_{V_D}$ 都是非负算子, 秩都恰为 $m-1$.
+沿用[[#^piecewise-weyl|分段问题]]的记号, 在同一个充分低的实预解点 $\zeta$ 处, $R_{V_N}-R_V$ 和 $R_V-R_{V_D}$ 都是非负算子, 秩都恰为 $m-1$.
 
 **证明.**
 
 对上述两次限制中的任意一次, 记原空间为 $E$, 限制后为 $E_0$. 由于 $E_0\subset E$, $P_E-P_{E_0}$ 是 $V_N$ 中到 $E\cap E_0^\perp$ 的正交投影, 正交性按 $\mathfrak a_\zeta$ 计算. 因此
 
 $$
-B_E-B_{E_0}=J(P_E-P_{E_0})J^*,\qquad
-((B_E-B_{E_0})h,h)_r=\|(P_E-P_{E_0})J^*h\|_{\mathfrak a_\zeta}^2.
+R_E-R_{E_0}=J(P_E-P_{E_0})J^*,\qquad
+((R_E-R_{E_0})h,h)_r=\|(P_E-P_{E_0})J^*h\|_{\mathfrak a_\zeta}^2.
 $$
 
 投影的秩为 $m-1$. 乘上 $J^*$ 后会不会少掉某些方向? 因为 $(\operatorname{ran}J^*)^\perp=\ker J=\{0\}$, $J^*H$ 在 $V_N$ 中稠密. 它的投影在 $E\cap E_0^\perp$ 中稠密, 又是有限维子空间, 所以等于整个 $E\cap E_0^\perp$. 最后乘上单射 $J$ 仍保持维数. $\square$
@@ -915,7 +915,7 @@ $$
 
 ^one-point-cut
 
-设全区间满足[[自伴边界条件与Hilbert空间框架#^regular-coefficients|正则系数条件]], 两端取实分离条件. 在内点 $t$ 加上 $u(t)=0$, 两段在该点各取 Dirichlet 条件. 令 $C_0$ 为原问题在[[自伴边界条件与Hilbert空间框架#^form-lower|第 5 章型下界]]中的常数. 若 $\zeta<-C_0$, 则新问题的 Green 核为
+设全区间满足[[自伴边界条件与Hilbert空间框架#^regular-coefficients|正则系数条件]], 两端取实分离条件. 在内点 $t$ 加上 $u(t)=0$, 两段在该点各取 Dirichlet 条件. 令 $C_0$ 为原问题在[[自伴边界条件与Hilbert空间框架#^form-lower|型下界估计]]中的常数. 若 $\zeta<-C_0$, 则新问题的 Green 核为
 
 $$
 G_\zeta^D(x,y)=G_\zeta(x,y)-
@@ -932,7 +932,7 @@ $$
 
 事实上, 右边在 $t$ 处为零, 对任意 $v\in V_D$ 仍有 $\mathfrak a_\zeta(u_D,v)=(f,v)_r$. 将 $u(x)$ 和 $u(t)$ 分别写成[[Green函数预解式与紧性#^green-resolvent|带权积分]]就得到所列的核. $\square$
 
-例如在 $[0,1]$ 上取 $p=r=1$, $q=0$, 两端 Dirichlet, 固定中点 $t=1/2$. 此时由[[特征值的变分刻画与单调性#习题 8.1 的解答|Poincaré 不等式]], $\int_0^1|u'|^2\,dx$ 在 $V=H_0^1(0,1)$ 上已经给出等价范数的平方, 上面的投影计算可取 $\zeta=0$. 对 $x\le1/2\le y$, 代入[[Green函数预解式与紧性#^dirichlet-kernel|第 6 章的 Dirichlet 核]]得
+例如在 $[0,1]$ 上取 $p=r=1$, $q=0$, 两端 Dirichlet, 固定中点 $t=1/2$. 此时由[[特征值的变分刻画与单调性#习题 8.1 的解答|Poincaré 不等式]], $\int_0^1|u'|^2\,dx$ 在 $V=H_0^1(0,1)$ 上已经给出等价范数的平方, 上面的投影计算可取 $\zeta=0$. 对 $x\le1/2\le y$, 代入[[Green函数预解式与紧性#^dirichlet-kernel|Dirichlet 核]]得
 
 $$
 G_0^D(x,y)=x(1-y)-\frac{(x/2)((1-y)/2)}{1/4}=0.
@@ -942,9 +942,9 @@ $$
 
 ### 9.7.2 一般系数与奇异端点的阅读边界
 
-有限分段的证明依赖于接口数固定. 若用越来越多的分段逼近一般可积系数, 上面的计数误差界也会随段数改变. 仅对每个固定 $n$ 证明特征值收敛, 还不能推出 $n\to\infty$ 时的渐近式.
+有限分段的证明依赖于接口数固定. 将段数增大以逼近一般可积系数时, 计数误差界也随之改变. 仅对每个固定 $n$ 证明特征值收敛, 还不能推出 $n\to\infty$ 时的渐近式.
 
-奇异端点的分类还要考察可积性条件和最大算子域, 不能只看 $p$ 或 $r$ 在一点的值. [[S1 奇异端点的选解#^bessel-legendre-endpoints|专题一]]以 Bessel 和 Legendre 方程为例, 比较平方可积性、有限能量与端点通量对解的限制. [[S2 一般左定理论与插值空间#^modern-entry|专题二]]再讨论如何选择自伴扩张.
+奇异端点的分类还要考察可积性条件和最大算子域, 不能只看 $p$ 或 $r$ 在一点的值. [[S1 奇异端点的选解#^bessel-legendre-endpoints|专题一]]以 Bessel 和 Legendre 方程为例, 比较平方可积性、有限能量与端点通量对解的限制. [[S2 一般左定理论与插值空间#^two-extension-scales|专题二的两种自伴扩张]]则说明边界条件怎样影响幂域.
 
 ## 9.8 特征值交错, 区间单调性与零点的运动
 
@@ -952,7 +952,7 @@ $$
 
 对正则分离问题, 只把右端的 Robin 条件换成 Dirichlet 条件, 两列特征值严格交错. 若再让这个 Dirichlet 端点向右移动, 每个固定序号的特征值都严格下降. 反过来, 固定谱参数后也可以问: 端点移到哪里, 给定的数才是第 $n$ 个特征值?
 
-本节回到原变量 $x$, 只需[[自伴边界条件与Hilbert空间框架#^regular-coefficients|第 5 章的正则系数条件]]. 固定 $[a,b]$ 上的 $p,q,r$ 和[[#^bc-original|左端边界角]] $\alpha\in[0,\pi)$. 在 $[a,t]$ 上取原系数的限制, 其中 $a<t\le b$. 按右端条件把第 $n$ 个特征值分别记为
+本节回到原变量 $x$, 只需[[自伴边界条件与Hilbert空间框架#^regular-coefficients|正则系数条件]]. 固定 $[a,b]$ 上的 $p,q,r$ 和[[#^bc-original|左端边界角]] $\alpha\in[0,\pi)$. 在 $[a,t]$ 上取原系数的限制, 其中 $a<t\le b$. 按右端条件把第 $n$ 个特征值分别记为
 
 $$
 \begin{aligned}
@@ -983,9 +983,9 @@ $$
 
 **证明.**
 
-固定 $t,h$. 设右 Robin 问题的型域为 $V$, 则右 Dirichlet 问题的型域是 $V_0=\{u\in V:u(t)=0\}$. 仿射函数 $u(x)=(x-a)/(t-a)$ 在左端为零, 不论原左端条件是哪一种, 都属于 $V$. 又 $u(t)=1$, 故 $V_0$ 在 $V$ 中的余维恰为 $1$. 在 $V_0$ 上, [[自伴边界条件与Hilbert空间框架#^sl-form|边界能量]]中的 $h|u(t)|^2$ 消失, 两个 Rayleigh 商相同. 从预解算子看, 这就是[[Green函数预解式与紧性#^form-resolvent-ex|第 6 章的单端秩一修正]].
+固定 $t,h$. 设右 Robin 问题的型域为 $V$, 则右 Dirichlet 问题的型域是 $V_0=\{u\in V:u(t)=0\}$. 仿射函数 $u(x)=(x-a)/(t-a)$ 在左端为零, 不论原左端条件是哪一种, 都属于 $V$. 又 $u(t)=1$, 故 $V_0$ 在 $V$ 中的余维恰为 $1$. 在 $V_0$ 上, [[自伴边界条件与Hilbert空间框架#^sl-form|边界能量]]中的 $h|u(t)|^2$ 消失, 两个 Rayleigh 商相同. 从预解算子看, 这就是[[Green函数预解式与紧性#^form-resolvent-ex|单端秩一修正]].
 
-由[[#^form-count-constraint|余维为一的型域比较]]可得两侧的非严格不等式. 具体地, 由[[特征值的变分刻画与单调性#^courant-fischer|极小极大原理]], 限制试探空间给出 $\nu_n(t;h)\le\delta_n(t)$. 反过来, 右 Robin 问题前 $n+1$ 个本征函数的线性包与 $V_0$ 的交至少有 $n$ 维. 在交中取一个 $n$ 维子空间, 其上的 Rayleigh 商不超过 $\nu_{n+1}(t;h)$, 故 $\delta_n(t)\le\nu_{n+1}(t;h)$.
+由[[#^form-count-constraint|余维为一的型域比较]]立刻得到 $\nu_n(t;h)\le\delta_n(t)\le\nu_{n+1}(t;h)$.
 
 为什么[[#^one-point-cut|固定中点时的重合]]在这里不会发生? 关键是两列问题在同一区间上有相同的左端条件. 在同一个谱参数下, 满足左端条件的解由一维初值空间确定, 任意两个非零解成比例. 若两列谱有公共值, 就有同一个非零解同时满足两种右端条件, 从而 $y(t)=p(t)y'(t)=0$, 与初值唯一性矛盾. 这就把两侧都改成了严格不等式.
 
@@ -1004,7 +1004,14 @@ v'&=(q-\lambda r)u,  & v(a,\lambda)&=\cos\alpha.
 \end{aligned}
 $$
 
-沿用[[完备性与Fourier收敛#^dirichlet-phase-crossing|第 7 章的原变量相位]], 写 $u=R\sin\Theta$, $v=pu'=R\cos\Theta$, $R>0$, $\Theta(a,\lambda)=\alpha$. 这里用大写 $\Theta$, 以区别于 Liouville 变换后的相位 $\theta$.
+取 $(v,u)=(pu',u)$ 的长度 $\rho$ 和连续辐角 $\Theta$, 即
+
+$$
+u=\rho\sin\Theta,\qquad v=\rho\cos\Theta,\qquad
+\rho>0,\quad\Theta(a,\lambda)=\alpha.
+$$
+
+这里 $\rho,\Theta$ 随 $x$ 变化, 不再是标准形中向量 $(z_s,z)$ 的长度与辐角. 当 $\alpha=0$ 时, 左端初值为 $(u(a),v(a))=(0,1)$, 故 $\Theta$ 就是[[完备性与Fourier收敛#^dirichlet-phase-crossing|第 7 章的原变量相位]] $\theta$.
 
 > [!note] 引理 9.4. 固定左端条件的相位编号
 
@@ -1019,7 +1026,7 @@ $$
 
 **证明.**
 
-[[完备性与Fourier收敛#^dirichlet-phase-crossing|相位穿越引理]]的积分方程证明仍然适用: 初向量从 $(0,1)$ 换成 $(\sin\alpha,\cos\alpha)$, 范数仍为 $1$, 对 $\lambda$ 的导数仍为零. 具体地, 对参数求导后有 $(v u_\lambda-u v_\lambda)'=ru^2$, 左端初值为零. 因而相位连续可微, 且
+在任意紧的 $\lambda$ 区间上, 系统矩阵及其参数导数连续有界, 初值固定且模为 $1$, 解由线性系统的指数估计一致控制. 由[[Liouville标准形#^ode-variation|参数变分公式]], $(u,v)$ 对 $\lambda$ 连续可微. 如[[完备性与Fourier收敛#^dirichlet-phase-crossing|相位穿越引理]]中那样接续局部辐角, 得 $\Theta$ 连续可微. 仍有 $(v u_\lambda-u v_\lambda)'=ru^2$, 且左端的 $u_\lambda,v_\lambda$ 均为零, 所以
 
 $$
 \Theta_\lambda(x,\lambda)=
@@ -1053,7 +1060,7 @@ $$
 
 在[[#^moving-end-phase-index|相位编号引理]]中取 $t=b$. 右端为 Dirichlet 时, 终相位为 $n\pi$; 右端为 Robin 时, 终相位为 $(n-1)\pi+\beta_h\in((n-1)\pi,n\pi)$. 若相位在内部已达到 $n\pi$, 由单向穿越, 此后便始终大于 $n\pi$, 与终相位不超过 $n\pi$ 矛盾. 由连续性, 内部经过的整数倍恰好是 $j\pi$ $(1\le j\le n-1)$, 每个对应一个零点. $\square$
 
-[[完备性与Fourier收敛#^dirichlet-oscillation|第 7 章]]从低于全谱的参数开始计数, 这里用单端交错找出 Robin 谱支的起始位置. 两种方法都包括零特征值和负特征值. 周期条件把两端耦合起来, 不在这条推论的假设内.
+[[完备性与Fourier收敛#^dirichlet-oscillation|Dirichlet 振荡定理的证明]]从低于全谱的参数开始计数, 这里用单端交错找出 Robin 谱支的起始位置. 两种方法都包括零特征值和负特征值. 周期条件把两端耦合起来, 不在这条推论的假设内.
 
 ### 9.8.3 * 移动端点与追踪零点
 
@@ -1097,7 +1104,7 @@ x_n(\lambda)=t
 \quad\Longleftrightarrow\quad \delta_n(t)=\lambda.
 $$
 
-等号 $\lambda=\delta_n(b)$ 对应 $x_n=b$, 此时开区间内恰有 $n-1$ 个零点. 左端也取 Dirichlet 条件时, 这就回到[[完备性与Fourier收敛#^dirichlet-oscillation|第 7 章的振荡定理]]. 若 $\lambda>\delta_n(b)$, 则 $x_n(\lambda)<b$, 对 $\delta_n(x_n(\lambda))=\lambda$ 求导得 $x_n'(\lambda)=1/\delta_n'(x_n(\lambda))$. $\square$
+等号 $\lambda=\delta_n(b)$ 对应 $x_n=b$, 此时开区间内恰有 $n-1$ 个零点. 左端也取 Dirichlet 条件时, 这就回到[[完备性与Fourier收敛#^dirichlet-oscillation|Dirichlet 振荡定理]]. 若 $\lambda>\delta_n(b)$, 则 $x_n(\lambda)<b$, 对 $\delta_n(x_n(\lambda))=\lambda$ 求导得 $x_n'(\lambda)=1/\delta_n'(x_n(\lambda))$. $\square$
 
 特别地, 两端均取 Dirichlet 条件时, 对任意两个非退化闭区间 $I\subsetneq J\subset[a,b]$, 同一序号的特征值满足 $\lambda_n^D(J)<\lambda_n^D(I)$. 先向右扩张, 再向左扩张; 后一步作反射 $x\mapsto -x$, 同时反射三个系数, 就化为移动右端的情形. 两步中至少一步移动了端点, 故总比较严格.
 
@@ -1129,7 +1136,7 @@ $$
 
 > [!note] 注 9.7. 下一章的问题
 
-Weyl 公式告诉我们 $\lambda_n$ 随 $n$ 怎样增长. [[特征值的变分刻画与单调性#^eq-form-parseval|型展开]]又把能量写成带谱权的平方和. [[从L2展开到能量空间#^energy-domain-id|第 10 章]]将用正弦和余弦级数考察: 若要连同导数一起逼近, Fourier 系数需要怎样衰减, 端点条件又起什么作用?
+Weyl 公式告诉我们 $\lambda_n$ 随 $n$ 怎样增长. [[特征值的变分刻画与单调性#^eq-form-parseval|型展开]]又把能量写成带谱权的平方和. 从[[从L2展开到能量空间#^energy-domain-id|能量域的刻画]]出发, 可以问: 若要连同导数一起逼近, Fourier 系数需要怎样衰减, [[从L2展开到能量空间#^fourier-boundary-errors|端点条件对 Fourier 截断]]又有什么影响?
 
 ## 9.9 习题
 
@@ -1161,10 +1168,10 @@ Weyl 公式告诉我们 $\lambda_n$ 随 $n$ 怎样增长. [[特征值的变分�
 
 [[#习题 9.5 的解答|查看解答]]
 
-**[拓展]** 在 $[0,L]$ 上取 $p=1$, $q=0$, $r=\rho$, 其中 $\rho$ 为只有有限个跳点的分段常数函数, $0<a\le\rho\le A$. 取两端 Dirichlet 条件, 令 $\varphi(0)=0$. 对 $\lambda>0$, 用缩放 Prüfer 相位 $y=R\sin\varphi$, $y'=\sqrt{\lambda\rho}\,R\cos\varphi$ 证明
+**[拓展]** 在 $[0,L]$ 上取 $p=1$, $q=0$, 密度 $r$ 为只有有限个跳点的分段常数函数, $0<a\le r\le A$. 取两端 Dirichlet 条件, 令 $\varphi(0)=0$. 对 $\lambda>0$, 用缩放 Prüfer 相位 $y=\rho\sin\varphi$, $y'=\sqrt{\lambda r}\,\rho\cos\varphi$ 证明
 
 $$
-N(\lambda)=\frac{\sqrt\lambda}{\pi}\int_0^L\sqrt\rho\,dx+O(1).
+N(\lambda)=\frac{\sqrt\lambda}{\pi}\int_0^L\sqrt r\,dx+O(1).
 $$
 
 ##### 习题 9.6
@@ -1191,7 +1198,7 @@ $$
 
 [[#习题 9.4|9.4]] 先剔除分母为零的比值, 再检查重特征值.
 
-[[#习题 9.5|9.5]] 每个常数段内 $\varphi'=\sqrt{\lambda\rho}$, 在跳点处比较缩放前后的象限, 选取使 $|\Delta\varphi|<\pi/2$ 的相位分支. 对各段求和, 再与未缩放的连续相位比较.
+[[#习题 9.5|9.5]] 在密度为 $r_j$ 的段内取 $(y'/\sqrt{\lambda r_j},y)$ 的辐角, 则 $\varphi'=\sqrt{\lambda r_j}$, 在跳点处比较两侧的象限, 选取使 $|\Delta\varphi|<\pi/2$ 的相位分支. 对各段求和, 再与未缩放的连续相位比较.
 
 [[#习题 9.6|9.6]] 先固定左端值, 再固定右端值. 每一步只损失一个维数.
 
@@ -1199,9 +1206,11 @@ $$
 
 ## 本章小结
 
-Liouville 变换保留带权范数, 把问题化到长度为 $\ell_{\mathrm L}=\int_a^b\sqrt{r/p}\,dx$ 的区间上. 右端相位每达到一个新的水平 $\beta'+k\pi$ 就计入一个特征值, 因而 $N(\lambda)=\ell_{\mathrm L}\sqrt\lambda/\pi+O(1)$, $\lambda_n=(n\pi/\ell_{\mathrm L})^2+O(n)$. 在正谱上, 相邻特征值的比值趋于 $1$, 下确界是 $1$ 且不取到.
+对满足假设 (A) 的分离问题, Liouville 变换保留带权范数, 把问题化到长度为 $\ell_{\mathrm L}=\int_a^b\sqrt{r/p}\,dx$ 的区间上. 右端相位每达到一个新的水平 $\beta'+k\pi$ 就计入一个特征值, 因而 $N(\lambda)=\ell_{\mathrm L}\sqrt\lambda/\pi+O(1)$, $\lambda_n=(n\pi/\ell_{\mathrm L})^2+O(n)$. 由渐近式, 正谱上的相邻比值趋于 $1$; 由单重性, 每个比值都严格大于 $1$, 故下确界为 $1$ 而不取到. 在[[#习题 9.4 的解答|常系数周期问题]]中, 正的重特征值使相邻比值取到 $1$.
 
-在 $m$ 个光滑段之间接合函数值或固定接口值, 每次加上 $m-1$ 个约束. 预解算子之差的秩等于这个数, 计数差不超过这个数. 因而段数固定时仍有同样的 Weyl 主项和有界计数余项. 奇异端点的例子见[[S1 奇异端点的选解#^bessel-legendre-endpoints|专题一]]. 只改一端条件时, 初值唯一性排除了谱的重合. 由单端交错确定相位编号后, [[#^separated-oscillation|任意实分离条件]]下的第 $n$ 个本征函数都有 $n-1$ 个内部零点, 包括特征值非正的情形.
+先把断开的 $m$ 段按函数值接合, 再把各接口值固定为零, 每步增加 $m-1$ 个约束. 预解算子之差的秩为 $m-1$, 计数差至多为 $m-1$. 固定段数不改变 Weyl 主项. 奇异端点的例子见[[S1 奇异端点的选解#^bessel-legendre-endpoints|专题一]]. 把一端的 Robin 条件改为 Dirichlet 条件, 两列谱严格交错. 由单端交错确定相位编号后, [[#^separated-oscillation|任意实分离条件]]下的第 $n$ 个本征函数都有 $n-1$ 个内部零点, 包括特征值非正的情形.
+
+在假设 (A) 下, [[#^eq-weyl-count|Weyl 计数公式]]给出 $\sqrt{\lambda_n}=n\pi/\ell_{\mathrm L}+O(1)$. 在 $L^2_r$ 中逼近移位能量单位球, 把最坏误差对所有 $N$ 维子空间取下确界, 就得到 $N$ 维宽度. 哪个空间能达到它? 见[[谱逼近与最优子空间#^regular-width|正则分离问题的宽度与变分]]. 对两端固定的弦, 若保持总质量不变而重新分配密度, 一维宽度能否增大, 而宽度在 $N\to\infty$ 时的首项常数反倒减小? 见[[谱逼近与最优子空间#习题 19.6|习题 19.6]].
 
 ## 标准参考与延伸阅读
 
@@ -1223,7 +1232,7 @@ Liouville 变换保留带权范数, 把问题化到长度为 $\ell_{\mathrm L}=\
 
 [[#习题 9.1|返回题目]]
 
-**[主线]** 这里 $\alpha'=0$, $\ell_{\mathrm L}=\pi$, $m=M=-1$, 故 $\lambda_*=2$, $C_\theta=\pi$, $C_1=2\pi$. 令 $t=\kappa s$, 取 $z(s)=\sin t/\kappa$, 则 $\theta$ 是 $(\kappa\cos t,\sin t)$ 从零角出发的连续辐角. 由[[#^eq-const-phase|常势相位公式]], $\varphi=t$, $|t-\theta|<\pi/2$. 用两向量的行列式与内积计算得
+**[主线]** 这里 $\alpha'=0$, $\ell_{\mathrm L}=\pi$, $m=M=-1$, 故 $\lambda_*=2$, $C_\theta=\pi$, $C_1=2\pi$. 令 $t=\kappa s$, 取 $z(s)=\sin t/\kappa$, 则 $(z',z)=(\cos t,\sin t/\kappa)$. 乘以正数 $\kappa$ 不改辐角, 故 $\theta$ 是 $(\kappa\cos t,\sin t)$ 从零角出发的连续辐角. 由[[#^eq-const-phase|常势相位公式]], $\varphi=t$, $|t-\theta|<\pi/2$. 用两向量的行列式与内积计算得
 
 $$
 |\tan(t-\theta)|=\frac{(\kappa-1)|\sin t\cos t|}{\kappa\cos^2t+\sin^2t}
@@ -1304,23 +1313,29 @@ $$
 
 [[#习题 9.5|返回题目]]
 
-**[拓展]** 取满足 $y(0)=0$, $y'(0)=1$ 的解. 设有 $m$ 个跳点, 第 $j$ 段密度为 $\rho_j$. 对 $\lambda>0$, 记 $\kappa_j=\sqrt{\lambda\rho_j}$, 在该段取向量 $(y',\kappa_j y)$ 的辐角 $\varphi$. 因 $y''=-\kappa_j^2 y$, 由[[#^scaled-angle|缩放相位的求导公式]]得 $\varphi'=\kappa_j$, 与该段的初始角无关.
+**[拓展]** 取满足 $y(0)=0$, $y'(0)=1$ 的解. 设有 $m$ 个跳点, 第 $j$ 段密度为 $r_j$. 对 $\lambda>0$, 记 $\kappa_j=\sqrt{\lambda r_j}$. 题中的 $\rho,\varphi$ 是 $(y'/\kappa_j,y)$ 的长度与辐角. 此向量与 $(y',\kappa_j y)$ 同向. 由 $y''=-\kappa_j^2y$ 和[[#^scaled-angle|缩放相位的求导公式]]得 $\varphi'=\kappa_j$.
 
-令 $\theta$ 为向量 $(y',y)$ 的连续辐角, 取 $\theta(0)=0$. 每段都选取与 $\theta$ 相差小于 $\pi/2$ 的 $\varphi$, 于是 $\varphi(0)=0$. 接口处 $y,y'$ 连续, 正缩放不改变象限, 故两侧的相位跳量满足 $|\Delta\varphi|<\pi/2$; 若向量在坐标轴上, 跳量为零. 逐段积分得
+令 $\Theta$ 为向量 $(y',y)$ 的连续辐角, 取 $\Theta(0)=0$. 每段都选取与 $\Theta$ 相差小于 $\pi/2$ 的 $\varphi$, 于是 $\varphi(0)=0$. 接口处 $y,y'$ 连续, 正缩放不改变象限, 故两侧的相位跳量满足 $|\Delta\varphi|<\pi/2$; 若向量在坐标轴上, 跳量为零. 逐段积分得
 
 $$
-\varphi(L,\lambda)=\sqrt\lambda\int_0^L\sqrt\rho\,dx+\sum_{j=1}^m\Delta\varphi_j,\qquad
+\varphi(L,\lambda)=\sqrt\lambda\int_0^L\sqrt r\,dx+\sum_{j=1}^m\Delta\varphi_j,\qquad
 \left|\sum_{j=1}^m\Delta\varphi_j\right|\le m\pi/2.
 $$
 
-为何可以直接用末端角计数? 未缩放相位满足 $\theta'=\cos^2\theta+\lambda\rho\sin^2\theta$. 逐段对 $\lambda$ 求导, 各段解在接口处的参数导数也相接. 如[[Liouville标准形#^prufer-parameter|相位单调性的证明]], 变分方程中源项 $\rho\sin^2\theta$ 非负且不恒为零, 故 $\partial_\lambda\theta(L,\lambda)>0$. 在 $\lambda=0$ 时 $y=x$, $\theta(L,0)=\arctan L\in(0,\pi/2)$. 能量恒等式排除非正特征值. 由逐段初值唯一性, 特征值单重. 因而每到达一个正整数倍的 $\pi$, 就计入一个 Dirichlet 特征值.
-
-正缩放保持象限, $\theta$ 与 $\varphi$ 在同一个区间 $[k\pi,(k+1)\pi)$ 内, 到达整数倍 $\pi$ 时也同时到达. 因此
+计数要用连续相位 $\Theta$, 它在第 $j$ 段满足 $\Theta'=\cos^2\Theta+\lambda r_j\sin^2\Theta$. 在紧的 $\lambda$ 区间上, 各段右端及其对相位和参数的偏导连续有界. 故从零出发的相位也一致有界. 逐段用[[Liouville标准形#^ode-variation|参数变分公式]], 上一段的终值是下一段的 $C^1$ 初值, 因而 $D=\partial_\lambda\Theta$ 在接口连续. 各段上
 
 $$
-N(\lambda)=\left\lfloor\frac{\theta(L,\lambda)}{\pi}\right\rfloor
+D'=(\lambda r_j-1)\sin(2\Theta)D+r_j\sin^2\Theta.
+$$
+
+$D(0)=0$, 源项非负且在首段内不恒为零. 逐段用正的积分因子得 $D(L)>0$. 当 $\lambda=0$ 时 $y=x$, $\Theta(L,0)=\arctan L\in(0,\pi/2)$. 能量恒等式排除非正特征值, 逐段初值唯一性保证单重性. 所以每到达一个正整数倍的 $\pi$ 就计入一个 Dirichlet 特征值.
+
+正缩放保持象限, $\Theta$ 与 $\varphi$ 在同一个区间 $[k\pi,(k+1)\pi)$ 内, 到达整数倍 $\pi$ 时也同时到达. 因此
+
+$$
+N(\lambda)=\left\lfloor\frac{\Theta(L,\lambda)}{\pi}\right\rfloor
 =\left\lfloor\frac{\varphi(L,\lambda)}{\pi}\right\rfloor
-=\frac{\sqrt\lambda}{\pi}\int_0^L\sqrt\rho\,dx+O(1).
+=\frac{\sqrt\lambda}{\pi}\int_0^L\sqrt r\,dx+O(1).
 $$
 
 #### 习题 9.6 的解答

@@ -1,6 +1,6 @@
 ---
 title: "正交补、对偶性与完备性"
-date: '2026-12-21'
+date: '2026-12-27'
 tags:
 - SL
 - spectral-theory
@@ -10,7 +10,7 @@ aliases:
 - SL 特征函数正交性
 - 广义 Fourier 级数
 stage_type: lecture
-status: audited
+status: self-reviewed
 prerequisites:
 - '[[Sturm比较定理与零点交错]]'
 lecture_chapter: 4
@@ -149,7 +149,7 @@ $$
 
 核的闭包包含 $D$, 即为 $X$. $\square$
 
-第一种情形用同一个向量修正趋于零的残差. 第二种情形的残差可以固定, 趋于零的是修正向量的范数. 当有几个条件时, 两个无界泛函的差也可能有界, 因此还要检查它们的线性组合, 见习题 [[#习题 4.7|4.7]].
+有界时用固定向量修正趋于零的残差; 无界时残差固定, 修正向量趋于零. 多个无界泛函却可能有非零的有界组合, 见习题 [[#习题 4.7|4.7]].
 
 ### 4.1.4 从点值的表示向量到 Green 函数
 
@@ -166,31 +166,31 @@ $$
 +u(0)\bigl(k'(0^-)-k'(0^+)\bigr).
 $$
 
-两端项正好消失, 只有原点的导数跳跃留下 $u(0)$. 这就是左端 Robin、右端 Neumann 问题在源点 $0$ 的 Green 函数截面. [[Green函数预解式与紧性#^green-inverse|第 6 章]]从齐次方程构造这个核, [[特征值的变分刻画与单调性#^green-evaluation|第 8 章]]将给出一般正则问题中的表示公式.
+两端项消失, 原点的导数跳跃留下 $u(0)$. 这就是左 Robin, 右 Neumann 问题的 Green 核在源点 $0$ 的截面. 后面还会从[[Green函数预解式与紧性#^green-formula|左右齐次解]]构造核, 说明它怎样[[特征值的变分刻画与单调性#^green-evaluation|表示点值]].
 
 ## 4.2 带权空间中的投影与对偶
 
 ^weighted-projection
 
-设 $r\in C[a,b]$, $r>0$. 在 $L_r^2(a,b)$ 中取 $(f,g)_r=\int_a^b rf\bar g\,dx$. 乘以 $\sqrt r$ 给出到 $L^2(a,b)$ 的酉映射. 另一个自然映射是恒等映射, 它由
+设 $r\in C[a,b]$ 且 $r>0$. 在 $L_r^2(a,b)$ 中取 $(f,g)_r=\int_a^b rf\bar g\,dx$. 乘以 $\sqrt r$ 给出到 $L^2(a,b)$ 的酉映射. 若保持函数不变, 则由
 
 $$
 (\min r)\|f\|_2^2\le\|f\|_r^2\le(\max r)\|f\|_2^2
 $$
 
-给出拓扑同构. 两种范数有相同的闭集, 但同一线性泛函的表示向量一般不同.
+可知闭包不变. 为求新内积下的最佳近似, 在 Hilbert 空间 $H$ 中直接用下列定理.
 
 > [!note] 定理 4.2. 正交投影定理 (回顾)
 
 ^orthogonal-projection
 
-若 $M$ 是 Hilbert 空间 $H$ 的闭子空间, 则 $H=M\oplus M^\perp$. 对每个 $f\in H$, 唯一最佳近似 $P_Mf\in M$ 由 $f-P_Mf\in M^\perp$ 确定.
+闭子空间 $M$ 给出 $H=M\oplus M^\perp$. 对 $f\in H$, 其 $M$ 分量 $P_Mf$ 是唯一最佳近似.
 
 > [!note] 定理 4.3. Riesz 表示定理 (回顾)
 
 ^riesz-representation
 
-对每个 $\ell\in H^*$, 有唯一的 $g\in H$ 使 $\ell(f)=(f,g)$ 对所有 $f$ 成立, 且 $\|\ell\|=\|g\|$.
+每个 $\ell\in H^*$ 唯一写成 $\ell=(\cdot,g)$, 其中 $g\in H$, $\|\ell\|=\|g\|$.
 
 > [!example] 例 4.1. 相同的约束, 不同的法向量
 
@@ -219,22 +219,25 @@ $$
 
 两坐标的表示向量分别为 $1/2$ 和 $3x/2$, 故 $\|\ell_0\|=1/\sqrt2$, $\|\ell_1\|=\sqrt{3/2}$.
 
-取 $f(x)=x^2$. 由 $\int_{-1}^1x^2\,dx=2/3$ 和 $\int_{-1}^1x^3\,dx=0$ 得 $P_Mf=1/3$. 最佳误差的平方为 $\|x^2-1/3\|_2^2=2/5-4/9+2/9=8/45$. 对任意复数 $a,b$, 正交分解进一步给出
+例如 $f(x)=x^2$ 时, $\ell_0(f)=1/3$, $\ell_1(f)=0$. 由勾股等式, 对 $a,b\in\mathbb C$ 有
 
 $$
-\|x^2-a-bx\|_2^2
-=\frac8{45}+2\left|a-\frac13\right|^2+\frac23|b|^2.
+\|x^2-a-bx\|_2^2=\frac8{45}+2\left|a-\frac13\right|^2+\frac23|b|^2,
 $$
 
-因此最优系数唯一, 但最小误差仍为正.
+其中 $8/45=\|x^2\|_2^2-\|1/3\|_2^2=2/5-2/9$.
 
-一般地, 余项 $h=f-P_Mf$ 的两个矩都为零: $\int_{-1}^1 h=\int_{-1}^1xh=0$. [[边界相容多项式与稳定基#^affine-second-data|第 18 章]]从左端对 $h$ 积分两次, 用这两个矩确定右端的函数值和导数值; [[高阶左定空间中的构造与删项#^repeat-primitive|第 20 章]]则在每次二重积分后减去仿射投影, 恢复零矩.
+余项 $h=f-P_Mf$ 满足 $\int_{-1}^1 h=\int_{-1}^1xh=0$. 从左端积分两次, 这两个矩决定[[边界相容多项式与稳定基#^affine-second-data|右端的值和导数]]. 在[[高阶左定空间中的构造与删项#^repeat-primitive|反复积分构造]]中, 每次二重积分后都要减去仿射投影, 恢复零矩.
 
 ## 4.3 哪些正交条件足以确定极限
 
 ^annihilator-test
 
-给定 Hilbert 空间 $H$ 中的函数族 $\mathcal G$, 令 $M=\overline{\operatorname{span}\mathcal G}$. 由正交分解和 Riesz 表示,
+> [!note] 定理 4.4. Bessel 不等式, 最佳逼近与完备性判据
+
+^orthogonal-completeness
+
+给定 Hilbert 空间 $H$ 中的任意族 $\mathcal G$, 令 $M=\overline{\operatorname{span}\mathcal G}$. 由正交分解和 Riesz 表示,
 
 $$
 M=H \quad\Longleftrightarrow\quad \mathcal G^\perp=\{0\}
@@ -242,13 +245,7 @@ M=H \quad\Longleftrightarrow\quad \mathcal G^\perp=\{0\}
 \{\ell\in H^*:\ell|_{\mathcal G}=0\}=\{0\}.
 $$
 
-$\mathcal G$ 无须正交. [[第二第三左定空间中的完备性#^sparse-density-two|第 14 章]]用正交补导出矩递推, [[高阶左定空间中的构造与删项#^tail-functional|第 20 章]]用对偶求出删项后的全部限制.
-
-> [!note] 定理 4.4. Bessel 不等式, 最佳逼近与完备性判据
-
-^orthogonal-completeness
-
-设 $(e_n)$ 为正交规范系. 对 $f\in H$, 记 $c_n=(f,e_n)$, $P_Nf=\sum_{n=1}^Nc_ne_n$. 则
+若 $\mathcal G=(e_n)$ 是正交规范系, 对 $f\in H$ 令 $c_n=(f,e_n)$, $P_Nf=\sum_{n=1}^Nc_ne_n$. 由正交投影的勾股等式得
 
 $$
 \|f-P_Nf\|^2=\|f\|^2-\sum_{n=1}^N|c_n|^2,
@@ -258,29 +255,19 @@ $$
 
 ^fourier-distance
 
-$P_Nf$ 是 $f$ 在前 $N$ 项的线性包中的唯一最佳近似. 下列条件等价:
+$P_Nf$ 是前 $N$ 项线性包中的最佳近似. 因 $f-P_Mf\perp M$, 有 $P_Nf=P_NP_Mf$. 给定 $\varepsilon>0$, 由 $M$ 的定义取有限和 $v=\sum_{n=1}^m a_ne_n$ 使 $\|P_Mf-v\|<\varepsilon$. 当 $N\ge m$ 时, 由最佳性得 $\|P_Mf-P_Nf\|\le\|P_Mf-v\|<\varepsilon$, 故 $P_Nf\to P_Mf$. 因此完备性 $M=H$ 等价于对每个 $f\in H$ 都有 Parseval 等式 $\sum_n|c_n|^2=\|f\|^2$.
 
-(i) $(e_n)$ 完备, 即其线性包稠密, 此时称它为正交规范基; (ii) $\{e_n:n\ge1\}^\perp=\{0\}$;
+对有限个线性约束, 设 $D$ 为 $H$ 的稠密线性子空间, $T:D\to\mathbb C^m$ 线性. 取 $\mathcal G=\ker T$. 若 $g\perp\ker T$, 则 $Tf\mapsto(f,g)$ 在 $\operatorname{ran}T$ 上良定义, 由有限维 Riesz 表示得 $(f,g)=(Tf,a)$, $a\in\mathbb C^m$. 反之, 每个关于 $H$ 范数有界的组合 $f\mapsto(Tf,a)$ 都连续延拓到 $H$ 且消去 $\ker T$. 所以 $\overline{\ker T}$ 是这些延拓的公共核, 见[[约束与删项后的完备性#^finite-dual|有限约束的连续部分]].
 
-(iii) 对每个 $f$, $P_Nf\to f$; (iv) 对每个 $f$, $\|f\|^2=\sum_n|c_n|^2$ (Parseval 等式).
-
-**证明.**
-
-设 $M=\overline{\operatorname{span}\{e_n:n\ge1\}}$. 由有限正交投影的勾股等式得 [[#^fourier-distance|(4.2)]] 和最佳性. 特别地, $P_Nf=P_N(P_Mf)$. 对任意 $\varepsilon>0$, 可取有限和 $v$ 使 $\|P_Mf-v\|<\varepsilon$. 只要 $N$ 包含该和的全部指标, 就有
-
-$$
-\|P_N f-P_Mf\|\le\|v-P_Mf\|<\varepsilon.
-$$
-
-因此部分和总收敛到 $P_M f$. 这个极限对每个 $f$ 都是 $f$ 当且仅当 $M=H$, 也即 $M^\perp=\{0\}$. 再由 [[#^fourier-distance|(4.2)]] 得 Parseval 等式的等价条件. $\square$
+[[第二第三左定空间中的完备性#^moment-second|稀疏多项式完备性的矩证明]]从正交补导出矩递推, [[高阶左定空间中的构造与删项#^tail-functional|高阶删项判据]]则从对偶出发找出全部限制.
 
 > [!note] 注 4.1. 系数趋零不等于完备
 
-Bessel 不等式总给出 $c_n\to0$, 即使正交规范系并不完备. 这里用的是平方可和性. 经典 Fourier 级数的 Riemann–Lebesgue 引理则适用于 $L^1$ 函数.
+Bessel 不等式已给出 $c_n\to0$. 要检验完备性, 须问所有系数都为零时能否推出 $f=0$.
 
 > [!example] 例 4.3. 删掉一个方向
 
-在 $\ell^2$ 中, 标准单位向量 $e_1,e_2,\ldots$ 构成正交规范基, 因为截断误差的平方是收敛级数 $\sum_n|x_n|^2$ 的尾和. 删去 $e_1$ 后仍是正交规范系, 但闭线性包变为 $\{x:x_1=0\}$, 向量 $e_1$ 的全部剩余系数都是零.
+从 $\ell^2$ 的标准基删去 $e_1$, 剩余向量的闭线性包是 $\{x:x_1=0\}$. 这次丢掉的坐标连续, $e_1$ 到该空间的距离是 $1$.
 
 ## 4.4 分离边界条件与带权正交性
 
@@ -317,19 +304,21 @@ $$
 c_n=\sqrt{2/\pi}\,\frac{1-(-1)^n}{n}.
 $$
 
-部分和是最佳平方平均逼近, 极限是 $f$ 到正弦系闭线性包的投影. [[完备性与Fourier收敛#^sine-cosine-bases|第 7 章的正弦系完备性]]将说明这个投影就是 $f$, 因而 Parseval 等号成立.
+部分和是最佳平方平均逼近, 极限是 $f$ 到正弦系闭线性包的投影. [[完备性与Fourier收敛#^sine-cosine-bases|正弦系的完备性]]将说明这个投影就是 $f$, 因而 Parseval 等号成立.
 
 > [!note] 注 4.2. 热方程的模态解释
 
-设 $0\le\lambda_1\le\lambda_2\le\cdots$. 在热方程中, 若初值的第 $n$ 个系数为 $c_n$, 则时刻 $t$ 这一系数为 $c_ne^{-\lambda_nt}$. 若 $j$ 是使 $c_j\ne0$ 的最小指标, 则衰减最慢的因子为 $e^{-\lambda_jt}$; 若 $\lambda_j=0$, 这一模态不衰减. 提出 $e^{-\lambda_1t}$ 后, 其余模态的相对衰减率才是 $\lambda_n-\lambda_1$. 要让这组系数描述任意平方可积初值, 还需证明特征函数系完备.
+若 $0\le\lambda_1<\lambda_2<\cdots$, 热方程把模态系数 $c_n$ 变成 $c_ne^{-\lambda_nt}$. 首个非零系数对应的模态衰减最慢, 零模态不衰减. 要从系数恢复任意 $L^2_r$ 初值, 仍须证明完备性.
 
 ## 4.5 习题
+
+可用习题 [[#习题 4.1|4.1]] 和 [[#习题 4.3|4.3]] 自检正交补与弱收敛, 再用习题 [[#习题 4.7|4.7]] 和 [[#习题 4.8|4.8]] 检验多重约束.
 
 ##### 习题 4.1
 
 [[#习题 4.1 的解答|查看解答]]
 
-**[主线]** 设 $M$ 是 Hilbert 空间 $H$ 的线性子空间. 证明 $M^\perp$ 是闭子空间, 并证明 $(M^\perp)^\perp=\overline M$.
+**[基础]** 设 $M$ 是 Hilbert 空间 $H$ 的线性子空间. 证明 $M^\perp$ 是闭子空间, 并证明 $(M^\perp)^\perp=\overline M$.
 
 ##### 习题 4.2
 
@@ -341,7 +330,7 @@ $$
 
 [[#习题 4.3 的解答|查看解答]]
 
-**[主线]** 证明任意正交规范列 $e_n$ 满足 $(f,e_n)\to0$, 但 $e_n$ 自身没有范数收敛子列.
+**[基础]** 证明任意正交规范列 $e_n$ 满足 $(f,e_n)\to0$, 但 $e_n$ 自身没有范数收敛子列.
 
 ##### 习题 4.4
 
@@ -387,7 +376,7 @@ $$
 
 ## 本章小结
 
-在稠密子空间上施加一个非零线性条件, 其核的闭包由泛函的连续性决定. 原点取值在 $L^2$ 范数下无界, 在能量范数下则由一个 Green 函数截面表示. 对分离型 SL 问题, 边界形式给出带权正交性, 还须证明本征函数系的正交补为零. [[完备性与Fourier收敛#^sl-spectral|第 7 章]]会把这个正交补识别为预解算子的核.
+稠密子空间上的单个线性约束若连续, 则在闭包中保留; 若无界, 则其核仍稠密. 多项式在原点的取值关于 $L^2$ 范数无界, 关于能量范数则由 Green 核的截面表示. 对正则分离问题, 边界形式给出带权正交性, [[完备性与Fourier收敛#^sl-spectral|谱分解]]还将说明全部本征函数的正交补就是预解算子的核.
 
 ## 标准参考与延伸阅读
 
@@ -399,7 +388,7 @@ $$
 
 [[#习题 4.1|返回题目]]
 
-**[主线]** 由内积的线性, $M^\perp$ 是子空间. 若 $x_n\in M^\perp$ 且 $x_n\to x$, 则对每个 $m\in M$ 有 $(x,m)=\lim_n(x_n,m)=0$, 故它闭. 对第二变量取极限又得 $M^\perp=(\overline M)^\perp$. 由[[#^orthogonal-projection|投影定理]], 每个 $x$ 可写成 $m+z$, 其中 $m\in\overline M$, $z\in M^\perp$. 若 $x\in(M^\perp)^\perp$, 则 $0=(x,z)=\|z\|^2$, 故 $x=m\in\overline M$. 反过来, $\overline M$ 中每个向量都与 $M^\perp$ 正交.
+**[基础]** 由内积的线性, $M^\perp$ 是子空间. 若 $x_n\in M^\perp$ 且 $x_n\to x$, 则对每个 $m\in M$ 有 $(x,m)=\lim_n(x_n,m)=0$, 故它闭. 对第二变量取极限又得 $M^\perp=(\overline M)^\perp$. 由[[#^orthogonal-projection|投影定理]], 每个 $x$ 可写成 $m+z$, 其中 $m\in\overline M$, $z\in M^\perp$. 若 $x\in(M^\perp)^\perp$, 则 $0=(x,z)=\|z\|^2$, 故 $x=m\in\overline M$. 反过来, $\overline M$ 中每个向量都与 $M^\perp$ 正交.
 
 #### 习题 4.2 的解答
 
@@ -419,7 +408,7 @@ $$
 
 [[#习题 4.3|返回题目]]
 
-**[主线]** Bessel 给出 $\sum|(f,e_n)|^2\le\|f\|^2$, 故通项趋零. 但 $n\ne m$ 时 $\|e_n-e_m\|^2=2$, 任意子列都不是 Cauchy 列, 因而无范数收敛子列.
+**[基础]** Bessel 给出 $\sum|(f,e_n)|^2\le\|f\|^2$, 故通项趋零. 但 $n\ne m$ 时 $\|e_n-e_m\|^2=2$, 任意子列都不是 Cauchy 列, 因而无范数收敛子列.
 
 #### 习题 4.4 的解答
 
@@ -439,7 +428,7 @@ $$
 =\frac{2(1-(-1)^n)}{n^3}.
 $$
 
-所以 $b_n=4(1-(-1)^n)/(\pi n^3)$, 奇数项为 $8/(\pi n^3)$, 偶数项为零. 归一化后 $c_n=\sqrt{\pi/2}\,b_n$, 故 $b_n\sin(nx)=c_ne_n(x)$. 由[[#^orthogonal-completeness|最佳逼近与完备性判据]], 部分和在 $L^2$ 中收敛到 $f$ 在正弦系闭线性包中的投影. 又因 $\sum_n|b_n|<\infty$, 级数绝对且一致收敛到该投影的连续代表. 投影是否就是 $f$, 上述估计尚未回答. [[完备性与Fourier收敛#^sine-cosine-bases|第 7 章的正弦系完备性]]将给出肯定的答案.
+所以 $b_n=4(1-(-1)^n)/(\pi n^3)$, 奇数项为 $8/(\pi n^3)$, 偶数项为零. 归一化后 $c_n=\sqrt{\pi/2}\,b_n$, 故 $b_n\sin(nx)=c_ne_n(x)$. 由[[#^orthogonal-completeness|最佳逼近与完备性判据]], 部分和在 $L^2$ 中收敛到 $f$ 在正弦系闭线性包中的投影. 又因 $\sum_n|b_n|<\infty$, 级数绝对且一致收敛到该投影的连续代表. 投影是否就是 $f$, 上述估计尚未回答. [[完备性与Fourier收敛#^sine-cosine-bases|正弦系的完备性]]将给出肯定的答案.
 
 #### 习题 4.6 的解答
 

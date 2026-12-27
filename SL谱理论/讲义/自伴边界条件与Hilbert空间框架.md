@@ -1,6 +1,6 @@
 ---
 title: "一维 Sobolev 空间, 算子域与边界形式"
-date: '2026-12-21'
+date: '2026-12-27'
 tags:
 - SL
 - spectral-theory
@@ -10,7 +10,7 @@ aliases:
 - SL 算子
 - Sturm-Liouville 算子
 stage_type: lecture
-status: audited
+status: self-reviewed
 prerequisites:
 - '[[特征函数正交性与广义Fourier级数]]'
 lecture_chapter: 5
@@ -51,6 +51,26 @@ $$
 
 由实变函数中的积分基本定理, $u\in AC[a,b]$ 当且仅当存在 $g\in L^1$ 使 $u(x)=u(a)+\int_a^x g(t)\,dt$. 此时 $u$ 几乎处处可导且导数等于 $g$.
 
+**光滑台阶与截断.**
+
+^smooth-cutoff
+
+为在子区间上作测试, 令
+
+$$
+d(t)=\begin{cases}e^{-1/t},&t>0,\\0,&t\le0,\end{cases}
+\qquad \chi(t)=\frac{d(t)}{d(t)+d(1-t)}.
+$$
+
+在 $t>0$ 上, $d$ 的各阶导数都是 $e^{-1/t}$ 乘以 $1/t$ 的多项式, 在 $0$ 处右极限全为零. 故 $d$ 光滑. 因分母恒正, $\chi$ 也光滑, $0\le\chi\le1$, 且 $\chi$ 在 $t\le0$ 时为零, 在 $t\ge1$ 时为一. 若 $a<\alpha<\beta<b$, $0<2\varepsilon<\beta-\alpha$, 则
+
+$$
+\chi_\varepsilon(x)=\chi\left(\frac{x-\alpha}{\varepsilon}\right)
+\chi\left(\frac{\beta-x}{\varepsilon}\right)
+$$
+
+支撑在 $[\alpha,\beta]$, 在 $[\alpha+\varepsilon,\beta-\varepsilon]$ 上等于 $1$. 若要[[约束与删项后的完备性#^zero-trace-cutoff|截去原点邻域]], 取 $\eta(t)=\chi(|t|-1)$. 它在 $|t|\le1$ 上恒为零, 故在原点也光滑; 在 $|t|\ge2$ 上恒为一. 缩放后 $\eta_\delta(x)=\eta(x/\delta)$ 满足 $\|\eta_\delta^{(j)}\|_\infty=\delta^{-j}\|\eta^{(j)}\|_\infty$ $(\delta>0)$.
+
 > [!note] 引理 5.1. 一维弱导数的积分表示
 
 ^weak-primitive
@@ -82,13 +102,13 @@ $$
 
 可见 $w=u-U$ 的弱导数为零. 要证 $w$ 为常数, 先看哪些测试函数能写成另一个测试函数的导数.
 
-若 $\eta\in C_c^\infty(a,b)$ 且 $\int_a^b\eta=0$, 则 $\phi(x)=\int_a^x\eta$ 在两端附近都为零, 故 $\phi\in C_c^\infty(a,b)$, $\int w\eta=\int w\phi'=0$. 固定 $\rho\in C_c^\infty(a,b)$ 使 $\int\rho=1$. 对一般的测试函数 $\eta$, 函数 $\eta-(\int\eta)\rho$ 的积分为零, 因而
+若 $\eta\in C_c^\infty(a,b)$ 且 $\int_a^b\eta=0$, 则 $\phi(x)=\int_a^x\eta$ 在两端附近都为零, 故 $\phi\in C_c^\infty(a,b)$, $\int w\eta=\int w\phi'=0$. 把上面的 $\chi_\varepsilon$ 除以其积分, 得 $\rho\in C_c^\infty(a,b)$, $\int\rho=1$. 对一般的测试函数 $\eta$, 函数 $\eta-(\int\eta)\rho$ 的积分为零, 因而
 
 $$
 \int w\eta=c\int\eta,\qquad c=\int w\rho.
 $$
 
-还须由测试积分恢复函数. 设 $h\in L^1_{\rm loc}(a,b)$ 对所有测试函数都满足 $\int h\eta=0$. 对任意 $[\alpha,\beta]\subset(a,b)$, 取 $0\le\eta_j\le1$ 的光滑截断, 支撑在固定的内部紧区间中, 使 $\eta_j\to\mathbf1_{[\alpha,\beta]}$ 几乎处处成立. 把光滑台阶函数平移缩放到两端, 一升一降再相乘, 就得到这样的截断. 由控制收敛定理, $\int_\alpha^\beta h=\lim_j\int h\eta_j=0$. 故 $h$ 的积分原函数为常数, 从而 $h=0$ 几乎处处成立. 取 $h=w-c$ 就得 $u=c+U$ 几乎处处成立. 对两个弱导数之差用同一论证, 也得弱导数唯一.
+若 $h\in L^1_{\rm loc}(a,b)$ 对所有测试函数满足 $\int h\eta=0$, 代入[[#^smooth-cutoff|上述截断]] $\chi_\varepsilon$, 由控制收敛定理得 $\int_\alpha^\beta h=0$. 因内部区间任意, $h$ 的积分原函数为常数, 故 $h=0$ 几乎处处成立. 取 $h=w-c$ 即得所求表示; 取两个弱导数之差, 还得到弱导数的唯一性.
 
 反过来, 上述换序计算表明 $c+U$ 的弱导数是 $v$. 两个连续代表几乎处处相等就处处相等. 最后对 $u(x)-u(y)=\int_y^xu'$ 用 Cauchy–Schwarz 不等式, 即得 [[#^sobolev-holder|(5.1)]]. $\square$
 
@@ -126,7 +146,7 @@ $$
 
 > [!example] 例 5.1. 点值的表示元有尖点
 
-由[[#^weak-primitive|积分表示]], 第 4 章的能量空间 $V_E$ 作为函数集就是 $H^1(-1,1)$. 由[[#^trace-epsilon|迹估计]]可知 $\|u\|_E^2=|u(-1)|^2+\|u'\|_2^2\le C\|u\|_{H^1}^2$. 反向用 $\|u\|_\infty\le|u(-1)|+\sqrt2\,\|u'\|_2$ 即可, 故两种范数等价.
+由[[#^weak-primitive|积分表示]], 能量空间 $V_E$ 作为函数集就是 $H^1(-1,1)$. 由[[#^trace-epsilon|迹估计]]可知 $\|u\|_E^2=|u(-1)|^2+\|u'\|_2^2\le C\|u\|_{H^1}^2$. 反向用 $\|u\|_\infty\le|u(-1)|+\sqrt2\,\|u'\|_2$ 即可, 故两种范数等价.
 
 在能量内积下, [[特征函数正交性与广义Fourier级数#^energy-point-kernel|原点取值的表示元]]是 $k(x)=2+\min\{x,0\}$, $-1\le x\le1$. 由 $k(x)=1+\int_{-1}^x\mathbf1_{(-1,0)}(t)\,dt$ 知 $k\in H^1$. 它的弱导数在原点两侧分别为 $1$ 和 $0$, 没有连续代表, 故 $k\notin H^2$. 同样的区别也见于[[#习题 5.1|习题 5.1]]中的 $|x|$.
 
@@ -177,14 +197,14 @@ $$
 
 闭包包含在零迹空间中. 反过来, 设 $u\in H_0^1$. 从左端积分可以恢复 $u$, 但要在右端也回到零, 就须保留 $\int_a^bu'=0$.
 
-先取 $\psi_n\in C_c^\infty(a,b)$ 使 $\psi_n\to u'$ 于 $L^2$. 这里用到 $L^2$ 中区间阶梯函数的稠密性, 再以内部光滑截断逼近各段的指示函数. 固定 $\rho\in C_c^\infty(a,b)$ 使 $\int_a^b\rho=1$, 令
+以内部区间的阶梯函数在 $L^2$ 中逼近 $u'$, 再用[[#^smooth-cutoff|光滑截断]]逼近各段指示函数, 得 $\psi_n\in C_c^\infty(a,b)$, $\psi_n\to u'$ 于 $L^2$. 固定 $\rho\in C_c^\infty(a,b)$ 使 $\int_a^b\rho=1$, 令
 
 $$
 g_n=\psi_n-\Bigl(\int_a^b\psi_n\Bigr)\rho,\qquad
 u_n(x)=\int_a^xg_n(t)\,dt.
 $$
 
-这是[[特征函数正交性与广义Fourier级数#^kernel-dichotomy|第 4 章修正单个线性条件]]的做法. 积分泛函在 $L^2$ 上连续, 所以 $\int_a^b\psi_n\to0$, 仍有 $g_n\to u'$ 于 $L^2$. 而 $\int_a^bg_n=0$ 使 $u_n$ 在两端附近都为零, 所以 $u_n\in C_c^\infty(a,b)$. 由
+这是[[特征函数正交性与广义Fourier级数#^kernel-dichotomy|修正单个线性条件]]的做法. 积分泛函在 $L^2$ 上连续, 所以 $\int_a^b\psi_n\to0$, 仍有 $g_n\to u'$ 于 $L^2$. 而 $\int_a^bg_n=0$ 使 $u_n$ 在两端附近都为零, 所以 $u_n\in C_c^\infty(a,b)$. 由
 
 $$
 \|u_n-u\|_2\le(b-a)\|g_n-u'\|_2,\qquad u_n'=g_n,
@@ -196,7 +216,7 @@ $$
 
 ## 5.3 精确的正则算子与边界形式
 
-沿用[[正则Sturm-Liouville问题#^regular-separated|第 1 章的正则问题]], 在有限区间 $[a,b]$ 上固定实系数
+沿用[[正则Sturm-Liouville问题#^regular-separated|正则分离问题]], 在有限区间 $[a,b]$ 上固定实系数
 
 $$
 p\in C^1[a,b],\quad p>0,\qquad q,r\in C[a,b],\quad r>0.
@@ -205,7 +225,20 @@ $$
 
 ^regular-coefficients
 
-每端分别选 Dirichlet 条件或实参数的 Robin 条件. 用通量 $pu'$ 表示时, 左右两端的符号约定为
+**从边界角到 Robin 参数.**
+
+^boundary-dictionary
+
+记 $w=pu'$. 按[[正则Sturm-Liouville问题#^flux-angles|通量角的约定]], 两端都由 $u\cos\gamma-w\sin\gamma=0$ 取角 $\gamma\in[0,\pi)$. 因而 $(\cos\alpha,\sin\alpha)$ 与 $(K,L)$ 成比例, $(\cos\beta,\sin\beta)$ 则与 $(M,-N)$ 成比例. 两端分别换算:
+
+$$
+\begin{aligned}
+Ku(a)-Lw(a)=0,\quad L\ne0&:\quad h_a=K/L=\cot\alpha,\\
+Mu(b)+Nw(b)=0,\quad N\ne0&:\quad h_b=M/N=-\cot\beta.
+\end{aligned}
+$$
+
+$L=0$ 即 $\alpha=0$, $N=0$ 即 $\beta=0$. 零角给出 Dirichlet 条件, 该端不设 $h$, 下文的型中也省去该端的边界项; $h=0$ 则对应角 $\pi/2$, 即 Neumann 条件. 综上,
 
 $$
 u(a)=0\ \text{或}\ p(a)u'(a)=h_au(a),\qquad
@@ -215,7 +248,7 @@ $$
 
 ^robin-convention
 
-左右两端的外法向相反, 向外的通量分别为 $-p(a)u'(a)$ 和 $p(b)u'(b)$. 若边界角非零, 则 $h_a=\cot\alpha$, $h_b=-\cot\beta$. 参数为零就得到 Neumann 条件. 选 Dirichlet 条件的端点不写相应的 $h$ 项.
+右端的负号来自外法向: 两端向外通量分别为 $-w(a),w(b)$, Robin 条件统一写成 $\text{向外通量}+hu=0$. 若另有 $p,r\in C^2[a,b]$, [[Liouville标准形#^liouville-angles|Liouville 变换后的角]] $\alpha',\beta'$ 描述的是 $(z,z_s)$. 由 $u=z/F$, $w=Fz_s-F_s z$ 得非零角处 $\cot\gamma'=F_s/F+\cot\gamma/F^2$, 其中 $F(s(x))=(p(x)r(x))^{1/4}$, 各项取对应端点的值.
 
 > [!note] 定义 5.3. 算子域与型域
 
@@ -241,7 +274,7 @@ $$
 
 ^sl-form
 
-这是 Hermite 型, 即它对第一变量线性且 $\mathfrak a(v,u)=\overline{\mathfrak a(u,v)}$. 记 $\mathfrak q[u]=\mathfrak a(u,u)$.
+这是 Hermitian 型, 即它对第一变量线性且 $\mathfrak a(v,u)=\overline{\mathfrak a(u,v)}$. 记 $\mathfrak q[u]=\mathfrak a(u,u)$.
 
 由[[#^sobolev-traces|迹定理]], $V$ 在 $H^1$ 中闭. 由于 $0<\min r\le r\le\max r$, $H$ 与普通 $L^2$ 的范数等价. 又 $C_c^\infty(a,b)\subset D(A)\subset V$, 所以 $D(A)$ 和 $V$ 都在 $H$ 中稠密. 在 $V$ 的 $H^1$ 范数下则不同: 只要有一个 Robin 端点, [[#^zero-trace-closure|测试函数的闭包]] $H_0^1$ 就是 $V$ 的真子空间, 因为可取仿射函数在该端为 $1$, 另一端为 $0$.
 
@@ -297,7 +330,7 @@ $$
 
 ^mixed-domain-example
 
-这里 $D(A)\subset V\subset H$. 在 $H$ 中, 端点值不由等价类确定. 在 $V$ 中, 连续代表给出端点值. 在 $H^2$ 中, $u'$ 也有连续代表, 这时才能对每个函数检验右端条件. 下表中的函数都属于 $H$.
+$D(A)\subset V\subset H$. 在 $H$ 中没有端点迹, 在 $V$ 中可取端点值, 到 $H^2$ 才能对每个函数检验导数条件. 下表各函数都在 $H$ 中.
 
 | 函数 $u$               | $u\in V$ | $u\in D(A)$ |  $Au$  |
 |:-----------------------|:--------:|:-----------:|:------:|
@@ -307,7 +340,7 @@ $$
 | $w(x)=1-(1-x)^{3/4}$   |    是    |     否      | 未定义 |
 | $\phi(x)=x-\frac23x^2$ |    是    |     是      | $4/3$  |
 
-阶跃函数没有连续代表, 所以未进入 $H^1$; 常数 $1$ 虽光滑, 却不满足左端零值. 对 $x$, 两端所需的迹都存在, 但右端残差为 $1+1=2$. 对 $w$, 有 $w(0)=0$ 且
+阶跃函数没有连续代表, 不属于 $H^1$; 常数 $1$ 虽光滑, 却不满足左端零值. 对 $x$, 两端所需的迹都存在, 但右端残差为 $1+1=2$. 对 $w$, 有 $w(0)=0$ 且
 
 $$
 w'(x)=\frac34(1-x)^{-1/4},\qquad
@@ -361,14 +394,14 @@ $$
 
 **证明.**
 
-令 $p_-=\min p$, $r_-=\min r$. 取 $B$ 为负 Robin 参数绝对值的最大值, 没有负参数时取 $B=0$. 由[[#^trace-epsilon|迹估计]], 对 $0<\delta\le b-a$ 有
+令 $p_-=\min p$, $r_-=\min r$. 取 $h_-$ 为负 Robin 参数绝对值的最大值, 没有负参数时取 $h_-=0$. 由[[#^trace-epsilon|迹估计]], 对 $0<\delta\le b-a$ 有
 
 $$
-\mathfrak q[u]\ge(p_- -4B\delta)\|u'\|_2^2
--\bigl(\|q\|_\infty+4B/\delta\bigr)\|u\|_2^2.
+\mathfrak q[u]\ge(p_- -4h_-\delta)\|u'\|_2^2
+-\bigl(\|q\|_\infty+4h_-/\delta\bigr)\|u\|_2^2.
 $$
 
-先取 $\delta$ 使 $4B\delta\le p_-/2$, 再用 $\|u\|_2^2\le r_-^{-1}\|u\|_r^2$, 即得 [[#^form-lower|(5.11)]], 其中可取 $c_0=p_-/2$, $C_0=(\|q\|_\infty+4B/\delta)/r_-$. 若 $\zeta<-C_0$, 则
+先取 $\delta$ 使 $4h_-\delta\le p_-/2$, 再用 $\|u\|_2^2\le r_-^{-1}\|u\|_r^2$, 即得 [[#^form-lower|(5.11)]], 其中可取 $c_0=p_-/2$, $C_0=(\|q\|_\infty+4h_-/\delta)/r_-$. 若 $\zeta<-C_0$, 则
 
 $$
 \mathfrak a_\zeta(u,u)\ge c_0\|u'\|_2^2+(-C_0-\zeta)\|u\|_r^2.
@@ -429,7 +462,7 @@ $$
 
 ^regular-min-max
 
-在 $H=L^2_r(a,b)$ 中, 令 $S_0u=r^{-1}Lu$, $D(S_0)=C_c^\infty(a,b)$. 将 $S_0$ 的图在 $H\oplus H$ 中取闭包. 由于闭包仍包含在[[#^elliptic-closed|闭算子]] $A$ 的图中, 它也是一个算子的图. 这个算子称为最小算子 $S_{\min}$, 它包含在 $S_0$ 的每个闭扩张中. 最大算子 $S_{\max}u=r^{-1}Lu$ 的域为整个 $H^2(a,b)$, 不加边界条件.
+在 $H=L^2_r(a,b)$ 中, 令 $S_0u=r^{-1}Lu$, $D(S_0)=C_c^\infty(a,b)$. 将 $S_0$ 的图在 $H\oplus H$ 中取闭包. 由于闭包仍包含在[[#^elliptic-closed|闭算子]] $A$ 的图中, 它仍是算子的图. 所得最小算子 $S_{\min}$ 包含在 $S_0$ 的每个闭扩张中. 最大算子 $S_{\max}u=r^{-1}Lu$ 的域为整个 $H^2(a,b)$, 不加边界条件.
 
 对 $u\in H^2$ 和 $e=a,b$ 记 $\gamma_e u=(u(e),(pu')(e))$, 合记 $\gamma_{\partial} u=(\gamma_a u,\gamma_b u)$. 对 $\mathbb C^2$ 中的两对数据置
 
@@ -446,7 +479,7 @@ E^\omega=\{Y:\omega(X,Y)=0\ (X\in E)\},\qquad
 S_E=S_{\max}\big|_{\{u\in H^2:\gamma_{\partial} u\in E\}}.
 $$
 
-这里的最大域也可由方程读出. 若 $u\in H$, $u,pu'$ 在开区间内局部绝对连续且 $r^{-1}Lu=f\in H$, 则 $(pu')'=qu-rf\in L^2$. 从任一内点积分, 得 $pu'$ 在闭区间上有绝对连续代表且属于 $H^1$. 乘以 $1/p\in C^1$ 得 $u'\in H^1$, 再积分便知 $u\in H^2$. 反之, $u\in H^2$ 时 $pu'\in H^1$, 上述条件都满足.
+若 $u\in H$, $u,pu'$ 在开区间内局部绝对连续且 $r^{-1}Lu=f\in H$, 则 $(pu')'=qu-rf\in L^2$. 从任一内点积分, 得 $pu'$ 在闭区间上有绝对连续代表且属于 $H^1$. 乘以 $1/p\in C^1$ 得 $u'\in H^1$, 再积分便知 $u\in H^2$. 反之, $u\in H^2$ 时 $pu'\in H^1$, 上述条件都满足.
 
 > [!note] 命题 5.2. 正则区间上的最小与最大算子互为伴随
 
@@ -481,34 +514,34 @@ $$
 
 ^regular-adjoint-domain
 
-若 $u\in H_0^2$, $v\in H^2$, 则 [[#^lagrange-boundary|(5.8)]] 的右端为零, 故 $S_{\max}\subseteq S_{\min}^*$. 反过来, 设 $S_{\min}^*v=f$. 令 $B:H^2\to L^2$, $Bu=(pu')'$, 并记 $g=qv-rf\in L^2$. 消去权后, 伴随恒等式变为
+若 $u\in H_0^2$, $v\in H^2$, 则 [[#^lagrange-boundary|(5.8)]] 的右端为零, 故 $S_{\max}\subseteq S_{\min}^*$. 反过来, 设 $S_{\min}^*v=f$. 令 $\mathcal D_p:H^2\to L^2$, $\mathcal D_p u=(pu')'$, 并记 $g=qv-rf\in L^2$. 消去权后, 伴随恒等式变为
 
 $$
-(Bu,v)_2=(u,g)_2\qquad(u\in H_0^2),
+(\mathcal D_p u,v)_2=(u,g)_2\qquad(u\in H_0^2),
 $$
 
 其中 $(\cdot,\cdot)_2$ 是不带权的内积. 此时还不能对 $v$ 分部积分.
 
-为求 $B(H_0^2)$, 对任意 $h\in L^2$ 先解 $By=h$, 取左端的值和通量为零. 记 $s(x)=\int_a^x p(t)^{-1}\,dt$. 两次积分得
+为求 $\mathcal D_p(H_0^2)$, 对任意 $h\in L^2$ 先解 $\mathcal D_p y=h$, 取左端的值和通量为零. 记 $s(x)=\int_a^x p(t)^{-1}\,dt$. 两次积分得
 
 $$
 (F_p h)(x)=\int_a^x\frac1{p(t)}\int_a^t h(y)\,dy\,dt
 =\int_a^x\bigl(s(x)-s(y)\bigr)h(y)\,dy.
 $$
 
-这就定义了 $F_p:L^2\to H^2$, 因为 $p(x)(F_p h)'(x)=\int_a^x h(t)\,dt$ 属于 $H^1$. 右端通量为 $\int_a^b h$, 右端函数值为 $s(b)\int_a^b h-\int_a^b sh$. 因而 $F_p h\in H_0^2$ 当且仅当 $h\perp_2 1,s$. 又每个 $u\in H_0^2$ 均有 $u=F_p(Bu)$, 所以
+这就定义了 $F_p:L^2\to H^2$, 因为 $p(x)(F_p h)'(x)=\int_a^x h(t)\,dt$ 属于 $H^1$. 右端通量为 $\int_a^b h$, 右端函数值为 $s(b)\int_a^b h-\int_a^b sh$. 因而 $F_p h\in H_0^2$ 当且仅当 $h\perp_2 1,s$. 又每个 $u\in H_0^2$ 均有 $u=F_p(\mathcal D_p u)$, 所以
 
 $$
-B(H_0^2)=\operatorname{span}\{1,s\}^{\perp_2}.
+\mathcal D_p(H_0^2)=\operatorname{span}\{1,s\}^{\perp_2}.
 $$
 
-现在可对 $F_p g\in H^2$ 分部积分, 得 $(Bu,F_p g)_2=(u,g)_2$. 相减知 $v-F_p g$ 正交于 $B(H_0^2)$. 有限维空间 $\operatorname{span}\{1,s\}$ 是闭的, 故由[[特征函数正交性与广义Fourier级数#习题 4.1 的解答|二重正交补公式]]得
+现在可对 $F_p g\in H^2$ 分部积分, 得 $(\mathcal D_p u,F_p g)_2=(u,g)_2$. 相减知 $v-F_p g$ 正交于 $\mathcal D_p(H_0^2)$. 有限维空间 $\operatorname{span}\{1,s\}$ 是闭的, 故由[[特征函数正交性与广义Fourier级数#习题 4.1 的解答|二重正交补公式]]得
 
 $$
-v=F_p g+c_1+c_2s\in H^2,\qquad Bv=g.
+v=F_p g+c_1+c_2s\in H^2,\qquad \mathcal D_p v=g.
 $$
 
-这里 $s'=1/p\in C^1$ 就足以保证 $s\in H^2$, 且 $B1=Bs=0$. 由 $Bv=qv-rf$ 得 $S_{\max}v=f$.
+这里 $s'=1/p\in C^1$ 就足以保证 $s\in H^2$, 且 $\mathcal D_p 1=\mathcal D_p s=0$. 由 $\mathcal D_p v=qv-rf$ 得 $S_{\max}v=f$.
 
 ### (iii) 在四个迹上求伴随.
 
@@ -531,9 +564,11 @@ $$
 \{u'':u\in H_0^2(-1,1)\}=\operatorname{span}\{1,x\}^{\perp_2}.
 $$
 
-这正是[[特征函数正交性与广义Fourier级数#^projection-affine-example|减去仿射投影]]后所有余项组成的空间. [[边界相容多项式与稳定基#^affine-second-data|第 18 章]]将用这两个消失的矩重建满足 Krein 条件的函数.
+这正是[[特征函数正交性与广义Fourier级数#^projection-affine-example|减去仿射投影]]后所有余项组成的空间. [[边界相容多项式与稳定基#^affine-second-data|二重积分构造]]将用这两个消失的矩重建满足 Krein 条件的函数.
 
-若 $S$ 是 $S_{\min}$ 的自伴扩张, 则 $S=S^*\subseteq S_{\min}^*=S_{\max}$, 所以上述判据覆盖了全部这样的扩张. 在两端都把值和通量规定为零, 边界项当然消失, 但所得 $S_{\min}$ 的伴随却不受任何边界限制. 若要自伴, 哪些数据应该保留?
+$\omega$ 对第一变量线性, 对第二变量共轭线性, 且 $\omega(Y,X)=-\overline{\omega(X,Y)}$. 这种非退化的斜 Hermitian 形式使 $\mathbb C^4$ 成为 Hermitian 辛空间. 例如取 $X_a=0$, $X_b=(1,i)$, 则 $\omega(X,X)=-2i$; 它并非复双线性的交替形式.
+
+配对在 $E$ 上恒为零等价于 $E\subseteq E^\omega$, 即 $S_E$ 对称. 要使伴随域不多出边界数据, 还须 $E=E^\omega$. 这样的 $E$ 称为 Lagrangian 子空间, 自伴域正是它在迹映射下的原像. 事实上, 任一自伴扩张 $S$ 都满足 $S_{\min}\subseteq S=S^*\subseteq S_{\min}^*=S_{\max}$. 取 $E=\{0\}$ 虽消去全部边界项, 伴随域却是整个 $H^2$.
 
 > [!note] 推论 5.1. 分离的自伴边界条件
 
@@ -553,7 +588,7 @@ $$
 
 例如 $[0,\pi]$ 上的 $-u''$ 在周期条件下的特征值为 $0,4,4,16,16,\ldots$, 反周期条件下为 $1,1,9,9,\ldots$. 正频率 $k$ 分别满足 $e^{ik\pi}=1$ 或 $-1$, 每个频率都给出正弦和余弦两个方向. 因而[[特征函数正交性与广义Fourier级数#^sl-simple-separated|分离条件下的单重性]]不适用于这里.
 
-[[边界条件与Krein模型#^krein-domain|第 12 章的 Krein 条件]]也允许两个独立的边界数据, 但可自由指定的是两端的函数值. [[Green函数预解式与紧性#^sl-self-adjoint|下一章]]将从非齐次方程的可解性给出自伴性的另一种证明.
+[[边界条件与Krein模型#^krein-domain|Krein 条件]]也允许两个独立的边界数据, 但可自由指定的是两端的函数值. [[Green函数预解式与紧性#^sl-self-adjoint|下一章]]将用可解性判定自伴.
 
 ## 5.6 习题
 
@@ -589,7 +624,7 @@ $$
 
 ## 本章小结
 
-在正则区间上, 型域只限制函数值, Robin 条件通过端点能量进入型. 测试函数在图范数下的闭包给出四迹全零的最小域, 它的伴随域是整个 $H^2$. 要从中选出自伴域, 恰须保留二维边界数据, 并使 Lagrange 配对在其上恒为零.
+在分离问题中, Dirichlet 条件直接限制型域, Robin 参数进入端点能量. 最小域要求四迹为零, 最大域是整个 $H^2$. 正则自伴域则是 Lagrangian 子空间在迹映射下的原像.
 
 ## 标准参考与延伸阅读
 
@@ -629,7 +664,7 @@ $$
 
 [[#习题 5.3|返回题目]]
 
-**[主线]** 左端仍取 Dirichlet 条件, 右端的导数条件只出现在算子域中:
+**[主线]** 左端仍取 Dirichlet 条件. 右端按[[#^boundary-dictionary|通量约定]]取 $h_b=h$, 只在算子域中限制导数:
 
 $$
 \begin{aligned}
@@ -659,14 +694,7 @@ $$
 
 故 $u\in D(A^*)$, $A^*u=f$. 由[[#^separated-adjoint|分离条件下的自伴性]], $u\in D(A)$ 且 $Au=f$.
 
-也可直接恢复边界条件. 对任意 $\phi\in C_c^\infty(a,b)$, 取 $v=\bar\phi$, 得 $\int pu'\phi'=\int(rf-qu)\phi$. 由[[#^weak-derivative|弱导数的定义]], $(pu')'=qu-rf\in L^2$. 又 $pu'\in L^2$, 故 $pu'\in H^1$. 乘以 $1/p\in C^1$ 得 $u'\in H^1$, 所以 $u\in H^2$ 且 $Lu=rf$. 这一步只用了内部的测试. 对任意 $v\in V$, 由[[#^sobolev-ibp|分部积分公式]]和 $\mathfrak a(u,v)-(f,v)_r=0$ 得
-
-$$
-\bigl(h_au(a)-p(a)u'(a)\bigr)\overline{v(a)}
-+\bigl(h_bu(b)+p(b)u'(b)\bigr)\overline{v(b)}=0.
-$$
-
-若某端取 Dirichlet 条件, 对应项省去. 用仿射函数让 $v$ 在任一 Robin 端点取 $1$, 在另一端取 $0$, 即得该端的 Robin 条件. Dirichlet 条件由 $u\in V$ 保证. 这就再次得到 $u\in D(A)$ 且 $Au=f$.
+也可直接用内部测试得 $(pu')'=qu-rf\in L^2$, 于是 $u'=p^{-1}(pu')\in H^1$. 分部积分后, 在每个 Robin 端点分别用取值为 $1$ 而另一端取值为 $0$ 的仿射函数作测试, 便得到相应的通量条件. 详见[[Green函数预解式与紧性#^weak-boundary-recovery|从弱方程恢复边界条件]]的计算, 该步只用弱方程, 可取 $\zeta=0$.
 
 #### 习题 5.5 的解答
 

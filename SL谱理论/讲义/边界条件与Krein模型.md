@@ -1,6 +1,6 @@
 ---
 title: "Krein 边界条件与移位模型"
-date: '2026-12-21'
+date: '2026-12-27'
 tags:
 - SL
 - spectral-theory
@@ -23,6 +23,8 @@ prerequisites:
 > **基本问题.** 若要保留 $-f''=0$ 的全部解, 自伴边界条件还有多少选择? 先移位再求零解会给出同一个域吗?
 
 ## 12.1 先看两个仿射模态
+
+在[[右定算子与左定空间#^legendre-scale|Legendre 模型]]中, 每个多项式都满足端点零通量条件. 若刚度恒为 $1$, 让通量为零就要求两端导数都为零, 连 $x$ 也被排除. 如果想同时留下 $1$ 和 $x$ 这两个零解, 边界条件该怎样改?
 
 在 $L^2(-1,1)$ 中考察 $-f''$. 取 $p=r=1$, $q=0$, 由[[自伴边界条件与Hilbert空间框架#^min-max-adjoints|第 5 章最小与最大算子的伴随关系]],
 
@@ -70,7 +72,7 @@ $$
 
 若 $f\in H^2(-1,1)$ 满足上述边界条件, 则 $f-P_{\partial}f$ 的四个端点迹都为零, 故属于 $D(S_{\min})$. 反向包含已由上例证明. 又 $D(S_{\min})\cap\mathcal F=\{0\}$, 所以分解唯一.
 
-本题的四个端点迹是 $\gamma_{\partial} f=(f(-1),f'(-1),f(1),f'(1))$, 令 $E=\gamma_{\partial}\mathcal F$. 仿射函数由两个可任意指定的端值唯一确定, 故 $\dim E=2$. 由于 $S_{\max}$ 在 $\mathcal F$ 上为零, [[自伴边界条件与Hilbert空间框架#^lagrange-boundary|边界配对]]在 $E$ 上恒为零. 由[[自伴边界条件与Hilbert空间框架#^min-max-adjoints|第 5 章的自伴判据]], 将 $S_{\max}$ 限制在满足 $\gamma_{\partial} f\in E$ 的函数上就得到一个自伴算子. 这正是上述域, 其核为 $\mathcal F$.
+本题的四个端点迹是 $\gamma_{\partial} f=(f(-1),f'(-1),f(1),f'(1))$, 令 $E=\gamma_{\partial}\mathcal F$. 仿射函数由两个可任意指定的端值唯一确定, 故 $\dim E=2$. 由于 $S_{\max}$ 在 $\mathcal F$ 上为零, [[自伴边界条件与Hilbert空间框架#^lagrange-boundary|边界配对]]在 $E$ 上恒为零. 因此 $E$ 是由仿射零解确定的 Lagrangian 子空间. 由[[自伴边界条件与Hilbert空间框架#^min-max-adjoints|第 5 章的自伴判据]], 将 $S_{\max}$ 限制在满足 $\gamma_{\partial} f\in E$ 的函数上就得到一个自伴算子. 这正是上述域, 其核为 $\mathcal F$.
 
 再证唯一性. 只要扩张 $T$ 对称, 就有 $S_{\min}\subseteq T\subseteq T^*\subseteq S_{\max}$. 若它保留 $1,x$ 为零解, 则对 $f\in D(T)$ 用这两个函数测试对称性, 得
 
@@ -171,10 +173,10 @@ $$
 
 ^krein-resolvent
 
-设 $c>0$. 算子 $A_c$ 在 $L^2(-1,1)$ 中稠定且自伴, $A_c\ge cI$. 它有处处定义的紧逆 $B=A_c^{-1}$, 且
+设 $c>0$. 算子 $A_c$ 在 $L^2(-1,1)$ 中稠定且自伴, $A_c\ge cI$. 它有处处定义的紧逆 $A_c^{-1}$, 且
 
 $$
-\|B\|_{L^2\to L^2}=1/c,\qquad \|Bh\|_{H^2}\le C_c\|h\|_2.
+\|A_c^{-1}\|_{L^2\to L^2}=1/c,\qquad \|A_c^{-1}h\|_{H^2}\le C_c\|h\|_2.
 $$
 
 $A_c$ 的谱是离散的, 其本征函数构成完备系.
@@ -194,11 +196,11 @@ $$
 
 积分核在对角线上为零, 故 $F_h'(x)=-\int_{-1}^x\cosh(\kappa(x-t))h(t)\,dt$. 两个核在 $-1\le t\le x\le1$ 上都有界, 且 $F_h''=cF_h-h$ 几乎处处成立, 因而 $\|F_h\|_{H^2}\le C_c\|h\|_2$.
 
-把通解代入 [[#^krein-domain|(12.1)]], 得到关于 $a,b$ 的二元线性方程组. 由正下界, 齐次问题只有零解, 所以系数矩阵可逆. 它只依赖于 $c$, 右端只含 $F_h$ 的[[自伴边界条件与Hilbert空间框架#^sobolev-traces|端点迹]], 故 $|a|+|b|\le C_c\|h\|_2$. 于是 $Bh=f$ 定义了有界映射 $B:L^2\to H^2$. 再用[[自伴边界条件与Hilbert空间框架#^sobolev-compact|紧嵌入]] $H^1\hookrightarrow L^2$, 得 $B$ 在 $L^2$ 上紧.
+把通解代入 [[#^krein-domain|(12.1)]], 得到关于 $a,b$ 的二元线性方程组. 由正下界, 齐次问题只有零解, 所以系数矩阵可逆. 它只依赖于 $c$, 右端只含 $F_h$ 的[[自伴边界条件与Hilbert空间框架#^sobolev-traces|端点迹]], 故 $|a|+|b|\le C_c\|h\|_2$. 于是 $A_c^{-1}h=f$ 定义了有界映射 $A_c^{-1}:L^2\to H^2$. 再用[[自伴边界条件与Hilbert空间框架#^sobolev-compact|紧嵌入]] $H^1\hookrightarrow L^2$, 得 $A_c^{-1}$ 在 $L^2$ 上紧.
 
-由 $c\|f\|_2^2\le(h,f)_{L^2}\le\|h\|_2\|f\|_2$ 及 $B1=1/c$, 得 $\|B\|_{L^2\to L^2}=1/c$. 作为自伴算子的有界逆, $B$ 自伴且单射.
+由 $c\|f\|_2^2\le(h,f)_{L^2}\le\|h\|_2\|f\|_2$ 及 $A_c^{-1}1=1/c$, 得 $\|A_c^{-1}\|_{L^2\to L^2}=1/c$. 作为自伴算子的有界逆, $A_c^{-1}$ 自伴且单射.
 
-由[[完备性与Fourier收敛#^compact-spectral|紧自伴谱定理]], $L^2$ 有完备正交规范基 $(e_j)_{j\ge1}$, 满足 $Be_j=\eta_je_j$, 其中 $\eta_j\ne0$, 每个本征值的重数有限, 且 $\eta_j\to0$. 于是 $e_j=\eta_j^{-1}Be_j\in D(A_c)$, $A_ce_j=\eta_j^{-1}e_j$. 这些倒数都不小于 $c$, 按重数排列后趋于正无穷. 在[[右定算子与左定空间#^leftdef-resolvent-points|第 11 章的预解点判定]]中取 $s=0$, 可知这些倒数就是全部谱点. $\square$
+由[[完备性与Fourier收敛#^compact-spectral|紧自伴谱定理]], $L^2$ 有完备正交规范基 $(e_j)_{j\ge1}$, 满足 $A_c^{-1}e_j=\eta_je_j$, 其中 $\eta_j\ne0$, 每个本征值的重数有限, 且 $\eta_j\to0$. 于是 $e_j=\eta_j^{-1}A_c^{-1}e_j\in D(A_c)$, $A_ce_j=\eta_j^{-1}e_j$. 这些倒数都不小于 $c$, 按重数排列后趋于正无穷. 在[[右定算子与左定空间#^leftdef-resolvent-points|第 11 章的预解点判定]]中取 $s=0$, 可知这些倒数就是全部谱点. $\square$
 
 ## 12.4 显式谱与奇偶分解
 

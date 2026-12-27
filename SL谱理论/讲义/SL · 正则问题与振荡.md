@@ -11,11 +11,13 @@ source_chapter: "第 1–3 章"
 
 | 章 | 章名 | 章内选读 |
 |---|---|---|
-| 1 | [[正则Sturm-Liouville问题\|从物理问题到正则 SL 问题]] | [[正则Sturm-Liouville问题#^regular-separated\|分离边界条件]] |
-| 2 | [[Liouville标准形\|Liouville 标准形与 Prüfer 变换]] | [[Liouville标准形#^liouville-unitary\|换元与带权内积]] |
+| 1 | [[正则Sturm-Liouville问题\|从物理问题到正则 SL 问题]] | [[正则Sturm-Liouville问题#^regular-separated\|分离边界条件]], [[正则Sturm-Liouville问题#^string-correction\|固定弦的端点修正]], [[正则Sturm-Liouville问题#^column-model\|压杆临界载荷]] |
+| 2 | [[Liouville标准形\|Liouville 标准形与 Prüfer 变换]] | [[Liouville标准形#^liouville-unitary\|换元与带权内积]], [[Liouville标准形#^ode-variation\|参数变分方程]] |
 | 3 | [[Sturm比较定理与零点交错\|Sturm 比较定理与零点交错]] | [[Sturm比较定理与零点交错#^sturm-form\|比较中的二次型]] |
 
 ^chapters
+
+**从弦到逼近.** [[正则Sturm-Liouville问题#^string-correction|减去一条直线]]能固定两个端点, 但误差取决于范数. 到[[第二第三左定空间中的完备性#^direct-density|两迹修正]]时, 仿射函数已不能校正端点斜率, 该用哪两个次数?
 
 **相位与内积.** 对照[[Liouville标准形#^liouville-unitary|换元与带权内积]]和[[Sturm比较定理与零点交错#^sturm-form|比较中的二次型]], 再读[[完备性与Fourier收敛#^dirichlet-oscillation|从全谱序号到零点数]].
 

@@ -12,8 +12,8 @@ source_chapter: "第 10–16 章"
 | 章 | 章名 | 章内入口 (＊选读) |
 |---|---|---|
 | 10 | [[从L2展开到能量空间\|从能量到算子幂]] | [[从L2展开到能量空间#^energy-domain\|平方根域]] |
-| 11 | [[右定算子与左定空间\|左定空间与左定算子]] | [[右定算子与左定空间#^scale-functional\|泛函的连续性]], [[右定算子与左定空间#^legendre-scale\|Legendre 加权能量]], [[右定算子与左定空间#^sec-legendre-integer-energy\|＊整数层系数]] |
-| 12 | [[边界条件与Krein模型\|Krein 边界条件与移位模型]] | [[边界条件与Krein模型#^krein-inverse-order\|移位后的逆序比较]], [[边界条件与Krein模型#^krein-derivative-variance\|扣除平均斜率]] |
+| 11 | [[右定算子与左定空间\|左定空间与左定算子]] | [[右定算子与左定空间#^scale-functional\|泛函的连续性]], [[右定算子与左定空间#^legendre-scale\|Legendre 加权能量]], [[右定算子与左定空间#^sec-legendre-integer-energy\|＊整数层的域与系数]] |
+| 12 | [[边界条件与Krein模型\|Krein 边界条件与移位模型]] | [[边界条件与Krein模型#^krein-derivative-variance\|扣除平均斜率]], [[边界条件与Krein模型#^krein-inverse-order\|两侧极值扩张]], [[边界条件与Krein模型#^krein-residual\|边界残差]] |
 | 13 | [[正交多项式与Krein-Sobolev系\|正交多项式与三类函数系]] | [[正交多项式与Krein-Sobolev系#^invariant-flag\|不变子空间]], [[正交多项式与Krein-Sobolev系#^poly-sparse-family\|原稀疏族]] |
 | 14 | [[第二第三左定空间中的完备性\|第二与第三左定空间中的完备性]] | [[第二第三左定空间中的完备性#^direct-density\|第二、三层的两迹修正]], [[第二第三左定空间中的完备性#^moment-choice\|＊矩方法]] |
 | 15 | [[分数阶门槛与高阶相容多项式\|分数阶门槛与相容多项式组合]] | [[分数阶门槛与高阶相容多项式#^q6-cancellation\|边界残差的抵消]] |

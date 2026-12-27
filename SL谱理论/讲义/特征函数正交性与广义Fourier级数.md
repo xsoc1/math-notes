@@ -62,6 +62,8 @@ $$
 
 ### 4.1.2 在能量范数下逼近
 
+^anchored-energy
+
 改用一个同时计入左端值和导数的空间. 令
 
 $$
@@ -186,6 +188,8 @@ $$
 
 闭子空间 $M$ 给出 $H=M\oplus M^\perp$. 对 $f\in H$, 其 $M$ 分量 $P_Mf$ 是唯一最佳近似.
 
+对任意线性子空间 $N$, 取 $M=\overline N$. 内积的连续性给出 $N^\perp=M^\perp$, 因此 $(N^\perp)^\perp=M=\overline N$.
+
 > [!note] 定理 4.3. Riesz 表示定理 (回顾)
 
 ^riesz-representation
@@ -269,28 +273,28 @@ $P_Nf$ 是前 $N$ 项线性包中的最佳近似. 因 $f-P_Mf\perp M$, 有 $P_Nf
 
 $$
 \begin{gathered}
-B=\{a\in\mathbb C^m:\\
+\mathcal C_T=\{a\in\mathbb C^m:\\
 f\mapsto(Tf,a)_{\mathbb C^m}\text{ 关于 }H\text{ 的范数有界}\}.
 \end{gathered}
 $$
 
-对 $a\in B$, 用 $g_a\in H$ 表示上述泛函的连续延拓, 即 $(f,g_a)_H=(Tf,a)_{\mathbb C^m}$ 对 $f\in D$ 成立. 则
+对 $a\in \mathcal C_T$, 用 $g_a\in H$ 表示上述泛函的连续延拓, 即 $(f,g_a)_H=(Tf,a)_{\mathbb C^m}$ 对 $f\in D$ 成立. 则
 
 $$
 \begin{gathered}
-(\ker T)^\perp=\{g_a:a\in B\},\\
-\operatorname{codim}_H\overline{\ker T}
-=\dim B-\dim(\operatorname{ran}T)^\perp .
+(\ker T)^\perp=\{g_a:a\in \mathcal C_T\},\\
+\operatorname{codim}_H\overline{\ker T}\\
+=\dim \mathcal C_T-\dim(\operatorname{ran}T)^\perp .
 \end{gathered}
 $$
 
 **证明.**
 
-由定义, 每个 $g_a$ 都垂直于 $\ker T$. 反过来, 若 $g\perp\ker T$, 则 $Tf\mapsto(f,g)_H$ 在 $\operatorname{ran}T$ 上良定义, 因为同像向量的差属于 $\ker T$. 在这个有限维空间中用 Riesz 表示, 得到 $a\in\operatorname{ran}T$ 使 $(Tf,a)_{\mathbb C^m}=(f,g)_H$. 因此 $a\in B$ 且 $g_a=g$.
+由定义, 每个 $g_a$ 都垂直于 $\ker T$. 反过来, 若 $g\perp\ker T$, 则 $Tf\mapsto(f,g)_H$ 在 $\operatorname{ran}T$ 上良定义, 因为同像向量的差属于 $\ker T$. 在这个有限维空间中用 Riesz 表示, 得到 $a\in\operatorname{ran}T$ 使 $(Tf,a)_{\mathbb C^m}=(f,g)_H$. 因此 $a\in \mathcal C_T$ 且 $g_a=g$.
 
-由于 $D$ 稠密, 表示向量唯一. 等式两边都对第二变量共轭线性, 所以 $a\mapsto g_a$ 线性. 它的核恰为 $(\operatorname{ran}T)^\perp\subset B$. 由秩与零度公式即得余维. $\square$
+由于 $D$ 稠密, 表示向量唯一. 等式两边都对第二变量共轭线性, 所以 $a\mapsto g_a$ 线性. 它的核恰为 $(\operatorname{ran}T)^\perp\subset \mathcal C_T$. 由秩与零度公式即得余维. $\square$
 
-于是 $\overline{\ker T}$ 是所有这些延拓的公共核. [[约束与删项后的完备性#^finite-dual|引理 16.4]] 将用伴随算子重述这个结论, 识别删去多项式后留下的限制.
+所以 $\overline{\ker T}$ 是这些连续延拓的公共核. 例如, 删去多项式的前若干项会留下几条独立的限制? 先求代数上的条件, 再筛出连续的组合, 两次计数可以不同 (习题 [[#习题 4.8|4.8]]).
 
 > [!note] 注 4.1. 系数趋零不等于完备
 
@@ -299,6 +303,39 @@ Bessel 不等式已给出 $c_n\to0$. 要检验完备性, 须问所有系数都�
 > [!example] 例 4.3. 删掉一个方向
 
 从 $\ell^2$ 的标准基删去 $e_1$, 剩余向量的闭线性包是 $\{x:x_1=0\}$. 这次丢掉的坐标连续, $e_1$ 到该空间的距离是 $1$.
+
+### 4.3.1 正交化怎样给出 Legendre 方程
+
+^legendre-common
+
+式 [[#^projection-affine-example|(4.1)]] 给出 $x^2$ 的仿射投影 $1/3$. 余项 $x^2-1/3$ 恰好满足例 [[Liouville标准形#^legendre-liouville|2.2]] 中的方程, 特征参数为 $6$. 继续正交化, 为什么每一项都能满足同一个微分方程, 只须改变参数?
+
+> [!note] 引理 4.2. Legendre 多项式的正交规范化与本征方程
+
+^legendre-polynomial-basis
+
+令 $J=(-1,1)$, $p(x)=1-x^2$, 在多项式上记 $\mathcal Lu=-(pu^\prime)^\prime$. 在 $L^2(J;dx)$ 中依次正交化 $1,x,x^2,\ldots$, 取首项系数为正的实单位向量 $L_n$ ($\deg L_n=n$). 则 $(L_n)_{n\ge0}$ 是正交规范基, 且
+
+$$
+\begin{gathered}
+\mathcal L L_n=\mu_n L_n,\\
+\mu_n=n(n+1),\qquad L_n(1)>0.
+\end{gathered}
+$$
+
+**证明.**
+
+前 $n+1$ 项张成 $\mathbb C[x]_{\le n}$. 因多项式在 $L^2(J)$ 中稠密 (见命题 [[#^l2-point-loss|4.1]] 的证明), 这组向量完备. 由 $\mathcal L u=-pu''+2xu'$ 知 $\mathcal L$ 不提高次数. 又因 $p(\pm1)=0$, 对任意多项式 $u,v$ 有
+
+$$
+(\mathcal L u,v)_{L^2}=\int_J p\,u'\overline{v'}=(u,\mathcal L v)_{L^2}.
+$$
+
+故 $\mathcal L L_n$ 与所有次数小于 $n$ 的多项式正交, 只能是 $L_n$ 的倍数. 比较首项系数, 倍数为 $n(n-1)+2n=\mu_n$, 常数项对应 $\mu_0=0$. 若 $n\ge1$ 且 $L_n$ 在某个 $a\ge1$ 处为零, 写 $L_n=(x-a)r$, 则 $(L_n,r)_{L^2}=\int_J(x-a)|r|^2<0$, 与正交性矛盾. 由首项系数为正即得 $L_n(1)>0$. $\square$
+
+端点归一化的 Legendre 多项式记为 $P_n=L_n/L_n(1)$, 故 $L_n=P_n/\|P_n\|_2$.
+
+这里用的是端点因子 $p(\pm1)=0$. 对一般的正则问题, $p$ 在端点为正, 要靠边界条件使分部积分的端项相消.
 
 ## 4.4 分离边界条件与带权正交性
 
@@ -345,7 +382,7 @@ $$
 
 [[#习题 4.1 的解答|查看解答]]
 
-**[基础]** 设 $M$ 是 Hilbert 空间 $H$ 的线性子空间. 证明 $M^\perp$ 是闭子空间, 并证明 $(M^\perp)^\perp=\overline M$.
+**[基础]** 设 $(e_j)_{j\ge1}$ 为 $\ell^2$ 的标准基, $M_N=\operatorname{span}\{e_j-e_{j+1}:1\le j\le N\}$. 求 $e_1$ 到 $M_N$ 的距离. 各 $M_N$ 中的向量坐标和都为零, 为什么它们的并却稠密?
 
 ##### 习题 4.2
 
@@ -357,7 +394,7 @@ $$
 
 [[#习题 4.3 的解答|查看解答]]
 
-**[基础]** 证明任意正交规范列 $e_n$ 满足 $(f,e_n)\to0$, 但 $e_n$ 自身没有范数收敛子列.
+**[基础]** 设 $(e_n)_{n\ge1}$ 是 $H$ 的正交规范基, $P_N$ 是前 $N$ 项的正交投影. 证明 $\|f-P_Nf\|\to0$ 在每个紧集上一致成立. 取 $f=e_{N+1}$ 说明为何不能换成闭单位球.
 
 ##### 习题 4.4
 
@@ -409,7 +446,7 @@ $$
 
 [[#习题 4.1|返回题目]]
 
-**[基础]** 由内积的线性, $M^\perp$ 是子空间. 若 $x_n\in M^\perp$ 且 $x_n\to x$, 则对每个 $m\in M$ 有 $(x,m)=\lim_n(x_n,m)=0$, 故它闭. 对第二变量取极限又得 $M^\perp=(\overline M)^\perp$. 由[[#^orthogonal-projection|投影定理]], 每个 $x$ 可写成 $m+z$, 其中 $m\in\overline M$, $z\in M^\perp$. 若 $x\in(M^\perp)^\perp$, 则 $0=(x,z)=\|z\|^2$, 故 $x=m\in\overline M$. 反过来, $\overline M$ 中每个向量都与 $M^\perp$ 正交.
+**[基础]** 在前 $N+1$ 个坐标中, 与所有差向量正交就是各坐标相等. 因此 $e_1$ 的投影余项为 $(e_1+\cdots+e_{N+1})/(N+1)$, 距离为 $1/\sqrt{N+1}$. 若 $x\perp\bigcup_N M_N$, 全部坐标都相等, 平方可和又迫使它们全为零. 由定理 [[#^orthogonal-completeness|4.4]], 这个递增的并稠密. 坐标和在有限支撑向量上有定义, 却不连续: 上述余项的坐标和始终为 $1$.
 
 #### 习题 4.2 的解答
 
@@ -429,7 +466,7 @@ $$
 
 [[#习题 4.3|返回题目]]
 
-**[基础]** Bessel 给出 $\sum|(f,e_n)|^2\le\|f\|^2$, 故通项趋零. 但 $n\ne m$ 时 $\|e_n-e_m\|^2=2$, 任意子列都不是 Cauchy 列, 因而无范数收敛子列.
+**[基础]** 给定 $\varepsilon>0$, 用有限个半径为 $\varepsilon/2$ 的开球覆盖紧集. 由定理 [[#^orthogonal-completeness|4.4]], 可取同一 $N_0$ 使 $N\ge N_0$ 时各球心 $g$ 都有 $\|(I-P_N)g\|<\varepsilon/2$. 对球内的 $f$, 再用 $\|(I-P_N)(f-g)\|\le\|f-g\|$ 即得一致估计. 但 $\|(I-P_N)e_{N+1}\|=1$, 所以单位球上的最坏误差恒为 $1$.
 
 #### 习题 4.4 的解答
 
@@ -491,7 +528,7 @@ $$
 
 ## 相关链接
 
-**删项与约束.** [[约束与删项后的完备性#^finite-dual|多个约束的连续部分]] · [[高阶左定空间中的构造与删项#^tail-functional|高阶删项后留下的泛函]]
+**删项与约束.** [[约束与删项后的完备性#^finite-dual|原点处的连续迹]] · [[高阶左定空间中的构造与删项#^tail-functional|高阶删项后留下的泛函]]
 
 **投影与完备性.** [[正则Sturm-Liouville问题#1.3.2 例子|两端固定的弦]] · [[从L2展开到能量空间#^energy-domain-id|正弦级数的能量域]] · [[边界条件与Krein模型#^krein-first-scale|由正交补识别型域]] · [[第二第三左定空间中的完备性#^sparse-zero-vector|所有矩为零时的结论]]
 

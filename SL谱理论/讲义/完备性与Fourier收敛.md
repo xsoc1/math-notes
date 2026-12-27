@@ -128,6 +128,27 @@ $$
 
 把截断用在预解算子上, 哪个被舍去的模态决定误差? [[#^spectral-pole|命题 7.1]]还将处理非实的预解点.
 
+### 7.2.1 自检: 紧性与特征值的重数
+
+^compact-exercises
+
+##### 习题 7.1
+
+[[#习题 7.1 的解答|查看解答]]
+
+**[基础]** 在 $\ell^2$ 上定义两个对角算子 $T,S$:
+
+$$
+\begin{gathered}
+(Tx)_n=\frac{x_n}{n},\\
+(Sx)_{2n-1}=\frac{x_{2n-1}}{n},\\
+(Sx)_{2n}=x_{2n}\\
+(n\ge1).
+\end{gathered}
+$$
+
+证明 $T$ 紧, 求 $\ker T$ 与 $\sigma(T)$, 并写出全部特征值及相应的特征空间. 把 $T$ 换成 $S$, 核与谱是否改变? 比较特征值 $1$ 的重数, 判断 $S$ 是否紧.
+
 ## 7.3 SL 完备性, 谱与算子域
 
 > [!note] 定理 7.2. 正则 SL 谱定理
@@ -342,7 +363,7 @@ Y' = M(x,\lambda)Y,\qquad Y=\binom{u}{v},\qquad
 M(x,\lambda)=\begin{pmatrix}0&p^{-1}\\q-\lambda r&0\end{pmatrix}.
 $$
 
-在任意紧的 $\lambda$ 区间上, $M,\partial_\lambda M$ 连续有界, 初值 $(0,1)^{\mathsf T}$ 固定, 故 $\|Y(x)\|\le e^{(b-a)\sup\|M\|}$. 由[[Liouville标准形#^ode-parameter-dependence|参数变分引理 2.2]], $Y$ 关于 $\lambda$ 连续可微. 记 $U=\partial_\lambda u$, $V=\partial_\lambda v$, 则
+在任意紧的 $\lambda$ 区间上, $M,\partial_\lambda M$ 连续有界, 初值 $(0,1)^{\mathsf T}$ 固定, 故 $\|Y(x)\|\le e^{(b-a)\sup\|M\|}$. 由[[Liouville标准形#^ode-parameter-dependence|参数变分引理 2.1]], $Y$ 关于 $\lambda$ 连续可微. 记 $U=\partial_\lambda u$, $V=\partial_\lambda v$, 则
 
 $$
 U'=V/p,\qquad V'=(q-\lambda r)U-ru,\qquad U(a)=V(a)=0.
@@ -544,25 +565,28 @@ $$
 
 ## 7.6 习题
 
-习题 [[#习题 7.1|7.1]] 供自检. 主线从习题 [[#习题 7.2|7.2]] 的最优秩问题出发, 与引理 [[谱逼近与最优子空间#^approx-width|19.1]] 对读.
-
-##### 习题 7.1
-
-[[#习题 7.1 的解答|查看解答]]
-
-**[基础]** 对 $T:\ell^2\to\ell^2$, $(Tx)_n=x_n/n$, 证明紧性并求 $\ker T$ 与全部非零特征值.
+习题 [[#习题 7.2|7.2]] 的最优秩问题可与引理 [[谱逼近与最优子空间#^approx-width|19.1]] 对读.
 
 ##### 习题 7.2
 
 [[#习题 7.2 的解答|查看解答]]
 
-**[主线]** 设 $T$ 是 Hilbert 空间 $H$ 上的紧自伴算子, $\varepsilon>0$. 用有界线性算子 $R:H\to H$ 逼近 $T$. 证明: 要使 $\|T-R\|<\varepsilon$, $R$ 的最小秩等于 $T$ 在 $|\lambda|\ge\varepsilon$ 范围内的特征值个数 (按重数计). 若改为 $\|T-R\|\le\varepsilon$ 呢? 对[[#习题 7.1|习题 7.1]]的算子算出这两个数. 反过来, 给定非负整数 $M$, 对任一紧自伴算子 $T$ 求 $\operatorname{rank}R\le M$ 时的最小误差.
+**[主线]** 设 $T$ 是 Hilbert 空间 $H$ 上的紧自伴算子, $\varepsilon>0$. 用有界线性算子 $R:H\to H$ 逼近 $T$. 证明: 要使 $\|T-R\|<\varepsilon$, $R$ 的最小秩等于 $T$ 在 $|\lambda|\ge\varepsilon$ 范围内的特征值个数 (按重数计). 若改为 $\|T-R\|\le\varepsilon$ 呢? 取 $H=\ell^2$, $(Tx)_n=x_n/n$ ($n\ge1$), 算出这两个最小秩. 反过来, 给定非负整数 $M$, 对任一紧自伴算子 $T$ 求 $\operatorname{rank}R\le M$ 时的最小误差.
 
 ##### 习题 7.3
 
 [[#习题 7.3 的解答|查看解答]]
 
-**[主线]** 对 $f(x)=x(\pi-x)$ 的 Dirichlet 正弦展开, 用[[特征函数正交性与广义Fourier级数#习题 4.5 的解答|习题 4.5 解答中的系数]]和 Parseval 恒等式求 $\sum_{n\ge1}n^{-6}$.
+**[主线]** 已知[[特征函数正交性与广义Fourier级数#习题 4.5|习题 4.5]]中 $f(x)=x(\pi-x)$ 的正弦系数为
+
+$$
+\begin{gathered}
+b_n=\frac2\pi\int_0^\pi f(x)\sin(nx)\,dx\\
+=\frac{4(1-(-1)^n)}{\pi n^3},\qquad n\ge1.
+\end{gathered}
+$$
+
+用 Parseval 恒等式求 $\sum_{n\ge1}n^{-6}$.
 
 ##### 习题 7.4
 
@@ -598,13 +622,23 @@ $$
 
 [[#习题 7.1|返回题目]]
 
-**[基础]** 令 $T_N$ 只保留前 $N$ 个输出坐标. 由 $\|(T-T_N)x\|^2=\sum_{n>N}|x_n|^2/n^2\le\|x\|^2/(N+1)^2$, 且取 $x=e_{N+1}$ 时达到等号, 得 $\|T-T_N\|=1/(N+1)$. 因此 $T$ 是有限秩算子的范数极限, 故紧. $Tx=0$ 逐坐标给出 $x=0$. 若 $Tx=\mu x$ 且 $x_k\ne0$, 则 $\mu=1/k$, 其余坐标只能为零. 反过来 $Te_k=e_k/k$, 故全部非零特征值是 $1/k$ ($k\ge1$), 相应特征空间是 $\operatorname{span}\{e_k\}$.
+**[基础]** 记 $(e_n)$ 为 $\ell^2$ 的标准正交规范基. 两个算子的对角元都在 $(0,1]$ 中, 故它们有界且自伴, $\ker T=\ker S=\{0\}$. 令 $T_N$ 只保留 $T$ 的前 $N$ 个输出坐标. 由
+
+$$
+\|(T-T_N)x\|^2=\sum_{n>N}\frac{|x_n|^2}{n^2}\le\frac{\|x\|^2}{(N+1)^2},
+$$
+
+且取 $x=e_{N+1}$ 时达到等号, 得 $\|T-T_N\|=1/(N+1)$. 因此 $T$ 是有限秩算子的范数极限, 故紧.
+
+若 $Tx=\mu x$ 且 $x_k\ne0$, 则 $\mu=1/k$, 其余坐标只能为零. 反过来 $Te_k=e_k/k$, 故全部非零特征值是 $1/k$ ($k\ge1$), 相应特征空间是 $\operatorname{span}\{e_k\}$. 又 $Se_{2k-1}=e_{2k-1}/k$. 由于谱是闭集, 两个算子的谱都包含 $F=\{0\}\cup\{1/k:k=1,2,\ldots\}$. 若 $z\in\mathbb C\setminus F$, 则 $T-zI$ 和 $S-zI$ 的对角元的模都不小于 $\operatorname{dist}(z,F)>0$, 逐坐标求逆得到有界逆. 故 $\sigma(T)=\sigma(S)=F$, 但 $0$ 对两者都不是特征值.
+
+特征值 $1$ 对 $T$ 是单重的, 对 $S$ 的特征空间却由 $e_1$ 和全部 $e_{2k}$ ($k\ge1$) 的闭线性包给出. 特别地, $Se_{2k}=e_{2k}$. 这些像两两相距 $\sqrt{2}$, 没有收敛子列, 故 $S$ 不紧.
 
 #### 习题 7.2 的解答
 
 [[#习题 7.2|返回题目]]
 
-**[主线]** 先固定秩的上界 $M$. 沿用[[#^compact-spectral|定理 7.1]]的记号, $TP_M$ 的秩至多为 $M$, 误差为 $s_{M+1}$. 若 $s_{M+1}=0$, 则 $TP_M=T$. 否则对任一秩至多为 $M$ 的 $R$, 它在 $\operatorname{span}\{e_1,\ldots,e_{M+1}\}$ 上的限制必有非零核. 在核中取单位向量 $u$, 则
+**[主线]** 先固定秩的上界 $M$. 由[[#^compact-spectral|紧自伴谱定理 7.1]], 可取 $(\ker T)^\perp$ 的正交规范基 $(e_j)$, 使 $Te_j=\mu_je_j$, $s_j=|\mu_j|$ 不增. 若只有有限项, 则在 $(s_j)$ 末尾补零. 令 $P_M$ 为到前 $M$ 个基向量的线性包的正交投影 (不足 $M$ 个时全取, $P_0=0$). 则 $TP_M$ 的秩至多为 $M$, 余项中各乘子的模都不超过 $s_{M+1}$, 由 Parseval 恒等式得 $\|T-TP_M\|\le s_{M+1}$. 若 $s_{M+1}=0$, 则 $TP_M=T$. 否则对任一秩至多为 $M$ 的 $R$, 它在 $\operatorname{span}\{e_1,\ldots,e_{M+1}\}$ 上的限制必有非零核. 在核中取单位向量 $u$, 则
 
 $$
 \begin{gathered}
@@ -615,13 +649,15 @@ $$
 
 故最小误差恰为 $s_{M+1}$, 即[[谱逼近与最优子空间#^approx-number|定义 19.2]]中的 $a_{M+1}(T)$.
 
-因 $s_j\downarrow0$, 使 $s_{M+1}<\varepsilon$ 的最小 $M$ 是满足 $s_j\ge\varepsilon$ 的指标个数; 要求 $s_{M+1}\le\varepsilon$ 则只计 $s_j>\varepsilon$ 的项. 对[[#习题 7.1|习题 7.1]], $s_j=1/j$, 两个最小秩分别为 $\lfloor1/\varepsilon\rfloor$ 和 $\lceil1/\varepsilon\rceil-1$.
+因 $s_j\downarrow0$, 使 $s_{M+1}<\varepsilon$ 的最小 $M$ 是满足 $s_j\ge\varepsilon$ 的指标个数; 要求 $s_{M+1}\le\varepsilon$ 则只计 $s_j>\varepsilon$ 的项.
+
+对 $\ell^2$ 上的 $(Tx)_n=x_n/n$, 对角元为实数, 截断到前 $M$ 项的误差为 $\sup_{j>M}1/j=1/(M+1)\to0$, 故 $T$ 紧且自伴. 此时 $s_j=1/j$, 两个最小秩分别为 $\lfloor1/\varepsilon\rfloor$ 和 $\lceil1/\varepsilon\rceil-1$. 特别地, 当 $\varepsilon=1/k$ ($k$ 为正整数) 时, 两者分别为 $k$ 和 $k-1$.
 
 #### 习题 7.3 的解答
 
 [[#习题 7.3|返回题目]]
 
-**[主线]** 由[[特征函数正交性与广义Fourier级数#习题 4.5 的解答|习题 4.5 的解答]], 奇数项 $b_n=8/(\pi n^3)$, 偶数项为零. 又 $c_n=\sqrt{\pi/2}\,b_n$, $\int_0^\pi x^2(\pi-x)^2\,dx=\pi^5/30$. 由 Parseval 恒等式得
+**[主线]** 由题给公式, 奇数项 $b_n=8/(\pi n^3)$, 偶数项为零. 对[[#^sine-cosine-bases|例 7.2]]中的正交规范基 $e_n(x)=\sqrt{2/\pi}\sin(nx)$, 有 $c_n=(f,e_n)=\sqrt{\pi/2}\,b_n$. 由 $\int_0^\pi x^2(\pi-x)^2\,dx=\pi^5/30$ 和 Parseval 恒等式得
 
 $$
 \frac{\pi^5}{30}=\frac\pi2\frac{64}{\pi^2}\sum_{\substack{n\ge1\\ n\text{ 为奇数}}}\frac1{n^6},\qquad

@@ -191,6 +191,29 @@ views:
   - property: note.lecture_chapter
     direction: ASC
 - type: table
+  name: 多项式与谱域
+  filters:
+    or:
+    - lecture_chapter == 4
+    - lecture_chapter == 5
+    - lecture_chapter == 11
+    - lecture_chapter == 12
+    - lecture_chapter == 13
+    - lecture_chapter == 14
+    - lecture_chapter == 15
+    - lecture_chapter == 16
+    - lecture_chapter == 17
+    - lecture_chapter == 18
+    - lecture_chapter == 19
+    - lecture_chapter == 20
+  order:
+  - note.lecture_chapter
+  - file.name
+  - note.key_results
+  sort:
+  - property: note.lecture_chapter
+    direction: ASC
+- type: table
   name: 章内选读
   filters: 'stage_type == "lecture" && !optional_reading.isEmpty()'
   order:

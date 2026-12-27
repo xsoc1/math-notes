@@ -343,7 +343,7 @@ $$
 
 **证明.**
 
-在[[#^eq-two-phase|相位方程]]中取 $Q_\tau=Q_1+\tau(Q_2-Q_1)$, 记解为 $\theta(s,\tau)$. 在含 $[0,1]$ 的紧参数邻域上, 方程右端及其对 $\theta,\tau$ 的偏导连续有界. 初值 $\alpha'$ 固定, 角速度一致有界, 故相位也一致有界. 由[[Liouville标准形#^ode-parameter-dependence|参数变分引理 2.2]], $w=\partial_\tau\theta$ 满足
+在[[#^eq-two-phase|相位方程]]中取 $Q_\tau=Q_1+\tau(Q_2-Q_1)$, 记解为 $\theta(s,\tau)$. 在含 $[0,1]$ 的紧参数邻域上, 方程右端及其对 $\theta,\tau$ 的偏导连续有界. 初值 $\alpha'$ 固定, 角速度一致有界, 故相位也一致有界. 由[[Liouville标准形#^ode-parameter-dependence|参数变分引理 2.1]], $w=\partial_\tau\theta$ 满足
 
 $$
 w'=a(s)w+b(s),\qquad w(0)=0,
@@ -935,7 +935,7 @@ $$
 
 事实上, 右边在 $t$ 处为零, 对任意 $v\in V_D$ 仍有 $\mathfrak a_\zeta(u_D,v)=(f,v)_r$. 将 $u(x)$ 和 $u(t)$ 分别写成[[Green函数预解式与紧性#^green-resolvent|带权积分]]就得到所列的核. $\square$
 
-例如在 $[0,1]$ 上取 $p=r=1$, $q=0$, 两端 Dirichlet, 固定中点 $t=1/2$. 此时由[[特征值的变分刻画与单调性#习题 8.1 的解答|Poincaré 不等式]], $\int_0^1|u'|^2\,dx$ 在 $V=H_0^1(0,1)$ 上已经给出等价范数的平方, 上面的投影计算可取 $\zeta=0$. 对 $x\le1/2\le y$, 代入[[Green函数预解式与紧性#^dirichlet-kernel|Dirichlet 核]]得
+例如在 $[0,1]$ 上取 $p=r=1$, $q=0$, 两端 Dirichlet, 固定中点 $t=1/2$. 此时由[[特征值的变分刻画与单调性#^dirichlet-poincare|Poincaré 不等式 (推论 8.2)]], $\int_0^1|u'|^2\,dx$ 在 $V=H_0^1(0,1)$ 上已经给出等价范数的平方, 上面的投影计算可取 $\zeta=0$. 对 $x\le1/2\le y$, 代入[[Green函数预解式与紧性#^dirichlet-kernel|Dirichlet 核 (例 6.1)]]得
 
 $$
 G_0^D(x,y)=x(1-y)-\frac{(x/2)((1-y)/2)}{1/4}=0.
@@ -950,11 +950,35 @@ $$
 
 ^fig-nodal-string
 
-### 9.7.2 一般系数与奇异端点的阅读边界
+### 9.7.2 可积系数下的初值问题与奇异端点
 
-有限分段的证明依赖于接口数固定. 将段数增大以逼近一般可积系数时, 计数误差界也随之改变. 仅对每个固定 $n$ 证明特征值收敛, 还不能推出 $n\to\infty$ 时的渐近式.
+^integrable-ivp
 
-奇异端点的分类还要考察可积性条件和最大算子域, 不能只看 $p$ 或 $r$ 在一点的值. [[S1 奇异端点的选解#^bessel-legendre-endpoints|专题一]]以 Bessel 和 Legendre 方程为例, 比较平方可积性、有限能量与端点通量对解的限制. [[S2 一般左定理论与插值空间#^two-extension-scales|专题二的两种自伴扩张]]则说明边界条件怎样影响幂域.
+在接口处接续的两个量 $u,pu'$ 在更弱的条件下仍可用作初值. 设 $-\infty<a<b<+\infty$, 系数为实值, $p,r>0$ 几乎处处, 且 $1/p,q,r\in L^1(a,b)$. 给定 $z\in\mathbb C$, 求 $-(pu')'+qu=zru$ 的解, 即求绝对连续的 $u,w_u$ 使 $w_u=pu'$, $w_u'=(q-zr)u$ 几乎处处成立. 写 $Y=(u,w_u)^{\mathsf T}$. 在任意 $s\in[a,b]$ 给定 $Y(s)=\eta\in\mathbb C^2$, 问题等价于
+
+$$
+\begin{gathered}
+Y(x)=\eta+\int_s^x M(t,z)Y(t)\,dt,\\
+M(t,z)=\begin{pmatrix}0&1/p(t)\\q(t)-zr(t)&0\end{pmatrix}.
+\end{gathered}
+$$
+
+因 $\|M(\cdot,z)\|$ 可积, 由积分的绝对连续性可将 $[a,b]$ 分成有限个闭段, 以 $s$ 为分点或端点, 每段 $I$ 上都有 $\int_I\|M(t,z)\|\,dt<1/2$. 从 $s$ 向两侧逐段求解, 在每段用已知的端点和该处的初值替换 $s,\eta$. 上式右端在 $C(I;\mathbb C^2)$ 上对一致范数的 Lipschitz 常数至多为 $\int_I\|M(t,z)\|\,dt$, 故是压缩映射. 由积分式知其唯一不动点绝对连续. 逐段接续便得到 $[a,b]$ 上唯一的绝对连续解. 因此式 [[#^bc-original|(9.2)]] 中的通量端值取自 $w_u$, 不必分别求 $p$ 和 $u'$ 的端值.
+
+对同一 $z$ 的两解 $u,v$, 双线性的加权 Wronskian $W_p(u,v)=u w_v-w_u v$ 不取共轭. 它绝对连续, 且几乎处处有
+
+$$
+\begin{gathered}
+W_p'=u w_v'-w_u'v\\
+=u(q-zr)v-(q-zr)uv=0.
+\end{gathered}
+$$
+
+故 $W_p$ 为常数. 特别地, 在同一点取单位阵为初值, 所得基本解矩阵的行列式恒为 $1$.
+
+初值问题的可解性与高频计数是两件事. 虽由 Cauchy–Schwarz 不等式有 $\ell_{\mathrm L}=\int_a^b\sqrt{r/p}\,dx<\infty$, 但[[#^piecewise-weyl|命题 9.2]]的证明依赖于接口数固定. 将段数增大以逼近一般可积系数时, 计数误差界也随之改变. 仅对每个固定 $n$ 证明特征值收敛, 还不能推出 $n\to\infty$ 时的 Weyl 渐近式.
+
+若只在内部闭区间上假设上述条件, 就要分别考察两端. 按可积系数的约定, 若 $1/p,q,r$ 在某个有限端点附近都可积, 就称该端点正则, 否则称为奇异端点. 例如 $q=0$ 时, 取 $p=1,r=x^2$, 原点仍正则; 取 $p=r=x$, 则 $1/p$ 在原点不可积. 从[[S1 奇异端点的选解#^bessel-legendre-endpoints|专题一 §S1.1]]起, 我们用 Bessel 和 Legendre 方程比较平方可积性, 有限能量与端点通量对解的限制. 对非实谱参数, 何时仅凭平方可积就能选出唯一的解方向? 见[[S1 奇异端点的选解#^weyl-endpoints|§S1.4.1]]. 要确定自伴实现, 还须在最大域中考察边界形式. [[S2 一般左定理论与插值空间#^two-extension-scales|两种自伴扩张 (例 S2.4)]]则说明边界条件怎样影响幂域.
 
 ## 9.8 特征值交错, 区间单调性与零点的运动
 
@@ -1021,7 +1045,7 @@ u=\rho\sin\Theta,\qquad v=\rho\cos\Theta,\qquad
 \rho>0,\quad\Theta(a,\lambda)=\alpha.
 $$
 
-这里 $\rho,\Theta$ 随 $x$ 变化, 不再是标准形中向量 $(z_s,z)$ 的长度与辐角. 当 $\alpha=0$ 时, 左端初值为 $(u(a),v(a))=(0,1)$, 故 $\Theta$ 就是[[完备性与Fourier收敛#^dirichlet-phase-crossing|第 7 章的原变量相位]] $\theta$.
+这里取 $(v,u)$ 而非 $(z_s,z)$ 的辐角. 若 $\alpha=0$, 则 $(u(a),v(a))=(0,1)$, 相位 $\Theta$ 正是引理 [[完备性与Fourier收敛#^dirichlet-phase-crossing|7.3]] 中的 $\theta$.
 
 > [!note] 引理 9.4. 固定左端条件的相位编号
 
@@ -1036,7 +1060,7 @@ $$
 
 **证明.**
 
-在任意紧的 $\lambda$ 区间上, 系统矩阵及其参数导数连续有界, 初值固定且模为 $1$, 解由线性系统的指数估计一致控制. 由[[Liouville标准形#^ode-parameter-dependence|参数变分引理 2.2]], $(u,v)$ 对 $\lambda$ 连续可微. 如[[完备性与Fourier收敛#^dirichlet-phase-crossing|相位穿越引理]]中那样接续局部辐角, 得 $\Theta$ 连续可微. 仍有 $(v u_\lambda-u v_\lambda)'=ru^2$, 且左端的 $u_\lambda,v_\lambda$ 均为零, 所以
+在任意紧的 $\lambda$ 区间上, 系统矩阵及其参数导数连续有界, 初值固定且模为 $1$, 解由线性系统的指数估计一致控制. 由[[Liouville标准形#^ode-parameter-dependence|参数变分引理 2.1]], $(u,v)$ 对 $\lambda$ 连续可微. 如[[完备性与Fourier收敛#^dirichlet-phase-crossing|相位穿越引理]]中那样接续局部辐角, 得 $\Theta$ 连续可微. 仍有 $(v u_\lambda-u v_\lambda)'=ru^2$, 且左端的 $u_\lambda,v_\lambda$ 均为零, 所以
 
 $$
 \Theta_\lambda(x,\lambda)=
@@ -1216,11 +1240,11 @@ $$
 
 ## 本章小结
 
-对满足假设 (A) 的分离问题, Liouville 变换保留带权范数, 把问题化到长度为 $\ell_{\mathrm L}=\int_a^b\sqrt{r/p}\,dx$ 的区间上. 右端相位每达到一个新的水平 $\beta'+k\pi$ 就计入一个特征值, 因而 $N(\lambda)=\ell_{\mathrm L}\sqrt\lambda/\pi+O(1)$, $\lambda_n=(n\pi/\ell_{\mathrm L})^2+O(n)$. 由渐近式, 正谱上的相邻比值趋于 $1$; 由单重性, 每个比值都严格大于 $1$, 故下确界为 $1$ 而不取到. 在[[#习题 9.4 的解答|常系数周期问题]]中, 正的重特征值使相邻比值取到 $1$.
+对满足假设 (A) 的分离问题, Liouville 变换保留带权范数, 把问题化到长度为 $\ell_{\mathrm L}=\int_a^b\sqrt{r/p}\,dx$ 的区间上. 右端相位每达到一个新的水平 $\beta'+k\pi$ 就计入一个特征值, 因而 $N(\lambda)=\ell_{\mathrm L}\sqrt\lambda/\pi+O(1)$, $\lambda_n=(n\pi/\ell_{\mathrm L})^2+O(n)$. 由渐近式, 正谱上的相邻比值趋于 $1$; 由单重性, 每个比值都严格大于 $1$, 故下确界为 $1$ 而不取到. 而在 $(0,2\pi)$ 上对 $-y''$ 取周期条件, $\cos x,\sin x$ 同属特征值 $1$, 因而相邻比值能取到 $1$ (习题 [[#习题 9.4|9.4]]).
 
-先把断开的 $m$ 段按函数值接合, 再把各接口值固定为零, 每步增加 $m-1$ 个约束. 预解算子之差的秩为 $m-1$, 计数差至多为 $m-1$. 固定段数不改变 Weyl 主项. 奇异端点的例子见[[S1 奇异端点的选解#^bessel-legendre-endpoints|专题一]]. 把一端的 Robin 条件改为 Dirichlet 条件, 两列谱严格交错. 由单端交错确定相位编号后, [[#^separated-oscillation|任意实分离条件]]下的第 $n$ 个本征函数都有 $n-1$ 个内部零点, 包括特征值非正的情形.
+先把断开的 $m$ 段按函数值接合, 再把各接口值固定为零, 每步增加 $m-1$ 个约束. 预解算子之差的秩为 $m-1$, 计数差至多为 $m-1$. 固定段数不改变 Weyl 主项. 奇异端点的例子见[[S1 奇异端点的选解#^bessel-legendre-endpoints|专题一 §S1.1]]. 把一端的 Robin 条件改为 Dirichlet 条件, 两列谱严格交错. 由单端交错确定相位编号后, [[#^separated-oscillation|任意实分离条件]]下的第 $n$ 个本征函数都有 $n-1$ 个内部零点, 包括特征值非正的情形.
 
-用 $M$ 个方向逼近整根弦的位移, 先取哪些振型? 只许测量 $M$ 个内点, 又该选哪些位置? 学过本章即可从[[谱逼近与最优子空间#^kolmogorov-width|宽度的定义]]转到[[谱逼近与最优子空间#^nodal-recovery|第 19.2.4 节]], 用零点计数和 Green 核解答. 若重新分配密度, [[谱逼近与最优子空间#习题 19.6|习题 19.6]]将比较单个振型的变分与等效弦长的变化.
+用 $M$ 个方向逼近整根弦的位移, 先取哪些振型? 只许测量 $M$ 个内点, 又该选哪些位置? 学过本章即可从[[谱逼近与最优子空间#^kolmogorov-width|宽度的定义 19.1]]转到[[谱逼近与最优子空间#^nodal-recovery|第 19.2.4 节]], 用零点计数和 Green 核解答. 若重新分配密度, [[谱逼近与最优子空间#习题 19.6|习题 19.6]]将比较单个振型的变分与等效弦长的变化.
 
 ## 标准参考与延伸阅读
 
@@ -1332,7 +1356,7 @@ $$
 \left|\sum_{j=1}^m\Delta\varphi_j\right|\le m\pi/2.
 $$
 
-计数要用连续相位 $\Theta$, 它在第 $j$ 段满足 $\Theta'=\cos^2\Theta+\lambda r_j\sin^2\Theta$. 在紧的 $\lambda$ 区间上, 各段右端及其对相位和参数的偏导连续有界. 故从零出发的相位也一致有界. 逐段用[[Liouville标准形#^ode-parameter-dependence|参数变分引理 2.2]], 上一段的终值是下一段的 $C^1$ 初值, 因而 $D=\partial_\lambda\Theta$ 在接口连续. 各段上
+计数要用连续相位 $\Theta$, 它在第 $j$ 段满足 $\Theta'=\cos^2\Theta+\lambda r_j\sin^2\Theta$. 在紧的 $\lambda$ 区间上, 各段右端及其对相位和参数的偏导连续有界. 故从零出发的相位也一致有界. 逐段用[[Liouville标准形#^ode-parameter-dependence|参数变分引理 2.1]], 上一段的终值是下一段的 $C^1$ 初值, 因而 $D=\partial_\lambda\Theta$ 在接口连续. 各段上
 
 $$
 D'=(\lambda r_j-1)\sin(2\Theta)D+r_j\sin^2\Theta.

@@ -73,7 +73,7 @@ $$
 
 ^legendre-flag
 
-在[[右定算子与左定空间#^legendre-scale|§11.4.2]]中, 每增加一个次数, 正交化就给出一个新的本征方向. 这与正交化保留每个有限初段的线性包有什么关系?
+在[[特征函数正交性与广义Fourier级数#^legendre-common|§4.3.1]]中, 每增加一个次数, 正交化就给出一个新的本征方向. 这与正交化保留每个有限初段的线性包有什么关系?
 
 > [!note] 命题 13.1. 逐次增加一维的不变子空间
 
@@ -91,7 +91,7 @@ $$
 
 所以 $Av_n$ 落在一维空间 $E_n\ominus E_{n-1}$ 中. 反之, 若各 $v_j$ 都是本征向量, 则 $E_n$ 由 $v_0,\ldots,v_n$ 张成, 所以 $AE_n\subset E_n$. $\square$
 
-在 $L^2(-1,1)$ 中取 $E_n=\mathbb C[x]_{\le n}$. 由[[右定算子与左定空间#^legendre-polynomial-basis|引理 11.3]]及其证明, $T_{\mathrm{Leg}}$ 在多项式上按 $u\mapsto-((1-x^2)u')'$ 作用, 每个 $E_n$ 都不变. 这正是[[#^invariant-flag|命题 13.1]]中的条件. 若改用[[边界条件与Krein模型#^krein-domain|式 (12.1)]]的 $A_c$, 则 $x^2$ 的割线斜率为零, 两端导数却为 $-2,2$, 因而连 $E_2\subset D(A_c)$ 都不成立.
+在 $L^2(-1,1)$ 中取 $E_n=\mathbb C[x]_{\le n}$. 由[[右定算子与左定空间#^legendre-scale|§11.4.2]] 的对角实现及引理 [[特征函数正交性与广义Fourier级数#^legendre-polynomial-basis|4.2]], $T_{\mathrm{Leg}}$ 在多项式上按 $u\mapsto-((1-x^2)u')'$ 作用, 每个 $E_n$ 都不变. 这正是[[#^invariant-flag|命题 13.1]]中的条件. 若改用[[边界条件与Krein模型#^krein-domain|式 (12.1)]]的 $A_c$, 则 $x^2$ 的割线斜率为零, 两端导数却为 $-2,2$, 因而连 $E_2\subset D(A_c)$ 都不成立.
 
 再看同一个 Legendre 方向上的三种规范. 取[[#^monic-orthogonal-sequence|定理 13.1]]中的首一多项式 $Q_n$, 内积取 $L^2$ 内积. 将 $L_n$ 除以它的正首项系数, 由首一正交多项式的唯一性, 得到的正是 $Q_n$. 由 $L_n(1)>0$ 得 $Q_n(1)>0$, 所以
 
@@ -100,7 +100,7 @@ P_n=\frac{Q_n}{Q_n(1)},\qquad
 L_n=\frac{Q_n}{\|Q_n\|_2}=\frac{P_n}{\|P_n\|_2}.
 $$
 
-将[[右定算子与左定空间#^legendre-polynomial-basis|引理 11.3]]的本征方程写成 $P_n(1)=1$ 的规范就是
+将[[特征函数正交性与广义Fourier级数#^legendre-polynomial-basis|引理 4.2]]的本征方程写成 $P_n(1)=1$ 的规范就是
 
 $$
 \begin{gathered}
@@ -161,7 +161,7 @@ $$
 
 但 $K_2'(1)=3$, $K_2'(-1)=-3$, 而 $\Delta K_2=0$. 所以 $K_2\in\mathcal H_c^1$ 却不属于 $D(A_c)$, 更不是 $A_c$ 的本征函数.
 
-[[Zettl参考映射#^src-jones-ii|Jones–Littlejohn–Quintero Roba]] [14] 第 4 节定义 2 用 $K_n$ 表示这一族, 同节定理 2 (vi) 给出 $K_n(1)=1$. 定理 3 给出完备性. 原文第 5 节式 (23) 是偶支公式: 在式 (17) 中取偶数次, 左端应为[期刊网页版](https://www.mdpi.com/2075-1680/14/2/115)的 $K_{2n}$, 资料目录所收论文 PDF 第 8 页印作 $K_n$. 由首一正交化的唯一性, 同一内积下的首一版本与 $K_n$ 逐项只差一个非零常数.
+[[Zettl参考映射#^src-jones-ii|Jones–Littlejohn–Quintero Roba]] [14] 第 4 节定义 2 用 $K_n$ 表示这一族, 同节定理 2 (vi) 给出 $K_n(1)=1$. 定理 3 给出完备性. 将该文式 (17) 中的次数取成 $2n$, 就得到第 5 节式 (23) 的偶支 $K_{2n}$. 由首一正交化的唯一性, 同一内积下的首一版本与 $K_n$ 逐项只差一个非零常数.
 
 ## 13.4 第二左定域中的原稀疏族
 

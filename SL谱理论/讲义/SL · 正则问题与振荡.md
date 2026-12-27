@@ -12,7 +12,7 @@ source_chapter: "第 1–3 章"
 | 章 | 章名 | 章内入口 (＊选读) |
 |---|---|---|
 | 1 | [[正则Sturm-Liouville问题\|从物理问题到正则 SL 问题]] | [[正则Sturm-Liouville问题#^regular-separated\|分离边界条件]], [[正则Sturm-Liouville问题#^string-correction\|固定弦的端点修正]], [[正则Sturm-Liouville问题#^column-model\|＊压杆临界载荷]], [[正则Sturm-Liouville问题#^eq-string-energy\|斜率误差]] |
-| 2 | [[Liouville标准形\|Liouville 标准形与 Prüfer 变换]] | [[Liouville标准形#^liouville-unitary\|换元与带权内积]], [[Liouville标准形#^ode-variation\|参数变分方程]] |
+| 2 | [[Liouville标准形\|Liouville 标准形与 Prüfer 变换]] | [[Liouville标准形#^liouville-unitary\|换元与带权内积]], [[Liouville标准形#^ode-parameter-dependence\|参数变分引理]] |
 | 3 | [[Sturm比较定理与零点交错\|Sturm 比较定理与零点交错]] | [[Sturm比较定理与零点交错#^sturm-form\|比较中的二次型]] |
 
 ^chapters

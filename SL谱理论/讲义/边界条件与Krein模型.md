@@ -18,15 +18,15 @@ prerequisites:
 > [[SL · 左定空间与完备性|左定空间与完备性]] · [[#习题解答|本章解答]]　·　[[SL谱理论讲义总览#章节逻辑与阅读路线|返回选读路线]]
 
 > [!abstract] 本章目标
-> 从最小域与仿射零解构造未移位的 Krein 实现. 再作正移位, 求出谱和第一左定空间, 比较端点插值与正交投影.
+> 从最小域与仿射零解构造未移位的 Krein 实现. 求出移位后的谱和第一左定空间, 比较各非负自伴扩张的移位逆, 区分端点插值与正交投影.
 >
 > **基本问题.** 若要保留 $-f''=0$ 的全部解, 自伴边界条件还有多少选择? 先移位再求零解会给出同一个域吗?
 
 ## 12.1 先看两个仿射模态
 
-在[[右定算子与左定空间#^legendre-scale|Legendre 模型]]中, 每个多项式都满足端点零通量条件. 若刚度恒为 $1$, 让通量为零就要求两端导数都为零, 连 $x$ 也被排除. 如果想同时留下 $1$ 和 $x$ 这两个零解, 边界条件该怎样改?
+^krein-zero-modes
 
-在 $L^2(-1,1)$ 中考察 $-f''$. 取 $p=r=1$, $q=0$, 由[[自伴边界条件与Hilbert空间框架#^min-max-adjoints|第 5 章最小与最大算子的伴随关系]],
+在[[右定算子与左定空间#^legendre-scale|Legendre 模型 (§11.4.2)]]中, 每个多项式都满足端点零通量条件. 若刚度恒为 $1$, 让通量为零就要求两端导数都为零, 连 $x$ 也被排除. 如果想同时留下 $1$ 和 $x$ 这两个零解, 边界条件该怎样改? 在 $L^2(-1,1)$ 中考察 $-f''$. 取 $p=r=1$, $q=0$, 由[[自伴边界条件与Hilbert空间框架#^min-max-adjoints|命题 5.2 中的伴随关系]],
 
 $$
 \begin{aligned}
@@ -37,7 +37,7 @@ $$
 
 两个算子都按 $f\mapsto-f^{\prime\prime}$ 作用. 这里的 $H^k$ 是普通 Sobolev 空间, $\|\cdot\|_2$ 表示 $L^2$ 范数. 最大算子的核是 $\mathcal F=\operatorname{span}\{1,x\}$. 最小算子的核却为零: 两端都取零值的仿射函数只能是零函数.
 
-由[[自伴边界条件与Hilbert空间框架#^min-max-adjoints|边界配对判据]], 每个自伴扩张都由一个二维边界数据空间决定. 仿射零解已经有两个自由参数. 它们的边界数据能否直接给出这样一个空间?
+由[[自伴边界条件与Hilbert空间框架#^min-max-adjoints|边界配对判据 (命题 5.2)]], 每个自伴扩张都由一个二维边界数据空间决定. 仿射零解已经有两个自由参数. 它们的边界数据能否直接给出这样一个空间?
 
 > [!example] 例 12.1. 常数与直线同时满足边界条件
 
@@ -56,15 +56,18 @@ $$
 $S_{\min}$ 只有一个自伴扩张以 $\mathcal F$ 为核. 它是 $S_{\max}$ 在下列域上的限制:
 
 $$
-D(S_{\min})\dot{+} \mathcal F
-=\{f\in H^2(-1,1):f'(-1)=f'(1)=\Delta f/2\}.
+\begin{gathered}
+D(S_{\min})\dotplus \mathcal F
+=\{f\in H^2(-1,1):\\
+f'(-1)=f'(1)=\Delta f/2\}.
+\end{gathered}
 $$
 
 这是代数直和, 不要求两部分在 $L^2$ 中正交.
 
 **证明.**
 
-对 $f\in H^1(-1,1)$, 记连接两个端点的直线为
+记端点插值算子为 $P_{\partial}\colon H^1(-1,1)\to\mathcal F$. 它把 $f$ 送到连接两个端点的直线
 
 $$
 (P_{\partial}f)(x)=\frac{f(1)+f(-1)}2+\frac{\Delta f}2x.
@@ -72,7 +75,7 @@ $$
 
 若 $f\in H^2(-1,1)$ 满足上述边界条件, 则 $f-P_{\partial}f$ 的四个端点迹都为零, 故属于 $D(S_{\min})$. 反向包含已由上例证明. 又 $D(S_{\min})\cap\mathcal F=\{0\}$, 所以分解唯一.
 
-本题的四个端点迹是 $\gamma_{\partial} f=(f(-1),f'(-1),f(1),f'(1))$, 令 $E=\gamma_{\partial}\mathcal F$. 仿射函数由两个可任意指定的端值唯一确定, 故 $\dim E=2$. 由于 $S_{\max}$ 在 $\mathcal F$ 上为零, [[自伴边界条件与Hilbert空间框架#^lagrange-boundary|边界配对]]在 $E$ 上恒为零. 因此 $E$ 是由仿射零解确定的 Lagrangian 子空间. 由[[自伴边界条件与Hilbert空间框架#^min-max-adjoints|第 5 章的自伴判据]], 将 $S_{\max}$ 限制在满足 $\gamma_{\partial} f\in E$ 的函数上就得到一个自伴算子. 这正是上述域, 其核为 $\mathcal F$.
+本题的四个端点迹是 $\gamma_{\partial} f=(f(-1),f'(-1),f(1),f'(1))$, 令 $E=\gamma_{\partial}\mathcal F$. 仿射函数由两个可任意指定的端值唯一确定, 故 $\dim E=2$. 由于 $S_{\max}$ 在 $\mathcal F$ 上为零, [[自伴边界条件与Hilbert空间框架#^lagrange-boundary|边界配对 (5.8)]]在 $E$ 上恒为零. 因此 $E$ 是由仿射零解确定的 Lagrangian 子空间. 由[[自伴边界条件与Hilbert空间框架#^min-max-adjoints|命题 5.2 的自伴判据]], 将 $S_{\max}$ 限制在满足 $\gamma_{\partial} f\in E$ 的函数上就得到一个自伴算子. 这正是上述域, 其核为 $\mathcal F$.
 
 再证唯一性. 只要扩张 $T$ 对称, 就有 $S_{\min}\subseteq T\subseteq T^*\subseteq S_{\max}$. 若它保留 $1,x$ 为零解, 则对 $f\in D(T)$ 用这两个函数测试对称性, 得
 
@@ -87,7 +90,7 @@ $$
 
 > [!note] 定义 12.1. 移位 Krein 算子
 
-把[[#^krein-direct-sum|刚构造的未移位实现]]记为 $A_0$, 称为本区间上的 Krein 算子. 固定 $c>0$, 令 $A_c=A_0+cI$, 即
+把[[#^krein-direct-sum|推论 12.1 中的未移位实现]]记为 $A_0$, 称为本区间上的 Krein 算子. 固定 $c>0$, 令 $A_c=A_0+cI$, 即
 
 $$
 A_cf=-f''+cf,\qquad
@@ -110,6 +113,8 @@ $$
 
 ## 12.2 同一个区间上的三种实现
 
+^laplace-realizations
+
 在 $L^2(-1,1)$ 中, 同一个微分表达式 $-f''$ 配上不同的边界条件, 就得到不同的算子. 下表中 $T$ 指各列未移位的算子. 算子域由第一行的条件从 $H^2(-1,1)$ 中选出; 末行是能量型的定义域, 也是 $T+cI$ 的第一左定空间.
 
 先解 $Tf=0$. 代入 $f=a+bx$, Dirichlet 条件给出 $a=b=0$, Neumann 条件只要求 $b=0$, Krein 条件则对 $a,b$ 都没有限制. 移位后, 原来核中的非零向量都成为本征值 $c$ 的本征向量. 例如 $x$ 在 Neumann 和 Krein 两列的型域中都出现, 却只在后一列的算子域中出现.
@@ -122,6 +127,8 @@ $$
 | 型域 | $H_0^1(-1,1)$ | $H^1(-1,1)$ | $H^1(-1,1)$ |
 
 **表 12.1.** 三种边界条件下的核与能量型. 移位后, 型变为 $\mathfrak t[f]+c\|f\|_2^2$, 型域不变.
+
+^krein-realizations
 
 Dirichlet 一列由[[从L2展开到能量空间#^energy-domain-id|第 10 章的正弦展开]]平移缩放得到. 对 Neumann 一列, 取[[完备性与Fourier收敛#^sine-cosine-bases|含常数的余弦基]] $h_0=1/\sqrt2$, $h_n(x)=\cos(k_n(x+1))$, $k_n=n\pi/2$ ($n\ge1$). 记 $f_n=(f,h_n)_{L^2}$, $s_n(x)=\sin(k_n(x+1))$. 因 $s_n(\pm1)=0$, 对 $f\in H^1$ 分部积分得 $(f',s_n)_{L^2}=-k_nf_n$. 由 Parseval 等式,
 
@@ -318,39 +325,130 @@ $\mathcal H_c^1=H^1$ 中两端函数值可任取, 而 $\mathcal H_c^2=D(A_c)$ �
 
 ^krein-form-recovery
 
-固定 $f\in H^1$. 与[[从L2展开到能量空间#^energy-representation|正弦模型]]一样, $f\in D(A_c)$ 当且仅当存在 $w\in L^2$ 使 $q_c(f,g)=(w,g)_{L^2}$ 对所有 $g\in H^1$ 成立. 这里的测试空间没有零端值限制, 所以还能从配对中恢复端点斜率.
+> [!note] 定义 12.3. Krein 边界残差
+
+^krein-residual
+
+把两端的导数与割线斜率之差按先右后左的次序排成一列, 得到线性映射 $\mathcal B\colon H^2(-1,1)\to\mathbb C^2$,
+
+$$
+\mathcal Bf=\binom{\mathcal B_+f}{\mathcal B_-f}
+=\binom{f'(1)-\Delta f/2}{f'(-1)-\Delta f/2}.
+$$
+
+由[[自伴边界条件与Hilbert空间框架#^sobolev-traces|迹定理 5.1]], $\mathcal B$ 连续. 式 [[#^krein-domain|(12.1)]] 中的算子域就是 $\ker\mathcal B$.
+
+固定 $f\in H^1$. 与[[从L2展开到能量空间#^energy-representation|正弦模型 (推论 10.1)]]一样, $f\in D(A_c)$ 当且仅当存在 $w\in L^2$ 使 $q_c(f,g)=(w,g)_{L^2}$ 对所有 $g\in H^1$ 成立. 这里的测试空间没有零端值限制, 所以还能从配对中恢复端点斜率.
 
 事实上, 若存在这样的 $w$, 先取 $g\in C_c^\infty(-1,1)$, 得 $f''=cf-w\in L^2$ (弱导数), 故 $f\in H^2$. 现在对任意 $g\in H^1$ 分部积分:
 
 $$
-\begin{aligned}
-q_c(f,g)-(-f''+cf,g)_{L^2}
-&=\bigl(f'(1)-\Delta f/2\bigr)\overline{g(1)}\\
-&\quad-\bigl(f'(-1)-\Delta f/2\bigr)\overline{g(-1)}.
-\end{aligned}
+\begin{gathered}
+q_c(f,g)-(-f''+cf,g)_{L^2}\\
+=(\mathcal B_+f)\overline{g(1)}-(\mathcal B_-f)\overline{g(-1)}.
+\end{gathered}
 $$
 
-左边为零. 只取仿射测试函数已可独立指定两个端值, 所以右边的两个系数都为零. 这就是[[分数阶门槛与高阶相容多项式#^krein-residual|第 15 章的两项边界残差]]. 反之若 $f\in D(A_c)$, 同一公式给出 $q_c(f,g)=(A_cf,g)_{L^2}$.
+左边为零. 只取仿射测试函数已可独立指定两个端值, 所以 $\mathcal Bf=0$. 反之若 $f\in D(A_c)$, 同一公式给出 $q_c(f,g)=(A_cf,g)_{L^2}$.
 
 ### 12.5.2 同一最小算子的非负自伴扩张怎样比较
 
-仿射零解还决定了一个极值性质. 要比较不同定义域上的非负算子, 可先把它们都加上同一个 $cI$, 再比较定义在整个 $L^2$ 上的逆.
+^krein-extension-order
 
-> [!note] 命题 12.2. 移位后的逆算子比较
+[[#^krein-realizations|表 12.1]] 中的三个未移位算子 $T$ 有不同的定义域. 固定 $c>0$ 和 $h\in L^2(-1,1)$, 对各列分别解 $(T+cI)f=h$, 就可以比较 $(f,h)_{L^2}$. 若允许 $T$ 取 $S_{\min}$ 的任一非负自伴扩张, 表中的哪两列给出这个内积的最小值和最大值?
+
+> [!note] 命题 12.2. 移位逆的两侧界
 
 ^krein-inverse-order
+
+在 $L^2(-1,1)$ 中, 记未移位的 Dirichlet 实现为
+
+$$
+\begin{gathered}
+A_Df=-f'',\\
+D(A_D)=H^2(-1,1)\cap H_0^1(-1,1).
+\end{gathered}
+$$
 
 设 $T$ 是 $S_{\min}$ 的任一非负自伴扩张. 则对每个 $c>0$,
 
 $$
-0\le (T+cI)^{-1}\le A_c^{-1}.
+0\le (A_D+cI)^{-1}\le (T+cI)^{-1}\le A_c^{-1}.
 $$
 
-这里按二次型比较, 即对同一个 $h\in L^2$ 比较两个逆作用于 $h$ 后再与 $h$ 的内积.
+这里用的是有界自伴算子的型次序: $X\le Y$ 指对每个 $h\in L^2(-1,1)$ 都有 $(Xh,h)_{L^2}\le(Yh,h)_{L^2}$.
+
+移位逆的最小值和最大值分别在 $T=A_D$ 和 $T=A_0$ 时取到. 这两个算子分别是 $S_{\min}$ 的 Friedrichs 扩张和 Krein–von Neumann 扩张.
 
 **证明.**
 
-先证 $q_c(f,f)\le((T+cI)f,f)_{L^2}$ 对 $f\in D(T)$ 成立. 由[[自伴边界条件与Hilbert空间框架#^min-max-adjoints|伴随关系]], $T\subseteq S_{\max}$, 故 $f\in H^2$. 令 $z=f-P_{\partial}f\in H_0^1$. 用[[自伴边界条件与Hilbert空间框架#^zero-trace-closure|零迹逼近]]选 $z_j\in C_c^\infty(-1,1)$ 使 $z_j\to z$ 于 $H^1$. 各 $z_j$ 都属于 $D(S_{\min})$. 因为 $T\ge0$, 分部积分得
+#### (i) 从能量型的闭包得到 Dirichlet 实现.
+
+^krein-friedrichs
+
+对 $f,g\in D(S_{\min})$, 分部积分得
+
+$$
+\begin{gathered}
+(S_{\min}f,g)_{L^2}=(f',g')_{L^2},\\
+\|f\|_2^2+(S_{\min}f,f)_{L^2}=\|f\|_{H^1}^2.
+\end{gathered}
+$$
+
+型范数就是普通 $H^1$ 范数. 由 $C_c^\infty(-1,1)\subset D(S_{\min})\subset H_0^1$ 和[[自伴边界条件与Hilbert空间框架#^zero-trace-closure|零迹逼近 (命题 5.1)]] 可知, $D(S_{\min})$ 的完备化就是 $H_0^1$. 将 $(f',g')_{L^2}$ 连续延拓到 $H_0^1$, 就得到了这个型的闭包. 此时只保留了两个零端值, 不再要求两端的导数为零.
+
+对 $f\in H_0^1$, 若有 $w\in L^2$ 使 $(f',g')_{L^2}=(w,g)_{L^2}$ 对所有 $g\in H_0^1$ 成立, 用紧支撑光滑函数测试得 $-f''=w$, 故 $f\in H^2\cap H_0^1$. 反之, 对这样的 $f$ 分部积分, 因 $g(\pm1)=0$, 上式对 $w=-f''$ 成立. 这样由能量型的闭包确定的算子就是 $A_D$, 即 Friedrichs 扩张. 由定义域可见 $S_{\min}\subseteq A_D$, 由 $(A_Df,f)_{L^2}=\|f'\|_2^2$ 知 $A_D$ 非负, 自伴性则由[[自伴边界条件与Hilbert空间框架#^separated-adjoint|推论 5.1]] 保证.
+
+#### (ii) 把逆算子的二次型写成上确界.
+
+^krein-inverse-square
+
+令 $L=T+cI$. 它自伴且 $L\ge cI$. 由 $\|Lf\|_2\ge c\|f\|_2$ 和[[右定算子与左定空间#^selfadjoint-closed|闭性 (引理 11.1)]], 若 $Lf_j$ 收敛, 则 $f_j$ 也收敛且极限仍在 $D(L)$ 中, 所以 $\operatorname{ran}L$ 闭. 又由[[Green函数预解式与紧性#^real-surjectivity|定理 6.4 证明中的正交关系]], $(\operatorname{ran}L)^\perp=\ker L^*=\ker L=\{0\}$, 故 $L$ 满射且逆有界. 把 $L^{-1}h,L^{-1}k$ 代入 $L$ 的对称性等式, 得 $(L^{-1}h,k)_{L^2}=(h,L^{-1}k)_{L^2}$, 所以 $L^{-1}$ 自伴.
+
+固定 $h\in L^2$, 令 $v=L^{-1}h$. 对每个 $f\in D(T)$, 由 $Lv=h$ 和对称性,
+
+$$
+\begin{gathered}
+2\operatorname{Re}(h,f)_{L^2}-(Lf,f)_{L^2}\\
+=(v,h)_{L^2}-(L(f-v),f-v)_{L^2}.
+\end{gathered}
+$$
+
+所以左边在 $D(T)$ 上的上确界为 $(v,h)_{L^2}$, 在 $f=v$ 处取到.
+
+#### (iii) 在紧支撑光滑函数上取上确界.
+
+^krein-inverse-lower
+
+每个 $\varphi\in C_c^\infty(-1,1)$ 都属于 $D(S_{\min})$. 在 $f=\varphi$ 处, 上式左边与扩张的选择无关, 都等于
+
+$$
+\Phi_h(\varphi)=2\operatorname{Re}(h,\varphi)_{L^2}
+-\|\varphi'\|_2^2-c\|\varphi\|_2^2.
+$$
+
+对 Dirichlet 实现作同样的配方. 记 $u_D=(A_D+cI)^{-1}h$, 由 $\varphi-u_D\in D(A_D)$ 和分部积分,
+
+$$
+\begin{gathered}
+(u_D,h)_{L^2}-\Phi_h(\varphi)\\
+=\|\varphi'-u_D'\|_2^2+c\|\varphi-u_D\|_2^2.
+\end{gathered}
+$$
+
+因 $u_D\in H_0^1$, 由 (i) 中的零迹逼近, 可取 $\varphi_j\in C_c^\infty(-1,1)$ 使 $\varphi_j\to u_D$ 于 $H^1$, 右边随之趋于零. 再用 $\Phi_h(0)=0$ 和 (ii), 得
+
+$$
+0\le (u_D,h)_{L^2}
+=\sup_{\varphi\in C_c^\infty(-1,1)}\Phi_h(\varphi)
+\le (v,h)_{L^2}.
+$$
+
+#### (iv) 减去端点插值直线得到上界.
+
+^krein-inverse-upper
+
+先证 $q_c(f,f)\le(Lf,f)_{L^2}$ 对 $f\in D(T)$ 成立. 由[[自伴边界条件与Hilbert空间框架#^min-max-adjoints|伴随关系 (命题 5.2)]], $T=T^*\subseteq S_{\max}$, 故 $f\in H^2$. 令 $z=f-P_{\partial}f\in H_0^1$. 虽然 $z$ 未必属于 $D(T)$, 但可用[[自伴边界条件与Hilbert空间框架#^zero-trace-closure|命题 5.1]] 选 $z_j\in C_c^\infty(-1,1)$ 使 $z_j\to z$ 于 $H^1$. 各 $z_j$ 都属于 $D(S_{\min})$. 因为 $T\ge0$, 分部积分得
 
 $$
 \begin{aligned}
@@ -360,11 +458,9 @@ $$
 \end{aligned}
 $$
 
-最后一步用到 $f'-z'$ 是常数而 $\int_{-1}^1z'=0$. 由 [[#^krein-derivative-variance|(12.3)]], 加上 $c\|f\|_2^2$ 即得所需比较.
+最后一步用到 $f'-z'$ 是常数而 $\int_{-1}^1z'=0$. 由式 [[#^krein-derivative-variance|(12.3)]], 加上 $c\|f\|_2^2$ 即得所需比较.
 
-令 $L=T+cI$. 由 $\|Lf\|_2\ge c\|f\|_2$ 和[[右定算子与左定空间#^selfadjoint-closed|闭性]], 若 $Lf_j$ 收敛, 则 $f_j$ 也收敛且极限仍在 $D(L)$ 中, 所以 $\operatorname{ran}L$ 闭. 又由[[Green函数预解式与紧性#^real-surjectivity|实满射点判据证明中的正交关系]], $(\operatorname{ran}L)^\perp=\ker L^*=\ker L=\{0\}$, 故 $L$ 满射且逆有界. 把 $L^{-1}h,L^{-1}k$ 代入 $L$ 的对称性等式, 得 $(L^{-1}h,k)=(h,L^{-1}k)$, 所以 $L^{-1}$ 自伴.
-
-给定 $h\in L^2$, 取 $v=L^{-1}h$, $u=A_c^{-1}h$. 由[[#^krein-form-recovery|能量配对公式]],
+令 $u=A_c^{-1}h$. 对 (ii) 中的 $v$, 由[[#^krein-form-recovery|§12.5.1 的能量配对公式]],
 
 $$
 q_c(u,v)=(h,v)_{L^2}=(Lv,v)_{L^2}\ge q_c(v,v)\ge0.
@@ -373,23 +469,49 @@ $$
 于是
 
 $$
-0\le q_c(u-v,u-v)\le q_c(u,u)-(h,v)_{L^2}
-=(h,u)_{L^2}-(h,v)_{L^2},
+\begin{gathered}
+0\le q_c(u-v,u-v)\le q_c(u,u)-(h,v)_{L^2}\\
+=(u,h)_{L^2}-(v,h)_{L^2}.
+\end{gathered}
 $$
 
-这就证明了逆算子的次序. $\square$
+由[[#^krein-direct-sum|推论 12.1]] 和式 [[#^krein-energy|(12.2)]], $A_0$ 也是 $S_{\min}$ 的非负自伴扩张. 因此 $T=A_D$ 给出移位逆的最小值, $T=A_0$ 给出最大值.
+
+在 $S_{\min}$ 的所有非负自伴扩张中, 对每个 $c>0$ 都使移位逆最大的扩张称为 Krein–von Neumann 扩张. 上界表明 $A_0$ 有此性质. 这两个极值各自唯一确定相应的扩张. 事实上, 只要在某个固定的 $c>0$ 对所有 $h$ 达到同一端的界, 极化就给出相同的逆算子. 而当 $h$ 遍历 $L^2$ 时, $v=(T+cI)^{-1}h$ 遍历 $D(T)$, 且 $Tv=h-cv$. $\square$
+
+^shifted-extension
+
+**为什么要先扩张再移位?** 上述 $T+cI$ 恰好遍历 $S_{\min}+cI$ 的下界至少为 $c$ 的自伴扩张. 若只要求非负, 则可让[[#^krein-zero-modes|§12.1]] 中的双曲函数成为零解.
+
+事实上, 记 $N=\ker(S_{\max}+cI)$, 把 $S_{\max}+cI$ 限制在 $D(S_{\min})\dotplus N$ 上, 得到算子 $U$. 齐次解由左端初值唯一确定, 故 $\dim\gamma_{\partial} N=2$. 又 $S_{\max}$ 在 $N$ 上等于 $-cI$, 边界配对在 $\gamma_{\partial} N$ 上为零. 因 $D(S_{\min})=\ker\gamma_{\partial}$, 这个直和正是 $\gamma_{\partial} N$ 在迹映射下的原像. 由[[自伴边界条件与Hilbert空间框架#^min-max-adjoints|命题 5.2]] 知 $U-cI$ 自伴, 故 $U$ 自伴. 对 $z\in D(S_{\min})$, $y\in N$, 由 $Uy=0$ 得
+
+$$
+(U(z+y),z+y)_{L^2}=\|z'\|_2^2+c\|z\|_2^2\ge0.
+$$
+
+取 $0\ne y\in N$ 和 $d>0$. 由[[#^krein-inverse-square|命题 12.2 证明 (ii)]] 中的可逆性论证, $(U+dI)^{-1}$ 存在, 且把 $y$ 送到 $y/d$. 另一方面, 对 $A_c+dI=A_{c+d}$ 用[[#^krein-resolvent|定理 12.1]], 得
+
+$$
+\begin{gathered}
+((A_c+dI)^{-1}y,y)_{L^2}\\
+\le\frac{\|y\|_2^2}{c+d}<\frac{\|y\|_2^2}{d}\\
+=((U+dI)^{-1}y,y)_{L^2}.
+\end{gathered}
+$$
+
+因此 $A_c$ 不是 $S_{\min}+cI$ 的 Krein–von Neumann 扩张.
 
 ## 12.6 在左定空间中重新实现算子
 
 ^affine-projections
 
-固定移位 $c>0$. 对 $s\ge0$, 由[[右定算子与左定空间#^leftdef-operator|左定算子的定义]], $A_c$ 在 $\mathcal H_c^s$ 中的实现为
+固定移位 $c>0$. 对 $s\ge0$, 由[[右定算子与左定空间#^leftdef-operator|左定算子的定义 11.2]], $A_c$ 在 $\mathcal H_c^s$ 中的实现为
 
 $$
 D(A_{c,s})=\mathcal H_c^{s+2},\qquad A_{c,s}f=A_cf.
 $$
 
-事实上, 设 $f=\sum_j f_je_j\in\mathcal H_c^s$. 要使 $A_cf$ 有定义且仍属于这一层, 充要条件是 $\sum_j\lambda_j^s|\lambda_j f_j|^2=\sum_j\lambda_j^{s+2}|f_j|^2<\infty$. 由[[右定算子与左定空间#^leftdef-spectrum|第 11 章的酉等价]], $f\mapsto A_c^{s/2}f$ 将 $A_{c,s}$ 送回 $L^2$ 中的 $A_c$, 故 $A_{c,s}$ 自伴且下界为 $c$.
+事实上, 设 $f=\sum_j f_je_j\in\mathcal H_c^s$. 要使 $A_cf$ 有定义且仍属于这一层, 充要条件是 $\sum_j\lambda_j^s|\lambda_j f_j|^2=\sum_j\lambda_j^{s+2}|f_j|^2<\infty$. 由[[右定算子与左定空间#^leftdef-spectrum|定理 11.2 中的酉等价]], $f\mapsto A_c^{s/2}f$ 将 $A_{c,s}$ 送回 $L^2$ 中的 $A_c$, 故 $A_{c,s}$ 自伴且下界为 $c$.
 
 例如 $s=1$ 时, 要求 $f\in D(A_c)$ 且 $-f''+cf\in H^1$, 由 $f\in H^2$ 知后一条等价于 $f''\in H^1$. 因此
 
@@ -399,13 +521,15 @@ $$
 
 比第二层多出一阶弱导数, 没有多出一组边界条件.
 
-到 $s=2$ 时, 除了 $f$ 本身, $A_cf$ 也须满足 Krein 条件. 所以 $D(A_{c,2})=\mathcal H_c^4=D(A_c^2)$, 而非整个 $\mathcal H_c^2$. [[分数阶门槛与高阶相容多项式#^ch15-square-domain|第 15 章的平方域判据]]将把第二组条件写成对 $f''$ 的要求.
+到 $s=2$ 时, 除了 $f$ 本身, $A_cf$ 也须满足 Krein 条件. 所以 $D(A_{c,2})=\mathcal H_c^4=D(A_c^2)$, 而非整个 $\mathcal H_c^2$. 由[[分数阶门槛与高阶相容多项式#^ch15-square-domain|平方域判据 (15.1)]], 在普通 $H^4$ 中, 第二组条件可写成 $\mathcal B(f'')=0$.
+
+在[[#^krein-inverse-order|命题 12.2]] 的证明中, 减去端点插值直线 $P_{\partial}f$ 是为了让余项的两个端值为零. 若要从谱展开中去掉特征值 $c$ 的两个模态, 则须让余项与 $1,x$ 都正交. 这时要减去的是 $\Pi f$, 其中 $\Pi\colon L^2(-1,1)\to\mathcal F$ 是[[特征函数正交性与广义Fourier级数#^projection-affine-example|式 (4.1)]] 中的正交投影.
 
 > [!example] 例 12.4. 同一个多项式的端点插值与正交投影
 
 ^two-affine-maps
 
-取 $f(x)=(1-x^2)^2$. 因为 $f(\pm1)=f'(\pm1)=0$, 所以 $f\in\mathcal H_c^2$. [[边界相容多项式与稳定基#^affine-second-data|第 18 章]]用一条直线连接两个端点, 得到 $P_{\partial}f=0$. [[高阶左定空间中的构造与删项#^repeat-primitive|第 20 章]]则要求减去仿射函数后, 余项与 $1,x$ 都正交. 记[[特征函数正交性与广义Fourier级数#^projection-affine-example|到仿射函数空间的正交投影]]为 $\Pi$. 因为 $f$ 为偶函数, 它在 $x$ 方向的分量为零, 从而
+取 $f(x)=(1-x^2)^2$. 因为 $f(\pm1)=f'(\pm1)=0$, 所以 $f\in\mathcal H_c^2$. 按[[边界相容多项式与稳定基#^affine-second-data|引理 18.1]] 的做法连接两个端点, 得到 $P_{\partial}f=0$. 再算[[高阶左定空间中的构造与删项#^repeat-primitive|§20.2]] 中用到的正交投影. 因为 $f$ 是偶函数, 它在 $x$ 方向的分量为零, 从而
 
 $$
 \Pi f=\frac{(f,1)_{L^2}}{(1,1)_{L^2}}\,1
@@ -413,7 +537,7 @@ $$
 =1-\frac23+\frac15=\frac8{15}.
 $$
 
-改用左定内积会改变投影吗? 对 $g\in\mathcal H_c^s$ 和仿射函数 $v$, 由[[右定算子与左定空间#^eq-leftdef-scale|谱权公式]]和 $A_cv=cv$ 得
+改用左定内积会改变投影吗? 对 $g\in\mathcal H_c^s$ 和仿射函数 $v$, 由[[右定算子与左定空间#^eq-leftdef-scale|谱权公式 (11.1)]]和 $A_cv=cv$ 得
 
 $$
 (g,v)_{s,c}=c^s(g,v)_{L^2}.
@@ -427,7 +551,7 @@ $$
 
 对本例, $f-P_{\partial}f$ 的四个端点迹为零, 但平均值为 $8/15$; $f-\Pi f$ 的两个矩为零, 但两端的值均为 $-8/15$.
 
-[[#^two-affine-maps|这个多项式]]也能区分 $\mathcal H_c^2$ 和 $D(A_{c,2})$. 因为 $f''=12x^2-4$, 有 $\Delta(f'')=0$ 而 $f'''(\pm1)=\pm24$. 所以 $f''$ 不满足 Krein 条件, $f\notin D(A_{c,2})$. 反过来把阶数降低, 端点插值和正交投影是否仍然连续?
+[[#^two-affine-maps|例 12.4]] 中的多项式也能区分 $\mathcal H_c^2$ 和 $D(A_{c,2})$. 因为 $f''=12x^2-4$, 有 $\Delta(f'')=0$ 而 $f'''(\pm1)=\pm24$. 所以 $f''$ 不满足 Krein 条件, $f\notin D(A_{c,2})$. 反过来把阶数降低, 端点插值和正交投影是否仍然连续?
 
 > [!note] 命题 12.3. 端点插值与正交投影的连续范围
 
@@ -439,7 +563,7 @@ $$
 
 $\Pi$ 是到非零子空间 $\mathcal F$ 的正交投影, 故范数为 $1$. 映射 $v\mapsto(v(-1),v(1))$ 把 $\mathcal F$ 线性双射到 $\mathbb C^2$, 它与其逆在有限维空间上均有界. 因而 $P_{\partial}$ 有界当且仅当两个端点值泛函都有界.
 
-由[[#^krein-spectrum-table|本征函数表]], 归一化的余弦模态在两端的绝对值均为 $1$. 仅这一支就要求 $\sum_{n\ge1}n^{-2s}<\infty$, 即 $s>1/2$, 这是[[右定算子与左定空间#^scale-functional|有界泛函的谱判据]]给出的必要条件.
+由[[#^krein-spectrum-table|本征函数表 (12.4)]], 归一化的余弦模态在两端的绝对值均为 $1$. 仅这一支就要求 $\sum_{n\ge1}n^{-2s}<\infty$, 即 $s>1/2$, 这是[[右定算子与左定空间#^scale-functional|有界泛函的谱判据 (命题 11.2)]]给出的必要条件.
 
 为证充分性, 只须控制奇模态的归一化因子. 由 $n\pi<\mu_n<(n+1/2)\pi$, 有
 
@@ -480,11 +604,11 @@ $$
 
 ## 本章小结
 
-在最小域中加进两个仿射零解, 就确定了未移位的 Krein 边界条件. 再作正移位, 得到同一域上的 $A_c$. 负边界项扣除平均斜率的能量, 移位则给仿射方向正的权重. 第一左定空间允许全部 $H^1$ 函数, 第二左定空间则要求两条斜率条件. 因而[[正交多项式与Krein-Sobolev系#^polynomials-first-scale|第 13 章]]可先在第一层正交化全部多项式, 到第二层则须先检验边界相容性.
+在最小域中加进两个仿射零解, 就确定了未移位的 Krein 边界条件. 再作正移位, 得到同一域上的 $A_c$. 由[[#^krein-inverse-order|命题 12.2]], 所有非负自伴扩张的移位逆都介于 Dirichlet 和 Krein 两种实现的移位逆之间. 负边界项扣除平均斜率的能量, 移位则给仿射方向正的权重. 第一左定空间允许全部 $H^1$ 函数, 第二左定空间则要求两条斜率条件. 因而在第一层可按[[正交多项式与Krein-Sobolev系#^polynomials-first-scale|命题 13.2]] 正交化全部单项式, 到第二层则须先检验边界相容性.
 
 ## 标准参考与延伸阅读
 
-[[Zettl参考映射#^src-jones-ii|Jones–Littlejohn–Quintero Roba]], *Krein–Sobolev Orthogonal Polynomials II*, Axioms 14 (2025), 115. 第 1–2 节式 (2)–(4), (7)–(10) 给出能量型, 边界条件和谱表; 第 6 节式 (25) 及其后的内积可与习题 [[#习题 12.4|12.4]] 对照.
+[[Zettl参考映射#^src-jones-ii|Jones–Littlejohn–Quintero Roba]], *Krein–Sobolev Orthogonal Polynomials II*, Axioms 14 (2025), 115. 第 1–2 节式 (2)–(4), (7)–(10) 给出能量型, 边界条件和谱表; 第 6 节式 (25) 及其后的内积可与习题 [[#习题 12.4|12.4]] 对照. 两个极值扩张的一般结论见[[Zettl参考映射#^src-ash-krein|Ashbaugh 等人的定理 2.1 和式 (2.13)]].
 
 ## 习题解答
 

@@ -49,6 +49,17 @@ $$
 
 并取范数 $\|u\|_{H^k}^2=\sum_{j=0}^k\|u^{(j)}\|_2^2$.
 
+更一般地, 设 $J$ 是开区间, $u,v\in L^1_{\mathrm{loc}}(J)$, 即在每个内部紧区间上都可积. 对整数 $k\ge1$, 若
+
+^local-weak-derivatives
+
+$$
+\int_J v\phi=(-1)^k\int_J u\phi^{(k)}
+\qquad(\phi\in C_c^\infty(J)),
+$$
+
+则称 $v$ 为 $u$ 在 $J$ 上的 $k$ 阶弱导数, 记 $u^{(k)}=v$. 约定 $u^{(0)}=u$. 当 $u^{(j)}\in L^2(J)$ 对 $0\le j\le k$ 都成立时, 称 $u\in H^k(J)$, 仍用上面的范数.
+
 由实变函数中的积分基本定理, $u\in AC[a,b]$ 当且仅当存在 $g\in L^1$ 使 $u(x)=u(a)+\int_a^x g(t)\,dt$. 此时 $u$ 几乎处处可导且导数等于 $g$.
 
 **光滑台阶与截断.**
@@ -111,6 +122,8 @@ $$
 若 $h\in L^1_{\rm loc}(a,b)$ 对所有测试函数满足 $\int h\eta=0$, 代入[[#^smooth-cutoff|上述截断]] $\chi_\varepsilon$, 由控制收敛定理得 $\int_\alpha^\beta h=0$. 因内部区间任意, $h$ 的积分原函数为常数, 故 $h=0$ 几乎处处成立. 取 $h=w-c$ 即得所求表示; 取两个弱导数之差, 还得到弱导数的唯一性.
 
 反过来, 上述换序计算表明 $c+U$ 的弱导数是 $v$. 两个连续代表几乎处处相等就处处相等. 最后对 $u(x)-u(y)=\int_y^xu'$ 用 Cauchy–Schwarz 不等式, 即得 [[#^sobolev-holder|(5.1)]]. $\square$
+
+上述测试同样保证各阶弱导数在几乎处处意义下唯一. 若 $u^{(j-1)},u^{(j)}$ 都存在, 用 $\phi^\prime$ 测试前者得 $\int_Ju^{(j-1)}\phi^\prime=-\int_Ju^{(j)}\phi$. 反过来, 逐次用一阶定义也得到因子 $(-1)^k$.
 
 > [!note] 定理 5.1. Sobolev 完备性, 迹和分部积分
 
@@ -456,6 +469,21 @@ $$
 
 对这样的 $v$, 定义 $A^*v=w$. 若 $D(A)\subseteq D(A^*)$ 且 $A^*u=Au$ 对所有 $u\in D(A)$ 成立, 就称 $A$ 对称, 记作 $A\subseteq A^*$. 若两个定义域也相等, 就称 $A$ 自伴.
 
+对于稠定的对称算子 $S$, 若 $A$ 自伴且 $S\subseteq A$, 即 $D(S)\subseteq D(A)$ 且两者在 $D(S)$ 上的作用相同, 就称 $A$ 是 $S$ 的自伴扩张.
+
+若算子从一个 Hilbert 空间映入另一个, 伴随的定义只需把两边的内积放回各自的空间. 对引理 [[特征函数正交性与广义Fourier级数#^constraint-combinations|4.1]] 的 $T:D\subset H\to\mathbb C^m$, 有
+
+^adjoint-combinations
+
+$$
+\begin{gathered}
+D(T^*)=\mathcal C_T,\qquad T^*a=g_a,\\
+(\ker T)^\perp=T^*D(T^*).
+\end{gathered}
+$$
+
+前两式就是该引理中 $(Tf,a)_{\mathbb C^m}=(f,g_a)_H$ 的含义, 第三式来自它的结论. 这里不要求 $T$ 有界或满射.
+
 [[#^lagrange-boundary|Lagrange 恒等式]]只比较 $H^2$ 中的函数. 要用它反求伴随域, 须从伴随的定义先证 $v\in H^2$, 再看哪些边界数据能使配对恒为零. 这两步都在[[#^regular-coefficients|正则区间]]上进行.
 
 > [!note] 定义 5.6. 最小算子, 最大算子与边界数据
@@ -535,7 +563,7 @@ $$
 \mathcal D_p(H_0^2)=\operatorname{span}\{1,s\}^{\perp_2}.
 $$
 
-现在可对 $F_p g\in H^2$ 分部积分, 得 $(\mathcal D_p u,F_p g)_2=(u,g)_2$. 相减知 $v-F_p g$ 正交于 $\mathcal D_p(H_0^2)$. 有限维空间 $\operatorname{span}\{1,s\}$ 是闭的, 故由[[特征函数正交性与广义Fourier级数#习题 4.1 的解答|二重正交补公式]]得
+现在可对 $F_p g\in H^2$ 分部积分, 得 $(\mathcal D_p u,F_p g)_2=(u,g)_2$. 相减知 $v-F_p g$ 正交于 $\mathcal D_p(H_0^2)$. 有限维空间 $\operatorname{span}\{1,s\}$ 是闭的, 故由[[特征函数正交性与广义Fourier级数#^orthogonal-projection|定理 4.2 的二重正交补公式]]得
 
 $$
 v=F_p g+c_1+c_2s\in H^2,\qquad \mathcal D_p v=g.

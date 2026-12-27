@@ -12,9 +12,9 @@ status: self-reviewed
 
 本书面向已系统学过泛函分析的读者. 从正则边值问题出发, 先用紧预解算子得到本征函数展开, 再研究指定函数族的闭包、坐标与误差. 一维 Sobolev 空间、无界算子和离散谱演算随正文引入. 详见[[#证明阅读建议与预备知识说明|先修范围]].
 
-第二版 (v2.2.0, 2026-12-27) 共 20 章, 另有两篇选读专题和 130 道习题. 按[[#章节逻辑与阅读路线|两条路线]]顺读, 或从[[#沿一个问题回读|点值与删项问题]]、[[习题分类索引]]进入.
+第二版 (v2.3.0, 2026-12-27) 共 20 章, 另有两篇选读专题和 130 道习题. 按[[#章节逻辑与阅读路线|两条路线]]顺读, 或从[[#沿一个问题回读|点值与删项问题]]、[[习题分类索引]]进入.
 
-[第二版 v2.2.0 PDF](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/download/2026-12-27-v2.2.0/SL_Spectral_Theory_Lecture_Notes.pdf) · [第二版源码](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v2.2.0) · [第二版 v2.1.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v2.1.0) · [第二版 v2.0.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v2.0.0) · [第一版增订本 v1.1.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v1.1.0)
+[第二版 v2.3.0 PDF](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/download/2026-12-27-v2.3.0/SL_Spectral_Theory_Lecture_Notes.pdf) · [第二版源码](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v2.3.0) · [第二版 v2.2.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v2.2.0) · [第二版 v2.1.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v2.1.0) · [第二版 v2.0.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v2.0.0) · [第一版增订本 v1.1.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v1.1.0)
 
 [[SL · 正则问题与振荡|第 1–3 章　怎样从方程比较零点?]]
 
@@ -53,22 +53,22 @@ status: self-reviewed
 
 **沿一条直线读下去.** [[正则Sturm-Liouville问题#^eq-string-fix|修正端值]]时, 直线的斜率是导数的平均值. [[特征函数正交性与广义Fourier级数#^orthogonal-projection|正交投影]]解释了为什么从能量中扣去这一项. 同一个计算在[[边界条件与Krein模型#^krein-derivative-variance|式 (12.3)]]中给出两个仿射零模态, 逐段使用就得到[[谱逼近与最优子空间#^nodal-interpolation|均匀弦的最小能量插值]].
 
-主线可在[[高阶左定空间中的构造与删项#^finite-codim-selection|第 20.5 节]]收束. 专题一讨论奇异端点, 专题二讨论一般乘法模型和插值. 章内的星号表示可另读的证明或专题.
+两条路线共用[[特征函数正交性与广义Fourier级数#^legendre-common|§4.3.1 的 Legendre 正交基]]. 专题一从[[特征值渐近与Weyl公式#^integrable-ivp|可积系数的初值问题]]进入[[S1 奇异端点的选解#^weyl-endpoints|极限点与极限圆判别]]. 专题二用[[S2 一般左定理论与插值空间#^continuous-band|乘法算子的连续谱]]和[[S2 一般左定理论与插值空间#^sign-weight|变号权算例]]比较不同的谱表示. 课程主线在[[高阶左定空间中的构造与删项#^finite-codim-selection|第 20.5 节]]收束.
 
 ```mermaid
 flowchart TD
  A[1–3 弦、边界修正与相位] --> B[4–7 正交投影、自伴域与谱展开]
  B --> C[8–9 变分与 Weyl 渐近]
  B --> D[10–11 能量与幂域]
- C -.-> S1[专题一 奇异端点]
- D -.-> S1
+ C -.-> S1[专题一 极限点与极限圆]
+ B -.-> S1
  D --> E[12–16 指定多项式与约束]
  B --> E
  E --> F[17–18 投影与坐标]
  F --> G[19 同维最优误差]
  C --> G
  D --> G
- D -.-> S2[专题二 一般谱模型]
+ D -.-> S2[专题二 谱测度、插值与变号权]
  B --> I[19.2.4 振型的零点与最佳测点]
  C --> I
  G --> H[20.1–20.5 相容组合与删项]
@@ -90,10 +90,12 @@ $$
 现在可以沿三条线索继续读.
 
 1. **表示向量从哪里来?** 在原点两侧分别积分, 就能看出[[约束与删项后的完备性#^fig-trace-kernels|值迹与导数迹分别要求哪里发生跳跃]]. [[Green函数预解式与紧性#^green-inverse|第 6 章]]由跳跃构造 Green 核, [[特征值的变分刻画与单调性#^green-evaluation|第 8 章]]从点值表示回到核展开. [[约束与删项后的完备性#^krein-evaluation|第 16 章]]再用这个方法计算第一左定范数下的距离.
-2. **换一个范数, 哪些条件仍然连续?** [[右定算子与左定空间#^scale-functional|第 11 章]]把连续性化成一个加权级数的收敛性. 多个条件同时出现时, 先找出[[特征函数正交性与广义Fourier级数#^constraint-combinations|能连续延拓的组合]], 再用[[约束与删项后的完备性#^finite-dual|伴随算子]]识别哪些原点迹能保留. [[高阶左定空间中的构造与删项#^tail-functional|第 20 章]]用这个办法确定有限删项后留下的全部限制.
+2. **换一个范数, 哪些条件仍然连续?** [[右定算子与左定空间#^scale-functional|第 11 章]]把连续性化成一个加权级数的收敛性. 多个条件同时出现时, 先找出[[特征函数正交性与广义Fourier级数#^constraint-combinations|能连续延拓的组合]], 再用[[自伴边界条件与Hilbert空间框架#^adjoint-combinations|伴随算子]]识别哪些原点迹能保留. [[高阶左定空间中的构造与删项#^tail-functional|第 20 章]]用这个办法确定有限删项后留下的全部限制.
 3. **能任意逼近, 还要不要换基?** 若删去某个成员后余下的族仍然完备, 就没有连续泛函能单独提取它的系数. 从[[现代左定理论的阅读入口#^schauder-projections|第 17 章的部分和投影]]到[[边界相容多项式与稳定基#^coordinate-growth|第 18 章的删项距离]], 可以看出有限维坐标怎样逐渐失去稳定性. 用[[高阶左定空间中的构造与删项#习题 20.6|习题 20.6]]比较一种显式构造与最佳逼近. 若还想知道一组稳定的坐标究竟要用多少个原成员, 可对照[[边界相容多项式与稳定基#^thm-no-bounded-support|不限制初段]]和[[高阶左定空间中的构造与删项#^thm-section-support|逐步保留初段]]两种情形.
 
-在 Legendre 模型中, 多项式按次数正交化就得到[[右定算子与左定空间#^legendre-polynomial-basis|本征方向]]. 于是次数初段给出[[谱逼近与最优子空间#^legendre-width|同维最优空间]]. 换成 Krein 的边界条件, [[正交多项式与Krein-Sobolev系#^invariant-flag|不变子空间判据]]解释了这种对应为何失效. 若想从谱权算出各阶导数的系数, 见[[右定算子与左定空间#^sec-legendre-integer-energy|第 11.4.5 节]].
+在 Legendre 模型中, 多项式按次数正交化就得到[[特征函数正交性与广义Fourier级数#^legendre-polynomial-basis|本征方向]]. 于是次数初段给出[[谱逼近与最优子空间#^legendre-width|同维最优空间]]. 换成 Krein 的边界条件, [[正交多项式与Krein-Sobolev系#^invariant-flag|不变子空间判据]]解释了这种对应为何失效. 若想只用最高阶加权导数判定整数层, 再由谱权算出内积系数, 见[[右定算子与左定空间#^sec-legendre-integer-energy|第 11.4.5 节]].
+
+同一最小算子有哪些非负自伴扩张? [[边界条件与Krein模型#^krein-extension-order|第 12.5.2 节]] 由移位逆的两侧界认出 Friedrichs 与 Krein–von Neumann 扩张. 在逼近问题中, [[约束与删项后的完备性#^finite-moment-gram|有限个矩的最小表示范数]]又给出[[现代左定理论的阅读入口#^coordinate-moments|删项距离的倒数]].
 
 想进一步比较首项常数时, 可选读[[高阶左定空间中的构造与删项#^sharp-width-ratio|第 20.3.1 节]]. 要了解采样位置与保留次数的作用, 可从[[谱逼近与最优子空间#^sec-left-grid|左半区间采样]]、[[高阶左定空间中的构造与删项#^sec-alternate-ball|第 20.6.5 节]]的整球误差与[[高阶左定空间中的构造与删项#^stable-support|第 20.7 节]]的稳定换基中任选一个问题, 再读[[项目文档映射表#三个定量结论及其边界|书末研究进展]].
 

@@ -103,9 +103,29 @@
 
 ^src-chm
 
+## 从算例读到一般定理
+
+**可积系数与奇异端点.** J. Eckhardt, F. Gesztesy, R. Nichols and G. Teschl, [Weyl–Titchmarsh Theory for Sturm–Liouville Operators with Distributional Potentials](https://arxiv.org/pdf/1208.4677v3), 定理 2.2、引理 4.1–4.2 和推论 4.3. 取该文的系数 $s=0$, 拟导数就是 $pu'$. 式 (10.1)–(10.3) 取初始角为零时, 右、左 Weyl 系数的符号与[[S1 奇异端点的选解#^weyl-data|§S1.4.1]] 相同.
+
+^src-egnt-weyl
+
+**Legendre 的整数层.** V. Domínguez, N. Heuer and F.-J. Sayas, [Hilbert Scales and Sobolev Spaces Defined by Associated Legendre Functions](https://arxiv.org/pdf/0909.4266v1#page=14), 第 2 节及第 5 节定理 5.1. 该文用 $m$ 表示连带 Legendre 函数的阶, $k$ 表示空间的阶. 取其 $m=0$, $k$ 为本书的正整数层数, 则 $X_0^k$ 的最高阶条件正是 $(1-x^2)^{k/2}u^{(k)}\in L^2$.
+
+^src-dhs-legendre
+
+$$
+1+n(n+1)\le(2n+1)^2\le4(1+n(n+1)).
+$$
+
+因此固定层数时两组谱权给出同一集合, 范数等价. 本书[[右定算子与左定空间#^eq-legendre-integer-coefficients|式 (11.5)]]的系数对应移位 $+I$. 关于整数层内积与 Legendre–Stirling 数, 另见 W. N. Everitt, L. L. Littlejohn and R. Wellman, [Legendre Polynomials, Legendre–Stirling Numbers, and the Left-Definite Spectral Analysis of the Legendre Differential Expression](https://doi.org/10.1016/S0377-0427%2802%2900582-4), *J. Comput. Appl. Math.* 148 (2002), 213–238.
+
+**非负扩张的次序.** M. S. Ashbaugh, F. Gesztesy, M. Mitrea, R. Shterenberg and G. Teschl, [The Krein–von Neumann Extension and Its Connection to an Abstract Buckling Problem](https://arxiv.org/pdf/0907.1439v2#page=4), 定理 2.1. 该文式 (2.6) 比较扩张本身, 式 (2.13) 比较正移位后的逆, 两者的方向相反. 本书[[边界条件与Krein模型#^krein-inverse-order|命题 12.2]]对区间上的最小算子直接证明后一种次序.
+
+^src-ash-krein
+
 ## 理论来源层次说明
 
-[[#^src-littlejohn-wellman|Littlejohn–Wellman]]研究正下界自伴算子生成的左定空间. [[#^src-fg-hl|Fischbacher 等]]第 1 节注 1.2 区分这一定义与允许变号权的左定边值问题. 本书的[[右定算子与左定空间#^legendre-scale|Legendre 算例]]从谱系数推出前两层的积分内积和域, 零通量算子域可与该文式 (1.12)–(1.13) 对读. [[右定算子与左定空间#^legendre-integer-energy|命题 11.3]] 从多项式本征方程递推整数层的内积系数, 适用于已属于相应谱域的向量.
+[[#^src-littlejohn-wellman|Littlejohn–Wellman]] [12]研究有正下界的自伴算子生成的左定空间. [[#^src-fg-hl|Fischbacher 等]] [13]第 1 节注 1.2 区分这一定义与允许变号权的左定边值问题, 两种用法见[[右定算子与左定空间#^left-definite-terminology|§11.1]] 和[[S2 一般左定理论与插值空间#^sign-weight|§S2.4.1]]. Legendre 零通量域见 [13] 式 (1.12)–(1.13). 本书在定理 [[右定算子与左定空间#^legendre-weighted-scale|11.3]] 中直接计算前两层, 命题 [[右定算子与左定空间#^legendre-integer-energy|11.3]] 则给出所有整数层的域和内积.
 
 Hilbert 空间的正交投影, 基与稳定性属于经典理论. 第 17 章的基概念与刻画可对照 C. Heil, *A Basis Theory Primer*, 1998 年电子稿, Definition 4.2(a), Definition 4.5, Theorem 4.11 与 Theorem 11.9(a), (d), [电子稿](https://heil.math.gatech.edu/papers/bases.pdf). 这里的编号按该电子稿, 与 2011 年扩充版有别.
 
@@ -113,7 +133,7 @@ Hilbert 空间的正交投影, 基与稳定性属于经典理论. 第 17 章的�
 
 [[#^src-jones-ii|Jones 等人]]在第 6 节提出第二左定空间的多项式稠密性问题. 第 14–16 章的稠密性、门槛和删项分类等证明来自下列手稿 [17]–[22]. [[约束与删项后的完备性#^formal-transport|两种形式矩的关系]]由书中的边界残差和多项式逆直接导出. 谱表示、插值与扩张理论的引文见[[S2 一般左定理论与插值空间#^modern-entry|专题二]].
 
-由对偶与正交分解可得单泛函闭包判据 (定理 [[特征函数正交性与广义Fourier级数#^kernel-dichotomy|4.1]]), 多重约束判据 (引理 [[特征函数正交性与广义Fourier级数#^constraint-combinations|4.1]], [[约束与删项后的完备性#^finite-dual|16.4]]) 和有限矩阵判据 (引理 [[约束与删项后的完备性#^finite-moment-gram|16.5]]). 第 8–10 章的核展开、移动零点与 Fourier 误差, 专题一的端点算例及第 18–20 章的逼近结果均在书内证明. 例如, 定理 [[谱逼近与最优子空间#^nodal-sampling|19.3]] 由点值表示与振荡定理确定测点, 引理 [[谱逼近与最优子空间#^disk-zeros|19.3]] 则以圆盘估计处理左半区间采样. 在第 20 章, 引理 [[高阶左定空间中的构造与删项#^muntz-transfer|20.4]] 的积分映射传递稠密性, 引理 [[高阶左定空间中的构造与删项#^strip-estimates|20.5]] 的微分变换配合 Müntz 型距离公式估计整球误差.
+由对偶与正交分解可得单泛函闭包判据 (定理 [[特征函数正交性与广义Fourier级数#^kernel-dichotomy|4.1]]), 多重约束判据 (引理 [[特征函数正交性与广义Fourier级数#^constraint-combinations|4.1]])、第二层原点迹的分类 (引理 [[约束与删项后的完备性#^finite-dual|16.4]]) 和有限矩阵判据 (引理 [[约束与删项后的完备性#^finite-moment-gram|16.5]]). 第 8–10 章的核展开、移动零点与 Fourier 误差, 专题一的端点算例及第 18–20 章的逼近结果均在书内证明. 例如, 定理 [[谱逼近与最优子空间#^nodal-sampling|19.3]] 由点值表示与振荡定理确定测点, 引理 [[谱逼近与最优子空间#^disk-zeros|19.3]] 则以圆盘估计处理左半区间采样. 在第 20 章, 引理 [[高阶左定空间中的构造与删项#^muntz-transfer|20.4]] 的积分映射传递稠密性, 引理 [[高阶左定空间中的构造与删项#^strip-estimates|20.5]] 的微分变换配合 Müntz 型距离公式估计整球误差.
 
 积分截断的相对损失与固定缺项的距离见推论 [[边界相容多项式与稳定基#^integrated-sharp-projections|18.2]], [[边界相容多项式与稳定基#^fixed-deletion-limit|18.3]]. [[高阶左定空间中的构造与删项#^sharp-width-ratio|§20.3.1]] 比较相容空间与同维最优空间, 推论 [[高阶左定空间中的构造与删项#^critical-p-four|20.1]] 用插值求临界删项速度. 书末[[项目文档映射表#三个定量结论及其边界|三个定量问题的后续结论]]引自 [24]–[27]. 其中 [27] 固定隔项空间再增添同数目的方向, 第 19 章则从头选择整个试探空间.
 

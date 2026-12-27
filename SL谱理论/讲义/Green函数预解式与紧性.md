@@ -151,7 +151,7 @@ $$
 
 ^green-wronskian
 
-令 $W=\varphi\psi'-\varphi'\psi$, 则 $D=pW$ 是非零常数.
+令 $W=\varphi\psi'-\varphi'\psi$, 则加权 Wronskian $W_p=W_p(\varphi,\psi)=pW$ 是非零常数.
 
 **证明.**
 
@@ -162,20 +162,22 @@ $$
 =\varphi(q-\zeta r)\psi-(q-\zeta r)\varphi\psi=0.
 $$
 
-若 $D=0$, 在同一点取两解的数据 $(y,py')$, 所得两个向量线性相关. 由初值唯一性, 两解互为常数倍. 于是 $\varphi$ 同时满足两端条件, 与齐次问题只有零解矛盾. $\square$
+若 $W_p=0$, 在同一点取两解的数据 $(y,py')$, 所得两个向量线性相关. 由初值唯一性, 两解互为常数倍. 于是 $\varphi$ 同时满足两端条件, 与齐次问题只有零解矛盾. $\square$
 
-固定 $t\in(a,b)$. 两段解要在 $t$ 处连续, 而通量的右极限减去左极限须为 $-1$, 才能在 $-(py')'$ 中产生单位点源. 因此先将左右解分别乘以 $\psi(t),\varphi(t)$ 以接合函数值. 此时通量跳量恰为[[#^green-wronskian|常数]] $D$, 再乘以 $-1/D$ 即可.
+固定 $t\in(a,b)$. 两段解要在 $t$ 处连续, 而通量的右极限减去左极限须为 $-1$, 才能在 $-(py')'$ 中产生单位点源. 因此先将左右解分别乘以 $\psi(t),\varphi(t)$ 以接合函数值. 此时通量跳量恰为[[#^green-wronskian|常数]] $W_p$, 再乘以 $-1/W_p$ 即可.
 
 > [!note] 定义 6.2. Green 核
 
 固定源点 $t$, 在它左边用 $\varphi$, 右边用 $\psi$. 对 $a\le x,t\le b$, 定义
 
 $$
-G_\zeta(x,t)=-\frac1D
+\begin{gathered}
+G_\zeta(x,t)=-\frac1{W_p}\\
 \begin{cases}
 \varphi(x)\psi(t),&x\le t,\\
 \varphi(t)\psi(x),&t\le x.
 \end{cases}
+\end{gathered}
 \tag{6.1}
 $$
 
@@ -214,10 +216,10 @@ $$
 
 **证明.**
 
-在 $x=t$ 处两段的函数值同为 $-\varphi(t)\psi(t)/D$, 故 $G$ 连续. 交换 $x,t$ 不改核值. 左右两段分别是 $\varphi,\psi$ 的常数倍, 故满足齐次方程和各自的端点条件. 由 $D=pW$, 导数跳量为
+在 $x=t$ 处两段的函数值同为 $-\varphi(t)\psi(t)/W_p$, 故 $G$ 连续. 交换 $x,t$ 不改核值. 左右两段分别是 $\varphi,\psi$ 的常数倍, 故满足齐次方程和各自的端点条件. 由 $W_p=pW$, 导数跳量为
 
 $$
--\frac{\varphi(t)\psi'(t)-\varphi'(t)\psi(t)}D=-\frac1{p(t)}.
+-\frac{\varphi(t)\psi'(t)-\varphi'(t)\psi(t)}{W_p}=-\frac1{p(t)}.
 $$
 
 把测试积分拆成 $[a,t]$ 和 $[t,b]$ 两段, 分别将 $\eta'$ 上的导数移到 $pG_x$ 上. 两段内部的积分由齐次方程消去, 外端项因 $\eta$ 有紧支撑而为零. 在 $t$ 处, 左段贡献上端项, 右段贡献下端项, 所以剩下的是
@@ -254,20 +256,24 @@ $T$ 是 $A-\zeta I:D(A)\to H$ 的双侧逆, 并且 $T:H\to H^2(a,b)$ 有界.
 给定 $f\in H$, 令 $F=rf$, 则 $\|F\|_2\le\sqrt{\max r}\,\|f\|_r$. 为验证 $y=Tf$ 属于算子域, 将 [[#^green-resolvent|(6.2)]] 在 $t=x$ 处分开:
 
 $$
-y(x)=-\frac1D\left[\psi(x)\int_a^x\varphi(t)F(t)\,dt
-+\varphi(x)\int_x^b\psi(t)F(t)\,dt\right].
+\begin{gathered}
+y(x)=-\frac1{W_p}\bigl[\psi(x)\int_a^x\varphi(t)F(t)\,dt\\
++\varphi(x)\int_x^b\psi(t)F(t)\,dt\bigr].
+\end{gathered}
 $$
 
 两个变限积分都是绝对连续函数. 在方括号内逐项求导, 由积分上限和下限产生的两项 $\psi(x)\varphi(x)F(x)$ 和 $-\varphi(x)\psi(x)F(x)$ 几乎处处抵消, 故
 
 $$
-y'(x)=-\frac1D\left[\psi'(x)\int_a^x\varphi F
-+\varphi'(x)\int_x^b\psi F\right].
+\begin{gathered}
+y'(x)=-\frac1{W_p}\bigl[\psi'(x)\int_a^x\varphi F\\
++\varphi'(x)\int_x^b\psi F\bigr].
+\end{gathered}
 $$
 
 右边仍绝对连续. 对变限积分用 Cauchy–Schwarz 不等式, 得 $\|y\|_\infty+\|y'\|_\infty\le C\|f\|_r$, 其中 $C$ 只依赖于区间, 系数, 边界条件和 $\zeta$.
 
-再对 $py'$ 求导时, 两个变限积分贡献的项不再抵消. 此时 $F(x)$ 的系数为 $-p(\psi'\varphi-\varphi'\psi)/D=-1$. 其余项用齐次方程化简, 得
+再对 $py'$ 求导时, 两个变限积分贡献的项不再抵消. 此时 $F(x)$ 的系数为 $-p(\psi'\varphi-\varphi'\psi)/W_p=-1$. 其余项用齐次方程化简, 得
 
 $$
 (py')'=(q-\zeta r)y-F.
@@ -388,7 +394,7 @@ $$
 
 ^dirichlet-kernel
 
-在 $[0,1]$ 上解 $-y''=f$, $y(0)=y(1)=0$. 取 $\zeta=0$, 齐次方程的仿射解在两端为零, 因而恒为零. 选 $\varphi(x)=x$, $\psi(x)=1-x$, 则 $D=-1$, 由 [[#^green-formula|(6.1)]] 得
+在 $[0,1]$ 上解 $-y''=f$, $y(0)=y(1)=0$. 取 $\zeta=0$, 齐次方程的仿射解在两端为零, 因而恒为零. 选 $\varphi(x)=x$, $\psi(x)=1-x$, 则 $W_p=-1$, 由 [[#^green-formula|(6.1)]] 得
 
 $$
 G_0(x,t)=\begin{cases}x(1-t),&x\le t,\\t(1-x),&t\le x.\end{cases}
@@ -403,7 +409,11 @@ $$
 对 $-y''$ 在 $[0,1]$ 的 Neumann 问题, 常数在核中, 因而 $A^{-1}$ 不存在. 对 $A+\kappa^2I$, $\kappa>0$, 取
 
 $$
-\varphi(x)=\cosh(\kappa x),\quad \psi(x)=\cosh(\kappa(1-x)),\quad D=-\kappa\sinh\kappa.
+\begin{gathered}
+\varphi(x)=\cosh(\kappa x),\\
+\psi(x)=\cosh(\kappa(1-x)),\\
+W_p=-\kappa\sinh\kappa.
+\end{gathered}
 $$
 
 因此
@@ -418,13 +428,13 @@ $$
 
 ^origin-green
 
-对 $[-1,1]$ 上的 $-y''$, 左端 $y'(-1)=y(-1)$, 右端 $y'(1)=0$. 取 $\zeta=0$, 左右解为 $\varphi(x)=2+x$, $\psi(x)=1$, 所以 $D=-1$. 用 [[#^green-formula|(6.1)]] 得
+对 $[-1,1]$ 上的 $-y''$, 左端 $y'(-1)=y(-1)$, 右端 $y'(1)=0$. 取 $\zeta=0$, 左右解为 $\varphi(x)=2+x$, $\psi(x)=1$, 所以 $W_p=-1$. 用 [[#^green-formula|(6.1)]] 得
 
 $$
 G_0(x,t)=2+\min\{x,t\},\qquad G_0(x,0)=2+\min\{x,0\}.
 $$
 
-因此[[特征函数正交性与广义Fourier级数#^energy-point-kernel|原点取值的表示元]]正是这个核在 $t=0$ 的截面, 它的导数跳量是 $-1$. 任意内点 $t$ 的情形可与[[特征函数正交性与广义Fourier级数#习题 4.6 的解答|能量内积下的直接计算]]对照.
+因此[[特征函数正交性与广义Fourier级数#^energy-point-kernel|原点取值的表示元 (命题 4.2)]]正是这个核在 $t=0$ 的截面, 它的导数跳量是 $-1$. 任意内点 $t$ 的情形可与[[特征函数正交性与广义Fourier级数#习题 4.6|习题 4.6]] 中的直接计算对照.
 
 ## 6.6 习题
 
@@ -498,7 +508,7 @@ $$
 
 [[#习题 6.2|返回题目]]
 
-**[基础]** 由[[自伴边界条件与Hilbert空间框架#^boundary-dictionary|右端的符号约定]], 取 $\varphi(x)=x$, $\psi(x)=2-x$, 则 $\psi'(1)+\psi(1)=0$, $D=W=-2$. 故
+**[基础]** 由[[自伴边界条件与Hilbert空间框架#^boundary-dictionary|右端的符号约定]], 取 $\varphi(x)=x$, $\psi(x)=2-x$, 则 $\psi'(1)+\psi(1)=0$, $W_p=W=-2$. 故
 
 $$
 G_0(x,t)=\frac12\begin{cases}x(2-t),&x\le t,\\t(2-x),&t\le x.\end{cases}

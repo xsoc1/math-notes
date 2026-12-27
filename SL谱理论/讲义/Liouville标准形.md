@@ -403,130 +403,11 @@ $$
 
 ### 2.2.3 相位的参数单调性与特征值的存在性
 
-> [!note] 定理 2.2. 相位单调性
-
-^prufer-parameter
-
-设 $Q$ 连续有界, $\theta(s,\lambda)$ 由与参数无关的初值 $\theta(0,\lambda)=\alpha'$ 确定. 则对每个固定的 $s\in(0,\ell_{\mathrm L}]$, $\theta(s,\lambda)$ 关于 $\lambda$ 严格递增.
-
-**证明.**
-
-在[[#^prufer-phase|命题 2.1]]的相位方程中, 右端对 $\theta,\lambda$ 的偏导数连续, 且在每个紧的 $\lambda$ 区间上对所有 $s,\theta$ 一致有界. 因而右端对 $\theta$ 全局 Lipschitz. 由本节末的[[#^ode-parameter-dependence|引理 2.2]], 相位对 $\lambda$ 连续可微. 记 $D=\partial_\lambda\theta$, 则
-
-$$
-\begin{aligned}
-D'&=bD+\sin^2\theta,\\
-b(s,\lambda)&=[\lambda+Q(s)-1]\\
-&\quad\cdot\sin(2\theta(s,\lambda)).
-\end{aligned}
-\tag{2.30}
-$$
-
-初始角固定, 故 $D(0,\lambda)=0$. 乘以积分因子 $\exp(-\int_0^s b(u,\lambda)\,du)$ 并积分得
-
-$$
-\begin{gathered}
-D(s,\lambda)\\
-=\int_0^s \exp\!\left(\int_t^s b(u,\lambda)\,du\right)\\
-\qquad\cdot\sin^2\theta(t,\lambda)\,dt>0.
-\end{gathered}
-\tag{2.31}
-$$
-
-事实上, 指数因子恒正. 若积分为零, 则 $\sin\theta$ 在 $[0,s]$ 上恒为零, 连续的 $\theta$ 只能为常数, 与相位方程给出的 $\theta'=1$ 矛盾. $\square$
-
-记右端相位为
-
-$$
-w(\lambda):=\theta(\ell_{\mathrm L},\lambda).
-\tag{2.32}
-$$
-
-单调性保证每个水平至多到达一次. 要使所有充分高的水平都能达到, 还须证明 $w$ 向上无界.
-
-> [!note] 引理 2.1. 右端相位的增长
-
-^prufer-growth
-
-设 $Q\in C[0,\ell_{\mathrm L}]$, 左端初值 $\theta(0,\lambda)=\alpha'$ 固定. 则
-
-$$
-\lim_{\lambda\to+\infty}\theta(\ell_{\mathrm L},\lambda)=+\infty.
-\tag{2.33}
-$$
-
-**证明.**
-
-相位在 $\theta=k\pi$ 处的速度总是 $1$. 要看它能否转过任意多个半圈, 估计转过一个半圈所需的时间即可. 取 $\lambda>-\min Q$, 令 $\kappa=\sqrt{\lambda+\min Q}$. 由相位方程,
-
-$$
-\theta'\ge g_\kappa(\theta),\qquad
-g_\kappa(u)=\cos^2u+\kappa^2\sin^2u>0.
-\tag{2.34}
-$$
-
-函数 $1/g_\kappa$ 以 $\pi$ 为周期. 在 $(-\pi/2,\pi/2)$ 上令 $v=\tan u$, 得
-
-$$
-\int_{\alpha'}^{\alpha'+\pi}\frac{du}{g_\kappa(u)}
-=\int_{-\infty}^{+\infty}\frac{dv}{1+\kappa^2v^2}
-=\frac{\pi}{\kappa}.
-\tag{2.35}
-$$
-
-固定正整数 $j$. 若右端相位不超过 $\alpha'+j\pi$, 则因 $\theta$ 严格递增,
-
-$$
-\ell_{\mathrm L}\le\int_0^{\ell_{\mathrm L}}\frac{\theta'}{g_\kappa(\theta)}\,ds
-=\int_{\alpha'}^{\theta(\ell_{\mathrm L},\lambda)}\frac{du}{g_\kappa(u)}
-\le\frac{j\pi}{\kappa}.
-\tag{2.36}
-$$
-
-但 $\lambda\to+\infty$ 时右端趋于零. 因此对每个 $j$, 只要 $\lambda$ 充分大就有 $\theta(\ell_{\mathrm L},\lambda)>\alpha'+j\pi$. $\square$
-
-> [!note] 定理 2.3. 特征值存在性
-
-^phase-levels
-
-设 $Q\in C[0,\ell_{\mathrm L}]$. 则 $w(\lambda)=\theta(\ell_{\mathrm L},\lambda)$ 连续且严格递增, 并在 $\lambda\to+\infty$ 时趋于 $+\infty$. 因此对每个充分大的整数 $k$, 方程
-
-$$
-w(\lambda)=\beta'+k\pi
-\tag{2.37}
-$$
-
-恰有一个解, 可记为 $\lambda^{(k)}$. 这些解随相位整数 $k$ 增大而趋于 $+\infty$.
-
-**证明.**
-
-由[[#^prufer-parameter|定理 2.2]]及其证明, $w$ 连续且严格递增. 由[[#^prufer-growth|引理 2.1]], 只要 $\beta'+k\pi>w(0)$, 介值定理便给出唯一的正解. 若这些解有共同上界 $B$, 就有 $\beta'+k\pi\le w(B)$, 与 $k$ 可以任意大矛盾. 解随 $k$ 严格递增, 故趋于正无穷. $\square$
-
-若某个水平等于 $w(0)$, 它对应零特征值; 更低的水平若能达到, 则对应负特征值. 例如 $Q=0$ 且两端取 Neumann 条件时, $\alpha'=\beta'=\pi/2$. 常数解的相位恒为 $\pi/2$, 所以 $k=0$ 对应 $\lambda=0$. 此例中分部积分排除了负特征值, 因而这就是全谱的第一项.
-
-> [!note] 推论 2.2. 两端 Dirichlet 条件下的结点计数
-
-^phase-dirichlet-count
-
-若 $\lambda+Q(s)>0$ 在 $[0,\ell_{\mathrm L}]$ 上成立, 则 $\theta(s,\lambda)$ 关于 $s$ 严格递增. 若又有 $\theta(0,\lambda)=0$, $\theta(\ell_{\mathrm L},\lambda)=k\pi$, $k$ 为正整数, 则该解是两端 Dirichlet 问题的特征函数, 在 $(0,\ell_{\mathrm L})$ 内恰有 $k-1$ 个零点.
-
-**证明.**
-
-当 $\lambda+Q>0$ 时, $\theta'=\cos^2\theta+(\lambda+Q)\sin^2\theta>0$, 故 $\theta$ 严格递增. 由 $\varphi=\rho\sin\theta$ 和 $\rho>0$, 两端相位条件给出 $\varphi(0)=\varphi(\ell_{\mathrm L})=0$. 在开区间内, 相位经过 $\pi,2\pi,\dots,(k-1)\pi$ 各一次, 共 $k-1$ 个零点. $\square$
-
-> [!example] 例 2.3. 相位在竖直方向仍有定义
-
-取 $Q=-1$, $\lambda=1$. 解 $\varphi\equiv1$ 对应 $\theta\equiv\pi/2$. 比值 $\varphi/\varphi'$ 无处有定义, 但向量 $(\varphi',\varphi)=(0,1)$ 始终向上, 相位方程也给出 $\theta'=0$. 这说的是相位不随 $s$ 改变. 若固定左端角而增大 $\lambda$, 右端相位仍严格增大.
-
-即使 $\lambda+Q$ 变号, 在 $\theta=k\pi$ 处仍有 $\theta'=1$. 这决定了相位穿过这些水平的方向. 上面的推论在已知两端相位时给出了内部零点数. 若给定的是从最低特征值起算的谱序号 $n$, 还要确定它对应的右端相位.
-
-[[完备性与Fourier收敛#^dirichlet-oscillation|Dirichlet 振荡定理 7.3]]将直接用原变量中 $(pu',u)$ 的辐角完成这一步, 只需 $p\in C^1$, $q,r$ 连续且 $p,r>0$. 对标准形的一般分离条件, 左端初角固定为 $\alpha'$ 后, 整数 $k$ 与 $n$ 的关系见[[特征值渐近与Weyl公式#^moving-end-phase-index|引理 9.4]].
-
 ^ode-variation
 
-[[#^prufer-parameter|定理 2.2]]的证明中, 为什么能对相位方程求导? 把参数改变 $h$ 后, 可先用变分方程写出解的一阶近似, 再把它代回原方程估计误差.
+右端相位怎样随谱参数变化? 我们要比较的是同一点处两条相位曲线的高度, 而不是一条曲线沿弦的斜率. 先求解对参数的导数. 把参数改变 $h$ 后, 用线性变分方程写出一阶近似, 再代回原方程估计余项.
 
-> [!note] 引理 2.2. 初值问题的参数变分
+> [!note] 引理 2.1. 初值问题的参数变分
 
 ^ode-parameter-dependence
 
@@ -592,7 +473,127 @@ $$
 
 现在 $Y^{\xi+h}\to Y^\xi$ 一致, 故 $A^{\xi+h},B^{\xi+h}$ 也分别一致趋于 $A^\xi,B^\xi$. 两个变分方程相减, 差 $Z^{\xi+h}-Z^\xi$ 的初值趋于零, 系数 $A^{\xi+h}$ 的范数不超过 $L$, 非齐次项 $(A^{\xi+h}-A^\xi)Z^\xi+B^{\xi+h}-B^\xi$ 一致趋于零. 再用 (i) 即得导数的连续性, 从而也得到参数紧集上的一致界. $\square$
 
-线性系统 $Y'=M(x,\xi)Y$ 中, 若 $M,M_\xi$ 连续, 可取 $L=\sup_{I\times K}\|M\|$. 例如在[[特征值的变分刻画与单调性#^branch-continuity|引理 8.1]]的左 Robin 条件下, $Y=(y,p_ty')^{\mathsf T}$ 的初值可取 $(1,h_a(t))^{\mathsf T}$. 对 $(\lambda,t)$ 求导, 两列初值分别是零向量和 $(0,h_a'(t))^{\mathsf T}$. 对分段常密度的弦, 连续相位在每一段的终值是 $\lambda$ 的 $C^1$ 函数, 可用作下一段的初值, 见[[特征值渐近与Weyl公式#习题 9.5 的解答|习题 9.5 的解答]].
+线性系统 $Y'=M(x,\xi)Y$ 中, 若 $M,M_\xi$ 连续, 可取 $L=\sup_{I\times K}\|M\|$. 以 $Y=(y,p_ty^\prime)^{\mathsf T}$ 为例. 若 $h_a\in C^1$, 左 Robin 条件 $(p_ty')(a)=h_a(t)y(a)$ 允许取 $Y(a)=(1,h_a(t))^{\mathsf T}$. 对 $(\lambda,t)$ 求导, 两列初值分别是零向量和 $(0,h_a'(t))^{\mathsf T}$, 见引理 [[特征值的变分刻画与单调性#^branch-continuity|8.1]].
+
+> [!note] 定理 2.2. 相位单调性
+
+^prufer-parameter
+
+设 $Q$ 连续有界, $\theta(s,\lambda)$ 由与参数无关的初值 $\theta(0,\lambda)=\alpha'$ 确定. 则对每个固定的 $s\in(0,\ell_{\mathrm L}]$, $\theta(s,\lambda)$ 关于 $\lambda$ 严格递增.
+
+**证明.**
+
+在[[#^prufer-phase|命题 2.1]]的相位方程中, 右端对 $\theta,\lambda$ 的偏导数连续, 且在每个紧的 $\lambda$ 区间上对所有 $s,\theta$ 一致有界. 因而右端对 $\theta$ 全局 Lipschitz. 由[[#^ode-parameter-dependence|引理 2.1]], 相位对 $\lambda$ 连续可微. 记 $D=\partial_\lambda\theta$, 则
+
+$$
+\begin{gathered}
+D'=bD+\sin^2\theta,\\
+b(s,\lambda)=[\lambda+Q(s)-1]\\
+\cdot\sin(2\theta(s,\lambda)).
+\end{gathered}
+\tag{2.30}
+$$
+
+初始角固定, 故 $D(0,\lambda)=0$. 乘以积分因子 $\exp(-\int_0^s b(u,\lambda)\,du)$ 并积分得
+
+$$
+\begin{gathered}
+D(s,\lambda)\\
+=\int_0^s
+\exp\!\left(\int_t^s b(u,\lambda)\,du\right)\\
+\cdot\sin^2\theta(t,\lambda)\,dt>0.
+\end{gathered}
+\tag{2.31}
+$$
+
+事实上, 指数因子恒正. 若积分为零, 则 $\sin\theta$ 在 $[0,s]$ 上恒为零, 连续的 $\theta$ 只能为常数, 与相位方程给出的 $\theta'=1$ 矛盾. $\square$
+
+记右端相位为
+
+$$
+w(\lambda):=\theta(\ell_{\mathrm L},\lambda).
+\tag{2.32}
+$$
+
+单调性保证每个水平至多到达一次. 要使所有充分高的水平都能达到, 还须证明 $w$ 向上无界.
+
+> [!note] 引理 2.2. 右端相位的增长
+
+^prufer-growth
+
+设 $Q\in C[0,\ell_{\mathrm L}]$, 左端初值 $\theta(0,\lambda)=\alpha'$ 固定. 则
+
+$$
+\lim_{\lambda\to+\infty}\theta(\ell_{\mathrm L},\lambda)=+\infty.
+\tag{2.33}
+$$
+
+**证明.**
+
+相位在 $\theta=k\pi$ 处的速度总是 $1$. 要看它能否转过任意多个半圈, 估计转过一个半圈所需的时间即可. 取 $\lambda>-\min Q$, 令 $\kappa=\sqrt{\lambda+\min Q}$. 由相位方程,
+
+$$
+\theta'\ge g_\kappa(\theta),\qquad
+g_\kappa(u)=\cos^2u+\kappa^2\sin^2u>0.
+\tag{2.34}
+$$
+
+函数 $1/g_\kappa$ 以 $\pi$ 为周期. 在 $(-\pi/2,\pi/2)$ 上令 $v=\tan u$, 得
+
+$$
+\int_{\alpha'}^{\alpha'+\pi}\frac{du}{g_\kappa(u)}
+=\int_{-\infty}^{+\infty}\frac{dv}{1+\kappa^2v^2}
+=\frac{\pi}{\kappa}.
+\tag{2.35}
+$$
+
+固定正整数 $j$. 若右端相位不超过 $\alpha'+j\pi$, 则因 $\theta$ 严格递增,
+
+$$
+\ell_{\mathrm L}\le\int_0^{\ell_{\mathrm L}}\frac{\theta'}{g_\kappa(\theta)}\,ds
+=\int_{\alpha'}^{\theta(\ell_{\mathrm L},\lambda)}\frac{du}{g_\kappa(u)}
+\le\frac{j\pi}{\kappa}.
+\tag{2.36}
+$$
+
+但 $\lambda\to+\infty$ 时右端趋于零. 因此对每个 $j$, 只要 $\lambda$ 充分大就有 $\theta(\ell_{\mathrm L},\lambda)>\alpha'+j\pi$. $\square$
+
+> [!note] 定理 2.3. 特征值存在性
+
+^phase-levels
+
+设 $Q\in C[0,\ell_{\mathrm L}]$. 则 $w(\lambda)=\theta(\ell_{\mathrm L},\lambda)$ 连续且严格递增, 并在 $\lambda\to+\infty$ 时趋于 $+\infty$. 因此对每个充分大的整数 $k$, 方程
+
+$$
+w(\lambda)=\beta'+k\pi
+\tag{2.37}
+$$
+
+恰有一个解, 可记为 $\lambda^{(k)}$. 这些解随相位整数 $k$ 增大而趋于 $+\infty$.
+
+**证明.**
+
+由[[#^prufer-parameter|定理 2.2]]及其证明, $w$ 连续且严格递增. 由[[#^prufer-growth|引理 2.2]], 只要 $\beta'+k\pi>w(0)$, 介值定理便给出唯一的正解. 若这些解有共同上界 $B$, 就有 $\beta'+k\pi\le w(B)$, 与 $k$ 可以任意大矛盾. 解随 $k$ 严格递增, 故趋于正无穷. $\square$
+
+若某个水平等于 $w(0)$, 它对应零特征值; 更低的水平若能达到, 则对应负特征值. 例如 $Q=0$ 且两端取 Neumann 条件时, $\alpha'=\beta'=\pi/2$. 常数解的相位恒为 $\pi/2$, 所以 $k=0$ 对应 $\lambda=0$. 此例中分部积分排除了负特征值, 因而这就是全谱的第一项.
+
+> [!note] 推论 2.2. 两端 Dirichlet 条件下的结点计数
+
+^phase-dirichlet-count
+
+若 $\lambda+Q(s)>0$ 在 $[0,\ell_{\mathrm L}]$ 上成立, 则 $\theta(s,\lambda)$ 关于 $s$ 严格递增. 若又有 $\theta(0,\lambda)=0$, $\theta(\ell_{\mathrm L},\lambda)=k\pi$, $k$ 为正整数, 则该解是两端 Dirichlet 问题的特征函数, 在 $(0,\ell_{\mathrm L})$ 内恰有 $k-1$ 个零点.
+
+**证明.**
+
+当 $\lambda+Q>0$ 时, $\theta'=\cos^2\theta+(\lambda+Q)\sin^2\theta>0$, 故 $\theta$ 严格递增. 由 $\varphi=\rho\sin\theta$ 和 $\rho>0$, 两端相位条件给出 $\varphi(0)=\varphi(\ell_{\mathrm L})=0$. 在开区间内, 相位经过 $\pi,2\pi,\dots,(k-1)\pi$ 各一次, 共 $k-1$ 个零点. $\square$
+
+> [!example] 例 2.3. 相位在竖直方向仍有定义
+
+取 $Q=-1$, $\lambda=1$. 解 $\varphi\equiv1$ 对应 $\theta\equiv\pi/2$. 比值 $\varphi/\varphi'$ 无处有定义, 但向量 $(\varphi',\varphi)=(0,1)$ 始终向上, 相位方程也给出 $\theta'=0$. 这说的是相位不随 $s$ 改变. 若固定左端角而增大 $\lambda$, 右端相位仍严格增大.
+
+即使 $\lambda+Q$ 变号, 在 $\theta=k\pi$ 处仍有 $\theta'=1$. 这决定了相位穿过这些水平的方向. 上面的推论在已知两端相位时给出了内部零点数. 若给定的是从最低特征值起算的谱序号 $n$, 还要确定它对应的右端相位.
+
+[[完备性与Fourier收敛#^dirichlet-oscillation|Dirichlet 振荡定理 7.3]]将直接用原变量中 $(pu',u)$ 的辐角完成这一步, 只需 $p\in C^1$, $q,r$ 连续且 $p,r>0$. 对标准形的一般分离条件, 左端初角固定为 $\alpha'$ 后, 整数 $k$ 与 $n$ 的关系见[[特征值渐近与Weyl公式#^moving-end-phase-index|引理 9.4]].
 
 ## 2.3 习题
 

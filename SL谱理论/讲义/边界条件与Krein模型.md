@@ -237,8 +237,11 @@ $1/\sqrt2$ 与 $\sqrt{3/2}\,x$ 是本征值 $c$ 的两个正交规范向量. 按
 在整个 $H^1(-1,1)$ 上定义
 
 $$
-q_c(f,g)=\int_{-1}^1(f'\overline{g'}+cf\overline g)\,dx
+\begin{gathered}
+q_c(f,g)\\
+=\int_{-1}^1(f'\overline{g'}+cf\overline g)\,dx\\
 -\frac{\Delta f\overline{\Delta g}}2.
+\end{gathered}
 \tag{12.5}
 $$
 

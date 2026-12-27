@@ -9,12 +9,12 @@ source_chapter: "第 17–20 章"
 
 [[SL谱理论讲义总览|返回 SL 谱理论讲义总览]]
 
-| 章 | 章名 | 章内选读 |
+| 章 | 章名 | 章内入口 (＊选读) |
 |---|---|---|
 | 17 | [[现代左定理论的阅读入口\|从完备性到构造与近似]] | [[现代左定理论的阅读入口#^mode-replacement\|低频模态]], [[现代左定理论的阅读入口#^schauder-projections\|坐标与部分和]] |
-| 18 | [[边界相容多项式与稳定基\|边界相容多项式与稳定基]] | [[边界相容多项式与稳定基#^gram-comparison\|Gram 条件数]], [[边界相容多项式与稳定基#^coordinate-divergence\|坐标发散的例子]], [[边界相容多项式与稳定基#^fixed-deletion-limit\|固定缺项]], [[边界相容多项式与稳定基#^sec-bounded-support\|解析半径]] |
-| 19 | [[谱逼近与最优子空间\|谱逼近与最优子空间]] | [[谱逼近与最优子空间#^nodal-recovery\|最佳测点]], [[谱逼近与最优子空间#^constraint-angle\|约束与误差]], [[谱逼近与最优子空间#^regular-width\|变系数弦]], [[谱逼近与最优子空间#^legendre-width\|Legendre 的最优性]], [[谱逼近与最优子空间#^sec-left-grid\|左半区间采样]] |
-| 20 | [[高阶左定空间中的构造与删项\|高阶左定空间中的构造与删项]] | [[高阶左定空间中的构造与删项#^critical-p-four\|临界删项]], [[高阶左定空间中的构造与删项#^sharp-width-ratio\|同维首项比]], [[高阶左定空间中的构造与删项#^fractional-cofinite\|删项条件]], [[高阶左定空间中的构造与删项#^sec-alternate-ball\|整球误差]], [[高阶左定空间中的构造与删项#^stable-support\|稳定换基的项数]] |
+| 18 | [[边界相容多项式与稳定基\|边界相容多项式与稳定基]] | [[边界相容多项式与稳定基#^gram-comparison\|Gram 条件数]], [[边界相容多项式与稳定基#^coordinate-divergence\|坐标发散的例子]], [[边界相容多项式与稳定基#^fixed-deletion-limit\|＊固定缺项]], [[边界相容多项式与稳定基#^sec-bounded-support\|＊解析半径]] |
+| 19 | [[谱逼近与最优子空间\|谱逼近与最优子空间]] | [[谱逼近与最优子空间#^nodal-recovery\|最佳测点]], [[谱逼近与最优子空间#^constraint-angle\|约束与误差]], [[谱逼近与最优子空间#^regular-width\|变系数弦]], [[谱逼近与最优子空间#^legendre-width\|Legendre 的最优性]], [[谱逼近与最优子空间#^sec-left-grid\|＊左半区间采样]] |
+| 20 | [[高阶左定空间中的构造与删项\|高阶左定空间中的构造与删项]] | [[高阶左定空间中的构造与删项#^critical-p-four\|＊临界删项]], [[高阶左定空间中的构造与删项#^sharp-width-ratio\|＊同维首项比]], [[高阶左定空间中的构造与删项#^fractional-cofinite\|删项条件]], [[高阶左定空间中的构造与删项#^sec-alternate-ball\|＊整球误差]], [[高阶左定空间中的构造与删项#^stable-support\|＊稳定换基的项数]], [[高阶左定空间中的构造与删项#^sec-retained-distance\|＊保留次数]] |
 
 ^chapters
 

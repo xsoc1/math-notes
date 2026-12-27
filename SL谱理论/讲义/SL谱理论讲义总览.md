@@ -12,9 +12,9 @@ status: self-reviewed
 
 本书面向已系统学过泛函分析的读者. 从正则边值问题出发, 先用紧预解算子得到本征函数展开, 再研究指定函数族的闭包、坐标与误差. 一维 Sobolev 空间、无界算子和离散谱演算随正文引入. 详见[[#证明阅读建议与预备知识说明|先修范围]].
 
-第二版 (v2.1.0, 2026-12-27) 共 20 章, 另有两篇选读专题和 130 道习题. 带星号的节和专题可单独阅读. 按[[#章节逻辑与阅读路线|两条路线]]顺读, 或从[[#沿一个问题回读|点值与删项问题]]、[[习题分类索引]]进入.
+第二版 (v2.2.0, 2026-12-27) 共 20 章, 另有两篇选读专题和 130 道习题. 按[[#章节逻辑与阅读路线|两条路线]]顺读, 或从[[#沿一个问题回读|点值与删项问题]]、[[习题分类索引]]进入.
 
-[第二版 v2.1.0 PDF](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/download/2026-12-27-v2.1.0/SL_Spectral_Theory_Lecture_Notes.pdf) · [第二版源码](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v2.1.0) · [第二版 v2.0.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v2.0.0) · [第一版增订本 v1.1.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v1.1.0)
+[第二版 v2.2.0 PDF](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/download/2026-12-27-v2.2.0/SL_Spectral_Theory_Lecture_Notes.pdf) · [第二版源码](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v2.2.0) · [第二版 v2.1.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v2.1.0) · [第二版 v2.0.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v2.0.0) · [第一版增订本 v1.1.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v1.1.0)
 
 [[SL · 正则问题与振荡|第 1–3 章　怎样从方程比较零点?]]
 
@@ -38,7 +38,7 @@ status: self-reviewed
 
 ## 前言与问题驱动
 
-把一根弦的两端固定, 用多项式逼近它的形状. 若近似式在端点处有误差, 减去连接这两个端值的直线, 就能把两端重新固定. 可是, 若原来的多项式只在平方平均意义下收敛, 这条直线反而可能破坏收敛. [[正则Sturm-Liouville问题#^string-correction|第 1 章]]用一个例子说明原因.
+把一根弦的两端固定, 用多项式逼近它的形状. 减去连接两个端值的直线, 就能让两端归零. 对于张力恒为 $1$ 且没有附加恢复力的弦, 斜率的平方平均误差只会减小或保持不变 ([[正则Sturm-Liouville问题#^eq-string-energy|式 (1.7)]]). 若只在平方平均意义下逼近位移, 减去同一条直线却可能[[正则Sturm-Liouville问题#^string-correction|破坏收敛]].
 
 这件小事贯穿全书: 边界条件规定哪些函数可用, 范数决定哪些条件在取极限时仍能保留. 选定自伴实现后, 本征函数给出一组自然的坐标. 如果预先指定另一列函数, 怎样判断它们能逼近谁? 若只能保留有限项, 最好的精度是多少?
 
@@ -49,23 +49,21 @@ status: self-reviewed
 | **A　经典正则 SL 谱理论**<br>一学期研究生课程 | 第 1–3 章由弦到方程和零点, 第 4–7 章看自伴实现与展开, 第 8–9 章读变分与渐近. | 怎样从[[完备性与Fourier收敛#^dirichlet-oscillation\|零点数]]辨认振型? 改变张力、密度和端点条件怎样影响谱? |
 | **B　左定空间与多项式逼近**<br>研究专题研读 | 速览第 4–7 章, 读第 10–16 章和第 17–20 章. | 怎样同时逼近位移与斜率? 给定同样多的方向, [[谱逼近与最优子空间#^legendre-width\|多项式空间本身能否最优]]? |
 
-两条路线在第 19 章会合. 重新分配弦的质量, 一维逼近与高维逼近的最优误差会同向变化吗? 见[[谱逼近与最优子空间#^regular-width|第 19.2.2 节]]和[[谱逼近与最优子空间#习题 19.6|习题 19.6]]. 如果只能测量有限个点的位移, 测在哪里最好? 路线 A 读完第 9 章就能读[[谱逼近与最优子空间#^nodal-recovery|第 19.2.4 节]]: 只准测 $M$ 个点, 就取第 $M+1$ 个振型的内部零点.
+两条路线在第 19 章会合. 重新分配弦的质量, 一维逼近与高维逼近的最优误差会同向变化吗? 见[[谱逼近与最优子空间#^regular-width|第 19.2.2 节]]和[[谱逼近与最优子空间#习题 19.6|习题 19.6]]. 对固定两端的弦, 若按移位能量单位球上的最坏平方平均误差选择 $M$ 个测点, 就取第 $M+1$ 个振型的内部零点. 读完第 9 章可直接读[[谱逼近与最优子空间#^nodal-recovery|第 19.2.4 节]].
 
-1. 学习弦的振动时可以略过[[正则Sturm-Liouville问题#^column-model|压杆的临界载荷]]. 将[[Liouville标准形#^ode-variation|初值问题的变分方程]]用在[[完备性与Fourier收敛#^dirichlet-phase-crossing|通量相位]]和[[特征值的变分刻画与单调性#^branch-continuity|简单特征支]]上, 可以分别得到零点计数所需的单调性与特征值的导数.
-2. [[特征函数正交性与广义Fourier级数#^point-loss|第 4 章]]比较两种范数下点值条件的效力. [[自伴边界条件与Hilbert空间框架#^min-max-adjoints|第 5 章]]用边界配对刻画自伴域. [[Green函数预解式与紧性#^form-resolvent|第 6 章]]由型域的紧嵌入和 Green 核构造同一个预解算子. 熟悉紧自伴谱定理可以从[[完备性与Fourier收敛#^sl-spectral|第 7.3 节]]直接读起.
-3. 读完[[特征值渐近与Weyl公式#^interlacing-moving-zeros|第 9.8.1–9.8.2 节]]的实分离振荡定理后, [[特征值渐近与Weyl公式#^motion-of-zeros|第 9.8.3 节]]的移动端点和[[S1 奇异端点的选解#^membrane-first|圆膜基频]]可选读. 第 11 章会独立建立[[右定算子与左定空间#^legendre-scale|Legendre 的谱表示]], 不需要先读完专题一.
-4. 第 14 章先读[[第二第三左定空间中的完备性#^direct-density|两迹修正]]和[[第二第三左定空间中的完备性#^lower-transfer|低阶传递]]. 第 16 章读到[[约束与删项后的完备性#^krein-evaluation|迹的表示向量]]即可进入第 17 章. 再读时将[[第二第三左定空间中的完备性#^moment-choice|第 14.5–14.6 节]]与[[约束与删项后的完备性#^moment-entry|第 16.8–16.12 节]]连读. 一般乘法模型另见[[S2 一般左定理论与插值空间#^modern-entry|专题二]].
-5. 第 18 章先看[[边界相容多项式与稳定基#^gram-comparison|同一空间的两套坐标]], 再看[[边界相容多项式与稳定基#^integrated-sharp-projections|截断与正交投影]]. 走路线 B 时, 读第 19.2.2 节前回看[[Liouville标准形#^ode-variation|第 2.2.3 节]]、[[特征值的变分刻画与单调性#^eq-fh-full|第 8.1–8.4 节]]与[[特征值渐近与Weyl公式#^eq-weyl-count|第 9.1–9.4 节]]. 选测点还要用到[[完备性与Fourier收敛#^dirichlet-oscillation|振荡定理]]与[[特征值的变分刻画与单调性#^green-evaluation|点值表示]].
-6. 课程可在[[高阶左定空间中的构造与删项#^finite-codim-selection|第 20.5 节]]收束. [[高阶左定空间中的构造与删项#^critical-deletion|临界删项的速度]]是选读, 需要[[S2 一般左定理论与插值空间#^quadratic-interpolation|二次插值公式]]. 进一步研读从[[高阶左定空间中的构造与删项#^sec-retained-distance|三种同维空间的比较]]开始.
+**沿一条直线读下去.** [[正则Sturm-Liouville问题#^eq-string-fix|修正端值]]时, 直线的斜率是导数的平均值. [[特征函数正交性与广义Fourier级数#^orthogonal-projection|正交投影]]解释了为什么从能量中扣去这一项. 同一个计算在[[边界条件与Krein模型#^krein-derivative-variance|式 (12.3)]]中给出两个仿射零模态, 逐段使用就得到[[谱逼近与最优子空间#^nodal-interpolation|均匀弦的最小能量插值]].
+
+主线可在[[高阶左定空间中的构造与删项#^finite-codim-selection|第 20.5 节]]收束. 专题一讨论奇异端点, 专题二讨论一般乘法模型和插值. 章内的星号表示可另读的证明或专题.
 
 ```mermaid
 flowchart TD
- A[1–3 弦与边界数据] --> B[4–7 自伴实现与谱展开]
+ A[1–3 弦、边界修正与相位] --> B[4–7 正交投影、自伴域与谱展开]
  B --> C[8–9 变分与 Weyl 渐近]
  B --> D[10–11 能量与幂域]
  C -.-> S1[专题一 奇异端点]
- S1 -.-> D
+ D -.-> S1
  D --> E[12–16 指定多项式与约束]
+ B --> E
  E --> F[17–18 投影与坐标]
  F --> G[19 同维最优误差]
  C --> G
@@ -92,8 +90,10 @@ $$
 现在可以沿三条线索继续读.
 
 1. **表示向量从哪里来?** 在原点两侧分别积分, 就能看出[[约束与删项后的完备性#^fig-trace-kernels|值迹与导数迹分别要求哪里发生跳跃]]. [[Green函数预解式与紧性#^green-inverse|第 6 章]]由跳跃构造 Green 核, [[特征值的变分刻画与单调性#^green-evaluation|第 8 章]]从点值表示回到核展开. [[约束与删项后的完备性#^krein-evaluation|第 16 章]]再用这个方法计算第一左定范数下的距离.
-2. **换一个范数, 哪些条件仍然连续?** [[右定算子与左定空间#^scale-functional|第 11 章]]把连续性化成一个加权级数的收敛性. 多个条件同时出现时, 还要检查它们的[[约束与删项后的完备性#^finite-dual|线性组合]]. [[高阶左定空间中的构造与删项#^tail-functional|第 20 章]]用这个办法确定有限删项后留下的全部限制.
+2. **换一个范数, 哪些条件仍然连续?** [[右定算子与左定空间#^scale-functional|第 11 章]]把连续性化成一个加权级数的收敛性. 多个条件同时出现时, 先找出[[特征函数正交性与广义Fourier级数#^constraint-combinations|能连续延拓的组合]], 再用[[约束与删项后的完备性#^finite-dual|伴随算子]]识别哪些原点迹能保留. [[高阶左定空间中的构造与删项#^tail-functional|第 20 章]]用这个办法确定有限删项后留下的全部限制.
 3. **能任意逼近, 还要不要换基?** 若删去某个成员后余下的族仍然完备, 就没有连续泛函能单独提取它的系数. 从[[现代左定理论的阅读入口#^schauder-projections|第 17 章的部分和投影]]到[[边界相容多项式与稳定基#^coordinate-growth|第 18 章的删项距离]], 可以看出有限维坐标怎样逐渐失去稳定性. 用[[高阶左定空间中的构造与删项#习题 20.6|习题 20.6]]比较一种显式构造与最佳逼近. 若还想知道一组稳定的坐标究竟要用多少个原成员, 可对照[[边界相容多项式与稳定基#^thm-no-bounded-support|不限制初段]]和[[高阶左定空间中的构造与删项#^thm-section-support|逐步保留初段]]两种情形.
+
+在 Legendre 模型中, 多项式按次数正交化就得到[[右定算子与左定空间#^legendre-polynomial-basis|本征方向]]. 于是次数初段给出[[谱逼近与最优子空间#^legendre-width|同维最优空间]]. 换成 Krein 的边界条件, [[正交多项式与Krein-Sobolev系#^invariant-flag|不变子空间判据]]解释了这种对应为何失效. 若想从谱权算出各阶导数的系数, 见[[右定算子与左定空间#^sec-legendre-integer-energy|第 11.4.5 节]].
 
 想进一步比较首项常数时, 可选读[[高阶左定空间中的构造与删项#^sharp-width-ratio|第 20.3.1 节]]. 要了解采样位置与保留次数的作用, 可从[[谱逼近与最优子空间#^sec-left-grid|左半区间采样]]、[[高阶左定空间中的构造与删项#^sec-alternate-ball|第 20.6.5 节]]的整球误差与[[高阶左定空间中的构造与删项#^stable-support|第 20.7 节]]的稳定换基中任选一个问题, 再读[[项目文档映射表#三个定量结论及其边界|书末研究进展]].
 

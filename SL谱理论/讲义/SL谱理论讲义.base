@@ -154,9 +154,11 @@ views:
     or:
     - lecture_chapter == 1
     - lecture_chapter == 2
+    - lecture_chapter == 4
     - lecture_chapter == 8
     - lecture_chapter == 9
     - lecture_chapter == 11
+    - lecture_chapter == 12
     - lecture_chapter == 14
     - lecture_chapter == 18
     - lecture_chapter == 19
@@ -173,10 +175,13 @@ views:
   name: 边界条件与测点
   filters:
     or:
+    - lecture_chapter == 1
+    - lecture_chapter == 4
     - lecture_chapter == 5
     - lecture_chapter == 7
     - lecture_chapter == 8
     - lecture_chapter == 9
+    - lecture_chapter == 12
     - lecture_chapter == 19
   order:
   - note.lecture_chapter

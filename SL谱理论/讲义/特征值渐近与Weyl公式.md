@@ -343,7 +343,7 @@ $$
 
 **证明.**
 
-在[[#^eq-two-phase|相位方程]]中取 $Q_\tau=Q_1+\tau(Q_2-Q_1)$, 记解为 $\theta(s,\tau)$. 在含 $[0,1]$ 的紧参数邻域上, 方程右端及其对 $\theta,\tau$ 的偏导连续有界. 初值 $\alpha'$ 固定, 角速度一致有界, 故相位也一致有界. 由[[Liouville标准形#^ode-variation|初值问题的参数变分公式]], $w=\partial_\tau\theta$ 满足
+在[[#^eq-two-phase|相位方程]]中取 $Q_\tau=Q_1+\tau(Q_2-Q_1)$, 记解为 $\theta(s,\tau)$. 在含 $[0,1]$ 的紧参数邻域上, 方程右端及其对 $\theta,\tau$ 的偏导连续有界. 初值 $\alpha'$ 固定, 角速度一致有界, 故相位也一致有界. 由[[Liouville标准形#^ode-parameter-dependence|参数变分引理 2.2]], $w=\partial_\tau\theta$ 满足
 
 $$
 w'=a(s)w+b(s),\qquad w(0)=0,
@@ -943,7 +943,7 @@ $$
 
 所以一侧的载荷在另一侧不产生位移. 原谱是 $(n\pi)^2$, 固定中点后的两段各有谱 $(2n\pi)^2$. 阈值为 $\pi^2$ 时, 计数从 $1$ 降到 $0$; 阈值为 $4\pi^2$ 时, 两个计数都是 $2$. 预解算子之差的秩为 $1$, 计数差却不必处处为 $1$. 原来的偶数号模态恰在中点为零, 所以两列谱有公共值.
 
-现在撤去内支点, 改在固定内点 $t$ 测量位移. 在只用读数 $u(t)$ 的方法中, 把刚才减去的那一项 $u(t)G_\zeta(\cdot,t)/G_\zeta(t,t)$ 作为整根弦的近似位移, 能否使能量单位球上的 $L^2_r$ 最坏误差最小? [[#^fig-nodal-string|图 9.1]] 显示了中点测量所丢失的信息. 若可以测量 $M$ 个点的位移, 又该怎样选点? 见[[谱逼近与最优子空间#^nodal-recovery|振型的零点与最佳测点]].
+现在撤去内支点, 改在固定内点 $t$ 测量位移. 在只用读数 $u(t)$ 的方法中, 把刚才减去的那一项 $u(t)G_\zeta(\cdot,t)/G_\zeta(t,t)$ 作为整根弦的近似位移, 能否使能量单位球上的 $L^2_r$ 最坏误差最小? [[#^fig-nodal-string|图 9.1]] 显示了中点测量所丢失的信息. 若可以测量 $M$ 个点的位移, 又该怎样选点? 见[[谱逼近与最优子空间#^nodal-recovery|§19.2.4 振型的零点与最佳测点]].
 
 ![[fig_nodal_string.svg|900]]
 **图 9.1.** 两端固定的均匀弦, 只在中点测量 (振幅取 $1$). 左图: 通过三个已知点的折线是 $4G_0(\cdot,1/2)$. 右图: 第二振型取相反的符号, 两次读数都为零.
@@ -1036,7 +1036,7 @@ $$
 
 **证明.**
 
-在任意紧的 $\lambda$ 区间上, 系统矩阵及其参数导数连续有界, 初值固定且模为 $1$, 解由线性系统的指数估计一致控制. 由[[Liouville标准形#^ode-variation|参数变分公式]], $(u,v)$ 对 $\lambda$ 连续可微. 如[[完备性与Fourier收敛#^dirichlet-phase-crossing|相位穿越引理]]中那样接续局部辐角, 得 $\Theta$ 连续可微. 仍有 $(v u_\lambda-u v_\lambda)'=ru^2$, 且左端的 $u_\lambda,v_\lambda$ 均为零, 所以
+在任意紧的 $\lambda$ 区间上, 系统矩阵及其参数导数连续有界, 初值固定且模为 $1$, 解由线性系统的指数估计一致控制. 由[[Liouville标准形#^ode-parameter-dependence|参数变分引理 2.2]], $(u,v)$ 对 $\lambda$ 连续可微. 如[[完备性与Fourier收敛#^dirichlet-phase-crossing|相位穿越引理]]中那样接续局部辐角, 得 $\Theta$ 连续可微. 仍有 $(v u_\lambda-u v_\lambda)'=ru^2$, 且左端的 $u_\lambda,v_\lambda$ 均为零, 所以
 
 $$
 \Theta_\lambda(x,\lambda)=
@@ -1332,7 +1332,7 @@ $$
 \left|\sum_{j=1}^m\Delta\varphi_j\right|\le m\pi/2.
 $$
 
-计数要用连续相位 $\Theta$, 它在第 $j$ 段满足 $\Theta'=\cos^2\Theta+\lambda r_j\sin^2\Theta$. 在紧的 $\lambda$ 区间上, 各段右端及其对相位和参数的偏导连续有界. 故从零出发的相位也一致有界. 逐段用[[Liouville标准形#^ode-variation|参数变分公式]], 上一段的终值是下一段的 $C^1$ 初值, 因而 $D=\partial_\lambda\Theta$ 在接口连续. 各段上
+计数要用连续相位 $\Theta$, 它在第 $j$ 段满足 $\Theta'=\cos^2\Theta+\lambda r_j\sin^2\Theta$. 在紧的 $\lambda$ 区间上, 各段右端及其对相位和参数的偏导连续有界. 故从零出发的相位也一致有界. 逐段用[[Liouville标准形#^ode-parameter-dependence|参数变分引理 2.2]], 上一段的终值是下一段的 $C^1$ 初值, 因而 $D=\partial_\lambda\Theta$ 在接口连续. 各段上
 
 $$
 D'=(\lambda r_j-1)\sin(2\Theta)D+r_j\sin^2\Theta.

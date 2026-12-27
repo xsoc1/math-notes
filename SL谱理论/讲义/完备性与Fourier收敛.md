@@ -28,19 +28,19 @@ optional_reading:
 >
 > **基本问题.** 在特征值附近解 $(A-zI)u=f$ 时, 哪些模态会被放大? 截断级数后, 函数和方程的误差是否一起变小?
 
-先看[[Green函数预解式与紧性#^neumann-kernel|Neumann 平移问题]] $-u''+\varepsilon u=1$, $\varepsilon>0$. 解 $u=1/\varepsilon$ 随 $\varepsilon\downarrow0$ 发散. 若将右端换成平均值为零的函数, 解还会这样增长吗? 关键在于分出常数模态.
+先看[[Green函数预解式与紧性#^neumann-kernel|例 6.2]]中的 Neumann 问题 $-u''+\varepsilon u=1$, $\varepsilon>0$. 解 $u=1/\varepsilon$ 随 $\varepsilon\downarrow0$ 发散. 若将右端换成平均值为零的函数, 解还会这样增长吗? 关键在于分出常数模态.
 
-主线从[[#^sl-spectral|正则 SL 谱定理]]开始. 取 $\zeta$ 低于型下界, [[Green函数预解式与紧性#^resolvent-compact-positive|实预解算子]] $T=(A-\zeta I)^{-1}$ 紧且自伴. 由[[#^compact-spectral|紧自伴谱定理]], 非零特征值对应的特征向量张成的空间在 $(\ker T)^\perp=H$ 中稠密. 前两节选读, 证明中对剩余子空间的范数估计也给出了截断误差.
+主线从[[#^sl-spectral|定理 7.2]]读起. 取 $\zeta$ 低于型下界, 由[[Green函数预解式与紧性#^resolvent-compact-positive|定理 6.3]], 分离问题的 $T=(A-\zeta I)^{-1}$ 紧, 自伴且单射. 由[[#^compact-spectral|定理 7.1]], 非零特征值的各个特征空间的公共正交补为 $\ker T=\{0\}$. 前两节选读, 也给出谱截断的误差.
 
 ## 7.1 * 自伴算子范数与极值特征向量
 
 ^compact-review
 
-设 $T$ 是 Hilbert 空间 $H$ 上的有界自伴算子. 要在 $T$ 非零且紧时找出模等于 $\|T\|$ 的特征值, 先把范数写成只涉及一个向量的极值.
-
 > [!note] 引理 7.1. 自伴算子的范数由二次型决定
 
-若 $T$ 有界且自伴, 则
+^quadratic-norm
+
+设 $T$ 是 Hilbert 空间 $H$ 上的有界自伴算子. 则
 
 $$
 \|T\|=\sup_{\|u\|=1}|(Tu,u)|.
@@ -49,15 +49,15 @@ $$
 
 ^selfadjoint-norm
 
+当 $H=\{0\}$ 时约定右端为零.
+
 **证明.**
 
-记右端为 $M$, 当 $H=\{0\}$ 时约定 $M=0$. 由 Cauchy–Schwarz 不等式知 $M\le\|T\|$. 对 $Tu\ne0$ 的单位向量 $u$, 取 $v=Tu/\|Tu\|$. 由自伴性及平行四边形恒等式,
+记右端为 $M$, 则 $M\le\|T\|$. 对 $Tu\ne0$ 的单位向量 $u$, 取 $v=Tu/\|Tu\|$. 由自伴性,
 
 $$
-\begin{aligned}
-4\|Tu\|&=(T(u+v),u+v)-(T(u-v),u-v)\\
-&\le M(\|u+v\|^2+\|u-v\|^2)=4M.
-\end{aligned}
+4\|Tu\|=(T(u+v),u+v)-(T(u-v),u-v)
+\le M(\|u+v\|^2+\|u-v\|^2)=4M.
 $$
 
 故 $\|T\|\le M$. $\square$
@@ -70,53 +70,57 @@ $$
 
 **证明.**
 
-记 $M=\|T\|>0$. 由 [[#^selfadjoint-norm|(7.1)]], 取单位向量列使 $|(Tu_k,u_k)|\to M$. 取子列并固定符号 $s\in\{1,-1\}$, 使 $S=sT$ 满足 $(Su_k,u_k)\to M$. 因为这些内积为实数,
+由式 [[#^selfadjoint-norm|(7.1)]] 及 $(Tu,u)$ 的实性, 可取单位向量列, 必要时取子列, 使 $(Tu_j,u_j)\to\mu$, $|\mu|=\|T\|$. 于是
 
 $$
-\begin{aligned}
-\|Su_k-Mu_k\|^2&=\|Su_k\|^2-2M(Su_k,u_k)+M^2\\
-&\le2M\bigl(M-(Su_k,u_k)\bigr)\to0.
-\end{aligned}
+\|Tu_j-\mu u_j\|^2\le 2\mu^2-2\mu(Tu_j,u_j)\longrightarrow0.
 $$
 
-紧性使 $Su_k$ 有收敛子列. 沿该子列 $Mu_k$ 有相同的极限, 故 $u_k$ 收敛到单位向量 $e$ 且 $Te=sMe$. $\square$
+紧性使 $Tu_j$ 有收敛子列. 因 $\mu\ne0$, 相应的 $u_j$ 收敛到单位向量 $e$, 且 $Te=\mu e$. $\square$
 
-## 7.2 * 完整的紧自伴谱定理
+## 7.2 * 紧自伴谱分解与截断误差
+
+^compact-truncation
 
 > [!note] 定理 7.1. 紧自伴谱分解
 
 ^compact-spectral
 
-设 $T$ 是 Hilbert 空间 $H$ 上的紧自伴算子. 则存在有限或可数个正交规范特征向量 $e_n$, 对应非零实特征值 $\mu_n$, 满足
+设 $T$ 是 Hilbert 空间 $H$ 上的紧自伴算子. 则有有限或可数无穷的正交规范系 $(e_n)$ (允许空系), 满足 $Te_n=\mu_ne_n$, $\mu_n\in\mathbb R\setminus\{0\}$, 且
 
 $$
 H=\ker T\oplus\overline{\operatorname{span}\{e_n\}},\qquad
-Tf=\sum_n\mu_n(f,e_n)e_n.
+Tf=\sum_n\mu_n(f,e_n)e_n\quad(f\in H).
 \tag{7.2}
 $$
 
 ^compact-decomposition
 
-无穷情形可按 $|\mu_1|\ge|\mu_2|\ge\cdots>0$ 排列, 且 $\mu_n\to0$. 每个非零特征值的重数有限. 如果 $\ker T=\{0\}$, 则这些 $e_n$ 是 $H$ 的完备正交规范基.
+每个非零特征值的重数有限. 将它们按重数列出, 使 $s_n=|\mu_n|$ 不增; 若只有有限项, 则在 $(s_n)$ 末尾补零. 令 $P_N$ 为到前 $N$ 个向量的线性包的正交投影 (不足 $N$ 个时全取, $P_0=0$). 则
+
+$$
+\|T-TP_N\|=s_{N+1}\longrightarrow0.
+$$
 
 **证明.**
 
-自伴性给出特征值为实数, 不同特征空间正交. 令 $H_0=H$. 选出 $e_1,\ldots,e_N$ 后, 令 $P_N$ 为到它们的线性包的正交投影, $H_N=(I-P_N)H$, 约定 $P_0=0$. 由 $(Tf,e_j)=(f,Te_j)$ 知 $H_N$ 不变, 故 $T|_{H_N}$ 仍紧且自伴. 若限制算子为零便停止; 否则由[[#^extreme-eigenvector|极值特征向量引理]]在 $H_N$ 内选取单位向量 $e_{N+1}$, 使
+从 $P_0=0$ 开始. 选出前 $N$ 个向量后, 由 $(Tf,e_j)=(f,Te_j)$ 知 $H_N=(I-P_N)H$ 对 $T$ 不变. 限制 $T|_{H_N}$ 仍紧且自伴. 若它为零, 则 $TP_N=T$, 过程终止. 否则用[[#^extreme-eigenvector|引理 7.2]]取单位特征向量 $e_{N+1}\in H_N$, 使
 
 $$
-Te_{N+1}=\mu_{N+1}e_{N+1},\qquad
 |\mu_{N+1}|=\|T|_{H_N}\|=\|T-TP_N\|.
 $$
 
-最后一个等号用到 $I-P_N$ 把单位球映满 $H_N$ 的单位球. 这些范数随 $N$ 不增.
+这里 $I-P_N$ 把单位球映满 $H_N$ 的单位球. 因 $H_N$ 逐步缩小, $s_n$ 不增. 若 $s_n\downarrow s>0$, 则 $j\ne k$ 时 $\|Te_j-Te_k\|^2=s_j^2+s_k^2\ge2s^2$, 与紧性矛盾.
 
-若过程无限, 则由 Bessel 不等式知 $e_n$ 弱收敛到零, 故紧性给出 $|\mu_n|=\|Te_n\|\to0$. 同理, 非零特征值的特征空间不能含有无穷个正交的单位向量, 因而维数有限. 无论是否停步, 有限和 $TP_Nf$ 都在单位球上一致逼近 $Tf$ (停步时已相等).
+故 $TP_N\to T$ 于算子范数, 得到 $Tf$ 的展开. 若 $f\perp e_n$ 对所有 $n$ 成立, 则 $Tf=0$; 反之, $Tf=0$ 给出 $\mu_n(f,e_n)=(Tf,e_n)=0$. 由[[特征函数正交性与广义Fourier级数#^orthogonal-projection|定理 4.2]]得式 [[#^compact-decomposition|(7.2)]] 的正交分解. 若 $Tf=\mu f$, $\mu\ne0$, 则 $f=\mu^{-1}Tf$ 属于上述闭线性包. 由 $(\mu-\mu_n)(f,e_n)=0$ 知展开中只剩 $\mu_n=\mu$ 的有限项. $\square$
 
-记 $M=\overline{\operatorname{span}\{e_n\}}$. 若 $f\in M^\perp$, 则每个 $TP_Nf=0$, 故 $Tf=0$. 反之, 若 $Tf=0$, 则 $\mu_n(f,e_n)=(Tf,e_n)=0$, 故 $f\in M^\perp$. 由[[特征函数正交性与广义Fourier级数#^orthogonal-projection|正交分解]]即得 [[#^compact-decomposition|(7.2)]]. 若 $Tf=\mu f$ 且 $\mu\ne0$, 则 $f\in M$, 只有 $\mu_n=\mu$ 的分量能非零, 所以每个非零特征空间都已列全. $\square$
+> [!example] 例 7.1. 两个模相同的特征值
 
-> [!example] 例 7.1. 紧性与零空间各有作用
+^affine-sign-truncation
 
-在 $\ell^2$ 中, $T(x_1,x_2,\ldots)=(x_1,x_2/2,x_3/3,\ldots)$ 是有限截断的算子范数极限, 因而紧, 标准基就是特征基. 前 $N$ 项的截断误差是 $1/(N+1)$. 若把第一个输出坐标改成零, 非零特征值对应的特征向量的闭线性包就成了 $e_1^\perp$, 还须补上 $\ker T=\operatorname{span}\{e_1\}$. 反过来, 恒等算子自伴且单射, 却因 $\|e_n-e_m\|=\sqrt2$ ($n\ne m$) 而不紧.
+在式 [[特征函数正交性与广义Fourier级数#^projection-affine-example|(4.1)]] 中改一个符号, 令 $Tf=\ell_0(f)\,1-\ell_1(f)x$. 则 $T1=1$, $Tx=-x$, $\ker T=\operatorname{span}\{1,x\}^\perp$. $T$ 是两个正交投影之差, 有限秩且自伴. 只留一项时误差仍为 $1$; 两项全取时误差为零, 尽管 $1,x$ 在 $L^2(-1,1)$ 中并不完备.
+
+把截断用在预解算子上, 哪个被舍去的模态决定误差? [[#^spectral-pole|命题 7.1]]还将处理非实的预解点.
 
 ## 7.3 SL 完备性, 谱与算子域
 
@@ -239,7 +243,7 @@ $$
 
 第二式说明, 让 $z$ 从实轴上或复平面内趋近 $\lambda$, 都有 $(\lambda-z)R_z\to\Pi_{\{\lambda\}}$ 于算子范数. 这里的符号来自 $R_z=(A-zI)^{-1}$.
 
-第一式中若 $z=\zeta<\lambda_1$, 最坏误差是 $1/(\lambda_{N+1}-\zeta)$, 由 $f=e_{N+1}$ 取到. [[谱逼近与最优子空间#^spectral-width|谱宽度定理]]还将比较同维数的不同试探空间. 对一般的 $z$, 最靠近它的被舍去的特征值未必是第 $N+1$ 个.
+第一式中若 $z=\zeta<\lambda_1$, 最坏误差是 $1/(\lambda_{N+1}-\zeta)$, 由 $f=e_{N+1}$ 取到. [[谱逼近与最优子空间#^spectral-width|谱宽度定理 19.1]]还将比较同维数的不同试探空间. 对一般的 $z$, 最靠近它的被舍去的特征值未必是第 $N+1$ 个.
 
 > [!example] 例 7.2. 正弦基与含常数的余弦基
 
@@ -332,7 +336,7 @@ Y' = M(x,\lambda)Y,\qquad Y=\binom{u}{v},\qquad
 M(x,\lambda)=\begin{pmatrix}0&p^{-1}\\q-\lambda r&0\end{pmatrix}.
 $$
 
-在任意紧的 $\lambda$ 区间上, $M,\partial_\lambda M$ 连续有界, 初值 $(0,1)^{\mathsf T}$ 固定, 故 $\|Y(x)\|\le e^{(b-a)\sup\|M\|}$. 由[[Liouville标准形#^ode-variation|初值问题的参数变分公式]], $Y$ 关于 $\lambda$ 连续可微. 记 $U=\partial_\lambda u$, $V=\partial_\lambda v$, 则
+在任意紧的 $\lambda$ 区间上, $M,\partial_\lambda M$ 连续有界, 初值 $(0,1)^{\mathsf T}$ 固定, 故 $\|Y(x)\|\le e^{(b-a)\sup\|M\|}$. 由[[Liouville标准形#^ode-parameter-dependence|参数变分引理 2.2]], $Y$ 关于 $\lambda$ 连续可微. 记 $U=\partial_\lambda u$, $V=\partial_\lambda v$, 则
 
 $$
 U'=V/p,\qquad V'=(q-\lambda r)U-ru,\qquad U(a)=V(a)=0.
@@ -441,9 +445,9 @@ $$
 
 在 $[0,\pi]$ 上取 $p=r=1$, $q=-4$ 和两端 Dirichlet 条件, 则 $\lambda_n=n^2-4$, 可取本征函数 $\sin(nx)$. $\lambda_1=-3$ 时无内部零点, $\lambda_2=0$ 时恰有一个. 排序从最低特征值开始, 经过零时不重新编号. 本例有 $\lambda_n+Q=n^2>0$, 而上面的振荡定理并不要求这一正性条件.
 
-若实值有限和在 $C^1[a,b]$ 中收敛到实本征函数, 且每个有限和都满足两端零值条件, [[Sturm比较定理与零点交错#习题 3.2|简单零点的稳定性]] 保证内部零点数最终相同.
+若实值有限和在 $C^1[a,b]$ 中收敛到实本征函数, 且每个有限和都满足两端零值条件, [[Sturm比较定理与零点交错#习题 3.2|简单零点的稳定性 (习题 3.2)]] 保证内部零点数最终相同.
 
-这里的实值条件不可省略. 例如 $\sin(2x)+i k^{-1}\sin x$ 在 $C^1[0,\pi]$ 中趋于 $\sin(2x)$, 两端也都为零, 但虚部在开区间内恒正, 因而没有内部零点. 回到实正弦展开, 哪种范数能同时控制函数和一阶导数的一致收敛? [[右定算子与左定空间#习题 11.6|正弦展开的零点稳定性问题]]给出临界阶的反例.
+这里的实值条件不可省略. 例如 $\sin(2x)+i k^{-1}\sin x$ 在 $C^1[0,\pi]$ 中趋于 $\sin(2x)$, 两端也都为零, 但虚部在开区间内恒正, 因而没有内部零点. 回到实正弦展开, 哪种范数能同时控制函数和一阶导数的一致收敛? [[右定算子与左定空间#习题 11.6|习题 11.6]] 用正弦展开给出临界阶的反例.
 
 ## 7.5 范数收敛, 端点与一致收敛
 
@@ -477,7 +481,7 @@ v_N=\frac{K_N(\cdot,x_0)}{K_N(x_0,x_0)}\in D,\qquad
 v_N(x_0)=1,\qquad \|v_N\|_2^2=\frac1{K_N(x_0,x_0)}\to0.
 $$
 
-故 $u\mapsto u(x_0)$ 在 $D$ 上关于 $L^2$ 范数无界. 由[[特征函数正交性与广义Fourier级数#^kernel-dichotomy|单泛函闭包定理]], 满足 $u(x_0)=0$ 的有限正弦和仍在 $L^2$ 中稠密. [[特征值的变分刻画与单调性#^projection-point-error|能量单位球上的点值估计]]将重新计算同一点的误差.
+故 $u\mapsto u(x_0)$ 在 $D$ 上关于 $L^2$ 范数无界. 由[[特征函数正交性与广义Fourier级数#^kernel-dichotomy|单泛函闭包定理]], 满足 $u(x_0)=0$ 的有限正弦和仍在 $L^2$ 中稠密. [[特征值的变分刻画与单调性#^projection-point-error|命题 8.1]] 将在能量单位球上重新计算同一点的误差.
 
 > [!note] 定理 7.4. 算子域上的一致收敛
 
@@ -534,6 +538,8 @@ $$
 
 ## 7.6 习题
 
+习题 [[#习题 7.1|7.1]] 供自检. 主线从习题 [[#习题 7.2|7.2]] 的最优秩问题出发, 与引理 [[谱逼近与最优子空间#^approx-width|19.1]] 对读.
+
 ##### 习题 7.1
 
 [[#习题 7.1 的解答|查看解答]]
@@ -544,7 +550,7 @@ $$
 
 [[#习题 7.2 的解答|查看解答]]
 
-**[主线]** 设 $T$ 是紧自伴算子, $\varepsilon>0$. 欲用有限秩算子 $R$ 使 $\|T-R\|<\varepsilon$, 所需的最小秩是多少? 将它表示成满足 $|\lambda|\ge\varepsilon$ 的特征值按重数计的个数, 再对[[#习题 7.1|习题 7.1]] 的算子算出此数. 若将严格小于改成小于等于, 答案如何改变?
+**[主线]** 设 $T$ 是 Hilbert 空间 $H$ 上的紧自伴算子, $\varepsilon>0$. 用有界线性算子 $R:H\to H$ 逼近 $T$. 证明: 要使 $\|T-R\|<\varepsilon$, $R$ 的最小秩等于 $T$ 在 $|\lambda|\ge\varepsilon$ 范围内的特征值个数 (按重数计). 若改为 $\|T-R\|\le\varepsilon$ 呢? 对[[#习题 7.1|习题 7.1]]的算子算出这两个数. 反过来, 给定非负整数 $M$, 对任一紧自伴算子 $T$ 求 $\operatorname{rank}R\le M$ 时的最小误差.
 
 ##### 习题 7.3
 
@@ -568,19 +574,13 @@ $$
 
 [[#习题 7.6 的解答|查看解答]]
 
-**[主线]** 在 $(0,\pi)$ 上研究
-
-$$
--u''-\alpha u=\lambda u,\qquad u(0)=u(\pi)=0,\qquad \alpha\in\mathbb R.
-$$
-
-求全部特征值, 从最低特征值开始编号, 并确定负特征值与零特征值的个数. 结合[[#7.4 从谱序号到 Dirichlet 零点数|第 7.4 节]], 解释为什么改变 $\alpha$ 不影响第 $n$ 个本征函数的内部零点数.
+**[主线]** 在 $(0,\pi)$ 上研究 $-u''-\alpha u=\lambda u$, $u(0)=u(\pi)=0$, $\alpha\in\mathbb R$. 求全部特征值, 从最低特征值开始编号, 并确定负特征值与零特征值的个数. 结合[[#^dirichlet-oscillation|第 7.4 节]], 解释为什么改变 $\alpha$ 不影响第 $n$ 个本征函数的内部零点数.
 
 ## 本章小结
 
-实预解算子 $T=R_\zeta$ 紧, 自伴且单射, 故正则 SL 特征函数在 $H$ 中完备. 谱投影取出整个特征空间, 预解算子在各个方向上乘以 $(\lambda_n-z)^{-1}$. 预解展开按算子范数收敛, 方程残量却只对每个固定的右端趋于零.
+由紧自伴预解算子的单射性得到本征系的完备性. 预解展开按算子范数收敛, 方程残量却只对每个固定的右端趋于零. 一般 $L^2_r$ 函数的展开可在内点发散, 而 $f\in D(A)$ 的展开连同一阶导数都一致收敛.
 
-Dirichlet 问题从最低特征值起编号. 右端相位在 $\lambda_n$ 处为 $n\pi$, 第 $n$ 个实本征函数有 $n-1$ 个内部零点. [[特征值渐近与Weyl公式#^separated-oscillation|分离振荡定理]]再处理一般的实分离边界条件. 对一般 $L^2_r$ 函数, 部分和在一个内点也可能无界; 对 $f\in D(A)$, 部分和及其导数分别一致收敛到 $f,f'$.
+从最低特征值数起, Dirichlet 问题在 $\lambda_n$ 处的右端相位是 $n\pi$, 第 $n$ 个实本征函数有 $n-1$ 个内部零点. 一般实分离条件见推论 [[特征值渐近与Weyl公式#^separated-oscillation|9.5]].
 
 ## 标准参考与延伸阅读
 
@@ -598,7 +598,16 @@ Dirichlet 问题从最低特征值起编号. 右端相位在 $\lambda_n$ 处为 
 
 [[#习题 7.2|返回题目]]
 
-**[主线]** 令 $E$ 为满足 $|\lambda|\ge\varepsilon$ 的本征空间的和. 由[[#^compact-spectral|紧自伴谱定理]], 它是有限维的. 取 $R=TP_E$. 若没有剩余的非零特征值, 则 $T-R=0$. 否则, 非零谱点只能在零处聚集, 故 $\|T-R\|$ 等于剩余特征值模长的最大值, 严格小于 $\varepsilon$. 若 $\operatorname{rank}R<\dim E$, 则 $E$ 中有单位向量 $u$ 满足 $Ru=0$. 此时 $\|(T-R)u\|=\|Tu\|\ge\varepsilon$, 所以最小秩为 $\dim E$. 若允许误差等于 $\varepsilon$, 同一论证只计 $|\lambda| >\varepsilon$ 的特征值. 对[[#习题 7.1|习题 7.1]] 中的 $1/n$, 两个答案依次为 $\lfloor1/\varepsilon\rfloor$ 和 $\lceil1/\varepsilon\rceil-1$.
+**[主线]** 先固定秩的上界 $M$. 沿用[[#^compact-spectral|定理 7.1]]的记号, $TP_M$ 的秩至多为 $M$, 误差为 $s_{M+1}$. 若 $s_{M+1}=0$, 则 $TP_M=T$. 否则对任一秩至多为 $M$ 的 $R$, 它在 $\operatorname{span}\{e_1,\ldots,e_{M+1}\}$ 上的限制必有非零核. 在核中取单位向量 $u$, 则
+
+$$
+\|(T-R)u\|^2=\|Tu\|^2
+=\sum_{j=1}^{M+1}s_j^2|(u,e_j)|^2\ge s_{M+1}^2.
+$$
+
+故最小误差恰为 $s_{M+1}$, 即[[谱逼近与最优子空间#^approx-number|定义 19.2]]中的 $a_{M+1}(T)$.
+
+因 $s_j\downarrow0$, 使 $s_{M+1}<\varepsilon$ 的最小 $M$ 是满足 $s_j\ge\varepsilon$ 的指标个数; 要求 $s_{M+1}\le\varepsilon$ 则只计 $s_j>\varepsilon$ 的项. 对[[#习题 7.1|习题 7.1]], $s_j=1/j$, 两个最小秩分别为 $\lfloor1/\varepsilon\rfloor$ 和 $\lceil1/\varepsilon\rceil-1$.
 
 #### 习题 7.3 的解答
 

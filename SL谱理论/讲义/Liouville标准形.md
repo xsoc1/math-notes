@@ -247,21 +247,22 @@ $$
 
 于是 $J_\mu(t)$ 的首项是 $t^\mu$ 的非零倍数. 乘回 $\sqrt{x}$ 后, 两支分别以 $x$ 和常数为首项, 故线性无关且都有界. 若要求 $y(0)=0$, 就只剩 $J_{1/4}$ 这一支, 右端条件再决定允许的 $\lambda$.
 
-> [!example] 例 2.2. Legendre 方程: 球面调和与 Legendre 多项式
-> 本例用 $n=0,1,\ldots$ 表示多项式次数. 取 $p=1-x^2$, $q=0$, $r=1$, $x\in(-1,1)$. 在这个局部例子中把积分常数选为 $s(0)=0$, 则
->
-> $$
-> s=\arcsin x,\qquad
-> 	F(s)=\sqrt{\cos s},\qquad
-> 	Q(s)=\frac12+\frac14\tan^2s.
-> \tag{2.18}
-> $$
->
-> 故 $z''+[\lambda+\tfrac12+\tfrac14\tan^2s]z=0$, $-\pi/2<s<\pi/2$. 奇异端点 $x=\pm1$ 对应 $s=\pm\pi/2$.
+> [!example] 例 2.2. Legendre 方程: 长度有限而势无界
 
-#### Legendre 方程的物理意义
+^legendre-liouville
 
-对不依赖方位角的轴对称解, 在球坐标中分离 Laplace 方程的变量, 得到关于极角 $\vartheta$ 的方程
+对 $-((1-x^2)y')'=\lambda y$, $-1<x<1$, 取 $s(0)=0$. 由 $s'(x)=1/\sqrt{1-x^2}$ 和 $F(s)=(1-x(s)^2)^{1/4}$ 得
+
+$$
+s=\arcsin x,\qquad
+F(s)=\sqrt{\cos s},\qquad
+Q(s)=\frac12+\frac14\tan^2s.
+\tag{2.18}
+$$
+
+这里 $F'/F=-\tfrac12\tan s$, 所以 $Q=-(F'/F)'-(F'/F)^2$. 标准形为 $z''+[\lambda+\tfrac12+\tfrac14\tan^2s]z=0$, $-\pi/2<s<\pi/2$. 虽然 $\ell_{\mathrm L}=\pi$, 但 $x\to\pm1$ 时 $F\to0$, $Q\to+\infty$.
+
+这两个端点在球面上对应两极. 对轴对称的 Laplace 方程分离变量, 极角 $\vartheta$ 的方程为
 
 $$
 \frac1{\sin\vartheta}\frac{d}{d\vartheta}
@@ -269,36 +270,32 @@ $$
 \tag{2.19}
 $$
 
-令 $x=\cos\vartheta$, $Y(\vartheta)=y(x)$, 则 $\sin\vartheta\,dY/d\vartheta=-(1-x^2)y'(x)$, 故 $-((1-x^2)y')'=\lambda y$. 在两极取零通量条件, 即要求 $(1-x^2)y'$ 在两端趋于零. 按谱序号排列, 这个轴对称问题的特征值和对应的角向解为 $\lambda_{n+1}=n(n+1)$, $Y(\vartheta)=P_n(\cos\vartheta)$, $n\ge0$. 常数 $P_0$ 对应 $\lambda_1=0$. 这些轴对称球谐函数出现在静电场与引力场的多极展开以及氢原子的角向问题中.
+令 $x=\cos\vartheta$, $Y(\vartheta)=y(x)$, 则 $\sin\vartheta\,dY/d\vartheta=-(1-x^2)y'(x)$, 正好得到上述方程. 此时 $s=\pi/2-\vartheta$.
 
-#### Legendre 方程的端点
+> [!note] 注 2.1. 有界性与零通量
 
-$p=1-x^2$ 在两端为零, $1/p$ 不可积, 且换元后 $Q$ 发散. 第 7 章的正则谱定理不直接适用. [[S1 奇异端点的选解#^legendre-classical|专题一]]将先由两端零通量推出经典解平方可积, 再用[[S1 奇异端点的选解#^legendre-zero-flux|零通量实现]]确定全部特征值. [[正交多项式与Krein-Sobolev系#^poly-legendre|第 13 章]]从正交多项式出发推导 Legendre 方程, 并证明这些多项式的完备性. 更一般的自伴扩张问题见[[S2 一般左定理论与插值空间#^modern-entry|专题二]].
+^legendre-endpoint-degeneracy
 
-#### 与其他特殊函数的联系
+变密度弦的两支解在左端都有界, 仍须指定边界条件. Legendre 方程中 $p=1-x^2$ 在两端为零, $1/p$ 在任一端都不可积, 因而不能直接用[[完备性与Fourier收敛#^sl-spectral|正则谱定理 7.2]]. 若要求两端通量 $(1-x^2)y'$ 都趋于零, 所选的解见[[S1 奇异端点的选解#^legendre-zero-flux|定理 S1.2]]及[[S1 奇异端点的选解#^legendre-classical|§S1.5的经典解讨论]].
 
-在 $(-1,1)$ 上按权 $(1-x)^\alpha(1+x)^\beta$ ($\alpha,\beta>-1$) 将单项式依次正交化, 适当归一化即得 Jacobi 多项式. 取 $\alpha=\beta=0$ 就是 Legendre 情形. 高维球面上相应的角向问题给出 Gegenbauer 多项式. 与这些正交多项式不同, Bessel 函数一般不是多项式.
-
-> [!note] 注 2.1. 两个例子的共同结构
-> 变密度弦的两支解在左端都有界, 仍须指定边界条件. Legendre 方程则用两端的零通量选出多项式解. 选定端点条件之后, 还要另证特征函数的完备性.
->
-> [[边界相容多项式与稳定基#^eq-integrated-polynomials|第 18 章]]反过来用归一化的 Legendre 多项式 $L_n$ 构造满足边界条件的函数. 对 $n\ge2$, 令 $u_n(x)=\int_{-1}^x(x-t)L_n(t)\,dt$, 则 $u_n'(x)=\int_{-1}^xL_n(t)\,dt$. 所以 $u_n''=L_n$, 且 $u_n(-1)=u_n'(-1)=0$. 因 $L_n(t)$ 在 $[-1,1]$ 上与 $1$ 和 $1-t$ 正交, 还得到 $u_n(1)=u_n'(1)=0$.
+[[右定算子与左定空间#^legendre-scale|§11.4.2]] 从正交多项式建立对角模型. 为什么正交化能给出本征方向, 见[[正交多项式与Krein-Sobolev系#^invariant-flag|命题 13.1]]; 改用 $P_n(1)=1$ 的规范化, 得到[[正交多项式与Krein-Sobolev系#^poly-legendre|式 (13.1)]].
 
 > [!note] 注 2.2. 物理动机: 圆膜, 悬挂链与 Bessel 零点
-> 设半径为 $R_0$ 的均匀圆膜边缘固定, 满足 $u_{tt}=v^2\Delta u$, 波速 $v>0$. 取角频率 $\omega$, 以 $r$ 表示半径, 方位角方向取 $m$ 阶谐波 ($m=0,1,\ldots$). 径向因子满足
->
-> $$
-> -(rR')'+\frac{m^2}{r}R=\lambda rR,\qquad
-> R(R_0)=0,\qquad \lambda=\omega^2/v^2.
-> $$
->
-> 当 $\lambda>0$ 时, 令 $t=\sqrt\lambda r$, 方程就化为 $m$ 阶 Bessel 方程. 在上面的幂级数计算中取 $\nu=\mu=m$, 就得到圆心处有界的一支 $R(r)=J_m(\sqrt\lambda r)$, 边缘条件变成 $J_m(\sqrt\lambda R_0)=0$. 实分离模态的节线可有同心圆和直径. 圆柱热传导与圆波导也有相同的径向方程.
->
-> 长为 $L$ 的均匀悬挂链上端固定, 从自由下端向上量 $x$. 线密度为 $\rho$ 时张力为 $\rho gx$, 故 $-(xy')'=\lambda y$, 其中 $\lambda=\omega^2/g$. 当 $\lambda=0$ 时, 通解为 $A+B\log x$. 下端有界迫使 $B=0$, 上端条件 $y(L)=0$ 再给出 $A=0$. 当 $\lambda>0$ 时, 换元 $t=2\sqrt{\lambda x}$ 后, 下端有界的解正比于 $J_0(t)$. [[S1 奇异端点的选解#^bessel-energy-branches|专题一的两支渐近式]]说明了为什么只剩这一支, [[S1 奇异端点的选解#^membrane-first|零点比较]]保证 $J_0$ 有第一个正零点 $j_{0,1}$. 由 $J_0(2\sqrt{\lambda L})=0$ 得最低角频率 $\omega_{\min}=\tfrac12 j_{0,1}\sqrt{g/L}$.
->
-> 圆膜允许各个非负整数阶, 为什么最低频率仍来自零阶? 各阶有界解在圆心处的行为不同. [[S1 奇异端点的选解#^membrane-first|专题一的跨阶比较]]将从这里出发比较各阶的第一个正零点.
 
 ^membrane-model
+
+设半径为 $R_0$ 的均匀圆膜边缘固定, 满足 $u_{tt}=v^2\Delta u$, 波速 $v>0$. 取角频率 $\omega$, 以 $r$ 表示半径, 方位角方向取 $m$ 阶谐波 ($m=0,1,\ldots$). 径向因子满足
+
+$$
+-(rR')'+\frac{m^2}{r}R=\lambda rR,\qquad
+R(R_0)=0,\qquad \lambda=\omega^2/v^2.
+$$
+
+当 $\lambda>0$ 时, 令 $t=\sqrt\lambda r$, 方程就化为 $m$ 阶 Bessel 方程. 在上面的幂级数计算中取 $\nu=\mu=m$, 就得到圆心处有界的一支 $R(r)=J_m(\sqrt\lambda r)$, 边缘条件变成 $J_m(\sqrt\lambda R_0)=0$. 实分离模态的节线可有同心圆和直径. 圆柱热传导与圆波导也有相同的径向方程.
+
+长为 $L$ 的均匀悬挂链上端固定, 从自由下端向上量 $x$. 线密度为 $\rho$ 时张力为 $\rho gx$, 故 $-(xy')'=\lambda y$, 其中 $\lambda=\omega^2/g$. 当 $\lambda=0$ 时, 通解为 $A+B\log x$. 下端有界迫使 $B=0$, 上端条件 $y(L)=0$ 再给出 $A=0$. 当 $\lambda>0$ 时, 换元 $t=2\sqrt{\lambda x}$ 后, 下端有界的解正比于 $J_0(t)$. [[S1 奇异端点的选解#^bessel-energy-branches|定理 S1.1]]的两支渐近式说明了为什么只剩这一支, [[S1 奇异端点的选解#^membrane-first|§S1.2的零点比较]]保证 $J_0$ 有第一个正零点 $j_{0,1}$. 由 $J_0(2\sqrt{\lambda L})=0$ 得最低角频率 $\omega_{\min}=\tfrac12 j_{0,1}\sqrt{g/L}$.
+
+圆膜允许各个非负整数阶, 为什么最低频率仍来自零阶? 各阶有界解在圆心处的行为不同. [[S1 奇异端点的选解#^membrane-first|专题一 (§S1.2)]]将从这里出发比较各阶的第一个正零点.
 
 ## 2.2 Prüfer 变换: 把二阶方程变成一阶相位方程
 
@@ -404,88 +401,19 @@ $$
 
 ### 2.2.3 相位的参数单调性与特征值的存在性
 
-**初值问题对参数的可微依赖.**
-
-^ode-variation
-
-为比较两个相近参数下的相位, 先考察解在整个区间上的增量. 以下 $F$ 暂指方程右端, 不指 Liouville 变换中的乘子. 在固定的紧区间 $I=[a,b]$ 上考虑实向量系统
-
-$$
-Y'=F(x,Y,\xi),\qquad Y(a)=g(\xi),\qquad \xi\in U\subset\mathbb R^m.
-$$
-
-设 $U$ 与 $\Omega\subset\mathbb R^d$ 均为开集, $F:I\times\Omega\times U\to\mathbb R^d$ 及其偏导数 $F_Y,F_\xi$ 连续, $g:U\to\Omega$ 为 $C^1$ 映射. 记解为 $Y^\xi=Y(\cdot,\xi)$. 假定每个参数都有一个邻域, 其中各解都在 $I$ 上存在, 且取值于同一个紧集 $K\subset\Omega$.
-
-则 $\xi\mapsto Y^\xi$ 是从 $U$ 到 $C(I;\mathbb R^d)$ 的 $C^1$ 映射. 记
-
-$$
-A^\xi(x)=F_Y(x,Y^\xi(x),\xi),\qquad B^\xi(x)=F_\xi(x,Y^\xi(x),\xi).
-$$
-
-把 $Y^\xi$ 对各参数的偏导数按列排成矩阵 $Z^\xi$, 它满足变分方程
-
-$$
-(Z^\xi)'=A^\xi Z^\xi+B^\xi,\qquad Z^\xi(a)=Dg(\xi).
-$$
-
-特别地, 解与各参数偏导数都在一致范数下连续依赖于参数, 在任意参数紧集上有一致界.
-
-**证明.**
-
-**(i) 控制解的增量.**
-
-^ode-increment
-
-固定 $\xi$, 取上述邻域内以 $\xi$ 为中心的小闭球. 取 $\varepsilon>0$ 使 $K$ 的闭 $\varepsilon$ 邻域 $K_\varepsilon$ 仍含于 $\Omega$. 在 $I$, $K_\varepsilon$ 与参数闭球的乘积上, 用 $M$ 控制 $F_Y,F_\xi$ 的范数, 并令 $M$ 也控制球上 $Dg$ 的范数. 令 $\ell=b-a$, $\Delta=Y^{\xi+h}-Y^\xi$. 取 $h\in\mathbb R^m$ 充分小使 $\xi+h$ 在球内且 $|\Delta(a)|\le M|h|<\varepsilon$. 在 $|\Delta|$ 首次达到 $\varepsilon$ 以前, 连接 $Y^\xi(x)$ 和 $Y^{\xi+h}(x)$ 的线段都在 $K_\varepsilon$ 内. 将积分方程
-
-$$
-Y^\xi(x)=g(\xi)+\int_a^x F(t,Y^\xi(t),\xi)\,dt
-$$
-
-与参数为 $\xi+h$ 时的方程相减, 对被积函数沿线段用均值估计, 得
-
-$$
-|\Delta(x)|\le M(1+\ell)|h|+M\int_a^x|\Delta(t)|\,dt.
-$$
-
-由 Gronwall 不等式, 右端不超过 $M(1+\ell)e^{M\ell}|h|$. 事实上, 上式右端作为 $x$ 的函数, 导数至多是自身的 $M$ 倍. 当 $|h|$ 充分小时, 该上界小于 $\varepsilon$, 故由连续性知 $|\Delta|$ 在整个 $I$ 上都小于 $\varepsilon$. 于是 $\|\Delta\|_\infty=O(|h|)$.
-
-**(ii) 识别导数并证明连续性.**
-
-^ode-derivative
-
-先令 $Z^\xi$ 为上述线性变分方程的唯一解. 沿从 $(Y^\xi(x),\xi)$ 出发, 增量为 $(\Delta(x),h)$ 的线段对 $F$ 的导数积分, 得
-
-$$
-\Delta'=A^\xi\Delta+B^\xi h+R_h,\qquad \|R_h\|_\infty=o(|h|).
-$$
-
-确实, 由一致连续性, 线段上 $F_Y,F_\xi$ 与起点处相应矩阵的差对 $x\in I$ 一致为 $o(1)$, 再乘以 $O(|h|)$ 的增量即得余项估计. 令 $E_h=\Delta-Z^\xi h$, 则 $E_h'=A^\xi E_h+R_h$, 且 $E_h(a)=g(\xi+h)-g(\xi)-Dg(\xi)h=o(|h|)$. 再用 Gronwall 不等式得
-
-$$
-\|E_h\|_\infty\le e^{M\ell}\bigl(|E_h(a)|+\ell\|R_h\|_\infty\bigr)=o(|h|).
-$$
-
-所以导数就是 $h\mapsto Z^\xi h$. 由于 $Y^{\xi+h}\to Y^\xi$ 一致, $A^{\xi+h},B^{\xi+h}$ 也分别一致趋于 $A^\xi,B^\xi$. 两个变分方程相减, 差 $Z^{\xi+h}-Z^\xi$ 的初值趋于零, 系数为 $A^{\xi+h}$, 非齐次项
-
-$$
-(A^{\xi+h}-A^\xi)Z^\xi+B^{\xi+h}-B^\xi
-$$
-
-一致趋于零. 同一估计给出 $\|Z^{\xi+h}-Z^\xi\|_\infty\to0$. 参数紧集上的一致界随即由连续性得到. $\square$
-
-若 $\Omega=\mathbb R^d$, 且 $F$ 对 $Y$ 全局 Lipschitz, 常数 $L$ 在每个参数紧集上可统一选取, 则不必另验解的范围. 在这样的紧集上取 $C$ 同时控制 $|g(\xi)|$ 和 $|F(x,0,\xi)|$. 由 $|F(x,Y,\xi)|\le C+L|Y|$ 和同一积分估计, 在解的存在区间内有 $|Y^\xi(x)|\le C(1+b-a)e^{L(b-a)}$. 故解及其导数都有界, 解在存在区间的右端有有限极限. 取该极限作初值即可接续, 因而解在整个 $I$ 上存在且取值于同一个闭球内. 特别地, 线性系统 $F(x,Y,\xi)=H(x,\xi)Y+G(x,\xi)$ 的系数及其参数偏导数连续时, 可取 $L=\sup\|H(x,\xi)\|$, 上确界在 $I$ 与该参数紧集的乘积上取.
-
 > [!note] 定理 2.2. 相位单调性
-> 设 $Q$ 连续有界, $\theta(s,\lambda)$ 由与参数无关的初值 $\theta(0,\lambda)=\alpha'$ 确定. 则对每个固定的 $s\in(0,\ell_{\mathrm L}]$, $\theta(s,\lambda)$ 关于 $\lambda$ 严格递增.
 
 ^prufer-parameter
 
-**证明.** 在[[#^prufer-phase|相位方程]]中取 $Y=\theta$, $\xi=\lambda$, 自变量为 $s$. 右端及其对 $\theta,\lambda$ 的偏导数连续, 且在每个紧参数区间上对所有 $s,\theta$ 一致有界. 因而右端对 $\theta$ 全局 Lipschitz, 可用[[#^ode-variation|初值问题的变分方程]]. 记 $D=\partial_\lambda\theta$, 则
+设 $Q$ 连续有界, $\theta(s,\lambda)$ 由与参数无关的初值 $\theta(0,\lambda)=\alpha'$ 确定. 则对每个固定的 $s\in(0,\ell_{\mathrm L}]$, $\theta(s,\lambda)$ 关于 $\lambda$ 严格递增.
+
+**证明.**
+
+在[[#^prufer-phase|命题 2.1]]的相位方程中, 右端对 $\theta,\lambda$ 的偏导数连续, 且在每个紧的 $\lambda$ 区间上对所有 $s,\theta$ 一致有界. 因而右端对 $\theta$ 全局 Lipschitz. 由本节末的[[#^ode-parameter-dependence|引理 2.2]], 相位对 $\lambda$ 连续可微. 记 $D=\partial_\lambda\theta$, 则
 
 $$
 D'=bD+\sin^2\theta,\qquad
-	b(s,\lambda)=[\lambda+Q(s)-1]\sin(2\theta(s,\lambda)).
+b(s,\lambda)=[\lambda+Q(s)-1]\sin(2\theta(s,\lambda)).
 \tag{2.30}
 $$
 
@@ -493,13 +421,11 @@ $$
 
 $$
 D(s,\lambda)=\int_0^s
-	\exp\!\left(\int_t^s b(u,\lambda)\,du\right)\sin^2\theta(t,\lambda)\,dt>0.
+\exp\!\left(\int_t^s b(u,\lambda)\,du\right)\sin^2\theta(t,\lambda)\,dt>0.
 \tag{2.31}
 $$
 
 事实上, 指数因子恒正. 若积分为零, 则 $\sin\theta$ 在 $[0,s]$ 上恒为零, 连续的 $\theta$ 只能为常数, 与相位方程给出的 $\theta'=1$ 矛盾. $\square$
-
-固定初角使变分方程的初值为零. 若改为[[特征值的变分刻画与单调性#^branch-continuity|随参数变化的 Robin 条件]], 例如取 $Y=(y,py')^{\mathsf T}$, $Y(a)=(1,h_a(t))^{\mathsf T}$, 则对 $(\lambda,t)$ 求导所得的两列初值分别是零向量和 $(0,h_a'(t))^{\mathsf T}$.
 
 记右端相位为
 
@@ -511,16 +437,19 @@ $$
 单调性保证每个水平至多到达一次. 要使所有充分高的水平都能达到, 还须证明 $w$ 向上无界.
 
 > [!note] 引理 2.1. 右端相位的增长
-> 设 $Q\in C[0,\ell_{\mathrm L}]$, 左端初值 $\theta(0,\lambda)=\alpha'$ 固定. 则
->
-> $$
-> \lim_{\lambda\to+\infty}\theta(\ell_{\mathrm L},\lambda)=+\infty.
-> \tag{2.33}
-> $$
 
 ^prufer-growth
 
-**证明.** 相位在 $\theta=k\pi$ 处的速度总是 $1$. 要看它能否转过任意多个半圈, 估计转过一个半圈所需的时间即可. 取 $\lambda>-\min Q$, 令 $\kappa=\sqrt{\lambda+\min Q}$. 由相位方程,
+设 $Q\in C[0,\ell_{\mathrm L}]$, 左端初值 $\theta(0,\lambda)=\alpha'$ 固定. 则
+
+$$
+\lim_{\lambda\to+\infty}\theta(\ell_{\mathrm L},\lambda)=+\infty.
+\tag{2.33}
+$$
+
+**证明.**
+
+相位在 $\theta=k\pi$ 处的速度总是 $1$. 要看它能否转过任意多个半圈, 估计转过一个半圈所需的时间即可. 取 $\lambda>-\min Q$, 令 $\kappa=\sqrt{\lambda+\min Q}$. 由相位方程,
 
 $$
 \theta'\ge g_\kappa(\theta),\qquad
@@ -549,30 +478,108 @@ $$
 但 $\lambda\to+\infty$ 时右端趋于零. 因此对每个 $j$, 只要 $\lambda$ 充分大就有 $\theta(\ell_{\mathrm L},\lambda)>\alpha'+j\pi$. $\square$
 
 > [!note] 定理 2.3. 特征值存在性
-> 设 $Q\in C[0,\ell_{\mathrm L}]$. 则 $w(\lambda)=\theta(\ell_{\mathrm L},\lambda)$ 连续且严格递增, 并在 $\lambda\to+\infty$ 时趋于 $+\infty$. 因此对每个充分大的整数 $k$, 方程
->
-> $$
-> w(\lambda)=\beta'+k\pi
-> \tag{2.37}
-> $$
->
-> 恰有一个解, 可记为 $\lambda^{(k)}$. 这些解随相位整数 $k$ 增大而趋于 $+\infty$.
 
-**证明.** 由[[#^prufer-parameter|相位单调性]]及其证明, $w$ 连续且严格递增. 由[[#^prufer-growth|右端相位的增长]], 只要 $\beta'+k\pi>w(0)$, 介值定理便给出唯一的正解. 若这些解有共同上界 $B$, 就有 $\beta'+k\pi\le w(B)$, 与 $k$ 可以任意大矛盾. 解随 $k$ 严格递增, 故趋于正无穷. $\square$
+^phase-levels
+
+设 $Q\in C[0,\ell_{\mathrm L}]$. 则 $w(\lambda)=\theta(\ell_{\mathrm L},\lambda)$ 连续且严格递增, 并在 $\lambda\to+\infty$ 时趋于 $+\infty$. 因此对每个充分大的整数 $k$, 方程
+
+$$
+w(\lambda)=\beta'+k\pi
+\tag{2.37}
+$$
+
+恰有一个解, 可记为 $\lambda^{(k)}$. 这些解随相位整数 $k$ 增大而趋于 $+\infty$.
+
+**证明.**
+
+由[[#^prufer-parameter|定理 2.2]]及其证明, $w$ 连续且严格递增. 由[[#^prufer-growth|引理 2.1]], 只要 $\beta'+k\pi>w(0)$, 介值定理便给出唯一的正解. 若这些解有共同上界 $B$, 就有 $\beta'+k\pi\le w(B)$, 与 $k$ 可以任意大矛盾. 解随 $k$ 严格递增, 故趋于正无穷. $\square$
 
 若某个水平等于 $w(0)$, 它对应零特征值; 更低的水平若能达到, 则对应负特征值. 例如 $Q=0$ 且两端取 Neumann 条件时, $\alpha'=\beta'=\pi/2$. 常数解的相位恒为 $\pi/2$, 所以 $k=0$ 对应 $\lambda=0$. 此例中分部积分排除了负特征值, 因而这就是全谱的第一项.
 
 > [!note] 推论 2.2. 两端 Dirichlet 条件下的结点计数
-> 若 $\lambda+Q(s)>0$ 在 $[0,\ell_{\mathrm L}]$ 上成立, 则 $\theta(s,\lambda)$ 关于 $s$ 严格递增. 若又有 $\theta(0,\lambda)=0$, $\theta(\ell_{\mathrm L},\lambda)=k\pi$, $k$ 为正整数, 则该解是两端 Dirichlet 问题的特征函数, 在 $(0,\ell_{\mathrm L})$ 内恰有 $k-1$ 个零点.
 
-**证明.** 当 $\lambda+Q>0$ 时, $\theta'=\cos^2\theta+(\lambda+Q)\sin^2\theta>0$, 故 $\theta$ 严格递增. 由 $\varphi=\rho\sin\theta$ 和 $\rho>0$, 两端相位条件给出 $\varphi(0)=\varphi(\ell_{\mathrm L})=0$. 在开区间内, 相位经过 $\pi,2\pi,\dots,(k-1)\pi$ 各一次, 共 $k-1$ 个零点. $\square$
+^phase-dirichlet-count
+
+若 $\lambda+Q(s)>0$ 在 $[0,\ell_{\mathrm L}]$ 上成立, 则 $\theta(s,\lambda)$ 关于 $s$ 严格递增. 若又有 $\theta(0,\lambda)=0$, $\theta(\ell_{\mathrm L},\lambda)=k\pi$, $k$ 为正整数, 则该解是两端 Dirichlet 问题的特征函数, 在 $(0,\ell_{\mathrm L})$ 内恰有 $k-1$ 个零点.
+
+**证明.**
+
+当 $\lambda+Q>0$ 时, $\theta'=\cos^2\theta+(\lambda+Q)\sin^2\theta>0$, 故 $\theta$ 严格递增. 由 $\varphi=\rho\sin\theta$ 和 $\rho>0$, 两端相位条件给出 $\varphi(0)=\varphi(\ell_{\mathrm L})=0$. 在开区间内, 相位经过 $\pi,2\pi,\dots,(k-1)\pi$ 各一次, 共 $k-1$ 个零点. $\square$
 
 > [!example] 例 2.3. 相位在竖直方向仍有定义
-> 取 $Q=-1$, $\lambda=1$. 解 $\varphi\equiv1$ 对应 $\theta\equiv\pi/2$. 比值 $\varphi/\varphi'$ 无处有定义, 但向量 $(\varphi',\varphi)=(0,1)$ 始终向上, 相位方程也给出 $\theta'=0$. 这说的是相位不随 $s$ 改变. 若固定左端角而增大 $\lambda$, 右端相位仍严格增大.
+
+取 $Q=-1$, $\lambda=1$. 解 $\varphi\equiv1$ 对应 $\theta\equiv\pi/2$. 比值 $\varphi/\varphi'$ 无处有定义, 但向量 $(\varphi',\varphi)=(0,1)$ 始终向上, 相位方程也给出 $\theta'=0$. 这说的是相位不随 $s$ 改变. 若固定左端角而增大 $\lambda$, 右端相位仍严格增大.
 
 即使 $\lambda+Q$ 变号, 在 $\theta=k\pi$ 处仍有 $\theta'=1$. 这决定了相位穿过这些水平的方向. 上面的推论在已知两端相位时给出了内部零点数. 若给定的是从最低特征值起算的谱序号 $n$, 还要确定它对应的右端相位.
 
-[[完备性与Fourier收敛#^dirichlet-oscillation|Dirichlet 振荡定理]]将直接用原变量中 $(pu',u)$ 的辐角完成这一步, 只需 $p\in C^1$, $q,r$ 连续且 $p,r>0$. 对标准形的一般分离条件, 左端初角固定为 $\alpha'$ 后, 整数 $k$ 与 $n$ 的关系见[[特征值渐近与Weyl公式#^moving-end-phase-index|右端相位编号引理]].
+[[完备性与Fourier收敛#^dirichlet-oscillation|Dirichlet 振荡定理 7.3]]将直接用原变量中 $(pu',u)$ 的辐角完成这一步, 只需 $p\in C^1$, $q,r$ 连续且 $p,r>0$. 对标准形的一般分离条件, 左端初角固定为 $\alpha'$ 后, 整数 $k$ 与 $n$ 的关系见[[特征值渐近与Weyl公式#^moving-end-phase-index|引理 9.4]].
+
+^ode-variation
+
+[[#^prufer-parameter|定理 2.2]]的证明中, 为什么能对相位方程求导? 把参数改变 $h$ 后, 可先用变分方程写出解的一阶近似, 再把它代回原方程估计误差.
+
+> [!note] 引理 2.2. 初值问题的参数变分
+
+^ode-parameter-dependence
+
+设 $I=[a,b]$, $a<b$, $U\subset\mathbb R^m$ 为开集, $g\in C^1(U;\mathbb R^d)$. 设 $G:I\times\mathbb R^d\times U\to\mathbb R^d$ 及其偏导数 $G_Y,G_\xi$ 连续, 且对每个紧集 $K\subset U$ 有常数 $L=L_K\ge0$ 使
+
+$$
+|G(x,Y,\xi)-G(x,\widetilde Y,\xi)|\le L|Y-\widetilde Y|
+\quad(x\in I,\ Y,\widetilde Y\in\mathbb R^d,\ \xi\in K).
+$$
+
+则对每个 $\xi\in U$, 初值问题
+
+$$
+Y'=G(x,Y,\xi),\qquad Y(a)=g(\xi)
+$$
+
+在整个 $I$ 上有唯一解 $Y^\xi$. 映射 $\xi\mapsto Y^\xi$ 从 $U$ 到 $C(I;\mathbb R^d)$ 连续可微. 它在 $\xi$ 处的导数为 $h\mapsto Z^\xi h$, 其中 $d\times m$ 矩阵函数 $Z^\xi$ 满足
+
+$$
+(Z^\xi)'=A^\xi Z^\xi+B^\xi,\qquad Z^\xi(a)=Dg(\xi),
+$$
+
+这里 $A^\xi(x)=G_Y(x,Y^\xi(x),\xi)$, $B^\xi(x)=G_\xi(x,Y^\xi(x),\xi)$. 解及其参数导数在每个参数紧集上一致有界.
+
+**证明.**
+
+#### (i) 延拓与误差估计.
+
+^ode-increment
+
+固定 $\xi$, 取以它为中心且含于 $U$ 的小闭球 $K$. 把 $I$ 分成有限个小段 $J=[s,t]$, 使 $L(t-s)<1$. 对任意 $\eta\in K$ 和初值 $v\in\mathbb R^d$, 在 $C(J;\mathbb R^d)$ 上令
+
+$$
+(\mathcal T W)(x)=v+\int_s^x G(u,W(u),\eta)\,du.
+$$
+
+在一致范数下, $\mathcal T$ 的压缩常数至多为 $L(t-s)$. 从 $g(\eta)$ 出发, 逐段取唯一不动点, 用前一段的终值作下一段的初值. 接点两侧的导数由方程给出同一值, 因而得到全区间的唯一解.
+
+记 $\ell=b-a$. 若 $I$ 上的 $C^1$ 向量或矩阵函数 $E$ 满足 $\|E'\|\le L\|E\|+\delta$, 其中 $\delta\ge0$ 为常数, 则积分后用 Gronwall 不等式得
+
+$$
+\|E\|_\infty\le e^{L\ell}\bigl(\|E(a)\|+\ell\delta\bigr).
+$$
+
+#### (ii) 由一阶近似确定导数.
+
+^ode-derivative
+
+因 $\|A^\xi\|\le L$, 线性变分方程也有唯一解 $Z^\xi$. 对 $\xi+h\in K$ 令 $W_h=Y^\xi+Z^\xi h$. 沿增量 $(Z^\xi(x)h,h)$ 作一阶展开, 得
+
+$$
+G(x,W_h(x),\xi+h)
+=G(x,Y^\xi(x),\xi)+(A^\xi Z^\xi+B^\xi)(x)h+R_h(x)
+=W_h'(x)+R_h(x).
+$$
+
+这些线段都在同一紧集内, $G_Y,G_\xi$ 在其上一致连续, 而增量一致为 $O(|h|)$, 故 $\|R_h\|_\infty=o(|h|)$. 对 $E=Y^{\xi+h}-W_h$, 初值的可微性给出 $E(a)=o(|h|)$, 全局 Lipschitz 条件给出 $|E'|\le L|E|+\|R_h\|_\infty$. 由 (i) 得 $\|E\|_\infty=o(|h|)$, 这就证明了所述导数公式.
+
+现在 $Y^{\xi+h}\to Y^\xi$ 一致, 故 $A^{\xi+h},B^{\xi+h}$ 也分别一致趋于 $A^\xi,B^\xi$. 两个变分方程相减, 差 $Z^{\xi+h}-Z^\xi$ 的初值趋于零, 系数 $A^{\xi+h}$ 的范数不超过 $L$, 非齐次项 $(A^{\xi+h}-A^\xi)Z^\xi+B^{\xi+h}-B^\xi$ 一致趋于零. 再用 (i) 即得导数的连续性, 从而也得到参数紧集上的一致界. $\square$
+
+线性系统 $Y'=M(x,\xi)Y$ 中, 若 $M,M_\xi$ 连续, 可取 $L=\sup_{I\times K}\|M\|$. 例如在[[特征值的变分刻画与单调性#^branch-continuity|引理 8.1]]的左 Robin 条件下, $Y=(y,p_ty')^{\mathsf T}$ 的初值可取 $(1,h_a(t))^{\mathsf T}$. 对 $(\lambda,t)$ 求导, 两列初值分别是零向量和 $(0,h_a'(t))^{\mathsf T}$. 对分段常密度的弦, 连续相位在每一段的终值是 $\lambda$ 的 $C^1$ 函数, 可用作下一段的初值, 见[[特征值渐近与Weyl公式#习题 9.5 的解答|习题 9.5 的解答]].
 
 ## 2.3 习题
 

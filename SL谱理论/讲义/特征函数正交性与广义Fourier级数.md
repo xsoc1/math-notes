@@ -268,15 +268,20 @@ $P_Nf$ 是前 $N$ 项线性包中的最佳近似. 因 $f-P_Mf\perp M$, 有 $P_Nf
 设 $H$ 为 Hilbert 空间, $D$ 为其稠密线性子空间, $T:D\to\mathbb C^m$ 线性. 记
 
 $$
-B=\{a\in\mathbb C^m:f\mapsto(Tf,a)_{\mathbb C^m}\text{ 关于 }H\text{ 的范数有界}\}.
+\begin{gathered}
+B=\{a\in\mathbb C^m:\\
+f\mapsto(Tf,a)_{\mathbb C^m}\text{ 关于 }H\text{ 的范数有界}\}.
+\end{gathered}
 $$
 
 对 $a\in B$, 用 $g_a\in H$ 表示上述泛函的连续延拓, 即 $(f,g_a)_H=(Tf,a)_{\mathbb C^m}$ 对 $f\in D$ 成立. 则
 
 $$
-(\ker T)^\perp=\{g_a:a\in B\},\qquad
+\begin{gathered}
+(\ker T)^\perp=\{g_a:a\in B\},\\
 \operatorname{codim}_H\overline{\ker T}
 =\dim B-\dim(\operatorname{ran}T)^\perp .
+\end{gathered}
 $$
 
 **证明.**

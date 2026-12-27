@@ -56,8 +56,12 @@ $$
 记右端为 $M$, 则 $M\le\|T\|$. 对 $Tu\ne0$ 的单位向量 $u$, 取 $v=Tu/\|Tu\|$. 由自伴性,
 
 $$
-4\|Tu\|=(T(u+v),u+v)-(T(u-v),u-v)
-\le M(\|u+v\|^2+\|u-v\|^2)=4M.
+\begin{aligned}
+4\|Tu\|&=(T(u+v),u+v)\\
+&\quad-(T(u-v),u-v)\\
+&\le M(\|u+v\|^2+\|u-v\|^2)\\
+&=4M.
+\end{aligned}
 $$
 
 故 $\|T\|\le M$. $\square$
@@ -89,8 +93,10 @@ $$
 设 $T$ 是 Hilbert 空间 $H$ 上的紧自伴算子. 则有有限或可数无穷的正交规范系 $(e_n)$ (允许空系), 满足 $Te_n=\mu_ne_n$, $\mu_n\in\mathbb R\setminus\{0\}$, 且
 
 $$
-H=\ker T\oplus\overline{\operatorname{span}\{e_n\}},\qquad
-Tf=\sum_n\mu_n(f,e_n)e_n\quad(f\in H).
+\begin{gathered}
+H=\ker T\oplus\overline{\operatorname{span}\{e_n\}},\\
+Tf=\sum_n\mu_n(f,e_n)e_n\;(f\in H).
+\end{gathered}
 \tag{7.2}
 $$
 
@@ -601,8 +607,10 @@ $$
 **[主线]** 先固定秩的上界 $M$. 沿用[[#^compact-spectral|定理 7.1]]的记号, $TP_M$ 的秩至多为 $M$, 误差为 $s_{M+1}$. 若 $s_{M+1}=0$, 则 $TP_M=T$. 否则对任一秩至多为 $M$ 的 $R$, 它在 $\operatorname{span}\{e_1,\ldots,e_{M+1}\}$ 上的限制必有非零核. 在核中取单位向量 $u$, 则
 
 $$
-\|(T-R)u\|^2=\|Tu\|^2
+\begin{gathered}
+\|(T-R)u\|^2=\|Tu\|^2\\
 =\sum_{j=1}^{M+1}s_j^2|(u,e_j)|^2\ge s_{M+1}^2.
+\end{gathered}
 $$
 
 故最小误差恰为 $s_{M+1}$, 即[[谱逼近与最优子空间#^approx-number|定义 19.2]]中的 $a_{M+1}(T)$.

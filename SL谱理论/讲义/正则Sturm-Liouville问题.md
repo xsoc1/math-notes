@@ -98,8 +98,10 @@ $$
 于是 $(w-f)'=e'-d$ 与常数正交. 勾股等式给出
 
 $$
-\|(w-f)'\|_2^2
+\begin{gathered}
+\|(w-f)'\|_2^2\\
 =\|e'\|_2^2-\frac{|e(b)-e(a)|^2}{b-a}.
+\end{gathered}
 \tag{1.7}
 $$
 
@@ -126,23 +128,31 @@ $$
 取 $y''<0$ 时有向曲率为正. 在小斜率近似下, Euler–Bernoulli 梁的弯矩与曲率满足
 
 $$
-M=EI\kappa_{\mathrm b},\qquad
+\begin{gathered}
+M=EI\kappa_{\mathrm b},\\
 \kappa_{\mathrm b}=-\frac{y''}{(1+(y')^2)^{3/2}}\approx-y''.
+\end{gathered}
 \tag{1.8}
 $$
 
 这里 $E$ 为杨氏模量, $I=\int_A\eta^2\,dA$ 为截面惯性矩, $\eta$ 是截面内一点到中性轴的有向距离. 在 $x$ 处截开, 对左段绕截面形心取矩. 取使上侧受拉的内弯矩为正, 由平衡得 $M=Py$. 代入线性近似便有
 
 $$
--EI\,y''=Py,\qquad y(0)=y(l)=0 .
+\begin{gathered}
+-EI\,y''=Py,\\
+y(0)=y(l)=0 .
+\end{gathered}
 \tag{1.9}
 $$
 
 简支端的弯矩也随端值一同消失. 若 $EI$ 为正常数, 令 $k=\sqrt{P/(EI)}$. 由两端零值条件 (习题 [[#习题 1.1|1.1]]), 非零挠度对应于
 
 $$
-\lambda_n=k_n^2=\left(\frac{n\pi}{l}\right)^2,\qquad
-P_n=EI\lambda_n,\qquad n=1,2,\ldots .
+\begin{gathered}
+\lambda_n=k_n^2=\left(\frac{n\pi}{l}\right)^2,\\
+P_n=EI\lambda_n,\\
+n=1,2,\ldots .
+\end{gathered}
 \tag{1.10}
 $$
 
@@ -153,7 +163,10 @@ $$
 若 $EI$ 随位置改变且始终为正, 力矩平衡仍给出 $M=Py$. 把压杆和弦的方程并列:
 
 $$
--y''=P(EI)^{-1}y,\qquad -(py')'+qy=\omega^2 r y .
+\begin{gathered}
+-y''=P(EI)^{-1}y,\\
+-(py')'+qy=\omega^2 r y .
+\end{gathered}
 \tag{1.11}
 $$
 
@@ -169,22 +182,31 @@ $$
 > 在有限区间 $[a,b]$ 上给定实系数 $p\in C^1[a,b]$, $q,r\in C[a,b]$, 且 $p,r$ 在闭区间上处处为正. 给定实数 $K,L,M,N$ (这里的 $L$ 是边界系数). **正则 Sturm–Liouville 问题**是求 $\lambda\in\mathbb C$ 与非零经典解 $y\in C^2[a,b]$, 使得
 >
 > $$
-> -\bigl(p(x)y'(x)\bigr)'+q(x)y(x)=\lambda r(x)y(x),
+> \begin{gathered}
+> -\bigl(p(x)y'(x)\bigr)'+q(x)y(x)\\
+> =\lambda r(x)y(x),
 > \qquad x\in(a,b),
+> \end{gathered}
 > \tag{1.12}
 > $$
 >
 > 且满足用通量 $py'$ 表示的**分离型边界条件** (Separated Boundary Conditions):
 >
 > $$
-> K y(a)-L(py')(a)=0,\qquad M y(b)+N(py')(b)=0,
+> \begin{gathered}
+> K y(a)-L(py')(a)=0,\\
+> M y(b)+N(py')(b)=0,
+> \end{gathered}
 > \tag{1.13}
 > $$
 >
 > 其中每个端点的两个系数不同时为零, 即
 >
 > $$
-> K^2+L^2>0,\qquad M^2+N^2>0.
+> \begin{gathered}
+> K^2+L^2>0,\\
+> M^2+N^2>0.
+> \end{gathered}
 > \tag{1.14}
 > $$
 >
@@ -196,22 +218,28 @@ $$
 > 把两端都写成 $d_0y-d_1py'=0$, 左端的系数对是 $(K,L)$, 右端是 $(M,-N)$. 同一对系数乘以非零常数不改变条件. 每一对都选取符号使第二分量非负; 若它为零, 则令第一分量为正. 将选好符号的系数仍记为原来的字母. 归一化后得到唯一的 $\alpha,\beta\in[0,\pi)$:
 >
 > $$
-> \cos\alpha=\frac{K}{\sqrt{K^2+L^2}},\qquad
+> \begin{gathered}
+> \cos\alpha=\frac{K}{\sqrt{K^2+L^2}},\\
 > \sin\alpha=\frac{L}{\sqrt{K^2+L^2}},
+> \end{gathered}
 > \tag{1.15}
 > $$
 >
 > $$
-> \cos\beta=\frac{M}{\sqrt{M^2+N^2}},\qquad
+> \begin{gathered}
+> \cos\beta=\frac{M}{\sqrt{M^2+N^2}},\\
 > \sin\beta=-\frac{N}{\sqrt{M^2+N^2}}.
+> \end{gathered}
 > \tag{1.16}
 > $$
 >
 > 分离条件就成为
 >
 > $$
-> y(a)\cos\alpha-(py')(a)\sin\alpha=0,\qquad
-> y(b)\cos\beta-(py')(b)\sin\beta=0.
+> \begin{gathered}
+> y(a)\cos\alpha\!-\!(py')(a)\sin\alpha\!=\!0,\\
+> y(b)\cos\beta\!-\!(py')(b)\sin\beta\!=\!0.
+> \end{gathered}
 > \tag{1.17}
 > $$
 >
@@ -236,14 +264,20 @@ $$
 > 取 $[a,b]=[0,l]$, $p=r=1$, $q=0$, 从 $n=1$ 起给特征值编号. 两端都令位移为零:
 >
 > $$
-> -y''=\lambda y,\qquad y(0)=y(l)=0.
+> \begin{gathered}
+> -y''=\lambda y,\\
+> y(0)=y(l)=0.
+> \end{gathered}
 > \tag{1.18}
 > $$
 >
 > 分部积分得 $\lambda\int_0^l |y|^2\,dx=\int_0^l |y'|^2\,dx$. 若右边为零, 则 $y$ 是常数, 两端为零迫使 $y\equiv0$. 故 $\lambda>0$, 左端条件只留下 $\sin(\sqrt\lambda x)$ 的倍数, 右端要求 $\sin(\sqrt\lambda l)=0$. 所以
 >
 > $$
-> \lambda_n=\left(\frac{n\pi}{l}\right)^2,\qquad n=1,2,\dots,
+> \begin{gathered}
+> \lambda_n=\left(\frac{n\pi}{l}\right)^2,\\
+> n=1,2,\dots,
+> \end{gathered}
 > \tag{1.19}
 > $$
 >

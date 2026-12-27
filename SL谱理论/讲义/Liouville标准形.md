@@ -254,9 +254,11 @@ $$
 对 $-((1-x^2)y')'=\lambda y$, $-1<x<1$, 取 $s(0)=0$. 由 $s'(x)=1/\sqrt{1-x^2}$ 和 $F(s)=(1-x(s)^2)^{1/4}$ 得
 
 $$
-s=\arcsin x,\qquad
-F(s)=\sqrt{\cos s},\qquad
+\begin{gathered}
+s=\arcsin x,\\
+F(s)=\sqrt{\cos s},\\
 Q(s)=\frac12+\frac14\tan^2s.
+\end{gathered}
 \tag{2.18}
 $$
 
@@ -412,16 +414,22 @@ $$
 在[[#^prufer-phase|命题 2.1]]的相位方程中, 右端对 $\theta,\lambda$ 的偏导数连续, 且在每个紧的 $\lambda$ 区间上对所有 $s,\theta$ 一致有界. 因而右端对 $\theta$ 全局 Lipschitz. 由本节末的[[#^ode-parameter-dependence|引理 2.2]], 相位对 $\lambda$ 连续可微. 记 $D=\partial_\lambda\theta$, 则
 
 $$
-D'=bD+\sin^2\theta,\qquad
-b(s,\lambda)=[\lambda+Q(s)-1]\sin(2\theta(s,\lambda)).
+\begin{aligned}
+D'&=bD+\sin^2\theta,\\
+b(s,\lambda)&=[\lambda+Q(s)-1]\\
+&\quad\cdot\sin(2\theta(s,\lambda)).
+\end{aligned}
 \tag{2.30}
 $$
 
 初始角固定, 故 $D(0,\lambda)=0$. 乘以积分因子 $\exp(-\int_0^s b(u,\lambda)\,du)$ 并积分得
 
 $$
-D(s,\lambda)=\int_0^s
-\exp\!\left(\int_t^s b(u,\lambda)\,du\right)\sin^2\theta(t,\lambda)\,dt>0.
+\begin{gathered}
+D(s,\lambda)\\
+=\int_0^s \exp\!\left(\int_t^s b(u,\lambda)\,du\right)\\
+\qquad\cdot\sin^2\theta(t,\lambda)\,dt>0.
+\end{gathered}
 \tag{2.31}
 $$
 
@@ -525,8 +533,10 @@ $$
 设 $I=[a,b]$, $a<b$, $U\subset\mathbb R^m$ 为开集, $g\in C^1(U;\mathbb R^d)$. 设 $G:I\times\mathbb R^d\times U\to\mathbb R^d$ 及其偏导数 $G_Y,G_\xi$ 连续, 且对每个紧集 $K\subset U$ 有常数 $L=L_K\ge0$ 使
 
 $$
-|G(x,Y,\xi)-G(x,\widetilde Y,\xi)|\le L|Y-\widetilde Y|
-\quad(x\in I,\ Y,\widetilde Y\in\mathbb R^d,\ \xi\in K).
+\begin{gathered}
+|G(x,Y,\xi)-G(x,\widetilde Y,\xi)|\le L|Y-\widetilde Y|\\
+(x\in I,\ Y,\widetilde Y\in\mathbb R^d,\ \xi\in K).
+\end{gathered}
 $$
 
 则对每个 $\xi\in U$, 初值问题
@@ -570,9 +580,12 @@ $$
 因 $\|A^\xi\|\le L$, 线性变分方程也有唯一解 $Z^\xi$. 对 $\xi+h\in K$ 令 $W_h=Y^\xi+Z^\xi h$. 沿增量 $(Z^\xi(x)h,h)$ 作一阶展开, 得
 
 $$
-G(x,W_h(x),\xi+h)
-=G(x,Y^\xi(x),\xi)+(A^\xi Z^\xi+B^\xi)(x)h+R_h(x)
+\begin{gathered}
+G(x,W_h(x),\xi+h)\\
+=G(x,Y^\xi(x),\xi)\\
++(A^\xi Z^\xi+B^\xi)(x)h+R_h(x)\\
 =W_h'(x)+R_h(x).
+\end{gathered}
 $$
 
 这些线段都在同一紧集内, $G_Y,G_\xi$ 在其上一致连续, 而增量一致为 $O(|h|)$, 故 $\|R_h\|_\infty=o(|h|)$. 对 $E=Y^{\xi+h}-W_h$, 初值的可微性给出 $E(a)=o(|h|)$, 全局 Lipschitz 条件给出 $|E'|\le L|E|+\|R_h\|_\infty$. 由 (i) 得 $\|E\|_\infty=o(|h|)$, 这就证明了所述导数公式.

@@ -103,7 +103,10 @@ $$
 将[[右定算子与左定空间#^legendre-polynomial-basis|引理 11.3]]的本征方程写成 $P_n(1)=1$ 的规范就是
 
 $$
--\bigl((1-x^2)P_n'\bigr)'=n(n+1)P_n.
+\begin{gathered}
+-\bigl((1-x^2)P_n'\bigr)'\\
+=n(n+1)P_n.
+\end{gathered}
 \tag{13.1}
 $$
 

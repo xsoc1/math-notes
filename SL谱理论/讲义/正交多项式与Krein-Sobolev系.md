@@ -94,7 +94,10 @@ $$
 能否改用 $P_n(1)=1$ 的规范化? 若 $n\ge1$ 且 $Q_n(1)=0$, 写 $Q_n=(x-1)r$, 则 $(Q_n,r)_{L^2}=\int_{-1}^1(x-1)|r(x)|^2\,dx<0$, 与 $\deg r=n-1$ 及正交性矛盾. 故可取 $P_n=Q_n/Q_n(1)$, 其中 $P_0=1$. 于是
 
 $$
--\bigl((1-x^2)P_n'\bigr)'=n(n+1)P_n .
+\begin{gathered}
+-\bigl((1-x^2)P_n'\bigr)'\\
+=n(n+1)P_n.
+\end{gathered}
 \tag{13.1}
 $$
 

@@ -136,11 +136,11 @@ $$
 
 上述测试同样保证各阶弱导数在几乎处处意义下唯一. 若 $u^{(j-1)},u^{(j)}$ 都存在, 用 $\phi^\prime$ 测试前者得 $\int_Ju^{(j-1)}\phi^\prime=-\int_Ju^{(j)}\phi$. 反过来, 逐次用一阶定义也得到因子 $(-1)^k$.
 
-> [!note] 定理 5.1. Sobolev 完备性, 迹和分部积分
+> [!note] 定理 5.1. 一阶 Sobolev 空间的完备性, 迹与分部积分
 
 ^sobolev-traces
 
-$H^1,H^2$ 都是 Hilbert 空间. 取连续代表后, 端点取值 $u\mapsto u(a),u\mapsto u(b)$ 是 $H^1$ 上的有界线性泛函, 称为端点迹. 在 $H^2$ 上, 导数迹 $u\mapsto u'(a),u\mapsto u'(b)$ 也有界. 对 $u,v\in H^1$, 有
+在有限区间 $(a,b)$ 上, $H^1(a,b)$ 是 Hilbert 空间. 取连续代表后, $u\mapsto u(a),u\mapsto u(b)$ 是 $H^1$ 上的有界线性泛函, 称为端点迹. 对 $u,v\in H^1$, 有
 
 $$
 \begin{gathered}
@@ -152,11 +152,7 @@ $$
 
 ^sobolev-ibp
 
-**证明.**
-
-内积取各阶导数的 $L^2$ 内积之和. 若 $(u_n)$ 在 $H^1$ 中是 Cauchy 列, 由 $L^2$ 完备性, 有 $u_n\to u$, $u_n'\to v$ 于 $L^2$. 对固定测试函数 $\phi$, 在 $\int u_n\phi'=-\int u_n'\phi$ 中取极限得 $u'=v$, 所以 $u_n\to u$ 于 $H^1$. 若原列在 $H^2$ 中是 Cauchy 列, 对 $(u_n')$ 再作同样的论证即可.
-
-令 $\ell=b-a$. 对 $0<\delta\le\ell$ 和 $x\in[a,a+\delta]$, 由 [[#^sobolev-holder|(5.1)]] 得 $|u(a)|^2\le2|u(x)|^2+2\delta\|u'\|_2^2$. 在此区间上对 $x$ 取平均, 再加上右端同样的估计, 得
+对任意 $0<\delta\le b-a$, 有
 
 $$
 \begin{gathered}
@@ -168,15 +164,19 @@ $$
 
 ^trace-epsilon
 
-对 $u\in H^2$, 由[[#^weak-primitive|积分表示]], $u'$ 有连续代表, 故 $u$ 的代表属于 $C^1[a,b]$. 对 $u'$ 用 [[#^trace-epsilon|(5.3)]] 即得导数迹的连续性. 最后, $u\bar v$ 绝对连续, 导数为 $u'\bar v+u\overline{v'}\in L^1$. 积分即得 [[#^sobolev-ibp|(5.2)]]. $\square$
+**证明.**
+
+内积取函数和一阶导数的 $L^2$ 内积之和. 若 $(u_n)$ 在 $H^1$ 中是 Cauchy 列, 由 $L^2$ 的完备性, 有 $u_n\to u$, $u_n'\to g$ 于 $L^2$. 对固定的测试函数 $\phi$, 在 $\int u_n\phi'=-\int u_n'\phi$ 中取极限得 $u'=g$, 故 $u_n\to u$ 于 $H^1$.
+
+对 $u,v\in H^1$, 由[[#^weak-primitive|积分表示]]知 $u\bar v$ 绝对连续, 导数为 $u'\bar v+u\overline{v'}\in L^1$. 积分即得 [[#^sobolev-ibp|(5.2)]]. 对 $x\in[a,a+\delta]$, 由 [[#^sobolev-holder|(5.1)]] 得 $|u(a)|^2\le2|u(x)|^2+2\delta\|u'\|_2^2$. 在此区间上对 $x$ 取平均, 再加上右端同样的估计, 即得 [[#^trace-epsilon|(5.3)]]. $\square$
 
 > [!note] 推论 5.1. 高阶端点迹与多项式逼近
 
 ^sobolev-polynomial-density
 
-设 $(a,b)$ 是有限区间, $\ell=b-a$, $k\ge1$ 为整数. 则 $H^k(a,b)$ 是 Hilbert 空间. 对 $u\in H^k(a,b)$ 和 $0\le j<k$, $u^{(j)}$ 有唯一的绝对连续代表, 且 $u\mapsto u^{(j)}(a),u\mapsto u^{(j)}(b)$ 都是有界线性泛函.
+设 $(a,b)$ 是有限区间, $\ell=b-a$. 对整数 $k\ge2$, $H^k(a,b)$ 是 Hilbert 空间, 每个 $u\in H^k(a,b)$ 都有唯一的 $C^{k-1}[a,b]$ 代表. 对 $0\le j<k$, $u^{(j)}$ 绝对连续, 且 $u\mapsto u^{(j)}(a),u\mapsto u^{(j)}(b)$ 都是有界线性泛函.
 
-$\mathbb C[x]$ 在 $H^k(a,b)$ 中稠密. 具体地, 对每个 $u\in H^k(a,b)$ 和每个多项式 $h$, 可取多项式 $p$ 使 $p^{(k)}=h$, $p^{(j)}(a)=u^{(j)}(a)$ $(0\le j<k)$, 且
+对每个正整数 $k$, $\mathbb C[x]$ 在 $H^k(a,b)$ 中稠密. 具体地, 给定 $u\in H^k(a,b)$ 和次数至多为 $d$ 的多项式 $h$ ($d\ge0$), 可取次数至多为 $d+k$ 的多项式 $p$, 使 $p^{(k)}=h$, $p^{(j)}(a)=u^{(j)}(a)$ $(0\le j<k)$, 且
 
 $$
 \|p-u\|_{H^k}\le\left(\sum_{m=0}^k\ell^{2m}\right)^{1/2}\|h-u^{(k)}\|_2.
@@ -184,11 +184,17 @@ $$
 
 **证明.**
 
-若 $(u_n)$ 在 $H^k$ 中是 Cauchy 列, 则对 $0\le j\le k$, $u_n^{(j)}$ 在 $L^2$ 中有极限 $v_j$. 在各阶弱导数的定义式中取极限, 得 $v_0^{(j)}=v_j$, 故 $u_n\to v_0$ 于 $H^k$. 内积仍取各阶导数的 $L^2$ 内积之和.
+从 $H^1$ 的完备性出发作归纳. 对 $k\ge2$, 由相邻两阶弱导数的关系,
 
-由相邻两阶弱导数的关系, $u^{(j)}\in H^1$ 且其弱导数为 $u^{(j+1)}$ ($0\le j<k$). 由[[#^weak-primitive|积分表示]], 各阶代表满足 $u^{(j)}(x)=u^{(j)}(a)+\int_a^x u^{(j+1)}(t)\,dt$, 故 $u$ 的代表属于 $C^{k-1}[a,b]$. 对 $u^{(j)}$ 用 [[#^trace-epsilon|(5.3)]] 即得迹的连续性.
+$$
+H^k=\{u\in H^1:u'\in H^{k-1}\}.
+$$
 
-左端的初值决定低次项, 最高阶导数决定积分项. 令
+若 $(u_n)$ 在 $H^k$ 中是 Cauchy 列, 则 $u_n\to u$ 于 $H^1$, 由归纳假设又有 $u_n'\to v$ 于 $H^{k-1}$. 比较 $u_n'$ 在 $L^2$ 中的极限得 $v=u'$, 故 $u\in H^k$ 且 $u_n\to u$ 于 $H^k$. 内积仍取各阶导数的 $L^2$ 内积之和.
+
+对 $0\le j<k$, 将[[#^weak-primitive|积分表示]]用于 $u^{(j)}\in H^1$, 得 $u^{(j)}(x)=u^{(j)}(a)+\int_a^x u^{(j+1)}(t)\,dt$. 从 $j=k-1$ 逐阶往下, 便得到 $u$ 的 $C^{k-1}$ 代表. 对各 $u^{(j)}$ 用 [[#^trace-epsilon|(5.3)]] 即得端点迹的连续性.
+
+以下取任意正整数 $k$. 左端初值决定低次项, 最高阶导数决定积分项. 令
 
 $$
 \begin{gathered}
@@ -197,14 +203,14 @@ p(x)=\sum_{j=0}^{k-1}\frac{u^{(j)}(a)}{j!}(x-a)^j\\
 \end{gathered}
 $$
 
-积分项是从 $a$ 起对 $h$ 连续积分 $k$ 次所得的多项式, 故 $p$ 满足所列初值和导数条件. 若 $\deg h\le d$ 且 $d\ge0$, 则 $\deg p\le d+k$. 令 $w=p-u$. 对 $0\le j<k$, 由 $w^{(j)}(a)=0$ 和 [[#^sobolev-holder|(5.1)]],
+积分项是从 $a$ 起对 $h$ 积分 $k$ 次所得的多项式, 在 $a$ 处的 $0$ 至 $k-1$ 阶导数全为零. 故 $p$ 满足所给初值, $p^{(k)}=h$, 且 $\deg p\le d+k$. 令 $w=p-u$. 对 $0\le j<k$, 由 $w^{(j)}(a)=0$ 和 [[#^sobolev-holder|(5.1)]],
 
 $$
 \|w^{(j)}\|_2\le\sqrt\ell\,\|w^{(j)}\|_\infty
 \le\ell\|w^{(j+1)}\|_2.
 $$
 
-从 $w^{(k)}=h-u^{(k)}$ 逐阶往下估计, 平方求和即得所述界. [[特征函数正交性与广义Fourier级数#^l2-point-loss|命题 4.1 的证明]]已给出多项式在 $L^2(-1,1)$ 中的稠密性. 作仿射换元, 即可取多项式 $h_n\to u^{(k)}$ 于 $L^2(a,b)$, 相应的 $p_n$ 就在 $H^k(a,b)$ 中趋于 $u$. $\square$
+从 $w^{(k)}=h-u^{(k)}$ 逐阶往下估计, 平方求和即得所述界. 由[[特征函数正交性与广义Fourier级数#^l2-point-loss|命题 4.1]], 可取多项式 $h_n\to u^{(k)}$ 于 $L^2(a,b)$, 相应的 $p_n$ 就在 $H^k(a,b)$ 中趋于 $u$. $\square$
 
 以下均取上述代表. 若 $m\in C^1[a,b]$, $v\in H^1$, 则 $mv$ 绝对连续且 $(mv)'=m'v+mv'\in L^2$. 因而乘以 $m$ 保持 $H^1$. 对正的 $p\in C^1[a,b]$, 这一点可分别用于 $p$ 和 $1/p$.
 
@@ -249,7 +255,7 @@ H_0^1=\{u\in H^1:u(a)=u(b)=0\},\qquad
 H_0^2=\{u\in H^2:u,u'\in H_0^1\}.
 $$
 
-由[[#^sobolev-traces|迹的连续性]], 它们分别在 $H^1,H^2$ 中闭. $H_0^2$ 要求四个迹都为零, 比 $H^2\cap H_0^1$ 多了两个导数条件.
+由[[#^sobolev-traces|定理 5.1]] 和[[#^sobolev-polynomial-density|推论 5.1]] 知所用的端点迹都连续, 故这两个空间分别在 $H^1,H^2$ 中闭. $H_0^2$ 要求四个迹都为零, 比 $H^2\cap H_0^1$ 多了两个导数条件.
 
 > [!note] 命题 5.1. 零迹与光滑逼近
 
@@ -513,7 +519,7 @@ $$
 
 这就用图范数控制了 $\|u'\|_2$. 再由 $pu''=qu-rAu-p'u'$ 和 $p\ge p_->0$, 得 $\|u''\|_2\le C(\|u\|_r+\|Au\|_r)$, 即得左侧估计. 右侧由 $A$ 的表达式直接得到.
 
-若 $u_n\to u$, $Au_n\to f$ 于 $H$, 将左侧估计用于 $u_n-u_m$, 可知 $(u_n)$ 在 $H^2$ 中是 Cauchy 列. 它的 $H^2$ 极限仍是 $u$. 迹连续性保留两端条件, 故 $u\in D(A)$, 右侧估计又给出 $Au=f$. $\square$
+若 $u_n\to u$, $Au_n\to f$ 于 $H$, 将左侧估计用于 $u_n-u_m$, 可知 $(u_n)$ 在 $H^2$ 中是 Cauchy 列. 由[[#^sobolev-polynomial-density|推论 5.1]], 该列在 $H^2$ 中有极限, 且函数值和导数的端点迹都收敛. 这个极限只能是 $u$, 故 $u$ 满足两端条件, 即 $u\in D(A)$. 右侧估计又给出 $Au=f$. $\square$
 
 ## 5.5 由边界配对求伴随域
 
@@ -623,7 +629,7 @@ $$
 \mathcal D_p(H_0^2)=\operatorname{span}\{1,s\}^{\perp_2}.
 $$
 
-现在可对 $F_p g\in H^2$ 分部积分, 得 $(\mathcal D_p u,F_p g)_2=(u,g)_2$. 相减知 $v-F_p g$ 正交于 $\mathcal D_p(H_0^2)$. 有限维空间 $\operatorname{span}\{1,s\}$ 是闭的, 故由[[特征函数正交性与广义Fourier级数#^orthogonal-projection|定理 4.2 的二重正交补公式]]得
+现在可对 $F_p g\in H^2$ 分部积分, 得 $(\mathcal D_p u,F_p g)_2=(u,g)_2$. 相减知 $v-F_p g$ 正交于 $\mathcal D_p(H_0^2)$. 有限维空间 $\operatorname{span}\{1,s\}$ 是闭的, 由[[特征函数正交性与广义Fourier级数#^orthogonal-projection|正交投影定理]]给出的二重正交补公式, 得
 
 $$
 v=F_p g+c_1+c_2s\in H^2,\qquad \mathcal D_p v=g.
@@ -800,7 +806,7 @@ $$
 
 - [[完备性与Fourier收敛#7.5 范数收敛, 端点与一致收敛|算子域上的一致收敛]]
 - [[特征值的变分刻画与单调性#^form-absolute|型域上的绝对一致收敛]]
-- [[右定算子与左定空间#^selfadjoint-closed|由伴随定义证明闭性]]
+- [[Green函数预解式与紧性#^selfadjoint-closed|由伴随定义证明闭性]]
 - [[SL · 正交展开与谱理论|返回第 4–9 章]]
 - [[特征函数正交性与广义Fourier级数|上一章]]
 - [[Green函数预解式与紧性|下一章]]

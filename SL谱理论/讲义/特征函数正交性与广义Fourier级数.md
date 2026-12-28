@@ -41,22 +41,25 @@ $$
 
 ### 4.1.1 在平方平均意义下逼近
 
-> [!note] 命题 4.1. 删去常数项仍然稠密
+> [!note] 命题 4.1. 多项式的稠密性与删项
 
 ^l2-point-loss
 
-在 $L^2(I)$ 中, $\overline{\mathcal P_0}=L^2(I)$.
+对任意有限区间 $(a,b)$, $\mathbb C[x]$ 在 $L^2(a,b)$ 中稠密. 在 $I=(-1,1)$ 上, 删去常数项后仍有 $\overline{\mathcal P_0}^{\,L^2(I)}=L^2(I)$. 具体地,
+
+$$
+\begin{gathered}
+q_n(x)=1-(1-x^2)^n,\\
+q_n\in\mathcal P_0,\\
+\|1-q_n\|_2\longrightarrow0.
+\end{gathered}
+$$
 
 **证明.**
 
-要使近似多项式在原点取零, 只需从 $1$ 减去一个在原点取值为 $1$ 而在远处很小的多项式. 取
+$C[a,b]$ 在 $L^2(a,b)$ 中稠密. 对连续函数的实部与虚部分别用 Weierstrass 逼近定理, 再用 $\|h\|_2\le\sqrt{b-a}\,\|h\|_\infty$, 即得多项式的稠密性.
 
-$$
-q_n(x)=1-(1-x^2)^n,\qquad
-\|1-q_n\|_2^2=\int_{-1}^1(1-x^2)^{2n}\,dx .
-$$
-
-被积函数不超过 $1$, 除原点外处处趋于零. 由控制收敛定理, $q_n\to1$ 于 $L^2$. 故 $\mathcal P_0$ 的闭包含 $1$, 从而包含 $\mathcal P$. 又 $C[-1,1]$ 在 $L^2(I)$ 中稠密. 由 Weierstrass 逼近定理 (分别逼近实部与虚部) 和 $\|h\|_2\le\sqrt2\|h\|_\infty$, 多项式也在 $L^2(I)$ 中稠密.
+要使多项式在原点取零而又逼近 $1$, 可把误差集中在原点附近. 事实上, $q_n(0)=0$, 而 $\|1-q_n\|_2^2=\int_{-1}^1(1-x^2)^{2n}\,dx$. 被积函数不超过 $1$, 除原点外处处趋于零, 故由控制收敛定理知 $q_n\to1$ 于 $L^2(I)$. 于是 $\mathcal P_0$ 的闭包包含 $1$, 从而包含全部多项式. $\square$
 
 在多项式上, 点值 $\delta_0(p)=p(0)$ 定义明确. 但 $\delta_0(1-q_n)=1$ 而 $\|1-q_n\|_2\to0$, 所以这个泛函没有到 $L^2(I)$ 的连续延拓.
 
@@ -183,23 +186,19 @@ $$
 (\min r)\|f\|_2^2\le\|f\|_r^2\le(\max r)\|f\|_2^2
 $$
 
-可知闭包不变. 为求新内积下的最佳近似, 在 Hilbert 空间 $H$ 中直接用下列定理.
+可知两种范数给出相同的闭包, 但最佳近似和泛函的表示向量都可能改变.
 
-> [!note] 定理 4.2. 正交投影定理 (回顾)
+### 正交投影
 
 ^orthogonal-projection
 
-闭子空间 $M$ 给出 $H=M\oplus M^\perp$. 对 $f\in H$, 其 $M$ 分量 $P_Mf$ 是唯一最佳近似.
+设 $M$ 是 Hilbert 空间 $H$ 的闭子空间. 在 $H=M\oplus M^\perp$ 中, $f$ 的 $M$ 分量 $P_Mf$ 是 $f$ 在 $M$ 中的唯一最佳近似. 对任意线性子空间 $N$, 取 $M=\overline N$, 由 $N^\perp=M^\perp$ 得 $(N^\perp)^\perp=\overline N$.
 
-对任意线性子空间 $N$, 取 $M=\overline N$. 内积的连续性给出 $N^\perp=M^\perp$, 因此 $(N^\perp)^\perp=M=\overline N$.
-
-> [!note] 定理 4.3. Riesz 表示定理 (回顾)
+### Riesz 表示
 
 ^riesz-representation
 
-每个 $\ell\in H^*$ 唯一写成 $\ell=(\cdot,g)$, 其中 $g\in H$, $\|\ell\|=\|g\|$.
-
-式 [[正则Sturm-Liouville问题#^eq-string-energy|(1.7)]] 正是投影定理的一个例子. 在 $L^2(a,b)$ 中把 $e'$ 投影到常数子空间, 得到平均斜率 $d$. 这里投影的是导数. 若改为使位移误差最小, 减去的还会是同一条直线吗?
+每个 $\ell\in H^*$ 都有唯一的表示向量 $g\in H$, 使 $\ell(f)=(f,g)$ 对所有 $f\in H$ 成立, 且 $\|\ell\|=\|g\|$.
 
 > [!example] 例 4.1. 相同的约束, 不同的法向量
 
@@ -212,6 +211,8 @@ P_{\ker\ell}f=f-\frac{\ell(f)}{\int_a^b |h|^2/r\,dx}\,\frac{h}{r}.
 $$
 
 约束 $\ell(f)=0$ 未变, 但用于修正误差的法向量随权改变了.
+
+式 [[正则Sturm-Liouville问题#^eq-string-energy|(1.7)]] 在普通 $L^2(a,b)$ 中把弦的斜率误差 $e'$ 投影到常数子空间, 得到端点连线的斜率 $d$. 若要使位移的平方平均误差最小, 减去的还会是同一条直线吗?
 
 > [!example] 例 4.2. 仿射投影和两个消失的矩
 
@@ -244,11 +245,11 @@ $$
 
 ^annihilator-test
 
-> [!note] 定理 4.4. Bessel 不等式, 最佳逼近与完备性判据
+> [!note] 定理 4.2. 完备性判据
 
 ^orthogonal-completeness
 
-给定 Hilbert 空间 $H$ 中的任意族 $\mathcal G$, 令 $M=\overline{\operatorname{span}\mathcal G}$. 由正交分解和 Riesz 表示,
+设 $\mathcal G$ 是 Hilbert 空间 $H$ 中的任意族, $M=\overline{\operatorname{span}\mathcal G}$. 由[[#^orthogonal-projection|正交投影定理]]和[[#^riesz-representation|Riesz 表示定理]],
 
 $$
 M=H \quad\Longleftrightarrow\quad \mathcal G^\perp=\{0\}
@@ -256,7 +257,7 @@ M=H \quad\Longleftrightarrow\quad \mathcal G^\perp=\{0\}
 \{\ell\in H^*:\ell|_{\mathcal G}=0\}=\{0\}.
 $$
 
-若 $\mathcal G=(e_n)$ 是正交规范系, 对 $f\in H$ 令 $c_n=(f,e_n)$, $P_Nf=\sum_{n=1}^Nc_ne_n$. 由正交投影的勾股等式得
+若 $\mathcal G=(e_n)_{n\ge1}$ 是正交规范系, 对 $f\in H$ 记 $c_n=(f,e_n)$. 到前 $N$ 项线性包 $M_N$ 的正交投影 $P_Nf=\sum_{n=1}^Nc_ne_n$ 满足
 
 $$
 \begin{gathered}
@@ -268,9 +269,11 @@ $$
 
 ^fourier-distance
 
-$P_Nf$ 是前 $N$ 项线性包中的最佳近似. 因 $f-P_Mf\perp M$, 有 $P_Nf=P_NP_Mf$. 给定 $\varepsilon>0$, 由 $M$ 的定义取有限和 $v=\sum_{n=1}^m a_ne_n$ 使 $\|P_Mf-v\|<\varepsilon$. 当 $N\ge m$ 时, 由最佳性得 $\|P_Mf-P_Nf\|\le\|P_Mf-v\|<\varepsilon$, 故 $P_Nf\to P_Mf$. 因此完备性 $M=H$ 等价于对每个 $f\in H$ 都有 Parseval 等式 $\sum_n|c_n|^2=\|f\|^2$.
+因 $P_Nf=P_NP_Mf$ 且 $\bigcup_N M_N$ 在 $M$ 中稠密, 由最佳逼近性得 $P_Nf\to P_Mf$. 故 $M=H$ 当且仅当对每个 $f\in H$ 都有 Parseval 等式 $\sum_n|c_n|^2=\|f\|^2$.
 
-现在给稠密子空间 $D\subset H$ 中的向量加上有限个线性条件. 即使每个条件单独看都不连续, 把它们相减却可能得到一个连续泛函 (习题 [[#习题 4.7|4.7]]). 取闭包时, 要把所有这样的组合一起找出来.
+Bessel 不等式保证 $c_n\to0$, 却不保证完备性. 从 $\ell^2$ 的标准基删去 $e_1$, 剩余向量的闭线性包是 $\{x:x_1=0\}$, $e_1$ 到它的距离为 $1$. 这里的坐标 $x\mapsto x_1$ 在 $\ell^2$ 中连续, 而多项式的常数项 $p\mapsto p(0)$ 关于 $L^2(-1,1)$ 范数不连续.
+
+若在稠密子空间 $D\subset H$ 上同时施加几个线性条件, 即使每个条件都不连续, 它们的差也可能连续. 哪些组合在取闭包后仍能限制极限?
 
 > [!note] 引理 4.1. 有限个约束中能连续延拓的组合
 
@@ -303,14 +306,6 @@ $$
 
 所以 $\overline{\ker T}$ 是这些连续延拓的公共核. 例如, 删去多项式的前若干项会留下几条独立的限制? 先求代数上的条件, 再筛出连续的组合, 两次计数可以不同 (习题 [[#习题 4.8|4.8]]).
 
-> [!note] 注 4.1. 系数趋零不等于完备
-
-Bessel 不等式已给出 $c_n\to0$. 要检验完备性, 须问所有系数都为零时能否推出 $f=0$.
-
-> [!example] 例 4.3. 删掉一个方向
-
-从 $\ell^2$ 的标准基删去 $e_1$, 剩余向量的闭线性包是 $\{x:x_1=0\}$. 这次丢掉的坐标连续, $e_1$ 到该空间的距离是 $1$.
-
 ### 4.3.1 正交化怎样给出 Legendre 方程
 
 ^legendre-common
@@ -332,7 +327,7 @@ $$
 
 **证明.**
 
-前 $n+1$ 项张成 $\mathbb C[x]_{\le n}$. 因多项式在 $L^2(J)$ 中稠密 (见命题 [[#^l2-point-loss|4.1]] 的证明), 这组向量完备. 由 $\mathcal L u=-pu''+2xu'$ 知 $\mathcal L$ 不提高次数. 又因 $p(\pm1)=0$, 对任意多项式 $u,v$ 有
+前 $n+1$ 项张成 $\mathbb C[x]_{\le n}$. 由[[#^l2-point-loss|命题 4.1]], 多项式在 $L^2(J)$ 中稠密, 故这组向量完备. 由 $\mathcal L u=-pu''+2xu'$ 知 $\mathcal L$ 不提高次数. 又因 $p(\pm1)=0$, 对任意多项式 $u,v$ 有
 
 $$
 (\mathcal L u,v)_{L^2}=\int_J p\,u'\overline{v'}=(u,\mathcal L v)_{L^2}.
@@ -348,7 +343,7 @@ $$
 
 设 $p\in C^1[a,b]$, $p>0$, $q,r\in C[a,b]$ 为实函数且 $r>0$, 配以两端各一个实分离边界条件. 对经典解记 $Lu=-(pu')'+qu$.
 
-> [!note] 定理 4.5. 特征值实性, 单重性与正交性
+> [!note] 定理 4.3. 特征值实性, 单重性与正交性
 
 ^sl-simple-separated
 
@@ -369,7 +364,7 @@ $$
 
 固定 $\lambda$ 后, 左端条件把初值 $(u(a),p(a)u'(a))$ 限制在一维空间内. 由初值唯一性, 同时满足两端条件的解空间至多一维; 当 $\lambda$ 是特征值时, 它恰为一维. $\square$
 
-> [!example] 例 4.4. 正弦系数能告诉我们什么
+> [!example] 例 4.3. 正弦系数能告诉我们什么
 
 ^sine-coefficients
 
@@ -377,7 +372,7 @@ $$
 
 部分和是最佳平方平均逼近, 极限是 $f$ 到正弦系闭线性包的投影. [[完备性与Fourier收敛#^sine-cosine-bases|正弦系的完备性]]将说明这个投影就是 $f$, 因而 Parseval 等号成立.
 
-> [!note] 注 4.2. 热方程的模态解释
+> [!note] 注 4.1. 热方程的模态解释
 
 若 $0\le\lambda_1<\lambda_2<\cdots$, 热方程把模态系数 $c_n$ 变成 $c_ne^{-\lambda_nt}$. 首个非零系数对应的模态衰减最慢, 零模态不衰减. 要从系数恢复任意 $L^2_r$ 初值, 仍须证明完备性.
 
@@ -395,7 +390,17 @@ $$
 
 [[#习题 4.2 的解答|查看解答]]
 
-**[基础]** 在 $L^2_r(a,b)$ 中求 $f$ 到常数子空间的投影, 并写出最佳逼近误差.
+**[主线]** 在 $L^2_r(a,b)$ 中求 $f$ 到常数子空间的投影, 并写出最佳逼近误差. 设两根弦的两端均自由, 振型分别满足
+
+$$
+\begin{gathered}
+-y''=\lambda r_j y,\\
+y'(a)=y'(b)=0,\\
+j=1,2,
+\end{gathered}
+$$
+
+其中 $r_1,r_2\in C[a,b]$ 均为正. 证明: 两根弦对所有位形 $f\in L^2(a,b)$ 给出相同的零模态分量, 当且仅当两种线密度成比例. 只比较多项式位形是否就够了?
 
 ##### 习题 4.3
 
@@ -453,27 +458,38 @@ $$
 
 [[#习题 4.1|返回题目]]
 
-**[基础]** 在前 $N+1$ 个坐标中, 与所有差向量正交就是各坐标相等. 因此 $e_1$ 的投影余项为 $(e_1+\cdots+e_{N+1})/(N+1)$, 距离为 $1/\sqrt{N+1}$. 若 $x\perp\bigcup_N M_N$, 全部坐标都相等, 平方可和又迫使它们全为零. 由定理 [[#^orthogonal-completeness|4.4]], 这个递增的并稠密. 坐标和在有限支撑向量上有定义, 却不连续: 上述余项的坐标和始终为 $1$.
+**[基础]** 在前 $N+1$ 个坐标中, 与所有差向量正交就是各坐标相等. 因此 $e_1$ 的投影余项为 $(e_1+\cdots+e_{N+1})/(N+1)$, 距离为 $1/\sqrt{N+1}$. 若 $x\perp\bigcup_N M_N$, 全部坐标都相等, 平方可和又迫使它们全为零. 由定理 [[#^orthogonal-completeness|4.2]], 这个递增的并稠密. 坐标和在有限支撑向量上有定义, 却不连续: 上述余项的坐标和始终为 $1$.
 
 #### 习题 4.2 的解答
 
 [[#习题 4.2|返回题目]]
 
-**[基础]** 写 $Pf=c\cdot 1$. 由 $(f-c\cdot 1,1)_r=0$ 确定常数 $c$, 再用勾股恒等式求误差, 得
+**[主线]** 写 $Pf=c_r(f)\,1$. 由 $(f-Pf,1)_r=0$ 和勾股等式, 得
 
 $$
-c=\frac{(f,1)_r}{(1,1)_r}
-=\frac{\int_a^b rf\,dx}{\int_a^b r\,dx},\qquad
+\begin{gathered}
+c_r(f)=\frac{\int_a^b rf\,dx}{\int_a^b r\,dx},\\
 \|f-Pf\|_r=\left(\|f\|_r^2-\frac{|\int_a^b rf\,dx|^2}{\int_a^br\,dx}\right)^{1/2}.
+\end{gathered}
 $$
 
 最佳常数一般是复数; 公式中的绝对值平方不能换成普通平方.
+
+取 $\lambda=0$, 方程给出 $y''=0$, 自由端条件再给出 $y'=0$. 故零模态分量正是到常数子空间的投影, 对两根弦分别为 $c_{r_j}(f)\,1$. 线密度成比例时, 比值中的比例因子相消, 两个投影相同.
+
+反之, 只须假设两个投影对所有多项式都相同. 记 $m_j=\int_a^b r_j\,dx$, $g=r_1/m_1-r_2/m_2$. 由于 $g$ 为实函数, 对每个多项式 $p$ 都有
+
+$$
+(p,g)_{L^2}=\int_a^b pg\,dx=c_{r_1}(p)-c_{r_2}(p)=0.
+$$
+
+由[[#^l2-point-loss|命题 4.1]], $g=0$ 几乎处处, 再由连续性得 $r_2=(m_2/m_1)r_1$ 在 $[a,b]$ 上处处成立.
 
 #### 习题 4.3 的解答
 
 [[#习题 4.3|返回题目]]
 
-**[基础]** 给定 $\varepsilon>0$, 用有限个半径为 $\varepsilon/2$ 的开球覆盖紧集. 由定理 [[#^orthogonal-completeness|4.4]], 可取同一 $N_0$ 使 $N\ge N_0$ 时各球心 $g$ 都有 $\|(I-P_N)g\|<\varepsilon/2$. 对球内的 $f$, 再用 $\|(I-P_N)(f-g)\|\le\|f-g\|$ 即得一致估计. 但 $\|(I-P_N)e_{N+1}\|=1$, 所以单位球上的最坏误差恒为 $1$.
+**[基础]** 给定 $\varepsilon>0$, 用有限个半径为 $\varepsilon/2$ 的开球覆盖紧集. 由定理 [[#^orthogonal-completeness|4.2]], 可取同一 $N_0$ 使 $N\ge N_0$ 时各球心 $g$ 都有 $\|(I-P_N)g\|<\varepsilon/2$. 对球内的 $f$, 再用 $\|(I-P_N)(f-g)\|\le\|f-g\|$ 即得一致估计. 但 $\|(I-P_N)e_{N+1}\|=1$, 所以单位球上的最坏误差恒为 $1$.
 
 #### 习题 4.4 的解答
 
@@ -515,7 +531,7 @@ $$
 
 [[#习题 4.7|返回题目]]
 
-**[主线]** 令 $w_n=(1-x^2)^n$. 由[[#^l2-point-loss|章首计算]], $w_n\to0$ 于 $L^2$, 但 $\ell_1(w_n)=1$, $\ell_2(w_n)\to1$. 两个条件同时成立等价于原点取值与积分均为零, 故闭包包含在 $1^\perp$ 中. 反之, 若 $\int f=0$, 可取 $p_n\in\mathcal P_0$ 在 $L^2$ 中逼近 $f$. 令
+**[主线]** 令 $w_n=1-q_n=(1-x^2)^n$. 由[[#^l2-point-loss|命题 4.1]], $w_n\to0$ 于 $L^2$, 但 $\ell_1(w_n)=1$, $\ell_2(w_n)\to1$. 两个条件同时成立等价于原点取值与积分均为零, 故闭包包含在 $1^\perp$ 中. 反之, 若 $\int f=0$, 可取 $p_n\in\mathcal P_0$ 在 $L^2$ 中逼近 $f$. 令
 
 $$
 r_n(x)=p_n(x)-\frac32\left(\int_{-1}^1p_n(t)\,dt\right)x^2 .

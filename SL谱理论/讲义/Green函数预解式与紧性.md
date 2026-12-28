@@ -14,6 +14,8 @@ prerequisites:
 - '[[自伴边界条件与Hilbert空间框架]]'
 status: self-reviewed
 lecture_chapter: 6
+key_results:
+  - "[[Green函数预解式与紧性#^nonreal-resolvent|非实满射点与预解估计]]"
 ---
 
 # 第 6 章 Green 函数, 紧预解式与自伴性
@@ -291,6 +293,33 @@ $$
 
 ## 6.3 从积分公式看对称性与紧性
 
+> [!note] 引理 6.2. 连续核给出的紧算子
+
+^continuous-kernel
+
+设 $\mu$ 是紧区间 $[a,b]$ 上的有限正 Borel 测度, $K\in C([a,b]^2;\mathbb C)$. 则积分算子
+
+$$
+\begin{gathered}
+T_K\colon L^2(\mu)\to L^2(\mu),\\
+(T_Kf)(x)=\int_{[a,b]} K(x,t)f(t)\,d\mu(t)
+\end{gathered}
+$$
+
+是有限秩算子的算子范数极限, 因而是紧算子.
+
+**证明.**
+
+由 Cauchy–Schwarz 不等式, $\|f\|_{L^1(\mu)}\le\mu([a,b])^{1/2}\|f\|_{L^2(\mu)}$. 因而积分绝对收敛, 且由 $K$ 的一致连续性知 $T_Kf$ 连续.
+
+对每个 $m\ge1$, 把 $[a,b]$ 分成有限个互不相交且长度不超过 $1/m$ 的子区间 $J_j$, 在每段取一点 $\xi_j$. 当 $x\in J_j$ 时, 令 $K_m(x,t)=K(\xi_j,t)$. 这样 $T_{K_m}f$ 在每段上都是常数, 故 $T_{K_m}$ 有限秩. 由上面的估计和一致连续性,
+
+$$
+\|T_K-T_{K_m}\|\le\mu([a,b])\|K-K_m\|_\infty\longrightarrow0.
+$$
+
+故 $T_K$ 紧. $\square$
+
 > [!note] 定理 6.3. 实预解算子的对称性, 正性与紧性
 
 ^resolvent-compact-positive
@@ -299,20 +328,14 @@ $$
 
 **证明.**
 
-$G$ 有界, $f,g\in H\subset L^1(d\mu)$. 因而在 $(Tf,g)_r$ 中可由 Fubini 定理交换积分次序, 用 $G(x,t)=\overline{G(t,x)}$ 得 $(Tf,g)_r=(f,Tg)_r$. 因 $T$ 在整个 $H$ 上有界, 故 $T=T^*$. 若 $f\ne0$, 由[[#^green-inverse|逆算子公式]]知 $u=Tf\ne0$. 于是
+$G$ 在 $[a,b]^2$ 上连续, $d\mu=r\,dx$ 是有限正测度, 故由[[#^continuous-kernel|引理 6.2]]知 $T$ 紧. 又 $G$ 有界, $f,g\in H\subset L^1(d\mu)$, 在 $(Tf,g)_r$ 中可由 Fubini 定理交换积分次序. 用 $G(x,t)=\overline{G(t,x)}$ 得 $(Tf,g)_r=(f,Tg)_r$, 故 $T=T^*$. 若 $f\ne0$, 由[[#^green-inverse|逆算子公式]]知 $u=Tf\ne0$. 于是
 
 $$
 (Tf,f)_r=(u,(A-\zeta I)u)_r
 =\mathfrak q[u]-\zeta\|u\|_r^2\ge(-C_0-\zeta)\|u\|_r^2>0.
 $$
 
-紧性也可直接从核读出. 在 $[a,b]^2$ 的矩形网格上, 用各格内的一点取值代替 $G$, 得阶梯核 $G_m$. 相应算子 $T_m$ 的值域包含在有限维分段常数空间中. 最大步长趋于零时, 由一致连续性及 Cauchy–Schwarz 不等式,
-
-$$
-\|T-T_m\|\le\mu([a,b])\|G-G_m\|_\infty\longrightarrow0.
-$$
-
-故 $T$ 是有限秩算子的算子范数极限. $\square$
+$\square$
 
 > [!note] 注 6.1. 同一积分算子的两种核表示
 
@@ -320,7 +343,21 @@ $$
 
 若写成 $(Tf)(x)=\int K(x,t)f(t)\,dt$, 则 $K(x,t)=G(x,t)r(t)$, 一般并不对称. 把内积中的权也计入, 就有 $r(x)K(x,t)=r(t)\overline{K(t,x)}$. 换用等距映射 $U:L^2_r\to L^2$, $Uf=\sqrt r\,f$, 则 $UTU^{-1}$ 在普通 $L^2$ 中的核为 $\sqrt{r(x)r(t)}G(x,t)$, 是实对称的. 它的平方积分就是带权 Hilbert–Schmidt 积分 $\iint |G(x,t)|^2r(x)r(t)\,dx\,dt<\infty$.
 
-## 6.4 一个实满射点足以证明自伴
+## 6.4 从满射性判定自伴
+
+先在复 Hilbert 空间 $H$ 中考虑一般的稠定线性算子 $A$. 对每个 $z\in\mathbb C$, 有
+
+$$
+\begin{gathered}
+\bigl(\operatorname{ran}(A-zI)\bigr)^\perp\\
+=\ker(A^*-\bar z I).
+\end{gathered}
+\tag{6.4}
+$$
+
+^eq-range-orthogonal
+
+事实上, $w$ 与值域正交恰指对一切 $v\in D(A)$ 有 $(Av,w)=z(v,w)=(v,\bar z w)$. 由[[自伴边界条件与Hilbert空间框架#^adjoint-operator|伴随的定义 5.5]], 这等价于 $w\in D(A^*)$ 且 $A^*w=\bar z w$.
 
 > [!note] 定理 6.4. 实满射点判据
 
@@ -330,23 +367,86 @@ $$
 
 **证明.**
 
-由对称性 $A\subseteq A^*$. 对 $g\in D(A^*)$, 由满射性取 $u\in D(A)$ 使 $(A-\zeta I)u=(A^*-\zeta I)g$. 于是
+由对称性 $A\subseteq A^*$. 对 $g\in D(A^*)$, 由满射性取 $u\in D(A)$ 使 $(A-\zeta I)u=(A^*-\zeta I)g$. 因 $\bar\zeta=\zeta$, 由式 [[#^eq-range-orthogonal|(6.4)]] 得
 
 $$
-g-u\in\ker(A^*-\zeta I)=\operatorname{ran}(A-\zeta I)^\perp=\{0\}.
+\begin{gathered}
+g-u\in\ker(A^*-\zeta I)\\
+=\bigl(\operatorname{ran}(A-\zeta I)\bigr)^\perp=\{0\}.
+\end{gathered}
 $$
 
-中间等号来自[[自伴边界条件与Hilbert空间框架#^adjoint-operator|伴随的定义]]: $w$ 与值域正交恰指对一切 $v\in D(A)$ 有 $(Av,w)=(v,\bar\zeta w)$, 而 $\bar\zeta=\zeta$. 因而 $g=u\in D(A)$, 即 $A^*\subseteq A$. $\square$
+因而 $g=u\in D(A)$, 即 $A^*\subseteq A$. $\square$
+
+> [!note] 引理 6.3. 自伴算子的闭性与闭值域
+
+^selfadjoint-closed
+
+设 $A$ 自伴. 则 $A$ 闭. 对 $z\in\mathbb C$, 若存在 $d>0$ 使 $\|(A-zI)u\|\ge d\|u\|$ 对所有 $u\in D(A)$ 成立, 则 $\operatorname{ran}(A-zI)$ 闭.
+
+**证明.**
+
+设 $u_j\in D(A)$, $u_j\to u$, $Au_j\to w$. 对每个 $v\in D(A)$,
+
+$$
+\begin{gathered}
+(Av,u)=\lim_j(Av,u_j)\\
+=\lim_j(v,Au_j)=(v,w).
+\end{gathered}
+$$
+
+故 $u\in D(A^*)$ 且 $A^*u=w$. 由 $A=A^*$ 得 $u\in D(A)$ 且 $Au=w$, 即 $A$ 闭.
+
+若 $(A-zI)u_j\to f$, 将下界用于 $u_j-u_k$ 知 $(u_j)$ 是 Cauchy 列. 记其极限为 $u$, 则 $Au_j\to f+zu$. 由闭性, $u\in D(A)$ 且 $(A-zI)u=f$. $\square$
+
+在[[特征值渐近与Weyl公式#^integrable-ivp|可积系数问题]]中, 我们将先构造非实参数下的解, 再[[特征值渐近与Weyl公式#^nonreal-range|从满射性推出定义域的稠密性]].
+
+> [!note] 引理 6.4. 一对共轭的非实满射点与预解估计
+
+^nonreal-resolvent
+
+设 $A\colon D(A)\subseteq H\to H$ 线性, 对 $u,v\in D(A)$ 有 $(Au,v)=(u,Av)$. 不预设 $D(A)$ 稠密.
+
+(i) 若 $A-iI$ 和 $A+iI$ 都映满 $H$, 则 $D(A)$ 在 $H$ 中稠密, 且 $A$ 自伴.
+
+(ii) 若 $A$ 自伴, 则对每个 $z\in\mathbb C\setminus\mathbb R$, 有 $z\in\rho(A)$ 且 $\|(A-zI)^{-1}\|\le1/|\operatorname{Im}z|$.
+
+**证明.**
+
+(i) 若 $h\perp D(A)$, 写成 $h=(A-iI)u$, $u\in D(A)$. 因 $(Au,u)$ 为实数, 有 $0=\operatorname{Im}(h,u)=-\|u\|^2$, 所以 $u=0$, $h=0$. 这就证明了 $D(A)$ 稠密. 现在由所给等式得 $A\subseteq A^*$.
+
+给定 $g\in D(A^*)$, 用 $A-iI$ 的满射性取 $u\in D(A)$ 使 $(A-iI)u=(A^*-iI)g$. 再用式 [[#^eq-range-orthogonal|(6.4)]] 和 $A+iI$ 的满射性, 得
+
+$$
+\begin{gathered}
+g-u\in\ker(A^*-iI)\\
+=\bigl(\operatorname{ran}(A+iI)\bigr)^\perp=\{0\}.
+\end{gathered}
+$$
+
+故 $g=u\in D(A)$, 即 $A=A^*$.
+
+(ii) 设 $A=A^*$, $z\notin\mathbb R$. 对 $u\in D(A)$, 有
+
+$$
+\begin{gathered}
+|\operatorname{Im}z|\,\|u\|^2\\
+=\bigl|\operatorname{Im}((A-zI)u,u)\bigr|\\
+\le\|(A-zI)u\|\,\|u\|.
+\end{gathered}
+$$
+
+所以 $\|(A-zI)u\|\ge|\operatorname{Im}z|\,\|u\|$, 从而 $A-zI$ 单射, 且由[[#^selfadjoint-closed|引理 6.3]]知值域闭. 对 $\bar z$ 用同一估计得 $\ker(A-\bar z I)=\{0\}$. 由式 [[#^eq-range-orthogonal|(6.4)]], $\operatorname{ran}(A-zI)$ 又稠密, 故等于 $H$. 取 $u=(A-zI)^{-1}f$ 代回下界即得逆的范数估计. $\square$
 
 > [!note] 推论 6.1. 正则分离问题自伴
 
 ^sl-self-adjoint
 
-[[自伴边界条件与Hilbert空间框架#^operator-domain|正则分离问题的算子]] $A$ 自伴, 且当 $\zeta<-C_0$ 时预解算子 $R_\zeta$ 紧.
+[[自伴边界条件与Hilbert空间框架#^operator-domain|正则分离问题的算子 (5.6)]] $A$ 自伴, 且当 $\zeta<-C_0$ 时预解算子 $R_\zeta$ 紧.
 
 **证明.**
 
-由[[自伴边界条件与Hilbert空间框架#^boundary-energy|能量恒等式]]知稠定算子 $A$ 对称. [[#^form-resolvent|型域分解]]或[[#^green-inverse|Green 公式]]都给出满射性, 故可用[[#^real-surjectivity|实满射点判据]]. 紧性来自 $J$ 的紧性或[[#^resolvent-compact-positive|连续核的有限秩逼近]]. $\square$
+由[[自伴边界条件与Hilbert空间框架#^boundary-energy|能量恒等式 (定理 5.3)]]知稠定算子 $A$ 对称. [[#^form-resolvent|型域分解]]或[[#^green-inverse|Green 公式]]都给出满射性, 故可用[[#^real-surjectivity|实满射点判据]]. 紧性来自 $J$ 的紧性或[[#^continuous-kernel|连续核的有限秩逼近]]. $\square$
 
 > [!note] 命题 6.2. 周期与反周期问题的紧预解式
 
@@ -551,7 +651,7 @@ $$
 
 [[#习题 6.6|返回题目]]
 
-**[拓展]** 记 $V_D=\{v\in V:v(b)=0\}$. 由于右端项在 $V_D$ 上消失, 新问题的型正是原来的型在 $V_D$ 上的限制, 因而同一 $\zeta$ 仍可用. 由[[自伴边界条件与Hilbert空间框架#^sobolev-traces|迹的连续性]]与[[自伴边界条件与Hilbert空间框架#^shifted-form|型范数等价性]], 点值 $v(b)$ 有唯一的[[特征函数正交性与广义Fourier级数#^riesz-representation|表示元]] $k$. 因 $v(x)=(x-a)/(b-a)$ 属于 $V$ 且 $v(b)=1$, 故 $k\ne0$, $k(b)=\mathfrak a_\zeta(k,k)>0$. 在型内积下 $V_D=k^\perp$.
+**[拓展]** 记 $V_D=\{v\in V:v(b)=0\}$. 由于右端项在 $V_D$ 上消失, 新问题的型正是原来的型在 $V_D$ 上的限制, 因而同一 $\zeta$ 仍可用. 由[[自伴边界条件与Hilbert空间框架#^sobolev-traces|迹的连续性]]与[[自伴边界条件与Hilbert空间框架#^shifted-form|型范数等价性]], 点值 $v(b)$ 有唯一的[[特征函数正交性与广义Fourier级数#^riesz-representation|Riesz 表示元]] $k$. 因 $v(x)=(x-a)/(b-a)$ 属于 $V$ 且 $v(b)=1$, 故 $k\ne0$, $k(b)=\mathfrak a_\zeta(k,k)>0$. 在型内积下 $V_D=k^\perp$.
 
 令 $u=J^*f$, 记新问题的弱解为 $u_D\in V_D$. 两个弱方程相减得 $\mathfrak a_\zeta(u-u_D,v)=0$ 对所有 $v\in V_D$ 成立, 故 $u_D$ 是 $u$ 在 $V_D$ 上的[[特征函数正交性与广义Fourier级数#^orthogonal-projection|正交投影]]. 因而
 

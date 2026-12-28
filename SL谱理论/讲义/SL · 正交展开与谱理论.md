@@ -13,10 +13,10 @@ source_chapter: "第 4–9 章"
 |---|---|---|
 | 4 | [[特征函数正交性与广义Fourier级数\|正交补、对偶性与完备性]] | [[特征函数正交性与广义Fourier级数#^kernel-dichotomy\|核的闭包]], [[特征函数正交性与广义Fourier级数#^constraint-combinations\|连续组合]], [[特征函数正交性与广义Fourier级数#^legendre-common\|Legendre 本征方向]] |
 | 5 | [[自伴边界条件与Hilbert空间框架\|一维 Sobolev 空间, 算子域与边界形式]] | [[自伴边界条件与Hilbert空间框架#^min-max-adjoints\|最小与最大算子]], [[自伴边界条件与Hilbert空间框架#^boundary-dictionary\|边界角和 Robin 参数]], [[自伴边界条件与Hilbert空间框架#^sobolev-polynomial-density\|高阶迹与多项式逼近]] |
-| 6 | [[Green函数预解式与紧性\|Green 函数, 紧预解式与自伴性]] | [[Green函数预解式与紧性#^form-resolvent\|型域与预解算子]] |
-| 7 | [[完备性与Fourier收敛\|紧自伴谱定理与特征函数完备性]] | [[完备性与Fourier收敛#^dirichlet-phase-lambda\|相位和归一化]], [[完备性与Fourier收敛#^dirichlet-oscillation\|谱序号与零点数]], [[完备性与Fourier收敛#^compact-review\|＊紧自伴谱分解与截断误差]] |
+| 6 | [[Green函数预解式与紧性\|Green 函数, 紧预解式与自伴性]] | [[Green函数预解式与紧性#^form-resolvent\|型域与预解算子]], [[Green函数预解式与紧性#^nonreal-resolvent\|非实满射点]] |
+| 7 | [[完备性与Fourier收敛\|紧自伴谱定理与特征函数完备性]] | [[完备性与Fourier收敛#^dirichlet-phase-lambda\|相位和归一化]], [[完备性与Fourier收敛#^dirichlet-oscillation\|谱序号与零点数]], [[完备性与Fourier收敛#^compact-review\|＊紧自伴谱分解与截断误差]], [[完备性与Fourier收敛#习题 7.1\|有限弦与半线弦]] |
 | 8 | [[特征值的变分刻画与单调性\|变分原理, 系数单调性与方向导数]] | [[特征值的变分刻画与单调性#^projection-point-error\|点值的截断误差]], [[特征值的变分刻画与单调性#^dirichlet-poincare\|Poincaré 不等式]], [[特征值的变分刻画与单调性#^strict-monotonicity\|增重与正负谱]] |
-| 9 | [[特征值渐近与Weyl公式\|特征值渐近与 Weyl 公式]] | [[特征值渐近与Weyl公式#^fig-nodal-string\|中点测量]], [[特征值渐近与Weyl公式#^piecewise-weyl\|分段系数的渐近式]], [[特征值渐近与Weyl公式#^moving-dirichlet-zero-speed\|＊移动端点与追踪零点]], [[特征值渐近与Weyl公式#^integrable-ivp\|可积系数下的紧预解式]], [[特征值渐近与Weyl公式#^phase-uniform\|相位的一致估计]], [[特征值渐近与Weyl公式#^phase-comparison\|＊势的比较]] |
+| 9 | [[特征值渐近与Weyl公式\|特征值渐近与 Weyl 公式]] | [[特征值渐近与Weyl公式#^fig-nodal-string\|中点测量]], [[特征值渐近与Weyl公式#^piecewise-weyl\|分段系数的渐近式]], [[特征值渐近与Weyl公式#^moving-dirichlet-zero-speed\|＊移动端点与追踪零点]], [[特征值渐近与Weyl公式#^integrable-ivp\|可积系数下的紧预解式]], [[特征值渐近与Weyl公式#^phase-uniform\|相位的一致估计]], [[特征值渐近与Weyl公式#^phase-comparison\|＊势的比较]], [[特征值渐近与Weyl公式#^integrable-schrodinger\|可积势的 Weyl 公式]] |
 
 ^chapters
 
@@ -29,3 +29,5 @@ source_chapter: "第 4–9 章"
 **从正则到奇异.** [[Liouville标准形#^liouville-explicit|第 2 章的换元]]在光滑函数上给出微分恒等式, [[特征值渐近与Weyl公式#^liouville-operators|引理 9.1]] 再检验两个算子域是否对应. 当端点处的系数退化时, 转到[[S1 奇异端点的选解|专题一]], 比较有限能量与零通量的要求. 可分别用[[S1 奇异端点的选解#习题 S1.1|习题 S1.1]]选择有限能量解, 用[[S1 奇异端点的选解#习题 S1.2|习题 S1.2]]判断零通量方程的可解性.
 
 先看[[特征值渐近与Weyl公式#^integrable-cut|有限个分点]]为何能确定阈值以下的模态组合. 在无穷远处怎样选解? 比较[[S1 奇异端点的选解#^weyl-alternative|两种端点]]和[[S1 奇异端点的选解#^weyl-circle|极限圆周上的边界角]]. 把[[S1 奇异端点的选解#^weyl-data|两端的 Weyl 系数]]代回 Green 核, 再读[[S1 奇异端点的选解#^weyl-halfline|半线的谱变换]].
+
+**同一个解算子.** [[完备性与Fourier收敛#习题 7.1|习题 7.1]]在半线上构造一列散开的函数. [[S1 奇异端点的选解#^weyl-halfline|谱变换]]把这个解算子化成乘以 $1/x$. 到[[S2 一般左定理论与插值空间#^continuous-width|专题二的最坏误差]]再看, 阻碍有限秩逼近的正是谱底附近那一小段.

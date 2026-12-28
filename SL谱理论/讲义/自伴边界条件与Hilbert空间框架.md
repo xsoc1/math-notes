@@ -76,8 +76,10 @@ $$
 为在子区间上作测试, 令
 
 $$
-d(t)=\begin{cases}e^{-1/t},&t>0,\\0,&t\le0,\end{cases}
-\qquad \chi(t)=\frac{d(t)}{d(t)+d(1-t)}.
+\begin{gathered}
+d(t)=\begin{cases}e^{-1/t},&t>0,\\0,&t\le0,\end{cases}\\
+\chi(t)=\frac{d(t)}{d(t)+d(1-t)}.
+\end{gathered}
 $$
 
 在 $t>0$ 上, $d$ 的各阶导数都是 $e^{-1/t}$ 乘以 $1/t$ 的多项式, 在 $0$ 处右极限全为零. 故 $d$ 光滑. 因分母恒正, $\chi$ 也光滑, $0\le\chi\le1$, 且 $\chi$ 在 $t\le0$ 时为零, 在 $t\ge1$ 时为一. 若 $a<\alpha<\beta<b$, $0<2\varepsilon<\beta-\alpha$, 则
@@ -113,9 +115,11 @@ $$
 先设 $u\in H^1$, 弱导数为 $v$. 令 $U(x)=\int_a^x v(t)\,dt$. 对任意测试函数 $\phi$, 因 $v\in L^1$ 且 $\phi'$ 有界, 可用 Fubini 定理交换积分次序:
 
 $$
-\int_a^b U(x)\phi'(x)\,dx
-=\int_a^b v(t)\!\int_t^b\phi'(x)\,dx\,dt
+\begin{gathered}
+\int_a^b U(x)\phi'(x)\,dx\\
+=\int_a^b v(t)\!\int_t^b\phi'(x)\,dx\,dt\\
 =-\int_a^b v(t)\phi(t)\,dt.
+\end{gathered}
 $$
 
 可见 $w=u-U$ 的弱导数为零. 要证 $w$ 为常数, 先看哪些测试函数能写成另一个测试函数的导数.
@@ -139,8 +143,10 @@ $$
 $H^1,H^2$ 都是 Hilbert 空间. 取连续代表后, 端点取值 $u\mapsto u(a),u\mapsto u(b)$ 是 $H^1$ 上的有界线性泛函, 称为端点迹. 在 $H^2$ 上, 导数迹 $u\mapsto u'(a),u\mapsto u'(b)$ 也有界. 对 $u,v\in H^1$, 有
 
 $$
-\int_a^b u'\bar v\,dx+\int_a^bu\overline{v'}\,dx
+\begin{gathered}
+\int_a^b u'\bar v\,dx+\int_a^bu\overline{v'}\,dx\\
 =u(b)\overline{v(b)}-u(a)\overline{v(a)}.
+\end{gathered}
 \tag{5.2}
 $$
 
@@ -153,8 +159,10 @@ $$
 令 $\ell=b-a$. 对 $0<\delta\le\ell$ 和 $x\in[a,a+\delta]$, 由 [[#^sobolev-holder|(5.1)]] 得 $|u(a)|^2\le2|u(x)|^2+2\delta\|u'\|_2^2$. 在此区间上对 $x$ 取平均, 再加上右端同样的估计, 得
 
 $$
-|u(a)|^2+|u(b)|^2
+\begin{gathered}
+|u(a)|^2+|u(b)|^2\\
 \le\frac4\delta\|u\|_2^2+4\delta\|u'\|_2^2.
+\end{gathered}
 \tag{5.3}
 $$
 

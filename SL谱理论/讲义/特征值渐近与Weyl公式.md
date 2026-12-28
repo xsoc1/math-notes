@@ -205,7 +205,10 @@ $$
 固定 $\lambda\in\mathbb R$. 对 [[#^eq-stdform|(9.5)]] 满足左端条件的非零实解, 先看向量 $(z'(0),z(0))$. 它在 $(\cos\alpha',\sin\alpha')$ 张成的直线上, 所以它的辐角满足
 
 $$
-\theta(0,\lambda)=\alpha'+k\pi,\qquad k\in\mathbb Z.
+\begin{gathered}
+\theta(0,\lambda)=\alpha'+k\pi,\\
+k\in\mathbb Z.
+\end{gathered}
 \tag{9.10}
 $$
 
@@ -227,7 +230,10 @@ $$
 由[[Liouville标准形#^prufer-phase|标准形的相位方程]],
 
 $$
-\theta'(s)=\cos^2\theta(s)+\bigl[\lambda+Q(s)\bigr]\sin^2\theta(s),
+\begin{gathered}
+\theta'(s)=\cos^2\theta(s)\\
++\bigl[\lambda+Q(s)\bigr]\sin^2\theta(s),
+\end{gathered}
 \tag{9.12}
 $$
 

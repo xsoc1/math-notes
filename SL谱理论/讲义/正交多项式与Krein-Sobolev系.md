@@ -137,7 +137,10 @@ $$
 在 $V_E$ 中, 点值的表示向量是 $k(x)=2+\min\{x,0\}$. 在 $\mathcal H_c^1$ 中用 $u(x)=x$ 试一试. 由于 $\Delta k=1$, 导数项与边界项抵消, 得
 
 $$
-q_c(x,k)=c\int_{-1}^1xk(x)\,dx=\frac c3,\qquad u(0)=0.
+\begin{gathered}
+q_c(x,k)=c\int_{-1}^1xk(x)\,dx=\frac c3,\\
+u(0)=0.
+\end{gathered}
 $$
 
 这说明 $k$ 已不垂直于同一个闭子空间. [[约束与删项后的完备性#^krein-evaluation|§16.7.2]]将用 Green 函数求出新的表示向量和最佳逼近误差.

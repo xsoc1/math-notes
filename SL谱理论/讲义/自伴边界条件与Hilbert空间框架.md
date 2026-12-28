@@ -14,6 +14,9 @@ status: self-reviewed
 prerequisites:
 - '[[特征函数正交性与广义Fourier级数]]'
 lecture_chapter: 5
+key_results:
+  - "[[自伴边界条件与Hilbert空间框架#^sobolev-polynomial-density|高阶迹与多项式逼近]]"
+  - "[[自伴边界条件与Hilbert空间框架#^min-max-adjoints|最小与最大算子]]"
 ---
 
 # 第 5 章 一维 Sobolev 空间, 算子域与边界形式
@@ -43,11 +46,11 @@ $$
 就称 $v$ 为 $u$ 的弱导数, 记作 $u'=v$. 等式中只对测试函数求导, 不要求 $u$ 逐点可导. 定义
 
 $$
-H^1(a,b)=\{u\in L^2:u'\in L^2\},\qquad
-H^2(a,b)=\{u\in H^1:u'\in H^1\},
+\begin{gathered}
+H^1(a,b)=\{u\in L^2:u'\in L^2\},\\
+H^2(a,b)=\{u\in H^1:u'\in H^1\}.
+\end{gathered}
 $$
-
-并取范数 $\|u\|_{H^k}^2=\sum_{j=0}^k\|u^{(j)}\|_2^2$.
 
 更一般地, 设 $J$ 是开区间, $u,v\in L^1_{\mathrm{loc}}(J)$, 即在每个内部紧区间上都可积. 对整数 $k\ge1$, 若
 
@@ -58,7 +61,11 @@ $$
 \qquad(\phi\in C_c^\infty(J)),
 $$
 
-则称 $v$ 为 $u$ 在 $J$ 上的 $k$ 阶弱导数, 记 $u^{(k)}=v$. 约定 $u^{(0)}=u$. 当 $u^{(j)}\in L^2(J)$ 对 $0\le j\le k$ 都成立时, 称 $u\in H^k(J)$, 仍用上面的范数.
+则称 $v$ 为 $u$ 在 $J$ 上的 $k$ 阶弱导数, 记 $u^{(k)}=v$. 约定 $u^{(0)}=u$. 当 $u^{(j)}\in L^2(J)$ 对 $0\le j\le k$ 都成立时, 称 $u\in H^k(J)$. 各阶均取范数
+
+$$
+\|u\|_{H^k}=\left(\sum_{j=0}^k\|u^{(j)}\|_2^2\right)^{1/2}.
+$$
 
 由实变函数中的积分基本定理, $u\in AC[a,b]$ 当且仅当存在 $g\in L^1$ 使 $u(x)=u(a)+\int_a^x g(t)\,dt$. 此时 $u$ 几乎处处可导且导数等于 $g$.
 
@@ -154,6 +161,42 @@ $$
 ^trace-epsilon
 
 对 $u\in H^2$, 由[[#^weak-primitive|积分表示]], $u'$ 有连续代表, 故 $u$ 的代表属于 $C^1[a,b]$. 对 $u'$ 用 [[#^trace-epsilon|(5.3)]] 即得导数迹的连续性. 最后, $u\bar v$ 绝对连续, 导数为 $u'\bar v+u\overline{v'}\in L^1$. 积分即得 [[#^sobolev-ibp|(5.2)]]. $\square$
+
+> [!note] 推论 5.1. 高阶端点迹与多项式逼近
+
+^sobolev-polynomial-density
+
+设 $(a,b)$ 是有限区间, $\ell=b-a$, $k\ge1$ 为整数. 则 $H^k(a,b)$ 是 Hilbert 空间. 对 $u\in H^k(a,b)$ 和 $0\le j<k$, $u^{(j)}$ 有唯一的绝对连续代表, 且 $u\mapsto u^{(j)}(a),u\mapsto u^{(j)}(b)$ 都是有界线性泛函.
+
+$\mathbb C[x]$ 在 $H^k(a,b)$ 中稠密. 具体地, 对每个 $u\in H^k(a,b)$ 和每个多项式 $h$, 可取多项式 $p$ 使 $p^{(k)}=h$, $p^{(j)}(a)=u^{(j)}(a)$ $(0\le j<k)$, 且
+
+$$
+\|p-u\|_{H^k}\le\left(\sum_{m=0}^k\ell^{2m}\right)^{1/2}\|h-u^{(k)}\|_2.
+$$
+
+**证明.**
+
+若 $(u_n)$ 在 $H^k$ 中是 Cauchy 列, 则对 $0\le j\le k$, $u_n^{(j)}$ 在 $L^2$ 中有极限 $v_j$. 在各阶弱导数的定义式中取极限, 得 $v_0^{(j)}=v_j$, 故 $u_n\to v_0$ 于 $H^k$. 内积仍取各阶导数的 $L^2$ 内积之和.
+
+由相邻两阶弱导数的关系, $u^{(j)}\in H^1$ 且其弱导数为 $u^{(j+1)}$ ($0\le j<k$). 由[[#^weak-primitive|积分表示]], 各阶代表满足 $u^{(j)}(x)=u^{(j)}(a)+\int_a^x u^{(j+1)}(t)\,dt$, 故 $u$ 的代表属于 $C^{k-1}[a,b]$. 对 $u^{(j)}$ 用 [[#^trace-epsilon|(5.3)]] 即得迹的连续性.
+
+左端的初值决定低次项, 最高阶导数决定积分项. 令
+
+$$
+\begin{gathered}
+p(x)=\sum_{j=0}^{k-1}\frac{u^{(j)}(a)}{j!}(x-a)^j\\
++\int_a^x\frac{(x-t)^{k-1}}{(k-1)!}h(t)\,dt.
+\end{gathered}
+$$
+
+积分项是从 $a$ 起对 $h$ 连续积分 $k$ 次所得的多项式, 故 $p$ 满足所列初值和导数条件. 若 $\deg h\le d$ 且 $d\ge0$, 则 $\deg p\le d+k$. 令 $w=p-u$. 对 $0\le j<k$, 由 $w^{(j)}(a)=0$ 和 [[#^sobolev-holder|(5.1)]],
+
+$$
+\|w^{(j)}\|_2\le\sqrt\ell\,\|w^{(j)}\|_\infty
+\le\ell\|w^{(j+1)}\|_2.
+$$
+
+从 $w^{(k)}=h-u^{(k)}$ 逐阶往下估计, 平方求和即得所述界. [[特征函数正交性与广义Fourier级数#^l2-point-loss|命题 4.1 的证明]]已给出多项式在 $L^2(-1,1)$ 中的稠密性. 作仿射换元, 即可取多项式 $h_n\to u^{(k)}$ 于 $L^2(a,b)$, 相应的 $p_n$ 就在 $H^k(a,b)$ 中趋于 $u$. $\square$
 
 以下均取上述代表. 若 $m\in C^1[a,b]$, $v\in H^1$, 则 $mv$ 绝对连续且 $(mv)'=m'v+mv'\in L^2$. 因而乘以 $m$ 保持 $H^1$. 对正的 $p\in C^1[a,b]$, 这一点可分别用于 $p$ 和 $1/p$.
 
@@ -607,7 +650,9 @@ $\omega$ 对第一变量线性, 对第二变量共轭线性, 且 $\omega(Y,X)=-\
 
 配对在 $E$ 上恒为零等价于 $E\subseteq E^\omega$, 即 $S_E$ 对称. 要使伴随域不多出边界数据, 还须 $E=E^\omega$. 这样的 $E$ 称为 Lagrangian 子空间, 自伴域正是它在迹映射下的原像. 事实上, 任一自伴扩张 $S$ 都满足 $S_{\min}\subseteq S=S^*\subseteq S_{\min}^*=S_{\max}$. 取 $E=\{0\}$ 虽消去全部边界项, 伴随域却是整个 $H^2$.
 
-> [!note] 推论 5.1. 分离的自伴边界条件
+^lagrangian-subspace
+
+> [!note] 推论 5.2. 分离的自伴边界条件
 
 ^separated-adjoint
 
@@ -665,7 +710,7 @@ $\omega$ 对第一变量线性, 对第二变量共轭线性, 且 $\omega(Y,X)=-\
 
 ## 标准参考与延伸阅读
 
-[[Zettl参考映射#^src-teschl-quantum|Teschl]] [3], 2009 年版, §2.2–§2.3 (伴随、闭算子与二次型), §2.7 (绝对连续函数).
+[[Zettl参考映射#^src-teschl-quantum|Teschl]] [3], §2.2–§2.3 (伴随、闭算子与二次型), §2.7 (绝对连续函数).
 
 ## 习题解答
 

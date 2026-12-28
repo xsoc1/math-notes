@@ -114,7 +114,7 @@ $$
 
 ## 13.3 第一左定空间中的 Krein–Sobolev 多项式
 
-现在回到[[边界条件与Krein模型#^krein-domain|式 (12.1)]]的 $A_c$, $c>0$. 由[[边界条件与Krein模型#^krein-first-scale|定理 12.2]], 第一左定内积 $q_c$ 定义在整个 $H^1(-1,1)$ 上.
+现在回到[[边界条件与Krein模型#^krein-domain|式 (12.1)]]的 $A_c$, $c>0$. 第一左定内积 $q_c$ 定义在整个 $H^1(-1,1)$ 上.
 
 > [!note] 命题 13.2. 普通多项式在第一左定空间中稠密
 
@@ -124,7 +124,7 @@ $\mathbb C[x]$ 在 $\mathcal H_c^1=H^1(-1,1)$ 中稠密. 因而在 $q_c$ 下正�
 
 **证明.**
 
-要同时逼近 $f\in H^1$ 和它的导数, 先由[[特征函数正交性与广义Fourier级数#^l2-point-loss|命题 4.1]]选多项式 $r_m\to f'$ 于 $L^2$. 令 $R_m(x)=f(-1)+\int_{-1}^xr_m(t)\,dt$. 则 $R_m$ 是多项式, $(R_m-f)'=r_m-f'$. 因为 $R_m-f$ 在左端为零, Cauchy–Schwarz 不等式给出 $\sup_x|R_m(x)-f(x)|\le\sqrt2\|r_m-f'\|_{L^2}$. 故 $R_m\to f$ 于 $H^1$, 由范数等价也在 $\mathcal H_c^1$ 中收敛到 $f$. 由[[#^monic-orthogonal-sequence|定理 13.1]], 所得正交序列完备. $\square$
+在[[自伴边界条件与Hilbert空间框架#^sobolev-polynomial-density|推论 5.1]] 中取 $k=1$, 得到多项式在普通 $H^1(-1,1)$ 中稠密. [[边界条件与Krein模型#^krein-first-scale|定理 12.2]] 保证 $q_c$ 诱导的范数与普通 $H^1$ 范数等价, 故多项式在 $\mathcal H_c^1$ 中也稠密. 由[[#^monic-orthogonal-sequence|定理 13.1]], 所得正交序列完备. $\square$
 
 **等价范数下, 原点取值还由同一个函数表示吗?** [[特征函数正交性与广义Fourier级数#^energy-point-kernel|命题 4.2 中的能量空间]] $V_E$ 与 $\mathcal H_c^1$ 都以 $H^1(-1,1)$ 为底空间. 前者用左端值和导数计量长度. 由端点迹估计 [[自伴边界条件与Hilbert空间框架#^trace-epsilon|(5.3)]] 和
 
@@ -259,7 +259,7 @@ $$
 
 ## 标准参考与延伸阅读
 
-[[Zettl参考映射#^src-jones-ii|Jones–Littlejohn–Quintero Roba]] [14], **Krein–Sobolev Orthogonal Polynomials II**, Axioms 14 (2025), 115: 第 4 节定义 2, 定理 2 (vi) 与定理 3, 第 5 节定理 5, 第 6 节第 9–10 页的第二左定空间与稀疏族.
+[[Zettl参考映射#^src-jones-ii|Jones 等]] [14]第 4 节定义 2, 定理 2 (vi) 与定理 3, 第 5 节定理 5, 第 6 节第 9–10 页的第二左定空间与稀疏族.
 
 ## 习题解答
 

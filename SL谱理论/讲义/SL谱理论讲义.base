@@ -251,6 +251,7 @@ views:
   order:
   - file.name
   - source_chapter
+  - note.key_results
   - note.exercises
   sort:
   - property: file.name

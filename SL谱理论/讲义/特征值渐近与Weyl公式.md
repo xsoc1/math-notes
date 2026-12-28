@@ -421,7 +421,7 @@ $$
 \begin{gathered}
 0\le\theta_2(s)-\theta_1(s)\\
 \le e^{\|\lambda+Q_2-1\|_{L^1(0,\ell_{\mathrm L})}}\\
-\int_0^s\bigl(Q_2(t)-Q_1(t)\bigr)\,dt.
+\cdot \int_0^s\bigl(Q_2(t)-Q_1(t)\bigr)\,dt.
 \end{gathered}
 \tag{9.23}
 $$
@@ -446,7 +446,7 @@ $$
 $$
 \begin{gathered}
 w(s)=\int_0^s\exp\!\left(\int_t^s B(u)\,du\right)\\
-\bigl(Q_2(t)-Q_1(t)\bigr)\sin^2\theta_1(t)\,dt.
+\cdot \bigl(Q_2(t)-Q_1(t)\bigr)\sin^2\theta_1(t)\,dt.
 \end{gathered}
 $$
 

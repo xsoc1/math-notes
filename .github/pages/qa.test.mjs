@@ -100,21 +100,26 @@ test("the shared divider keeps separate sizes across rotation, cancelled drags, 
 	const {sync}=panel_resize(panel,()=>{},()=>{});
 	sync();
 	const grip=panel.querySelector('[role="separator"]'),size=()=>Number(grip.getAttribute("aria-valuenow"));
+	function touch(target,type,x,y)
+	{
+		const event=new window.MouseEvent("pointer"+type,{bubbles:true,cancelable:true,clientX:x,clientY:y});
+		target.dispatchEvent(Object.assign(event,{pointerType:"touch",pointerId:5,isPrimary:true}));
+	}
 	grip.setPointerCapture=()=>{};
-	const point=(x,y)=>({pointerType:"touch",pointerId:5,isPrimary:true,button:0,clientX:x,clientY:y,preventDefault(){}});
+	grip.hasPointerCapture=()=>false;
 	const key=key=>grip.dispatchEvent(new window.KeyboardEvent("keydown",{key}));
 	assert.equal(size(),380);
-	grip.onpointerdown(point(824,300));
-	grip.onpointermove(point(700,302));
+	touch(grip,"down",824,300);
+	touch(grip,"move",700,302);
 	frame();
 	assert.equal(size(),504);
-	grip.onpointerup(point(700,302));
+	touch(grip,"up",700,302);
 	globalThis.innerWidth=834;
 	sync();
 	assert.equal(grip.getAttribute("aria-orientation"),"horizontal");
 	assert.equal(size(),480);
-	grip.onpointerdown(point(406,560));
-	grip.onpointerup(point(409,420));
+	touch(grip,"down",406,560);
+	touch(grip,"up",409,420);
 	assert.equal(size(),620);
 	room=440;
 	sync();
@@ -127,9 +132,9 @@ test("the shared divider keeps separate sizes across rotation, cancelled drags, 
 	assert.equal(grip.getAttribute("aria-valuemax"),"680");
 	document.body.classList.remove("graph-mode");
 	sync();
-	grip.onpointerdown(point(400,400));
-	grip.onpointermove(point(400,500));
-	grip.onpointercancel(point(400,500));
+	touch(grip,"down",400,400);
+	touch(grip,"move",400,500);
+	touch(grip,"cancel",400,500);
 	assert.equal(frame,null);
 	assert.equal(size(),620);
 	globalThis.innerWidth=1194;
@@ -148,13 +153,15 @@ test("the shared divider keeps separate sizes across rotation, cancelled drags, 
 	assert.equal(size(),480);
 	const tree=document.createElement("aside");
 	tree.id="sidebar";
+	document.body.append(tree);
 	const left=panel_resize(tree,()=>{},()=>{},true);
 	left.sync();
 	assert.equal(left.size,280);
 	const edge=tree.firstElementChild;
 	edge.setPointerCapture=()=>{};
-	edge.onpointerdown(point(280,350));
-	edge.onpointerup(point(350,351));
+	edge.hasPointerCapture=()=>false;
+	touch(edge,"down",280,350);
+	touch(edge,"up",350,351);
 	assert.equal(left.size,350);
 	edge.dispatchEvent(new window.KeyboardEvent("keydown",{key:"ArrowLeft"}));
 	assert.equal(left.size,334);

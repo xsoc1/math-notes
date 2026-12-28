@@ -953,7 +953,7 @@ const previews=link_previews({
 	linked_note,preview_content,prepare_preview,warm_note,bookmarks,fill_math,pretty,icon,compare_note,
 	pinned:node=>pins.has(node)
 });
-const outlines=reading_outlines({compare:compare_note,dismiss:()=>previews.dismiss(),changed:outline_context});
+const outlines=reading_outlines({compare:compare_note,dismiss:()=>previews.dismiss(),changed:outline_context,pin:pin_readers});
 const desk=workspace({pin:pin_readers,previews,questions:()=>questions,graphView:()=>graph});
 let finder;
 // Offer the original targets near the current paragraph before asking the

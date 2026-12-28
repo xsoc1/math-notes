@@ -835,17 +835,44 @@ mark{color:var(--accent);background:var(--active)}
 	#preview-toggle{width:40px}
 }
 /* The two readers have independent scroll containers and equation observers. */
+/* Only the grid needs this value, not every symbol in both articles. */
+@property --divider-at{syntax:"<percentage>";inherits:false;initial-value:50%}
 #reader.split{
 	--gutter:clamp(20px,3vw,54px);container:workspace-spread / inline-size;
-	display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)
+	--divider-width:12px;display:grid;grid-template-rows:minmax(0,1fr);
+	grid-template-columns:calc(var(--divider-at,50%) - var(--divider-width)/2) var(--divider-width) minmax(0,1fr)
 }
-#reader.split.stacked{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+#reader.split.stacked{
+	--divider-width:16px;grid-template-columns:minmax(0,1fr);
+	grid-template-rows:calc(var(--divider-at,50%) - var(--divider-width)/2) var(--divider-width) minmax(0,1fr)
+}
 #reader.split.swapped #side{order:-1}
-#reader:not(.split) #main-outline,#reader.split :is(#toggle,#parallel){display:none}
+#reader.split.swapped #scroll{order:1}
+#reader:not(.split) :is(#main-outline,#reader-divider),#reader.split :is(#toggle,#parallel){display:none}
 #reader.split #focus-graph{display:flex!important}
 #reader.split #sidebar{display:none}
-#reader.split:after{content:"";position:absolute;pointer-events:none;inset:0 auto 0 50%;width:1px;background:var(--border);z-index:2}
-#reader.split.stacked:after{inset:50% 0 auto;width:auto;height:1px}
+#reader-divider{
+	--line:var(--border);--handle:var(--wire);
+	position:relative;display:grid;place-items:center;z-index:2;cursor:col-resize;
+	background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat;
+	touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:-2px
+}
+#reader-divider::before{content:"";width:4px;height:48px;border-radius:4px;background:var(--handle)}
+#reader-divider::after{content:"";position:absolute;width:28px;height:84px}
+.stacked #reader-divider{cursor:row-resize;background-size:100% 1px}
+.stacked #reader-divider::before{width:48px;height:4px}
+.stacked #reader-divider::after{width:84px;height:100%}
+#reader-divider:is(.moving,:focus-visible){--line:var(--wire);--handle:var(--accent)}
+#reader-divider:focus-visible{outline:none}
+#reader-divider:focus-visible::before{outline:2px solid var(--accent);outline-offset:2px}
+@media(hover:hover){
+	#reader-divider:hover{--line:var(--wire);--handle:var(--accent)}
+}
+@media(any-pointer:coarse){
+	#reader.split{--divider-width:18px}
+	#reader.split.stacked{--divider-width:24px}
+	#reader:not(.stacked) #reader-divider::after{width:44px}
+}
 #side{display:flex;flex-direction:column;overflow:hidden}
 #side-scroll{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1;padding:0 var(--gutter) 95px}
 #reference{padding-top:18px;max-width:880px;margin:auto}

@@ -2,6 +2,7 @@ import {note_url} from "./common.js";
 import {pretty} from "./catalog-view.js";
 import {heading_index} from "./lecture.js";
 import {outline_entries} from "./preview.js";
+import {separator} from "./separator.js";
 
 const $=id=>document.getElementById(id);
 
@@ -38,10 +39,59 @@ function highlight(list,index,center=false)
 	else if(item.bottom>box.bottom) list.scrollTop+=item.bottom-box.bottom;
 }
 
+// Keep the seam in the same place when the two articles trade places. Only
+// the available reading area matters, not the width of the whole window.
+function reading_divider(reader,swap,pin)
+{
+	const view=reader.ownerDocument.defaultView;
+	const key="math-notes:spread:"+view.location.pathname+":";
+	const ratios={width:.5,height:.5};
+	for(const axis of Object.keys(ratios))
+	{
+		try
+		{
+			const saved=Number(view.localStorage.getItem(key+axis));
+			if(saved>0 && saved<1) ratios[axis]=saved;
+		}
+		catch {}
+	}
+	const grip=separator($("reader-divider"),{
+		pin,
+		render(size,{axis,extent})
+		{
+			const share=100*size/extent,percent=Math.round(share);
+			reader.style.setProperty("--divider-at",share+"%");
+			swap.style.left=axis==="width"?share+"%":"";
+			return axis==="width"?"左栏 "+percent+"%，右栏 "+(100-percent)+"%":
+				"上栏 "+percent+"%，下栏 "+(100-percent)+"%";
+		},
+		save(size,{axis,extent},reset)
+		{
+			ratios[axis]=size/extent;
+			try
+			{
+				if(reset) view.localStorage.removeItem(key+axis);
+				else view.localStorage.setItem(key+axis,ratios[axis]);
+			}
+			catch {}
+		}
+	});
+	function sync(stacked,extent)
+	{
+		if(!extent) return grip.cancel();
+		const axis=stacked?"height":"width",min=Math.min(stacked?150:320,Math.floor(extent*.4));
+		const label=stacked?"调整上下栏高度":"调整左右栏宽度";
+		grip.sync({axis,extent,min,max:extent-min,initial:extent/2,label,reset:stacked?"恢复等高":"恢复等宽"},
+			ratios[axis]*extent);
+	}
+	return {sync,cancel:grip.cancel};
+}
+
 // A reader owns its article and its history. Only the visual order changes.
-export function reading_outlines({compare,dismiss,changed})
+export function reading_outlines({compare,dismiss,changed,pin})
 {
 	const reader=$("reader"),rail=$("rail"),toc=$("toc"),swap=$("swap-panes");
+	const divider=reading_divider(reader,swap,pin);
 	const dialog=$("contents"),list=$("contents-list");
 	const main={pane:$("scroll"),offset:90},side={pane:$("side-scroll"),offset:70};
 	let active=main,reversed=false,stacked=false,frame;
@@ -85,10 +135,11 @@ export function reading_outlines({compare,dismiss,changed})
 				button.setAttribute("aria-pressed",entry===active);
 			});
 	}
-	function layout(width)
+	function layout(width,height)
 	{
 		// The right dock can make a wide tablet's reading area quite narrow.
 		const narrow=width<=760;
+		divider.sync(narrow,narrow?height:width);
 		if(stacked===narrow) return;
 		stacked=narrow;
 		reader.classList.toggle("stacked",stacked);
@@ -96,16 +147,18 @@ export function reading_outlines({compare,dismiss,changed})
 	}
 	const resize=new ResizeObserver(entries=>
 	{
-		for(const {target,contentRect:{width}} of entries)
+		for(const {target,contentRect:{width,height}} of entries)
 		{
-			if(target===reader && width && side.note) layout(width);
+			if(target===reader && side.note) layout(width,height);
 			if(target===toc && width) track(true);
 		}
 	});
 	resize.observe(toc);
 	swap.onclick=()=>
 	{
+		divider.cancel();
 		dismiss();
+		pin();
 		reversed=!reversed;
 		reader.classList.toggle("swapped",reversed);
 		labels();
@@ -185,7 +238,7 @@ export function reading_outlines({compare,dismiss,changed})
 		if(opening)
 		{
 			resize.observe(reader);
-			layout(reader.clientWidth);
+			layout(reader.clientWidth,reader.clientHeight);
 		}
 		if(opening && !main.heads.length && side.heads.length) show(side);
 		else if(opening || entry===active) show(active);
@@ -199,6 +252,7 @@ export function reading_outlines({compare,dismiss,changed})
 	}
 	function close()
 	{
+		divider.cancel();
 		resize.unobserve(reader);
 		if(dialog.open) dialog.close();
 		list.replaceChildren();

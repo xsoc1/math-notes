@@ -1,3 +1,5 @@
+import {separator} from "./separator.js";
+
 // The right rail and the bottom sheet have independent preferences. A smaller
 // viewport (including the on-screen keyboard) only clamps the current size.
 function bottom_dock(width)
@@ -46,107 +48,34 @@ export function panel_resize(panel,pin,settle,left=false,onSize=()=>{})
 		}
 		catch {}
 	}
-	let range,value,drag,frame;
-	function apply(size)
-	{
-		value=Math.max(range.min,Math.min(range.max,Math.round(size)));
-		document.body.style.setProperty("--desk-"+range.axis,value+"px");
-		grip.setAttribute("aria-valuenow",value);
-		grip.setAttribute("aria-valuetext",value+" 像素");
-		onSize(value);
-	}
-	function save(reset=false)
-	{
-		const axis=range.axis;
-		if(reset) delete sizes[axis];
-		else sizes[axis]=value;
-		try
+	const handle=separator(grip,{
+		pin,fromEnd:!left,
+		render(value,{axis})
 		{
-			if(reset) localStorage.removeItem(key+axis);
-			else localStorage.setItem(key+axis,value);
+			document.body.style.setProperty("--desk-"+axis,value+"px");
+			onSize(value);
+		},
+		save(value,{axis},reset)
+		{
+			if(reset) delete sizes[axis];
+			else sizes[axis]=value;
+			try
+			{
+				if(reset) localStorage.removeItem(key+axis);
+				else localStorage.setItem(key+axis,value);
+			}
+			catch {}
+			settle();
 		}
-		catch {}
-		settle();
-	}
-	function cancel()
-	{
-		if(!drag) return;
-		cancelAnimationFrame(frame);
-		frame=null;
-		apply(drag.start);
-		drag=null;
-		grip.classList.remove("moving");
-	}
+	});
 	function sync(limit=480)
 	{
 		const room=left?0:panel.getBoundingClientRect().bottom-document.querySelector("header").getBoundingClientRect().bottom;
-		const next=panel_range(innerWidth,Math.max(0,room),left,limit);
-		if(range && range.axis===next.axis && range.min===next.min && range.max===next.max && range.initial===next.initial) return;
-		cancel();
-		range=next;
-		const wide=range.axis!=="height",label=left?"调整课程目录宽度":wide?"调整右侧栏宽度":"调整底栏高度";
-		grip.hidden=range.min===range.max;
-		grip.title="拖动"+label+"，双击恢复默认";
-		grip.setAttribute("aria-label",label);
-		grip.setAttribute("aria-orientation",wide?"vertical":"horizontal");
-		grip.setAttribute("aria-valuemin",range.min);
-		grip.setAttribute("aria-valuemax",range.max);
-		apply(sizes[range.axis]??range.initial);
+		const range=panel_range(innerWidth,Math.max(0,room),left,limit);
+		range.label=left?"调整课程目录宽度":range.axis==="width"?"调整右侧栏宽度":"调整底栏高度";
+		handle.sync(range,sizes[range.axis]);
 	}
-	const point=e=>left?-e.clientX:range.axis==="width"?e.clientX:e.clientY;
-	grip.onpointerdown=e=>
-	{
-		if(!e.isPrimary || e.button!==0 || drag) return;
-		e.preventDefault();
-		if(e.pointerType==="mouse") grip.focus({preventScroll:true});
-		pin();
-		grip.setPointerCapture(e.pointerId);
-		drag={id:e.pointerId,start:value,at:point(e)};
-		grip.classList.add("moving");
-	};
-	grip.onpointermove=e=>
-	{
-		if(drag?.id!==e.pointerId) return;
-		drag.next=drag.start+drag.at-point(e);
-		if(!frame) frame=requestAnimationFrame(()=>{frame=null;apply(drag.next);});
-	};
-	grip.onpointerup=e=>
-	{
-		if(drag?.id!==e.pointerId) return;
-		cancelAnimationFrame(frame);
-		frame=null;
-		const {start,at}=drag;
-		drag=null;
-		grip.classList.remove("moving");
-		apply(start+at-point(e));
-		if(value!==start) save();
-	};
-	grip.onpointercancel=grip.onlostpointercapture=e=>{if(e.pointerId===drag?.id) cancel();};
-	function reset()
-	{
-		pin();
-		apply(range.initial);
-		save(true);
-	}
-	grip.ondblclick=reset;
-	grip.onkeydown=e=>
-	{
-		const wide=range.axis!=="height",step=(e.shiftKey?48:16)*(left?-1:1);
-		if(e.key==="Escape" && drag) cancel();
-		else if(e.key==="Enter") reset();
-		else
-		{
-			const delta=wide?{ArrowLeft:step,ArrowRight:-step}:{ArrowUp:step,ArrowDown:-step};
-			if(!Object.hasOwn(delta,e.key) && e.key!=="Home" && e.key!=="End") return;
-			pin();
-			apply(e.key==="Home"?range.min:e.key==="End"?range.max:value+delta[e.key]);
-			save();
-		}
-		e.preventDefault();
-		e.stopPropagation();
-	};
-	window.addEventListener("blur",cancel);
-	return {sync,cancel,get size(){return value;}};
+	return {sync,cancel:handle.cancel,get size(){return handle.size;}};
 }
 
 const $=id=>document.getElementById(id);

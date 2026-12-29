@@ -194,6 +194,7 @@ views:
   filters:
     or:
     - lecture_chapter == 1
+    - lecture_chapter == 2
     - lecture_chapter == 4
     - lecture_chapter == 5
     - lecture_chapter == 7

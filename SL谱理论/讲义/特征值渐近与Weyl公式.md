@@ -815,8 +815,10 @@ $$
 由[[自伴边界条件与Hilbert空间框架#^sobolev-traces|端点迹的连续性]]及仿射插值, $u\mapsto(u(a),u(b))$ 将 $H^1(a,b)$ 映满 $\mathbb C^2$, 核为 $H_0^1(a,b)$. 两端 Dirichlet 的型就是 Neumann 型在这个核上的限制. 由[[#^form-count-constraint|余维与计数差的关系]],
 
 $$
-\lambda_n^N\le\lambda_n^D\le\lambda_{n+2}^N,\qquad
+\begin{gathered}
+\lambda_n^N\le\lambda_n^D\le\lambda_{n+2}^N,\\
 0\le N_N(\lambda)-N_D(\lambda)\le2.
+\end{gathered}
 $$
 
 从[[特征值的变分刻画与单调性#^courant-fischer|极小极大原理 (定理 8.2)]]看, 任一 $(n+2)$ 维 Neumann 试探空间与零迹空间的交至少有 $n$ 维, 在交中取 $n$ 维子空间不会增大商的最大值. 单凭这两个约束只能得到偏移量 $2$. 若每次只改一端, 还可以用[[#^one-end-interlacing|单端交错定理]]确定两个计数恰好相差一项的区间.
@@ -905,8 +907,10 @@ $$
 把 $[a,b]$ 分成有限段, 各段系数均为实值. 在每个开段上, $p,r$ 可延拓为相应闭段上的 $C^2$ 函数且各有正下界, $q$ 可连续延拓到两端. 同一分点处的左右极限可以不同. 要求 $y,py'$ 在各内接口连续, 外端取实分离条件. 则
 
 $$
-N(\lambda)=\frac{\sqrt\lambda}{\pi}\int_a^b\sqrt{r/p}\,dx+O(1)
-\qquad(\lambda\to+\infty).
+\begin{gathered}
+N(\lambda)=\frac{\sqrt\lambda}{\pi}\int_a^b\sqrt{r/p}\,dx+O(1)\\
+(\lambda\to+\infty).
+\end{gathered}
 $$
 
 **证明.**
@@ -916,8 +920,11 @@ $$
 设 $a=x_0<x_1<\cdots<x_m=b$, $I_j=(x_{j-1},x_j)$, $H=L_r^2(a,b)$. 在 $\bigoplus_{j=1}^m H^1(I_j)$ 中, 令 $V_N$ 为只满足原来外端 Dirichlet 值约束的子空间. 下标 $N$ 指断开后的内端取 Neumann 条件. 在 $V_N$ 上定义
 
 $$
-\mathfrak a(u,v)=\sum_j\int_{I_j}(pu'\overline{v'}+qu\overline v)\,dx
+\begin{gathered}
+\mathfrak a(u,v)\\
+=\sum_j\int_{I_j}(pu'\overline{v'}+qu\overline v)\,dx\\
 +h_a u(a)\overline{v(a)}+h_bu(b)\overline{v(b)},
+\end{gathered}
 $$
 
 其中只保留 Robin 外端的边界项. 在 $V_N$ 中要求每个接口左右两侧的值相等, 得到 $V$; 再要求这些共同值都为零, 得到 $V_D$. 由[[自伴边界条件与Hilbert空间框架#^sobolev-traces|端点迹的连续性]], 三个空间在分段 $H^1$ 范数下都闭. 它们都包含 $\bigoplus_j C_c^\infty(I_j)$, 因而在 $H$ 中稠密. 在 $V_N$ 的每一段上用[[自伴边界条件与Hilbert空间框架#^shifted-form|型下界引理 5.2]], 记 [[自伴边界条件与Hilbert空间框架#^form-lower|(5.11)]] 中的常数 $C_0$ 为 $C_{0,j}$. 取 $\zeta<-\max_j C_{0,j}$, 将各段的估计相加, 则 $\mathfrak a_\zeta=\mathfrak a-\zeta(\cdot,\cdot)_r$ 在 $V_N$ 及其子空间 $V,V_D$ 上都是内积, 其范数与分段 $H^1$ 范数等价.
@@ -925,8 +932,10 @@ $$
 对三个空间只需构造一次嵌入. 记 $J:(V_N,\mathfrak a_\zeta)\to H$ 为包含映射. 它单射且紧: 在每段上用[[自伴边界条件与Hilbert空间框架#^sobolev-compact|一维紧嵌入]], 有限次抽取子列即可. 对 $E=V_N,V,V_D$, 令 $P_E$ 为 $V_N$ 中到 $E$ 的 $\mathfrak a_\zeta$ 正交投影, $J_E=J|_E$. 由伴随的定义,
 
 $$
-\mathfrak a_\zeta(P_EJ^*h,v)=\mathfrak a_\zeta(J^*h,v)=(h,J_Ev)_r
-\qquad(h\in H,\ v\in E).
+\begin{gathered}
+\mathfrak a_\zeta(P_EJ^*h,v)=\mathfrak a_\zeta(J^*h,v)=(h,J_Ev)_r\\
+(h\in H,\ v\in E).
+\end{gathered}
 $$
 
 所以 $J_E^*h=P_EJ^*h$. 仿照[[Green函数预解式与紧性#^form-resolvent|型域分解]], 在固定的移位量 $\zeta$ 下记
@@ -946,9 +955,10 @@ $$
 在稠密域 $\operatorname{ran}R_E$ 上令 $A_E=R_E^{-1}+\zeta I$. 由 $R_E$ 自伴, 对 $u=R_Eh$, $v=R_Ek$ 有 $(A_Eu,v)_r=(u,A_Ev)_r$. 又 $A_E-\zeta I$ 映满 $H$, 由[[Green函数预解式与紧性#^real-surjectivity|实满射点判据]]知 $A_E$ 自伴, $R_E$ 正是它在 $\zeta$ 处的预解算子. 把 $E$ 中的函数与其在 $H$ 中的像等同, 则
 
 $$
-u\in D(A_E),\quad A_Eu=f
-\quad\Longleftrightarrow\quad
-u\in E,\quad\mathfrak a(u,v)=(f,v)_r\quad(v\in E).
+\begin{gathered}
+u\in D(A_E),\quad A_Eu=f\\
+\Longleftrightarrow u\in E,\quad\mathfrak a(u,v)=(f,v)_r\quad(v\in E).
+\end{gathered}
 $$
 
 事实上, 两侧都等价于 $u=J_E^*(f-\zeta u)$ 在 $E$ 中成立.
@@ -974,8 +984,10 @@ $$
 最后数约束. 从 $V_N$ 到 $V$ 要使 $m-1$ 个接口的左右值之差为零, 从 $V$ 到 $V_D$ 要使 $m-1$ 个共同值为零. 两组条件各自独立, 因为分段仿射插值可以任意指定这些差或共同值, 同时令外端值为零. 由[[#^form-count-constraint|余维计数估计]], 对每个实数 $\lambda$,
 
 $$
-0\le N_{V_N}(\lambda)-N_V(\lambda)\le m-1,\qquad
+\begin{gathered}
+0\le N_{V_N}(\lambda)-N_V(\lambda)\le m-1,\\
 0\le N_V(\lambda)-N_{V_D}(\lambda)\le m-1.
+\end{gathered}
 $$
 
 两个断开问题都是有限个区间问题的正交直和, 各段特征函数向外补零就构成相应的本征基. 因而计数逐段相加, 重合的特征值按重数计入. 每段都满足假设 (A), 由 [[#^eq-weyl-count|(9.28)]], 两个断开问题的计数首项都是
@@ -1030,7 +1042,10 @@ $$
 例如在 $[0,1]$ 上取 $p=r=1$, $q=0$, 两端 Dirichlet, 固定中点 $t=1/2$. 此时由[[特征值的变分刻画与单调性#^dirichlet-poincare|Poincaré 不等式 (推论 8.2)]], $\int_0^1|u'|^2\,dx$ 在 $V=H_0^1(0,1)$ 上已经给出等价范数的平方, 上面的投影计算可取 $\zeta=0$. 对 $x\le1/2\le y$, 代入[[Green函数预解式与紧性#^dirichlet-kernel|Dirichlet 核 (例 6.1)]]得
 
 $$
-G_0^D(x,y)=x(1-y)-\frac{(x/2)((1-y)/2)}{1/4}=0.
+\begin{gathered}
+G_0^D(x,y)=x(1-y)\\
+-\frac{(x/2)((1-y)/2)}{1/4}=0.
+\end{gathered}
 $$
 
 所以一侧的载荷在另一侧不产生位移. 原谱是 $(n\pi)^2$, 固定中点后的两段各有谱 $(2n\pi)^2$. 阈值为 $\pi^2$ 时, 计数从 $1$ 降到 $0$; 阈值为 $4\pi^2$ 时, 两个计数都是 $2$. 预解算子之差的秩为 $1$, 计数差却不必处处为 $1$. 原来的偶数号模态恰在中点为零, 所以两列谱有公共值.
@@ -1211,8 +1226,10 @@ $$
 由[[#^integrable-ivp|初值唯一性]], $(v,u)$ 处处非零. 取它的长度 $\rho$ 和连续辐角 $\Theta$, 即
 
 $$
-u=\rho\sin\Theta,\qquad v=\rho\cos\Theta,\qquad
+\begin{gathered}
+u=\rho\sin\Theta,\quad  v=\rho\cos\Theta,\\
 \rho>0,\quad\Theta(a,\lambda)=\alpha.
+\end{gathered}
 $$
 
 这是[[完备性与Fourier收敛#^dirichlet-phase-crossing|第 7 章的相位]]在一般左端条件下的写法. 满足左端条件的解都是这个初值解的倍数. 反过来, 若 $u$ 满足右端条件, 则因 $u$ 有界且 $r$ 可积, $u$ 和 $\tau u=\lambda u$ 都在 $L^2_r(a,t)$ 中, 故 $u$ 是本征函数.
@@ -1226,8 +1243,10 @@ $$
 固定 $\lambda\in\mathbb R$, 相位 $\Theta(\cdot,\lambda)$ 在 $(a,b]$ 上为正, 每个整数倍的 $\pi$ 至多经过一次, 且只能向上穿越. 固定 $a<t\le b$, 则 $\Theta(t,\cdot)$ 在 $\mathbb R$ 上连续且严格递增. 对所有 $n\ge1$ 和 $h\in\mathbb R$,
 
 $$
-\Theta(t,\delta_n(t))=n\pi,\qquad
+\begin{gathered}
+\Theta(t,\delta_n(t))=n\pi,\\
 \Theta(t,\nu_n(t;h))=(n-1)\pi+\beta_h.
+\end{gathered}
 $$
 
 **证明.**
@@ -1270,9 +1289,8 @@ $$
 
 $$
 \begin{gathered}
-D(x)\\
-=(\nu-\mu)\int_a^x\exp\!\left(\int_s^x B(y)\,dy\right)\\
-r(s)\sin^2\phi(s)\,ds.
+D(x)=(\nu-\mu)\int_a^x\\
+\exp\!\left(\int_s^x B(y)\,dy\right)r(s)\sin^2\phi(s)\,ds.
 \end{gathered}
 $$
 
@@ -1510,9 +1528,11 @@ $$
 现在固定 $\lambda$. 由整数倍 $\pi$ 处的[[#^flux-crossing|单向穿越]], $(a,b]$ 中有第 $n$ 个零点当且仅当 $\Theta(b,\lambda)\ge n\pi$, 亦即 $\lambda\ge\delta_n(b)$. 在这个范围内,
 
 $$
-x_n(\lambda)=t
-\quad\Longleftrightarrow\quad \Theta(t,\lambda)=n\pi
-\quad\Longleftrightarrow\quad \delta_n(t)=\lambda.
+\begin{gathered}
+x_n(\lambda)=t\\
+\Longleftrightarrow \Theta(t,\lambda)=n\pi\\
+\Longleftrightarrow \delta_n(t)=\lambda.
+\end{gathered}
 $$
 
 等号 $\lambda=\delta_n(b)$ 对应 $x_n=b$, 此时开区间内恰有 $n-1$ 个零点. 左端也取 Dirichlet 条件时, 这就回到[[完备性与Fourier收敛#^dirichlet-oscillation|Dirichlet 振荡定理 7.3]]. 若 $\lambda>\delta_n(b)$, 则 $x_n(\lambda)<b$, 由反函数定理, 对 $\delta_n(x_n(\lambda))=\lambda$ 求导得 $x_n'(\lambda)=1/\delta_n'(x_n(\lambda))$. $\square$
@@ -1526,9 +1546,11 @@ $$
 对 $n\ge1$, 记 $\gamma_n=(n-\tfrac12)\pi$. 取 $a=0$, $p=r=1$, $q=0$, 左端 Neumann. 当 $\lambda>0$ 时, $u(x,\lambda)=\cos(\sqrt\lambda x)$. 对 $\lambda\ge\gamma_n^2/b^2$ 和 $0<t\le b$, 分别有
 
 $$
-x_n(\lambda)=\frac{\gamma_n}{\sqrt\lambda},\qquad
-\delta_n(t)=\frac{\gamma_n^2}{t^2},\qquad
+\begin{gathered}
+x_n(\lambda)=\frac{\gamma_n}{\sqrt\lambda},\\
+\delta_n(t)=\frac{\gamma_n^2}{t^2},\\
 \nu_n(t;0)=\frac{(n-1)^2\pi^2}{t^2}.
+\end{gathered}
 $$
 
 取 $0<t<b$. 在 $\lambda=\delta_n(t)$ 处, $\int_0^t u^2\,dx=t/2$, $u'(t)^2=\gamma_n^2/t^2$. 代入[[#^moving-dirichlet-zero-speed|端点与零点的速度公式]], 分别得 $-2\gamma_n^2/t^3$ 和 $-t^3/(2\gamma_n^2)$, 正好互为倒数. 右端改成 Neumann 后最低特征值恒为零, 严格下降已经失效.

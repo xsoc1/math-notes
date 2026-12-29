@@ -239,7 +239,11 @@ $$
 对每个 $\lambda\in\mathbb R$, 取同一组初值确定实解
 
 $$
--(pu')'+qu=\lambda ru,\qquad u(a,\lambda)=0,\quad p(a)u'(a,\lambda)=1.
+\begin{gathered}
+-(pu')'+qu=\lambda ru,\\
+u(a,\lambda)=0,\\
+p(a)u'(a,\lambda)=1.
+\end{gathered}
 \tag{7.6}
 $$
 
@@ -248,8 +252,10 @@ $$
 写 $v=pu'$, 则 $u'=v/p$, $v'=(q-\lambda r)u$. 由初值唯一性, 向量 $(v,u)$ 处处非零. 令
 
 $$
-u=\rho\sin\theta,\qquad v=\rho\cos\theta,\qquad
+\begin{gathered}
+u=\rho\sin\theta,\quad  v=\rho\cos\theta,\\
 \rho=(u^2+v^2)^{1/2}>0,\quad\theta(a,\lambda)=0,
+\end{gathered}
 $$
 
 沿区间连续选取辐角 $\theta$. 推导[[Liouville标准形#^prufer-phase|标准形的相位方程]]时, 横纵坐标取 $(\varphi',\varphi)$, 撇号表示对 $s$ 求导. 这里用原变量 $x$, 取 $(pu',u)$ 为横纵坐标, 振幅 $\rho$ 是这个向量的长度. 不必先作 Liouville 变换.
@@ -261,17 +267,23 @@ $$
 上述相位满足
 
 $$
+\begin{gathered}
 \partial_x\theta
-=\frac1p\cos^2\theta+(\lambda r-q)\sin^2\theta,
+=\frac1p\cos^2\theta\\
++(\lambda r-q)\sin^2\theta,
+\end{gathered}
 \tag{7.7}
 $$
 
 ^dirichlet-phase-x
 
 $$
-\partial_\lambda\theta(x,\lambda)
+\begin{gathered}
+\partial_\lambda\theta(x,\lambda)\\
 =\frac{\displaystyle\int_a^x r(t)u(t,\lambda)^2\,dt}
-{u(x,\lambda)^2+v(x,\lambda)^2}>0\qquad(x>a).
+{u(x,\lambda)^2+v(x,\lambda)^2}>0\\
+(x>a).
+\end{gathered}
 \tag{7.8}
 $$
 
@@ -284,14 +296,21 @@ $$
 写成一阶系统
 
 $$
-Y' = M(x,\lambda)Y,\qquad Y=\binom{u}{v},\qquad
+\begin{gathered}
+Y' = M(x,\lambda)Y,\\
+Y=\binom{u}{v},\\
 M(x,\lambda)=\begin{pmatrix}0&p^{-1}\\q-\lambda r&0\end{pmatrix}.
+\end{gathered}
 $$
 
 在任意紧的 $\lambda$ 区间上, $M,\partial_\lambda M$ 连续有界, 初值 $(0,1)^{\mathsf T}$ 固定, 故 $\|Y(x)\|\le e^{(b-a)\sup\|M\|}$. 由[[Liouville标准形#^ode-parameter-dependence|参数变分引理 2.1]], $Y$ 关于 $\lambda$ 连续可微. 记 $U=\partial_\lambda u$, $V=\partial_\lambda v$, 则
 
 $$
-U'=V/p,\qquad V'=(q-\lambda r)U-ru,\qquad U(a)=V(a)=0.
+\begin{gathered}
+U'=V/p,\\
+V'=(q-\lambda r)U-ru,\\
+U(a)=V(a)=0.
+\end{gathered}
 $$
 
 每个非零向量附近都能选光滑的局部辐角. 固定 $\lambda_0$, 将 $[a,b]$ 分成有限段, 使每段的向量 $(v,u)$ 都落在一个可取辐角的邻域内. 由连续性, $\lambda$ 充分靠近 $\lambda_0$ 时仍可用同一分段和邻域. 从左端初值 $0$ 开始逐段接续, 在接点处两支之差是 $2\pi$ 的整数倍, 随 $\lambda$ 连续, 因而局部不变. 所以连续选取的角度也可对 $\lambda$ 求导. 由极坐标公式,
@@ -304,10 +323,11 @@ $$
 第一个式子给出 [[#^dirichlet-phase-x|(7.7)]]. 第二个式子的分子满足
 
 $$
-\begin{aligned}
-(vU-uV)'&=(q-\lambda r)uU+vV/p-vV/p-u\bigl((q-\lambda r)U-ru\bigr)\\
-&=ru^2,\qquad (vU-uV)(a)=0,
-\end{aligned}
+\begin{gathered}
+(vU-uV)'=(q-\lambda r)uU+vV/p\\
+-vV/p-u\bigl((q-\lambda r)U-ru\bigr)\\
+=ru^2,\qquad (vU-uV)(a)=0,
+\end{gathered}
 $$
 
 积分就得到 [[#^dirichlet-phase-lambda|(7.8)]]. 因 $u'(a)=1/p(a)>0$, $u$ 在 $a$ 的右邻域内为正, 故对每个 $x>a$, 分子都为正.
@@ -349,9 +369,11 @@ $$
 另一方面, 对任一 Dirichlet 特征值 $\lambda$ 及相应的实特征函数 $e$, 由[[自伴边界条件与Hilbert空间框架#^operator-form|能量恒等式]]得
 
 $$
-\lambda\int_a^b r e^2\,dx
-=\int_a^b\bigl(p(e')^2+qe^2\bigr)\,dx
+\begin{gathered}
+\lambda\int_a^b r e^2\,dx\\
+=\int_a^b\bigl(p(e')^2+qe^2\bigr)\,dx\\
 \ge\left(\min_{[a,b]}\frac qr\right)\int_a^b r e^2\,dx,
+\end{gathered}
 $$
 
 故 $\lambda_*<\lambda_1$. 这个起点的选法也适用于 $\lambda_1\le0$ 的情形.
@@ -363,9 +385,11 @@ $$
 非零实 Dirichlet 特征函数在 $a$ 处的导数不为零, 乘以适当实常数后就具有 [[#^dirichlet-shooting|(7.6)]] 的初值. 反过来, 这个初值问题的解非零, 只要在 $b$ 处也为零就是特征函数. 因而
 
 $$
-\lambda\text{ 是特征值}\quad\Longleftrightarrow\quad
-u(b,\lambda)=0\quad\Longleftrightarrow\quad
-\theta(b,\lambda)\in\pi\mathbb Z.
+\begin{gathered}
+\lambda\text{ 是特征值}\\
+\Longleftrightarrow u(b,\lambda)=0\\
+\Longleftrightarrow \theta(b,\lambda)\in\pi\mathbb Z.
+\end{gathered}
 $$
 
 由 [[#^sl-spectrum|(7.3)]] 及分离条件下的单重性, 全部特征值已排成严格递增的序列. 因 $\theta(b,\lambda_*)>0$ 且右端相位随 $\lambda$ 严格递增, 可写 $\theta(b,\lambda_n)=m_n\pi$, 其中 $m_n$ 是严格递增的正整数.

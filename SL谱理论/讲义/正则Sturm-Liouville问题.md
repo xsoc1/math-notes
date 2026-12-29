@@ -31,13 +31,19 @@ optional_reading:
 设一根弦在 $[a,b]$ 上张紧, 线密度 $r>0$ 连续, 平衡张力 $p>0$ 连续可微. 假定轴向力已平衡, 忽略阻尼, 只考虑小斜率的横向振动 $u(x,t)$. 在线性近似下, 张力的横向分量为 $p u_x$. 若单位长度还受弹性恢复力 $-qu$ ($q\ge0$ 连续), 对任一弦段用牛顿第二定律得
 
 $$
-\int_c^d r u_{tt}\,dx=[p u_x]_c^d-\int_c^d qu\,dx,\qquad a\le c<d\le b.
+\begin{gathered}
+\int_c^d r u_{tt}\,dx=[p u_x]_c^d-\int_c^d qu\,dx,\\
+a\le c<d\le b.
+\end{gathered}
 $$
 
 对光滑位移, 由弦段的任意性得 $r u_{tt}=(p u_x)_x-qu$. 取 $u(x,t)=y(x)\cos(\omega t)$, 令 $\lambda=\omega^2$, 便得到 Sturm–Liouville (SL) 方程
 
 $$
--\frac{d}{dx}\left(p(x)\frac{dy}{dx}\right)+q(x)y=\lambda r(x)y.
+\begin{gathered}
+-\frac{d}{dx}\left(p(x)\frac{dy}{dx}\right)+q(x)y\\
+=\lambda r(x)y.
+\end{gathered}
 \tag{1.1}
 $$
 
@@ -46,7 +52,11 @@ $$
 **为什么用线密度作权?** 弦的动能为 $\tfrac12\int_a^b r|u_t|^2\,dx$. 先对光滑函数记 $Ly=-(py')'+qy$, $Ay=r^{-1}Ly$. 在 $L^2_r(a,b)$ 中分部积分, 得
 
 $$
-(Ay,v)_r=\int_a^b (p y'\overline{v'}+qy\bar v)\,dx-[py'\bar v]_a^b.
+\begin{gathered}
+(Ay,v)_r\\
+=\int_a^b (p y'\overline{v'}+qy\bar v)\,dx\\
+-[py'\bar v]_a^b.
+\end{gathered}
 \tag{1.2}
 $$
 
@@ -66,7 +76,10 @@ $$
 **用多项式逼近时怎样保持端点条件?** 设 $f\in C[a,b]$, $f(a)=f(b)=0$. 用多项式 $v$ 逼近 $f$ 时, 可减去连接 $v$ 两个端点的直线. 记 $\tau=(x-a)/(b-a)$, 取
 
 $$
-w(x)=v(x)-(1-\tau)v(a)-\tau v(b).
+\begin{gathered}
+w(x)=v(x)\\
+-(1-\tau)v(a)-\tau v(b).
+\end{gathered}
 \tag{1.4}
 $$
 
@@ -75,7 +88,11 @@ $$
 于是 $w(a)=w(b)=0$. 两个端点的误差都不超过 $\|v-f\|_\infty$, 而 $1-\tau,\tau$ 是非负的且和为 $1$, 故
 
 $$
-\|w-f\|_\infty\le\|v-f\|_\infty+\max\{|v(a)|,|v(b)|\}\le 2\|v-f\|_\infty.
+\begin{gathered}
+\|w-f\|_\infty\le\|v-f\|_\infty\\
++\max\{|v(a)|,|v(b)|\}\\
+\le 2\|v-f\|_\infty.
+\end{gathered}
 \tag{1.5}
 $$
 

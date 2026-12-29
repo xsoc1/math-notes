@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-27",
+  "date": "2026-12-29",
   "source": "F:\\MATLAB course",
   "target": "F:\\Obsidian Storage\\数学\\MATLAB",
   "materials": 90,
   "lectures": 42,
-  "review_notes": 11,
+  "review_notes": 12,
   "files": {
     "期末备考/专项讲义/F01_矩阵的两条轴.md": {
       "source_sha256": "c3c4a240c930518db7335ac54e40bf33e3423a430c704b04665d5bc8c6a09c76",
@@ -67,6 +67,13 @@
       "copy_sha256": "e9822eb161151058b992a7ebe96aca3879c61e69e8ff0b9b6dbcae8281f13bcc",
       "source_bytes": 6663,
       "copy_bytes": 7037,
+      "mode": "obsidian_navigation"
+    },
+    "期末备考/专项讲义/F10_趋势拟合与信号处理.md": {
+      "source_sha256": "75b0cebc0dccbb28fe7acc4b56d880e206da49dc05ac56741a8c64162af5cc0e",
+      "copy_sha256": "bfd5e695c90d5e2d633a6703e4425160241c717b3ad81d28d44579ca9d019c73",
+      "source_bytes": 8191,
+      "copy_bytes": 8538,
       "mode": "obsidian_navigation"
     },
     "期末备考/考前速查/MATLAB常用命令.md": {
@@ -1009,12 +1016,12 @@
     }
   },
   "generated": {
-    "README.md": "9c307ba8bd3dbde87c927b327ad2da1dc4d0fd1a051e0a74072b983b3b8f1626",
+    "README.md": "bf1bc790b8fec139e69001506ef129b460b7c1526b19f5fa3f78e82a204526db",
     "MATLAB课程笔记.base": "f23dbf49dffcbf7e4c8b312df7eb998e6ab6ff8023cf1c0d76957c225fb745f0"
   },
   "links": {
-    "local_targets_checked": 209,
-    "wikilinks": 155,
+    "local_targets_checked": 213,
+    "wikilinks": 159,
     "file_links": 54
   },
   "stale_copies_retained": [],

@@ -16,8 +16,8 @@ source_chapter: "第 10–16 章"
 | 12 | [[边界条件与Krein模型\|Krein 边界条件与移位模型]] | [[边界条件与Krein模型#^krein-derivative-variance\|扣除平均斜率]], [[边界条件与Krein模型#^krein-inverse-order\|两侧极值扩张]], [[边界条件与Krein模型#^krein-residual\|边界残差]], [[边界条件与Krein模型#^shifted-inverse-gap\|移位逆之差]] |
 | 13 | [[正交多项式与Krein-Sobolev系\|正交多项式与三类函数系]] | [[正交多项式与Krein-Sobolev系#^invariant-flag\|不变子空间]], [[正交多项式与Krein-Sobolev系#^poly-sparse-family\|原稀疏族]] |
 | 14 | [[第二第三左定空间中的完备性\|第二与第三左定空间中的完备性]] | [[第二第三左定空间中的完备性#^direct-density\|第二、三层的两迹修正]], [[第二第三左定空间中的完备性#^moment-choice\|＊矩方法]] |
-| 15 | [[分数阶门槛与高阶相容多项式\|分数阶门槛与相容多项式组合]] | [[分数阶门槛与高阶相容多项式#^q6-cancellation\|边界残差的抵消]] |
-| 16 | [[约束与删项后的完备性\|约束与删项: 两迹分类]] | [[约束与删项后的完备性#^formal-transport\|＊两套递推]], [[约束与删项后的完备性#^cofinite-two-traces\|删项后的闭包]], [[约束与删项后的完备性#^mixed-residual\|＊两个无界泛函]], [[约束与删项后的完备性#^finite-tests\|＊补项数]] |
+| 15 | [[分数阶门槛与高阶相容多项式\|分数阶门槛与相容多项式组合]] | [[分数阶门槛与高阶相容多项式#^q6-cancellation\|边界残差的抵消]], [[分数阶门槛与高阶相容多项式#^two-thresholds\|正权与倒数权]] |
+| 16 | [[约束与删项后的完备性\|约束与删项: 两迹分类]] | [[约束与删项后的完备性#^formal-transport\|＊两套递推]], [[约束与删项后的完备性#^cofinite-two-traces\|删项后的闭包]], [[约束与删项后的完备性#^mixed-residual\|＊两个无界泛函]], [[约束与删项后的完备性#^finite-tests\|＊补项数]], [[约束与删项后的完备性#^missing-four-functional\|＊同一坐标的两种范数]] |
 
 ^chapters
 
@@ -49,6 +49,6 @@ $$
 
 **三个不同的定义域.** 从[[从L2展开到能量空间#^energy-domain|平方根域与算子域]]进入[[右定算子与左定空间#^spectral-product|谱乘积的定义域]]. 再对照[[边界条件与Krein模型#^krein-direct-sum|Krein 边界条件]]和[[第二第三左定空间中的完备性#^shift-down|等距下降]], 看为何要在像空间里取矩. 若要直接构造有限组合, 则可利用[[第二第三左定空间中的完备性#^direct-density|缺少的两个次数修正残差]].
 
-**对偶问题.** [[右定算子与左定空间#^scale-functional|谱权判据]]检验一个泛函在哪一层连续. 面对多个条件, [[特征函数正交性与广义Fourier级数#^constraint-combinations|引理 4.1]] 说明要把所有连续的线性组合找出来. 以[[约束与删项后的完备性#^finite-dual|原点的各阶导数]]为例, 在第二左定空间中, 能连续延拓的组合只涉及函数值和一阶导数. 再看[[约束与删项后的完备性#^finite-moment-gram|有限矩阵判据]]: 给定一组矩, 怎样求出表示它们的向量的最小范数? 这个范数与[[现代左定理论的阅读入口#^coordinate-moments|删项距离]]有什么关系?
+**对偶问题.** [[右定算子与左定空间#^scale-functional|谱权判据]]检验一个泛函在哪一层连续. 面对多个条件, [[特征函数正交性与广义Fourier级数#^constraint-combinations|引理 4.1]] 说明要把所有连续的线性组合找出来. 以[[约束与删项后的完备性#^finite-dual|原点的各阶导数]]为例, 在第二左定空间中, 能连续延拓的组合只涉及函数值和一阶导数. 再看[[约束与删项后的完备性#^finite-moment-gram|有限矩阵判据]]: 给定一组矩, 怎样求出表示它们的向量的最小范数? 这个范数与[[现代左定理论的阅读入口#^coordinate-moments|删项距离]]有什么关系? 跟踪[[约束与删项后的完备性#^missing-four-functional|原点迹给出的四次坐标]], 直到[[高阶左定空间中的构造与删项#^one-loss|整球误差中的对数项]].
 
 **约束数和删项数.** [[约束与删项后的完备性#^cofinite-actual-selection|只删有限项]]和[[高阶左定空间中的构造与删项#^finite-codim-selection|只给有限个连续条件]]的假设有什么不同? 比较原点零值、混合两迹与零均值三个超平面.

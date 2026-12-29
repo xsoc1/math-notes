@@ -15,9 +15,13 @@ prerequisites:
 - '[[特征值的变分刻画与单调性]]'
 lecture_chapter: 9
 optional_reading:
-  - "[[特征值渐近与Weyl公式#^phase-comparison|9.2.4 改变势时的相位比较]]"
-  - "[[特征值渐近与Weyl公式#^motion-of-zeros|9.8.3 移动端点与追踪零点]]"
+  - "[[特征值渐近与Weyl公式#^transformed-bracket|9.2.4 注 9.3 固定端点条件后的夹逼]]"
+  - "[[特征值渐近与Weyl公式#^motion-of-zeros|9.8.4 移动端点与追踪零点]]"
 key_results:
+  - "[[特征值渐近与Weyl公式#^phase-comparison|共同初角的相位比较]]"
+  - "[[特征值渐近与Weyl公式#^adjacent-nodes|相邻振型的零点交错]]"
+  - "[[特征值渐近与Weyl公式#^flux-weyl|Weyl 主项与零点分布]]"
+  - "[[特征值渐近与Weyl公式#^nodal-spacing|位置和间距的误差]]"
   - "[[特征值渐近与Weyl公式#^integrable-schrodinger|可积势的 Weyl 公式]]"
   - "[[特征值渐近与Weyl公式#^eq-phase-integral|可积势的相位界]]"
   - "[[特征值渐近与Weyl公式#^integrable-cut|用有限分点确定低频谱空间]]"
@@ -34,9 +38,9 @@ key_results:
 > [[SL · 正交展开与谱理论|正交展开与谱理论]] · [[#习题解答|本章解答]]　·　[[SL谱理论讲义总览#章节逻辑与阅读路线|返回选读路线]]
 
 > [!abstract] 本章目标
-> 对缩放相位的方程积分, 求出 Weyl 主项. 用型域的余维控制接口约束造成的计数差. 在可积系数下, 用通量相位给特征值编号, 由此证明单端交错与振荡定理.
+> 先在标准形下估计相位余项, 再用型域的余维控制接口造成的计数差. 在可积系数下, 用通量相位给特征值和零点编号, 由同一估计求出两种分布.
 >
-> **基本问题.** 把一根弦在若干内点固定, 特征值不超过给定阈值的模态会少多少个? 为什么只改变一个端点条件时两列谱没有公共值?
+> **基本问题.** 固定弦的若干内点, 特征值不超过给定阈值的模态会少多少个? 高频振型的零点按什么长度分布?
 
 > [!note] 注 9.1. 物理动机: 圆膜振动与听音辨鼓
 
@@ -398,75 +402,76 @@ $$
 
 这里的可积性指标准形中的 $Q$ 可积. 若只知原方程的 $1/p,q,r$ 可积, [[#^eq-stdform|(9.5)]] 中的 $F''$ 未必存在. 在假设 (A) 下, 可直接转到[[#^phase-count|下一节的计数命题]]. 当 $p=r=1$ 且 $q$ 只可积时, 换元只须平移区间, 但参数单调性要另证. 下面的比较引理将给出这一步, 见推论 [[#^integrable-schrodinger|9.5]].
 
-### 9.2.4 * 改变势时的相位比较
+### 9.2.4 比较同一初角下的两个相位
 
 ^phase-comparison
+
+在标准形中改变势, 或在原方程中改变谱参数, 都只会改变 $\sin^2\theta$ 前的系数. 先把这两种比较写成同一个估计.
 
 > [!note] 引理 9.3. 相位比较
 
 ^potential-comparison
 
-固定 $\lambda\in\mathbb R$. 设 $Q_1,Q_2\in L^1(0,\ell_{\mathrm L})$ 为实函数, $Q_1\le Q_2$ 几乎处处. 若绝对连续的相位 $\theta_1,\theta_2$ 满足
+在有限区间 $[a,b]$ 上, 设 $P,W_1,W_2$ 实可积, $P>0$, $W_1\le W_2$ 几乎处处成立. 若两个绝对连续的相位满足
 
 $$
 \begin{gathered}
-\theta_j'=1+(\lambda+Q_j-1)\sin^2\theta_j,\\
-\theta_j(0)=\alpha',\qquad j=1,2,
+\theta_j'=P\cos^2\theta_j+W_j\sin^2\theta_j,\\
+\theta_j(a)=\alpha,\quad j=1,2,
 \end{gathered}
 \tag{9.22}
 $$
 
 ^eq-two-phase
 
-则对 $0\le s\le\ell_{\mathrm L}$ 有
+则对 $a\le x\le b$ 有
 
 $$
 \begin{gathered}
-0\le\theta_2(s)-\theta_1(s)\\
-\le e^{\|\lambda+Q_2-1\|_{L^1(0,\ell_{\mathrm L})}}\\
-\cdot \int_0^s\bigl(Q_2(t)-Q_1(t)\bigr)\,dt.
+0\le\theta_2(x)-\theta_1(x)\\
+\le e^{\|W_2-P\|_{L^1(a,b)}}\\
+\cdot\int_a^x(W_2-W_1)\,dt.
 \end{gathered}
 \tag{9.23}
 $$
 
 ^eq-phase-cmp
 
-若 $s>0$ 且 $Q_1<Q_2$ 在 $(0,s)$ 上几乎处处成立, 则左侧不等式严格.
+若 $x>a$ 且 $W_1<W_2$ 在 $(a,x)$ 上几乎处处成立, 则左侧不等式严格.
 
 **证明.**
 
-由引理 [[#^scaled-phase|9.2]], 两个相位都唯一确定. 令 $w=\theta_2-\theta_1$. 在 [[#^eq-two-phase|(9.22)]] 中相减, 几乎处处有
+把式 [[#^eq-two-phase|(9.22)]] 的右端写成 $P+(W_j-P)\sin^2\theta_j$. 令 $w=\theta_2-\theta_1$, 对 $\sin^2(\theta_1+tw)$ 关于 $t$ 积分其导数, 可得
 
 $$
 \begin{aligned}
-w'&=B w+(Q_2-Q_1)\sin^2\theta_1,\\
-B&=(\lambda+Q_2-1)\int_0^1\sin\bigl(2(\theta_1+t w)\bigr)\,dt.
+w'&=Bw+(W_2-W_1)\sin^2\theta_1,\\
+B&=(W_2-P)\int_0^1\sin\bigl(2(\theta_1+tw)\bigr)\,dt.
 \end{aligned}
 $$
 
-这里用了 $\frac{d}{dt}\sin^2(\theta_1+t w)=w\sin\bigl(2(\theta_1+t w)\bigr)$, 无须除以 $w$. 因 $|B|\le|\lambda+Q_2-1|\in L^1$, 积分因子 $\exp(-\int_0^s B)$ 与 $w$ 都绝对连续. 对它们的乘积求导再积分, 用 $w(0)=0$ 得
+这里没有除以 $w$, 所以两角重合时也适用. 因 $|B|\le|W_2-P|\in L^1$, 积分因子 $\exp(-\int_a^x B)$ 绝对连续. 对它与 $w$ 的乘积求导再积分, 用 $w(a)=0$ 得
 
 $$
 \begin{gathered}
-w(s)=\int_0^s\exp\!\left(\int_t^s B(u)\,du\right)\\
-\cdot \bigl(Q_2(t)-Q_1(t)\bigr)\sin^2\theta_1(t)\,dt.
+w(x)=\int_a^x\exp\!\left(\int_t^x B(u)\,du\right)\\
+\cdot\bigl(W_2(t)-W_1(t)\bigr)\sin^2\theta_1(t)\,dt.
 \end{gathered}
 $$
 
-估计指数因子即得 [[#^eq-phase-cmp|(9.23)]]. 设 $s>0$ 且 $Q_2-Q_1$ 在 $(0,s)$ 上几乎处处为正. 若 $w(s)=0$, 则 $\sin\theta_1$ 几乎处处为零. 由连续性, $\theta_1$ 在 $[0,s]$ 上恒为某个整数倍的 $\pi$. 但对 [[#^eq-two-phase|(9.22)]] 积分得 $\theta_1(s)-\theta_1(0)=s>0$, 矛盾. $\square$
+估计指数因子即得 [[#^eq-phase-cmp|(9.23)]]. 在严格比较的假设下, 若 $w(x)=0$, 则 $\sin\theta_1$ 在 $(a,x)$ 上几乎处处为零. 由连续性, $\theta_1$ 在 $[a,x]$ 上恒为某个整数倍的 $\pi$. 但相位方程给出 $\theta_1(x)-\theta_1(a)=\int_a^x P>0$, 矛盾. $\square$
 
-> [!note] 注 9.3. 固定端点条件后的特征值夹逼
+> [!note] 注 9.3. * 固定端点条件后的特征值夹逼
 
 ^transformed-bracket
 
-在假设 (A) 下固定 $p,r$ 和两端条件. 增大原势 $q$ 时, [[#^eq-stdform|(9.5)]] 中的 $Q$ 减小, 故由 [[#^eq-phase-cmp|(9.23)]], 同一 $\lambda$ 对应的右端相位不增. 此时算子中的势 $-Q$ 增大, 特征值不减. 记 $\tau_n$ 为 $-z''$ 在 $[0,\ell_{\mathrm L}]$ 上配以[[#^eq-bc-transformed|变换后的两端条件]]的第 $n$ 个特征值. 由 $-M\le -Q\le -m$ 和[[特征值的变分刻画与单调性#^type-monotone|型序比较 (定理 8.4)]],
+在假设 (A) 下固定 $p,r$ 和两端条件. 在 $[0,\ell_{\mathrm L}]$ 上取 $P=1$, $W_j=\lambda+Q_j$, 初角为 $\alpha^\prime$. 增大原势 $q$ 时, [[#^eq-stdform|(9.5)]] 中的 $Q$ 减小, 故由 [[#^eq-phase-cmp|(9.23)]], 同一 $\lambda$ 对应的右端相位不增. 此时算子中的势 $-Q$ 增大, 特征值不减. 记 $\tau_n$ 为 $-z''$ 在 $[0,\ell_{\mathrm L}]$ 上配以[[#^eq-bc-transformed|变换后的两端条件]]的第 $n$ 个特征值. 由 $-M\le -Q\le -m$ 和[[特征值的变分刻画与单调性#^type-monotone|型序比较 (定理 8.4)]],
 
 $$
 \tau_n-M\le\lambda_n\le\tau_n-m\qquad(n\ge1).
 $$
 
 事实上, 三个型的端点项完全相同. 对同一个试探函数, 势从零变成 $-Q$ 时, 商增加了 $-\int_0^{\ell_{\mathrm L}} Q|z|^2\,ds/\int_0^{\ell_{\mathrm L}} |z|^2\,ds$, 而常势 $-M,-m$ 分别使整列特征值平移 $-M,-m$. 特别地, 两端 Dirichlet 时 $\tau_n=(n\pi/\ell_{\mathrm L})^2$, 误差对所有 $n$ 都有界. 换成其他条件后, 即使 $Q=0$, $\tau_n$ 也未必与 $(n\pi/\ell_{\mathrm L})^2$ 只差一个有界量.
-
 ## 9.3 计数函数与相位的对应
 
 > [!note] 定义 9.2. 计数函数
@@ -1022,7 +1027,7 @@ $$
 
 ^one-point-cut
 
-设全区间满足[[自伴边界条件与Hilbert空间框架#^regular-coefficients|正则系数条件]], 两端取实分离条件. 在内点 $t$ 加上 $u(t)=0$, 两段在该点各取 Dirichlet 条件. 令 $C_0$ 为原问题在[[自伴边界条件与Hilbert空间框架#^form-lower|型下界估计]]中的常数. 若 $\zeta<-C_0$, 则新问题的 Green 核为
+设全区间满足[[自伴边界条件与Hilbert空间框架#^regular-coefficients|正则系数条件 (5.4)]], 两端取实分离条件. 在内点 $t$ 加上 $u(t)=0$, 两段在该点各取 Dirichlet 条件. 记 $\lambda_1$ 为原问题的最低特征值. 若 $\zeta<\lambda_1$, 则新问题的 Green 核为
 
 $$
 G_\zeta^D(x,y)=G_\zeta(x,y)-
@@ -1031,7 +1036,7 @@ $$
 
 **证明.**
 
-这次在原型域 $V$ 中直接投影到 $V_D=\{v\in V:v(t)=0\}$. 只需 $\mathfrak a_\zeta$ 在 $V$ 中给出等价范数, 不必在断开的 Neumann 型域上另取下界. 由[[特征值的变分刻画与单调性#^green-evaluation|点值表示]], $V_D$ 正是 $g_t=G_\zeta(\cdot,t)$ 在 $V$ 中的正交补, 且[[特征值的变分刻画与单调性#^point-energy-min|分母严格为正]]. 设原解为 $u=R_\zeta f$. 按[[#^resolvent-cuts|上面的投影方法]], 只需减去沿 $g_t$ 的分量:
+这次在原型域 $V$ 中直接投影到 $V_D=\{v\in V:v(t)=0\}$. 由[[特征值的变分刻画与单调性#^below-first|移位范数的等价性 (注 8.1)]], $\mathfrak a_\zeta$ 在 $V$ 和闭子空间 $V_D$ 上都给出与 $H^1$ 范数等价的内积范数. 由[[特征值的变分刻画与单调性#^green-evaluation|点值表示 (引理 8.2)]], $V_D$ 正是 $g_t=G_\zeta(\cdot,t)$ 在 $V$ 中的正交补, 且[[特征值的变分刻画与单调性#^point-energy-min|分母严格为正 (推论 8.3)]]. 设原解为 $u=R_\zeta f$. 按[[#^resolvent-cuts|上面的投影方法]], 只需减去沿 $g_t$ 的分量:
 
 $$
 u_D=u-\frac{u(t)}{G_\zeta(t,t)}g_t.
@@ -1039,7 +1044,7 @@ $$
 
 事实上, 右边在 $t$ 处为零, 对任意 $v\in V_D$ 仍有 $\mathfrak a_\zeta(u_D,v)=(f,v)_r$. 将 $u(x)$ 和 $u(t)$ 分别写成[[Green函数预解式与紧性#^green-resolvent|带权积分]]就得到所列的核. $\square$
 
-例如在 $[0,1]$ 上取 $p=r=1$, $q=0$, 两端 Dirichlet, 固定中点 $t=1/2$. 此时由[[特征值的变分刻画与单调性#^dirichlet-poincare|Poincaré 不等式 (推论 8.2)]], $\int_0^1|u'|^2\,dx$ 在 $V=H_0^1(0,1)$ 上已经给出等价范数的平方, 上面的投影计算可取 $\zeta=0$. 对 $x\le1/2\le y$, 代入[[Green函数预解式与紧性#^dirichlet-kernel|Dirichlet 核 (例 6.1)]]得
+例如在 $[0,1]$ 上取 $p=r=1$, $q=0$, 两端 Dirichlet, 固定中点 $t=1/2$. 因 $\lambda_1=\pi^2$, 可取 $\zeta=0$. 对 $x\le1/2\le y$, 代入[[Green函数预解式与紧性#^dirichlet-kernel|Dirichlet 核 (例 6.1)]]得
 
 $$
 \begin{gathered}
@@ -1050,7 +1055,7 @@ $$
 
 所以一侧的载荷在另一侧不产生位移. 原谱是 $(n\pi)^2$, 固定中点后的两段各有谱 $(2n\pi)^2$. 阈值为 $\pi^2$ 时, 计数从 $1$ 降到 $0$; 阈值为 $4\pi^2$ 时, 两个计数都是 $2$. 预解算子之差的秩为 $1$, 计数差却不必处处为 $1$. 原来的偶数号模态恰在中点为零, 所以两列谱有公共值.
 
-现在撤去内支点, 改在固定内点 $t$ 测量位移. 在只用读数 $u(t)$ 的方法中, 把刚才减去的那一项 $u(t)G_\zeta(\cdot,t)/G_\zeta(t,t)$ 作为整根弦的近似位移, 能否使能量单位球上的 $L^2_r$ 最坏误差最小? [[#^fig-nodal-string|图 9.1]] 显示了中点测量所丢失的信息. 若可以测量 $M$ 个点的位移, 又该怎样选点? 见[[谱逼近与最优子空间#^nodal-recovery|§19.2.4 振型的零点与最佳测点]].
+现在撤去内支点, 改在固定内点 $t$ 测量位移. 在只用读数 $u(t)$ 的方法中, 把刚才减去的那一项 $u(t)G_\zeta(\cdot,t)/G_\zeta(t,t)$ 作为整根弦的近似位移, 能否使能量单位球上的 $L^2_r$ 最坏误差最小? [[#^fig-nodal-string|图 9.1]] 显示了中点测量所丢失的信息. 若可以测量 $M$ 个点的位移, 又该怎样选点? 见[[谱逼近与最优子空间#^nodal-recovery|§19.3 振型的零点与最佳测点]].
 
 ![[fig_nodal_string.svg|900]]
 **图 9.1.** 两端固定的均匀弦, 只在中点测量 (振幅取 $1$). 左图: 通过三个已知点的折线是 $4G_0(\cdot,1/2)$. 右图: 第二振型取相反的符号, 两次读数都为零.
@@ -1167,7 +1172,7 @@ $$
 
 所以这正是引理 [[#^scaled-phase|9.2]] 中取 $\alpha'=\alpha$ 的相位. 满足左端条件的解都是上述初值解的倍数, 而该解若满足右端条件就属于 $D(A)$. 故 $\lambda$ 是特征值当且仅当 $\theta(\ell_{\mathrm L},\lambda)\equiv\beta\pmod\pi$.
 
-要比较两个参数 $\mu<\nu$, 在 [[#^eq-two-phase|(9.22)]] 中取 $\lambda=0$, $Q_1=Q+\mu$, $Q_2=Q+\nu$. 因 $Q_2-Q_1=\nu-\mu>0$, 对每个 $0<s\le\ell_{\mathrm L}$, [[#^eq-phase-cmp|(9.23)]] 的左侧不等式严格, 即
+比较两个参数 $\mu<\nu$ 时, 在 [[#^eq-two-phase|(9.22)]] 中取 $P=1$, $W_1=Q+\mu$, $W_2=Q+\nu$. 因 $W_2-W_1=\nu-\mu>0$, 对每个 $0<s\le\ell_{\mathrm L}$, [[#^eq-phase-cmp|(9.23)]] 给出
 
 $$
 0<\theta(s,\nu)-\theta(s,\mu)
@@ -1189,11 +1194,11 @@ $$
 
 上面的证明先比较两个参数下的相位, 确定特征值出现的次序, 再估计高频时相位的大小, 求出 Weyl 主项. 对一般可积系数, 直接比较 $(w_u,u)$ 的辐角, 仍能[[#^flux-phase-branches|给全部特征值编号]], 还可以由此[[#^integrable-oscillation|数出本征函数的零点]].
 
-若只假定 $1/p,q,r\in L^1$, [[#^eq-stdform|(9.5)]] 中的 $F''$ 未必存在. [[#^integrable-cut|维数估计]]所用的分点随阈值 $\Lambda$ 而变, 尚未给出计数函数的首项. 若用越来越多的光滑段逼近系数, [[#^piecewise-weyl|命题 9.2]]中的计数误差界又依赖于接口数, 不能直接用于这一极限. 一般可积系数的 Weyl 主项另见章末文献.
+若只假定 $1/p,q,r\in L^1$, [[#^eq-stdform|(9.5)]] 中的 $F''$ 未必存在. [[#^integrable-cut|维数估计]]所用的分点随阈值 $\Lambda$ 而变, 尚未给出计数函数的首项. 若用越来越多的光滑段逼近系数, [[#^piecewise-weyl|命题 9.2]]中的计数误差界又依赖于接口数, 不能直接用于这一极限. [[#^sec-flux-weyl|§9.8.3]] 将保持方程不变, 只把量角度用的尺度逐段换成常数.
 
 若仅假定 $1/p,q,r$ 局部可积, 则在某个有限端点附近三者都可积时称该端点正则, 其余端点称为奇异端点. 例如 $q=0$ 时, $p=1,r=x^2$ 的原点正则, $p=r=x$ 的原点奇异. 奇异端点该加几个条件? [[S1 奇异端点的选解#^weyl-endpoints|专题一 §S1.4]]从局部解回答这个问题.
 
-## 9.8 特征值交错, 区间单调性与零点的运动
+## 9.8 相位编号、交错与零点分布
 
 ^interlacing-moving-zeros
 
@@ -1232,7 +1237,7 @@ u=\rho\sin\Theta,\quad  v=\rho\cos\Theta,\\
 \end{gathered}
 $$
 
-这是[[完备性与Fourier收敛#^dirichlet-phase-crossing|第 7 章的相位]]在一般左端条件下的写法. 满足左端条件的解都是这个初值解的倍数. 反过来, 若 $u$ 满足右端条件, 则因 $u$ 有界且 $r$ 可积, $u$ 和 $\tau u=\lambda u$ 都在 $L^2_r(a,t)$ 中, 故 $u$ 是本征函数.
+这是[[完备性与Fourier收敛#^dirichlet-phase-crossing|第 七 章的相位]]在可积系数下的写法. 满足左端条件的解都是这个初值解的倍数. 反过来, 若 $u$ 满足右端条件, 则因 $u$ 有界且 $r$ 可积, $u$ 和 $\tau u=\lambda u$ 都在 $L^2_r(a,t)$ 中, 故 $u$ 是本征函数.
 
 因此右 Dirichlet 谱对应 $\Theta(t,\lambda)\in\pi\mathbb Z$. 右 Robin 条件为 $\cos\Theta+h\sin\Theta=0$, 相应的谱对应 $\Theta(t,\lambda)\in\beta_h+\pi\mathbb Z$, 其中 $\beta_h\in(0,\pi)$ 由 $\cot\beta_h=-h$ 确定.
 
@@ -1276,25 +1281,16 @@ $$
 \end{gathered}
 $$
 
-取 $\mu<\nu$, 记 $\phi=\Theta(\cdot,\mu)$, $D=\Theta(\cdot,\nu)-\phi$. 仿照[[#^potential-comparison|相位比较引理 9.3]], 将两式相减得
-
-$$
-\begin{aligned}
-D'&=BD+(\nu-\mu)r\sin^2\phi,\qquad D(a)=0,\\
-B&=(\nu r-q-1/p)\int_0^1\sin\bigl(2(\phi+sD)\bigr)\,ds.
-\end{aligned}
-$$
-
-由 $|B|\le|\nu r-q-1/p|\in L^1(a,b)$, 乘以绝对连续的积分因子 $\exp(-\int_a^x B)$ 再积分, 得
+取 $\mu<\nu$, 令 $D(x)=\Theta(x,\nu)-\Theta(x,\mu)$. 对这两个相位, 在[[#^potential-comparison|相位比较引理 9.3]]中取
 
 $$
 \begin{gathered}
-D(x)=(\nu-\mu)\int_a^x\\
-\exp\!\left(\int_s^x B(y)\,dy\right)r(s)\sin^2\phi(s)\,ds.
+P=1/p,\\
+W_1=\mu r-q,\qquad W_2=\nu r-q.
 \end{gathered}
 $$
 
-设 $x>a$. 若右边为零, 则由 $r>0$ 几乎处处及 $\phi$ 连续, 知 $\phi$ 在 $[a,x]$ 上恒为某个整数倍的 $\pi$. 但此时相位方程给出 $\phi(x)-\phi(a)=\int_a^x 1/p>0$, 矛盾. 因此
+三者可积, 且 $W_2-W_1=(\nu-\mu)r>0$ 几乎处处成立. 因而对每个 $x>a$,
 
 $$
 \begin{gathered}
@@ -1457,13 +1453,233 @@ $$
 
 知 $u$ 是两端 Robin 参数都为 $-1$ 时特征值 $0$ 的本征函数. 它只在原点有一个零点, 由振荡定理得 $\lambda_2=0$, 因而 $\lambda_1<0$. 在原点两侧展开方程得 $u''-u'/x=0$, 系数 $-1/x$ 不能连续延拓到原点, 因而[[Sturm比较定理与零点交错#^ode-simple-zero|零点简单性引理 3.1]]在这里不适用.
 
-### 9.8.3 * 移动端点与追踪零点
+[[Sturm比较定理与零点交错#^sturm-separation|第 三 章的 Sturm 分离定理]]比较同一方程的两个线性无关实解的零点. 在[[#^one-end-interlacing|定理 9.4]]中, 改变一个端点条件, 交错的是两列特征值. 现在两端条件都不变, 看同一列谱中相邻两个振型的零点怎样排列.
+
+> [!note] 推论 9.7. 相邻本征函数的零点严格交错
+
+^adjacent-nodes
+
+在[[#^separated-oscillation|推论 9.6]]的假设下, 固定两端的实分离条件. 将 $\lambda_n$ 的非零实本征函数在 $(a,b)$ 内的零点从左到右记为 $x_{n,1},\ldots,x_{n,n-1}$. 当 $n\ge2$ 时,
+
+$$
+x_{n+1,j}<x_{n,j}<x_{n+1,j+1},\qquad 1\le j<n.
+$$
+
+也就是说, 第 $n$ 个本征函数的内部零点把 $(a,b)$ 分成 $n$ 个开区间, 每个区间内恰有第 $n+1$ 个本征函数的一个零点. 这句话对 $n=1$ 也成立.
+
+**证明.**
+
+当 $n\ge2$ 时, 先从左端数. 第 $n$ 个本征函数是 $u(\cdot,\lambda_n)$ 的非零常数倍. 固定 $1\le j<n$, 在 $x_{n,j}$ 处比较两个参数, 由[[#^moving-end-phase-index|相位编号引理]]得
+
+$$
+\Theta(x_{n,j},\lambda_{n+1})>\Theta(x_{n,j},\lambda_n)=j\pi.
+$$
+
+初角 $\alpha<\pi$, 故 $\Theta(\cdot,\lambda_{n+1})$ 在到达 $x_{n,j}$ 以前已经过 $j\pi$. 由整数倍 $\pi$ [[#^flux-crossing|的单向穿越]], 经过这个水平的点正是 $x_{n+1,j}$. 这里用的是相位关于谱参数的严格单调性, 不要求相位沿 $x$ 单调.
+
+再从右端数. 令 $R(x)=a+b-x$, $\widetilde p=p\circ R$, $\widetilde q=q\circ R$, $\widetilde r=r\circ R$. 对反射后的解 $\widetilde u=u\circ R$, 通量为 $\widetilde v=-v\circ R$, 故
+
+$$
+\widetilde u'=\frac{\widetilde v}{\widetilde p},\qquad
+\widetilde v'=(\widetilde q-\lambda\widetilde r)\widetilde u
+$$
+
+几乎处处成立. 两端条件互换: Dirichlet 条件仍为 Dirichlet 条件, 右端的 $v(b)=-h_bu(b)$ 变为左端的 $\widetilde v(a)=h_b\widetilde u(a)$, 左端的 Robin 条件同理. 反射两次回到原问题, 故谱和编号不变. $x_{n,j}$ 从右数是第 $n-j$ 个零点, 在第 $n+1$ 个振型中从右数第 $n-j$ 个零点是 $x_{n+1,j+1}$. 对反射后的问题用刚证的不等式, 得
+
+$$
+R(x_{n+1,j+1})<R(x_{n,j}).
+$$
+
+因 $R$ 严格递减, 便得另一半不等式. 由此 $x_{n+1,1}$ 和 $x_{n+1,n}$ 分别落在最左和最右的开区间内, 其余各区间内也恰有一个零点. 当 $n=1$ 时, 两个振型的内部零点数分别为 $0$ 和 $1$. $\square$
+
+### 9.8.3 可积系数的等效弦长与零点分布
+
+^sec-flux-weyl
+
+> [!note] 定理 9.5. 可积系数的 Weyl 公式与零点分布
+
+^flux-weyl
+
+在有限区间 $(a,b)$ 上设 $p,q,r$ 实值, $p,r>0$ 几乎处处, $1/p,q,r\in L^1(a,b)$. 对 $-(pu')'+qu=\lambda ru$ 取固定的实分离条件 [[#^bc-original|(9.2)]], 通量取绝对连续代表. 令
+
+$$
+s(x)=\int_a^x\sqrt{\frac{r(t)}{p(t)}}\,dt,\qquad \ell_{\mathrm L}=s(b).
+$$
+
+按 [[#^counting|(9.24)]] 从最低特征值起计数, 则
+
+$$
+\begin{aligned}
+N(\lambda)&=\frac{\ell_{\mathrm L}}{\pi}\sqrt\lambda+o(\sqrt\lambda)
+&&(\lambda\to+\infty),\\
+\lambda_n&=\left(\frac{n\pi}{\ell_{\mathrm L}}\right)^2\bigl(1+o(1)\bigr)
+&&(n\to\infty).
+\end{aligned}
+$$
+
+将内部零点按[[#^adjacent-nodes|推论 9.7]]编号, 则
+
+$$
+\max_{1\le j<n}\left|\frac{s(x_{n,j})}{\ell_{\mathrm L}}-\frac jn\right|
+\longrightarrow0\qquad(n\to\infty).
+$$
+
+**证明.**
+
+由 Cauchy–Schwarz 不等式, $\ell_{\mathrm L}\le\|r\|_1^{1/2}\|1/p\|_1^{1/2}<\infty$. 被积函数几乎处处为正, 故 $s$ 绝对连续且严格递增, $\ell_{\mathrm L}>0$. 在 [[#^eq-liouville|(9.3)]] 中只用这个长度变量, 不必对 [[#^eq-f|(9.4)]] 中的 $F$ 求导. 要同时估计所有零点的位置, 就要把相位从 $a$ 一直估计到任意的 $x$, 而不只估计到 $b$.
+
+#### (i) 在每一段上缩放相位.
+
+^flux-weyl-scale
+
+取 $\lambda=\kappa^2$, $\kappa>0$. 沿用左端初值解 $u$, 通量 $v$ [[#^flux-phase-branches|和相位]] $\Theta$, 暂略去参数 $\kappa^2$. 将 $[a,b]$ 分成 $m$ 段, 令阶梯函数 $h$ 在各开段上分别等于正常数 $h_1,\ldots,h_m$. 这里 $h$ 只用来缩放相位, 右端 Robin 参数另记作 $h_b$. 在第 $k$ 个闭段上取
+
+$$
+\vartheta_k=\arg(v+i\kappa h_k u).
+$$
+
+与[[#^scaled-phase|缩放相位引理]]一样, 比较 $(v,u)$ 与 $(v,\kappa h_k u)$ 的方向. 两向量的内积 $v^2+\kappa h_k u^2$ 恒正, 故在该段左端恰有一个辐角与 $\Theta$ 相差小于 $\pi/2$. 向量 $(v,\kappa h_k u)$ 绝对连续且远离原点, 故接续所得的辐角绝对连续, 且在全段上仍有 $|\vartheta_k-\Theta|<\pi/2$. 在公共分点上, 两段各用本段的缩放因子, 不要求两个辐角相等. 若在分点处 $u=0$ 或 $v=0$, 两侧的辐角都等于该点的 $\Theta$.
+
+由 $u'=v/p$, $v'=(q-\kappa^2 r)u$, 在该段上几乎处处有
+
+$$
+\begin{gathered}
+\frac{\vartheta_k'}{\kappa}
+=\frac{h_k(vu'-uv')}{v^2+\kappa^2 h_k^2u^2}\\
+=\frac{h_k}{p}\cos^2\vartheta_k
++\frac r{h_k}\sin^2\vartheta_k\\
+-\frac q{\kappa^2 h_k}\sin^2\vartheta_k.
+\end{gathered}
+$$
+
+前两项之和是 $h_k/p$ 和 $r/h_k$ 的加权平均. 这两个正数的几何平均正是 $s'=\sqrt{r/p}$, 也在这两个数之间. 因而
+
+$$
+\left|\frac{\vartheta_k'}{\kappa}-s'\right|
+\le\left|\frac{h_k}{p}-\frac r{h_k}\right|+\frac{|q|}{\kappa^2 h_k}.
+$$
+
+从 $a$ 到 $x$ 逐段积分, 最后一段只积到 $x$. 每段把 $\vartheta_k$ 的增量换成 $\Theta$ 的增量, 两端合计误差小于 $\pi$. 相加时 $\Theta$ 在分点处的值相消. 记 $E(h)$ 为下式中的积分 (对任意正可测函数都有意义), $h_*$ 为各段取值的最小值:
+
+$$
+E(h)=\int_a^b\left|\frac hp-\frac rh\right|\,dx,\qquad h_*=\min_{1\le k\le m}h_k.
+$$
+
+由 $\Theta(a,\kappa^2)=\alpha$, 得
+
+$$
+\begin{gathered}
+\sup_{a\le x\le b}\left|\frac{\Theta(x,\kappa^2)}{\kappa}-s(x)\right|\\
+\le E(h)+\frac{\alpha+m\pi}{\kappa}+\frac{\|q\|_1}{\kappa^2h_*}.
+\end{gathered}
+$$
+
+#### (ii) 怎样选取阶梯函数?
+
+^flux-weyl-steps
+
+要使 $h/p=r/h$, 应取 $g=\sqrt{pr}$. 但 $g$ 未必可积, 也未必有正下界. 先取 $M>1$, 把 $g$ 夹在 $1/M$ 和 $M$ 之间, 记
+
+$$
+g_M=\min\{M,\max\{1/M,g\}\}.
+$$
+
+在 $g>M$ 处, $r/M-M/p$ 非负且不超过 $r/M$; 在 $g<1/M$ 处, $1/(Mp)-Mr$ 非负且不超过 $1/(Mp)$. 在 $1/M\le g\le M$ 处, $g_M/p=r/g_M$. 因而
+
+$$
+E(g_M)\le\frac{\|r\|_1+\|1/p\|_1}{M}.
+$$
+
+再取有限测度 $d\mu=(1/p+r)\,dx$. 若 $1/M\le h\le M$, 则
+
+$$
+\begin{gathered}
+E(h)\le E(g_M)\\
++\int_a^b |h-g_M|\left(\frac1p+\frac r{h g_M}\right)dx\\
+\le E(g_M)+M^2\|h-g_M\|_{L^1(\mu)}.
+\end{gathered}
+$$
+
+固定 $M$ 后, 可用有限个区间上的阶梯函数在 $L^1(\mu)$ 中任意逼近 $g_M$. 事实上, 先将它的值域分成小段, 得到一致逼近它的简单函数. 对简单函数中的每个可测集 $A$, 由 Lebesgue 测度的正则性, 可取紧集 $K$ 和开集 $G$, 使 $K\subseteq A\subseteq G\subseteq(a,b)$ 且 $G\setminus K$ 的长度任意小. 用含在 $G$ 中的有限个开区间盖住 $K$, 以它们的并代替 $A$, 则对称差包含在 $G\setminus K$ 中. 由积分的绝对连续性, 对称差的 $\mu$ 测度也可任意小, 这就是两个示性函数的 $L^1(\mu)$ 距离. 汇集所有区间的端点作分点, 就得到阶梯函数. 再将它的值夹在 $1/M$ 和 $M$ 之间, 误差不会增大.
+
+所以给定 $\varepsilon>0$, 可先选 $M$ 使 $E(g_M)<\varepsilon/2$, 再选 $h$ 使 $M^2\|h-g_M\|_{L^1(\mu)}<\varepsilon/2$. 固定这个 $h$ 让 $\kappa\to\infty$, 此时段数 $m$ 和正下界 $h_*$ 都与 $\kappa$ 无关, 故 (i) 中一致误差的上极限不超过 $E(h)<\varepsilon$. 由 $\varepsilon$ 的任意性,
+
+$$
+\frac{\Theta(x,\kappa^2)}{\kappa}\longrightarrow s(x)
+\qquad\text{在 }[a,b]\text{ 上一致成立}.
+$$
+
+#### (iii) 在右端数特征值, 在区间内数零点.
+
+^flux-weyl-count
+
+计数仍用初角固定为 $\alpha$ 的 $\Theta$. 由[[#^moving-end-phase-index|相位编号引理]], 第 $n$ 个右端水平是 $(n-1)\pi+\gamma$, 其中
+
+$$
+\gamma=
+\begin{cases}
+\pi,&\beta=0\quad\text{(Dirichlet)},\\
+\beta,&0<\beta<\pi\quad\text{(Robin)}.
+\end{cases}
+$$
+
+因 $\Theta(b,\lambda)>0$ 且随 $\lambda$ 严格递增, 对每个实数 $\lambda$ 都有
+
+$$
+\begin{gathered}
+N(\lambda)=\left\lfloor\frac{\Theta(b,\lambda)-\gamma}{\pi}\right\rfloor+1,\\
+\left|N(\lambda)-\frac{\Theta(b,\lambda)}{\pi}\right|<1.
+\end{gathered}
+$$
+
+低于第一个水平时计数为零, 恰到某一水平时已计入该项, 负特征值与零特征值也在此列. 在 (ii) 中取 $x=b$, 即得计数公式的主项.
+
+由[[#^integrable-regular|命题 9.4]], $\lambda_n\to+\infty$ 且各项单重. 对充分大的 $n$ 令 $\kappa_n=\sqrt{\lambda_n}$. 由 $N(\lambda_n)=n$ 得 $n/\kappa_n\to\ell_{\mathrm L}/\pi$, 取倒数再平方即得特征值公式. 又 $\Theta(x_{n,j},\lambda_n)=j\pi$, 在 $s(x_{n,j})/\ell_{\mathrm L}$ 和 $j/n$ 之间插入 $j\pi/(\kappa_n\ell_{\mathrm L})$, 用 $j/n\le1$ 得
+
+$$
+\begin{gathered}
+\max_{1\le j<n}\left|\frac{s(x_{n,j})}{\ell_{\mathrm L}}-\frac jn\right|\\
+\le\frac1{\ell_{\mathrm L}}\sup_{a\le x\le b}
+\left|s(x)-\frac{\Theta(x,\lambda_n)}{\kappa_n}\right|\\
++\left|\frac{n\pi}{\kappa_n\ell_{\mathrm L}}-1\right|.
+\end{gathered}
+$$
+
+右边两项都趋于零, 这里允许 $j$ 随 $n$ 改变. $\square$
+
+#### 能看出一个零点间距内的偏差吗?
+
+^nodal-spacing
+
+在 $(0,L)$ 上取 $p=r=1$, $q=0$, 左端 Neumann, 右端 Dirichlet. 此时 $s(x)=x$, $\ell_{\mathrm L}=L$. 第 $n$ 个振型为 $\cos((n-\tfrac12)\pi x/L)$, 故
+
+$$
+\begin{gathered}
+\frac{x_{n,j}}L=\frac{j-1/2}{n-1/2},\\
+\frac{j}{n}-\frac{x_{n,j}}L=\frac{n-j}{2n(n-1/2)}\\
+(1\le j<n).
+\end{gathered}
+$$
+
+差值对 $j$ 一致趋于零. 但取 $j=1$, 当 $n\ge3$ 时, 把 $L/n-x_{n,1}$ 除以 $x_{n,2}-x_{n,1}=L/(n-1/2)$, 所得 $(n-1)/(2n)$ 却趋于 $1/2$. 这就说明了为什么定理估计的是位置的绝对误差, 而非相对于零点间距的误差.
+
+要使 $E(h)$ 趋于零, 所需的段数 $m$ 可能趋于无穷, 因而上述估计没有给出有界的计数余项. 在[[#^eq-positivity|假设 (A)]]下, [[#^eq-weyl-count|(9.28)]] 和 [[#^eq-weyl-eig2|(9.31)]] 还分别给出 $O(1)$ 和 $O(n)$ 的余项. [[#^piecewise-weyl|有限个光滑段]]和[[#^integrable-schrodinger|可积势的 Schrödinger 方程]]的计数余项也都是 $O(1)$.
+
+零点按等效弦长分布, 按原来的长度却未必均匀. 回到$u(x)=x|x|$ 的[[#^flat-crossing|例子]]. 此时 $r=1$, $1/p=2|x|$ 几乎处处, 故对 $0\le x\le1$ 有
+
+$$
+\frac{s(x)}{\ell_{\mathrm L}}=\frac{1+x^{3/2}}2.
+$$
+
+若 $1\le j_n<n$ 且 $j_n/n\to3/4$, 则 $s(x_{n,j_n})/\ell_{\mathrm L}\to3/4$. 因 $s(0)/\ell_{\mathrm L}=1/2$, 对充分大的 $n$ 有 $x_{n,j_n}>0$. 代入上式得 $x_{n,j_n}\to2^{-2/3}$, 而区间 $[-1,1]$ 上从左端量起的四分之三处是 $x=1/2$.
+
+### 9.8.4 * 移动端点与追踪零点
 
 ^motion-of-zeros
 
-[[#^flat-crossing|上例]]中, 零点处的普通导数为零, 不能用它作分母求零点的速度. 本小节回到[[自伴边界条件与Hilbert空间框架#^regular-coefficients|正则系数条件 (5.4)]]: $p\in C^1[a,b]$, $q,r\in C[a,b]$ 均为实函数, $p,r>0$ 处处成立. 此时 $v=pu'$ 逐点成立. 固定左端条件, 让右端点 $t$ 移动. 反过来, 固定谱参数 $\lambda$, 端点移到哪里时 $\lambda$ 恰是第 $n$ 个特征值?
+$x|x|$ 的[[#^flat-crossing|例子]]中, 零点处的普通导数为零, 不能用它作分母求零点的速度. 本小节回到[[自伴边界条件与Hilbert空间框架#^regular-coefficients|正则系数条件 (5.4)]]: $p\in C^1[a,b]$, $q,r\in C[a,b]$ 均为实函数, $p,r>0$ 处处成立. 此时 $v=pu'$ 逐点成立. 固定左端条件, 让右端点 $t$ 移动. 反过来, 固定谱参数 $\lambda$, 端点移到哪里时 $\lambda$ 恰是第 $n$ 个特征值?
 
-> [!note] 定理 9.5. 移动 Dirichlet 端点与零点速度
+> [!note] 定理 9.6. 移动 Dirichlet 端点与零点速度
 
 ^moving-dirichlet-zero-speed
 
@@ -1482,37 +1698,16 @@ $$
 
 **证明.**
 
-在任意紧的参数区间上, 初值系统的矩阵及其参数导数连续有界, 系统右端对 $(u,v)$ 一致 Lipschitz, 初值与 $\lambda$ 无关. 由[[Liouville标准形#^ode-parameter-dependence|参数变分引理 2.1]], $u,v$ 对 $\lambda$ 连续可微. 记 $U=u_\lambda$, $V=v_\lambda$, 则
+现在 $p\in C^1$, $q,r$ 连续, 左端初值 $(\sin\alpha,\cos\alpha)$ 与 $\lambda$ 无关. 由[[完备性与Fourier收敛#^dirichlet-phase-crossing|谱参数变分引理 7.1]]及其局部辐角的构造, $\Theta$ 关于 $(x,\lambda)$ 连续可微, 且
 
 $$
 \begin{gathered}
-U'=V/p,\\
-V'=(q-\lambda r)U-ru,\\
-U(a)=V(a)=0.
+\Theta_\lambda(x,\lambda)\\
+=\frac{\displaystyle\int_a^x r(s)u(s,\lambda)^2\,ds}{u(x,\lambda)^2+v(x,\lambda)^2}>0\\
+(x>a),\\
+\Theta_x\big|_{u=0}=\frac1p.
 \end{gathered}
 $$
-
-由[[#^flux-parameter|相位差的一致估计]]及相位对 $x$ 的连续性, $\Theta$ 关于 $(x,\lambda)$ 联合连续. 因而在每一点附近, 它与 $(v,u)$ 的光滑局部辐角只差 $2\pi$ 的固定整数倍, 也连续可微. 由
-
-$$
-\begin{gathered}
-(vU-uV)'=(q-\lambda r)uU+vV/p-vV/p\\
--u\bigl((q-\lambda r)U-ru\bigr)\\
-=ru^2
-\end{gathered}
-$$
-
-及零初值, 得
-
-$$
-\begin{gathered}
-\Theta_\lambda(x,\lambda)=\frac{vU-uV}{u^2+v^2}\\
-=\frac{\displaystyle\int_a^x r(s)u(s,\lambda)^2\,ds}{u(x,\lambda)^2+v(x,\lambda)^2}>0
-\qquad (x>a).
-\end{gathered}
-$$
-
-分子严格为正, 因为非零解不能在一段区间上恒为零. 此时 $\Theta_x=(vu'-uv')/(u^2+v^2)$ 也处处成立, 故在 $u=0$ 处有 $\Theta_x=1/p>0$.
 
 由[[#^moving-end-phase-index|相位编号引理]], $\delta_n(t)$ 是 $\Theta(t,\lambda)=n\pi$ 的唯一解. 因 $\Theta_\lambda>0$, 隐函数定理给出内部的连续可微性. 在 $t=b$ 处, 任取 $\varepsilon>0$, 参数 $\delta_n(b)\pm\varepsilon$ 对应的两个相位分居 $n\pi$ 两侧. 由连续性, 当 $t$ 充分靠近 $b$ 时仍然如此, 这就给出左连续性.
 
@@ -1639,13 +1834,13 @@ $$
 
 ## 本章小结
 
-对满足假设 (A) 的分离问题, Liouville 变换保留带权范数, 把问题化到长度为 $\ell_{\mathrm L}=\int_a^b\sqrt{r/p}\,dx$ 的区间上. 对缩放相位的方程积分, 再换回原来的角度, 得 $\theta(\ell_{\mathrm L},\lambda)=\ell_{\mathrm L}\sqrt\lambda+O(1)$. 右端相位每达到一个新的水平 $\beta'+k\pi$ 就计入一个特征值, 因而 $N(\lambda)=\ell_{\mathrm L}\sqrt\lambda/\pi+O(1)$, $\lambda_n=(n\pi/\ell_{\mathrm L})^2+O(n)$. 当 $p=r=1$ 时, 由推论 [[#^integrable-schrodinger|9.5]], 这两式只要求实势 $q\in L^1(a,b)$. 由渐近式, 正谱上的相邻比值趋于 $1$; 由单重性, 每个比值都严格大于 $1$, 故下确界为 $1$ 而不取到. 而在 $(0,2\pi)$ 上对 $-y''$ 取周期条件, $\cos x,\sin x$ 同属特征值 $1$, 因而相邻比值能取到 $1$ (习题 [[#习题 9.4|9.4]]).
+在假设 (A) 下, 谱参数增大时, 右端相位每经过一个边界水平就计入一个特征值. 测量缩放相位的总增量, 得 $N(\lambda)=\ell_{\mathrm L}\sqrt\lambda/\pi+O(1)$, $\lambda_n=(n\pi/\ell_{\mathrm L})^2+O(n)$. 对 $p=r=1$, 这两个余项只要求[[#^integrable-schrodinger|实势可积]]. 单重性使相邻正特征值之比从大于 $1$ 的一侧趋于 $1$, 周期条件下则可以取到 $1$ (习题 [[#习题 9.4|9.4]]).
 
-先把断开的 $m$ 段按函数值接合, 再把各接口值固定为零, 每步增加 $m-1$ 个约束. 预解算子之差的秩为 $m-1$, 计数差至多为 $m-1$. 固定段数不改变 Weyl 主项. 奇异端点的例子见[[S1 奇异端点的选解#^bessel-legendre-endpoints|专题一 §S1.1]].
+把 $m$ 段按函数值接合, 再固定接口为零, 每步增加 $m-1$ 个约束, 计数差至多 $m-1$. 换成[[#^integrable-regular|一般可积系数]], 只在各段上缩放角度, 就能用同一个一致估计求出[[#^flux-weyl|计数主项和零点分布]].
 
-在[[#^integrable-regular|可积系数的假设]]下, 用能量下界找到第一个相位水平. 随谱参数增大, 右端通量相位严格递增, 所以[[#^one-end-interlacing|只改变一个端点条件时两列谱严格交错]]. 沿区间看, 相位只能向上穿越整数倍 $\pi$, 所以第 $n$ [[#^separated-oscillation|个实本征函数有]] $n-1$ 个内部零点, 包括特征值非正的情形. 零点处通量非零, [[#^flat-crossing|普通导数却可以为零]]. 在 [[自伴边界条件与Hilbert空间框架#^regular-coefficients|(5.4)]] 下, 还能求出[[#^moving-dirichlet-zero-speed|移动端点和零点的速度]].
+固定位置比较谱参数, 得到[[#^one-end-interlacing|单端条件改变时的谱交错]]和[[#^adjacent-nodes|相邻振型的零点交错]]. 沿区间看, 通量保证相位向上穿越整数倍 $\pi$, 由此数出[[#^separated-oscillation|每个振型的零点]]. [[#^flat-crossing|普通导数可以为零]], 求[[#^moving-dirichlet-zero-speed|零点的速度]]时则回到 [[自伴边界条件与Hilbert空间框架#^regular-coefficients|(5.4)]].
 
-用 $M$ 个方向逼近整根弦的位移, 先取哪些振型? 只许测量 $M$ 个内点, 又该选哪些位置? 学过本章即可从[[谱逼近与最优子空间#^kolmogorov-width|宽度的定义 19.1]]转到[[谱逼近与最优子空间#^nodal-recovery|第 19.2.4 节]], 用零点计数和 Green 核解答. 若重新分配密度, [[谱逼近与最优子空间#习题 19.6|习题 19.6]]将比较单个振型的变分与等效弦长的变化.
+若只给 $M$ 个点值, 能达到任选 $M$ 个方向的精度吗? 从[[谱逼近与最优子空间#^kolmogorov-width|宽度的定义 19.1]]转到[[谱逼近与最优子空间#^nodal-recovery|第 19.3 节]], 比较正则 Dirichlet 弦的两种逼近. [[谱逼近与最优子空间#习题 19.6|习题 19.6]]还将比较单个模态和等效弦长对密度的响应.
 
 ## 标准参考与延伸阅读
 

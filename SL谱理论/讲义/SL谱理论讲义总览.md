@@ -12,9 +12,9 @@ status: self-reviewed
 
 本书面向已系统学过泛函分析的读者. 从正则边值问题出发, 先用紧预解算子得到本征函数展开, 再研究指定函数族的闭包、坐标与误差. 一维 Sobolev 空间、无界算子和离散谱演算随正文引入. 详见[[#证明阅读建议与预备知识说明|先修范围]].
 
-第二版 (v2.7.0, 2026-12-29) 共 20 章, 另有两篇选读专题和 130 道习题. 按[[#章节逻辑与阅读路线|两条路线]]顺读, 或从[[#沿一个问题回读|点值与删项问题]]、[[习题分类索引]]进入.
+第二版 (v2.8.0, 2026-12-29) 共 20 章, 另有两篇选读专题和 131 道习题. 按[[#章节逻辑与阅读路线|两条路线]]顺读, 或从[[#沿一个问题回读|点值与删项问题]]、[[习题分类索引]]进入.
 
-[第二版 v2.7.0 PDF](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/download/2026-12-29-v2.7.0/SL_Spectral_Theory_Lecture_Notes.pdf) · [第二版源码](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-29-v2.7.0) · [第二版 v2.6.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-28-v2.6.0) · [第二版 v2.5.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-28-v2.5.0) · [第二版 v2.4.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-28-v2.4.0) · [第二版 v2.3.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v2.3.0) · [第二版 v2.2.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v2.2.0) · [第二版 v2.1.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v2.1.0) · [第二版 v2.0.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v2.0.0) · [第一版增订本 v1.1.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v1.1.0)
+[第二版 v2.8.0 PDF](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/download/2026-12-29-v2.8.0/SL_Spectral_Theory_Lecture_Notes.pdf) · [第二版源码](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-29-v2.8.0) · [第二版 v2.7.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-29-v2.7.0) · [第二版 v2.6.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-28-v2.6.0) · [第二版 v2.5.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-28-v2.5.0) · [第二版 v2.4.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-28-v2.4.0) · [第二版 v2.3.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v2.3.0) · [第二版 v2.2.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v2.2.0) · [第二版 v2.1.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v2.1.0) · [第二版 v2.0.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v2.0.0) · [第一版增订本 v1.1.0](https://github.com/xsoc1/sl-spectral-theory-lecture-notes/releases/tag/2026-12-27-v1.1.0)
 
 [[SL · 正则问题与振荡|第 1–3 章　怎样从方程比较零点?]]
 
@@ -36,6 +36,8 @@ status: self-reviewed
 
 [[S2 一般左定理论与插值空间|＊ 专题二　一般左定理论与插值空间]]　没有本征向量也能定义左定尺度吗?
 
+三个起步问题: [[SL · 正则问题与振荡#在中点能测到哪些振型?|中点看得见哪些振型]]、[[SL · 正则问题与振荡#从两个振型到一整列振型|两两正交以后还缺什么]]、[[SL · 正交展开与谱理论#为什么没有遗漏振型?|为什么振型没有遗漏]].
+
 ## 前言与问题驱动
 
 把一根弦的两端固定, 用多项式逼近它的形状. 减去连接两个端值的直线, 就能让两端归零. 对于张力恒为 $1$ 且没有附加恢复力的弦, 斜率的平方平均误差只会减小或保持不变 ([[正则Sturm-Liouville问题#^eq-string-energy|式 (1.7)]]). 若只在平方平均意义下逼近位移, 减去同一条直线却可能[[正则Sturm-Liouville问题#^string-correction|破坏收敛]].
@@ -49,19 +51,19 @@ status: self-reviewed
 | **A　经典正则 SL 谱理论**<br>一学期研究生课程 | 第 1–3 章读方程与零点, 第 4–7 章读自伴性与展开, 第 8–9 章读变分与渐近. 接读[[S1 奇异端点的选解#^weyl-endpoints\|专题一]]与[[S2 一般左定理论与插值空间#^modern-entry\|§S2.1]], 从奇异端点走到连续谱. | 怎样从[[完备性与Fourier收敛#^dirichlet-oscillation\|零点数]]辨认振型? 改变张力、密度和端点条件怎样影响谱? |
 | **B　左定空间与多项式逼近**<br>研究专题研读 | 从第 4–7 章的正交补与算子域出发, 读第 10–16 章的幂域与完备性, 再读第 17–20 章的稳定性与最优误差. | 怎样同时逼近位移与斜率? 给定同样多的方向, [[谱逼近与最优子空间#^legendre-width\|多项式空间本身能否最优]]? |
 
-沿路线 A, [[S1 奇异端点的选解#^weyl-halfline|半线弦]]移位后酉等价于[[S2 一般左定理论与插值空间#^modern-entry|专题二开头的乘法模型]]. 读完[[S2 一般左定理论与插值空间#^continuous-width|半线模型的最坏误差]]和[[S2 一般左定理论与插值空间#^band-rank-width|谱带的秩与宽度]], 再回到[[从L2展开到能量空间|第 10 章]]. 沿路线 B, 第四、五部分选定[[SL · 左定空间与完备性#第四部分导语：从缺失的两个次数出发|移位 Krein 模型]], 固定微分式和边界条件, 比较同一族多项式在不同阶数下的逼近能力.
+沿路线 A, [[S1 奇异端点的选解#^weyl-halfline|半线弦]]移位后酉等价于[[S2 一般左定理论与插值空间#^modern-entry|专题二开头的乘法模型]]. 读完[[S2 一般左定理论与插值空间#^continuous-width|半线模型的最坏误差]]和[[S2 一般左定理论与插值空间#^band-rank-width|谱带的秩与宽度]], 再回到[[从L2展开到能量空间|第 10 章]]. 沿路线 B, 读到第 19 章时, 请先回看[[特征值的变分刻画与单调性#^form-parseval|型展开]]、[[特征值的变分刻画与单调性#^courant-fischer|极小极大原理]]与[[特征值的变分刻画与单调性#^green-evaluation|点值表示]]. 研究系数变化和高频误差时, 再用[[特征值的变分刻画与单调性#^eq-fh-full|第 8 章的变分公式]]和[[特征值渐近与Weyl公式#^eq-weyl-count|第 9 章的 Weyl 公式]].
 
-两条路线在第 19 章会合. 重新分配弦的质量, 一维逼近与高维逼近的最优误差会同向变化吗? 见[[谱逼近与最优子空间#^regular-width|第 19.2.2 节]]和[[谱逼近与最优子空间#习题 19.6|习题 19.6]]. 对固定两端的弦, 若按移位能量单位球上的最坏平方平均误差选择 $M$ 个测点, 就取第 $M+1$ 个振型的内部零点. 读完[[特征值渐近与Weyl公式#^integrable-oscillation|§9.8.2 的振荡定理]]就可回到正则 Dirichlet 问题, 直接读[[谱逼近与最优子空间#^nodal-recovery|第 19.2.4 节]].
+**两条路线在第 19 章会合.** 两端固定的弦上, 只测 $M$ 个点, 怎样使整个能量球上的最坏位移误差最小? 读完[[特征值渐近与Weyl公式#^separated-oscillation|振荡定理]], 就可在正则 Dirichlet 问题中看出[[谱逼近与最优子空间#^nodal-recovery|下一振型的零点为什么最优]]. 若已有的测点不能移动, 情形又如何? 见[[谱逼近与最优子空间#习题 19.8|习题 19.8]].
 
-**沿一条直线读下去.** [[正则Sturm-Liouville问题#^eq-string-fix|修正端值]]时, 直线的斜率是导数的平均值. [[特征函数正交性与广义Fourier级数#^orthogonal-projection|正交投影]]解释了为什么从能量中扣去这一项. 同一个计算在[[边界条件与Krein模型#^krein-derivative-variance|式 (12.3)]]中给出两个仿射零模态. 在 $p=r=1$, $q=0$ 的均匀弦上逐段使用, 零移位时的[[谱逼近与最优子空间#^nodal-interpolation|最小能量插值]]就是折线. 若能量中加上位移的平方积分, [[谱逼近与最优子空间#^shifted-tent|测点仍然最优, 折线却不再最优]].
+**沿一条直线读下去.** [[正则Sturm-Liouville问题#^eq-string-fix|修正端值]]时, 直线的斜率是导数的平均值. [[特征函数正交性与广义Fourier级数#^orthogonal-projection|正交投影]]解释了为什么从能量中扣去这一项. 同一个计算在[[边界条件与Krein模型#^krein-derivative-variance|式 (12.3)]]中给出两个仿射零模态. 在 $p=r=1$, $q=0$ 的均匀弦上逐段使用, 零移位时的[[谱逼近与最优子空间#^nodal-interpolation|最小能量插值]]就是折线. 若能量中加上位移的平方积分, [[谱逼近与最优子空间#^shifted-tent|测点仍然最优, 折线却不再最优]]. 当两端改为[[边界条件与Krein模型#^krein-domain|Krein 条件]]时, [[谱逼近与最优子空间#^krein-sampling|最优点集能否达到谱宽度]]还取决于测点个数的奇偶.
 
 两条路线共用[[特征函数正交性与广义Fourier级数#^legendre-common|§4.3.1 的 Legendre 正交基]]. 沿第一条看[[S1 奇异端点的选解#^legendre-zero-flux|零通量怎样选出它]], 沿第二条看[[右定算子与左定空间#^legendre-weighted-scale|各整数层怎样由加权导数刻画]].
 
-沿[[特征值渐近与Weyl公式#^eq-phase-integral|相位积分界]]读到[[特征值渐近与Weyl公式#^phase-count|计数命题]]. 若原势只可积且 $p=r=1$, 再读[[特征值渐近与Weyl公式#^potential-comparison|相位比较]]与[[特征值渐近与Weyl公式#^integrable-schrodinger|可积势下的 Weyl 公式]]. 从[[特征值渐近与Weyl公式#^integrable-regular|可积系数的正则分离问题]]出发, 看[[特征值渐近与Weyl公式#^flux-first-level|能量下界如何确定首个相位水平]]、[[特征值渐近与Weyl公式#^flat-crossing|通量非零和普通导数非零有何不同]]. 允许奇异端点时, 接读[[S1 奇异端点的选解#^weyl-disks|嵌套圆盘]]与[[S1 奇异端点的选解#^singular-separated|分离自伴条件]], 看圆周上的点怎样随[[S1 奇异端点的选解#^weyl-circle|边界角]]选定.
+沿[[特征值渐近与Weyl公式#^eq-phase-integral|相位积分界]]读到[[特征值渐近与Weyl公式#^phase-count|计数命题]]. 若原势只可积且 $p=r=1$, 再读[[特征值渐近与Weyl公式#^potential-comparison|相位比较]]与[[特征值渐近与Weyl公式#^integrable-schrodinger|可积势下的 Weyl 公式]]. 从[[特征值渐近与Weyl公式#^integrable-regular|可积系数的正则分离问题]]出发, 看[[特征值渐近与Weyl公式#^flux-first-level|能量下界如何确定首个相位水平]]、[[特征值渐近与Weyl公式#^flat-crossing|通量非零和普通导数非零有何不同]]. 允许奇异端点时, 接读[[S1 奇异端点的选解#^weyl-disks|嵌套圆盘]]与[[S1 奇异端点的选解#^singular-separated|分离自伴条件]], 看圆周上的点怎样随[[S1 奇异端点的选解#^weyl-circle|边界角]]选定. 把[[特征值渐近与Weyl公式#^adjacent-nodes|相邻振型的零点]]从左右两端分别数一遍, 再看[[特征值渐近与Weyl公式#^flux-weyl|零点分布与等效弦长]].
 
 [[完备性与Fourier收敛#习题 7.1|习题 7.1]]比较同一方程在有限弦与半线弦上的解算子. 读完[[S2 一般左定理论与插值空间#^projection-measure|谱带质量的计算]], 可再从[[S2 一般左定理论与插值空间#^band-width|窄谱带]]中数正交方向. 若在连续谱下方添几个离散模态, [[S2 一般左定理论与插值空间#习题 S2.4|习题 S2.4]]中的两个最优截断为什么只有一个能取到最坏误差?
 
-若只需原稀疏族的稠密性, 读[[第二第三左定空间中的完备性#^direct-density|两迹修正]]即可. 若要判断删去一项留下什么, 可接读[[第二第三左定空间中的完备性#^moment-choice|矩递推]]和[[约束与删项后的完备性#^moment-entry|矩的表示]], 再比较[[现代左定理论的阅读入口#^coordinate-moments|删项距离]]. 主线在[[高阶左定空间中的构造与删项#^finite-codim-selection|第 20.5 节]]收束.
+只问原族是否稠密, 读[[第二第三左定空间中的完备性#^direct-density|两迹修正]]即可. 若要追踪删去 $p_4$ 的影响, 可沿[[第二第三左定空间中的完备性#^moment-choice|矩递推]]、[[约束与删项后的完备性#^missing-four-functional|四次坐标]]和[[现代左定理论的阅读入口#^coordinate-distance|删项距离]]回读. 主线到[[高阶左定空间中的构造与删项#^compare-budget|第 20.5 节末的同维比较]]为止.
 
 ```mermaid
 flowchart TD
@@ -80,9 +82,12 @@ flowchart TD
  M -.-> G
  M -.-> S2[专题二 插值、扩张与变号权]
  D -.-> S2
- B --> I[19.2.4 由零点选测点, 由能量选插值]
+ B --> I[19.3 测点与最优恢复]
+ E --> I
  C --> I
  G --> H[20.1–20.5 相容组合与删项]
+ F --> P[20.4.4 只删一项与整球误差]
+ P --> H
  D -.-> J[20.4.3 临界删项的速度]
  S2 -.-> J
  H -.-> R[20.6–20.7 误差与换基]
@@ -139,7 +144,7 @@ $$
 1. 给定函数后, 怎样区分它属于左定空间, 属于该空间中算子的定义域, 以及作用算子后落入哪个空间? 试用[[右定算子与左定空间#^sine-same-vector|同一列正弦系数]]作答, 再用[[右定算子与左定空间#习题 11.7|习题 11.7]]解释端点退化后为什么应改用加权导数.
 2. 指定族未必正交. 怎样用[[第二第三左定空间中的完备性#^direct-density|迹修正]]构造近似, 或由[[第二第三左定空间中的完备性#^ch14-moment-recurrence|矩递推]]排除正交障碍? 加入约束后, 逐项筛选, 先组合或投影分别得到什么?
 3. 在同一列有限试探空间中, 怎样用[[边界相容多项式与稳定基#^integrated-basis|稳定基]]改进坐标, 再用[[谱逼近与最优子空间#^spectral-width|宽度]]检验误差的阶? 比较[[高阶左定空间中的构造与删项#^retained-ball|隔项保留的下界]]与[[高阶左定空间中的构造与删项#^eq-alternate-rate|整球精确阶]]. 再看[[谱逼近与最优子空间#^thm-half-sampling|同维采样]]和[[谱逼近与最优子空间#^left-grid|左半区间的等距节点]].
-4. 只知道弦上几个位置的位移时, 如何选择测点? 先用[[特征值渐近与Weyl公式#^fig-nodal-string|中点读数]]作检验, 再用[[谱逼近与最优子空间#习题 19.7|习题 19.7]]解释为什么最佳点不一定在几何中点.
+4. 只知道弦上几个位置的位移时, 如何选择测点? 先用[[特征值渐近与Weyl公式#^fig-nodal-string|中点读数]]作检验, 再用[[谱逼近与最优子空间#习题 19.7|习题 19.7]]解释为什么最佳点不一定在几何中点. 再用[[谱逼近与最优子空间#习题 19.8|习题 19.8]]检验保留旧测点要付出什么代价.
 
 ## 配套索引
 

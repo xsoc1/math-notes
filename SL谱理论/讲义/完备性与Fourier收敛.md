@@ -236,7 +236,7 @@ $$
 
 在[[自伴边界条件与Hilbert空间框架#^regular-coefficients|正则系数条件]]下, 两端取 Dirichlet 条件. 由[[Sturm比较定理与零点交错#3.1.1 零点的简单性|零点的简单性和孤立性]], 非零实解在闭区间内只有有限个零点. 要证明第 $n$ 个实本征函数恰有 $n-1$ 个内部零点, 还须把右端相位同从最低特征值起算的谱序号对应起来.
 
-对每个 $\lambda\in\mathbb R$, 取同一组初值确定实解
+先取左端初值与实参数 $\lambda$ 无关的解. 对本节的 Dirichlet 问题, 取
 
 $$
 \begin{gathered}
@@ -260,11 +260,19 @@ $$
 
 沿区间连续选取辐角 $\theta$. 推导[[Liouville标准形#^prufer-phase|标准形的相位方程]]时, 横纵坐标取 $(\varphi',\varphi)$, 撇号表示对 $s$ 求导. 这里用原变量 $x$, 取 $(pu',u)$ 为横纵坐标, 振幅 $\rho$ 是这个向量的长度. 不必先作 Liouville 变换.
 
-> [!note] 引理 7.1. 相位穿越与参数单调性
+为什么改变谱参数会改变振型的零点? 固定 $x$, 以 $(v,u)$ 和它对 $\lambda$ 的导数为两列, 行列式就给出了相位对参数求导时的分子. 这一步对任意固定的左端数据都适用.
+
+> [!note] 引理 7.1. 谱参数变分与相位穿越
 
 ^dirichlet-phase-crossing
 
-上述相位满足
+在[[自伴边界条件与Hilbert空间框架#^regular-coefficients|正则条件 (5.4)]]下, 设实解 $(u,v)=(u,pu')$ 的左端初值非零且与 $\lambda$ 无关. 令 $U=\partial_\lambda u$, $V=\partial_\lambda v$. 则
+
+$$
+vU-uV=\int_a^x r(t)u(t,\lambda)^2\,dt.
+$$
+
+从一个固定初角出发, 取 $(v,u)$ 的连续辐角 $\theta$. 则
 
 $$
 \begin{gathered}
@@ -303,7 +311,7 @@ M(x,\lambda)=\begin{pmatrix}0&p^{-1}\\q-\lambda r&0\end{pmatrix}.
 \end{gathered}
 $$
 
-在任意紧的 $\lambda$ 区间上, $M,\partial_\lambda M$ 连续有界, 初值 $(0,1)^{\mathsf T}$ 固定, 故 $\|Y(x)\|\le e^{(b-a)\sup\|M\|}$. 由[[Liouville标准形#^ode-parameter-dependence|参数变分引理 2.1]], $Y$ 关于 $\lambda$ 连续可微. 记 $U=\partial_\lambda u$, $V=\partial_\lambda v$, 则
+在任意紧的 $\lambda$ 区间上, $M,\partial_\lambda M$ 连续有界, 初值 $Y(a)$ 固定, 故 $\|Y(x)\|\le\|Y(a)\|e^{(b-a)\sup\|M\|}$. 由[[Liouville标准形#^ode-parameter-dependence|参数变分引理 2.1]], $Y$ 关于 $\lambda$ 连续可微. 记 $U=\partial_\lambda u$, $V=\partial_\lambda v$, 则
 
 $$
 \begin{gathered}
@@ -313,28 +321,31 @@ U(a)=V(a)=0.
 \end{gathered}
 $$
 
-每个非零向量附近都能选光滑的局部辐角. 固定 $\lambda_0$, 将 $[a,b]$ 分成有限段, 使每段的向量 $(v,u)$ 都落在一个可取辐角的邻域内. 由连续性, $\lambda$ 充分靠近 $\lambda_0$ 时仍可用同一分段和邻域. 从左端初值 $0$ 开始逐段接续, 在接点处两支之差是 $2\pi$ 的整数倍, 随 $\lambda$ 连续, 因而局部不变. 所以连续选取的角度也可对 $\lambda$ 求导. 由极坐标公式,
+两式交叉相乘, 利用 $u'=v/p$ 和 $v'=(q-\lambda r)u$, 得
+
+$$
+\begin{gathered}
+(vU-uV)'\\
+=(q-\lambda r)uU+vV/p-vV/p\\
+-u\bigl((q-\lambda r)U-ru\bigr)\\
+=ru^2.
+\end{gathered}
+$$
+
+因 $(vU-uV)(a)=0$, 积分即得第一个恒等式. 它在 $x>a$ 时严格为正: 若积分为零, 由 $r>0$ 和连续性知 $u$ 在 $[a,x]$ 上恒为零, 与初值非零矛盾.
+
+每个非零向量附近都能选光滑的局部辐角. 固定 $\lambda_0$, 将 $[a,b]$ 分成有限段, 使每段的向量 $(v,u)$ 都落在一个可取辐角的邻域内. 由连续性, $\lambda$ 充分靠近 $\lambda_0$ 时仍可用同一分段和邻域. 从固定的左端初角开始逐段接续, 在接点处两支之差是 $2\pi$ 的整数倍, 随 $\lambda$ 连续, 因而局部不变. 所以连续选取的角度也可对 $\lambda$ 求导. 由极坐标公式,
 
 $$
 \partial_x\theta=\frac{vu'-uv'}{u^2+v^2},\qquad
 \partial_\lambda\theta=\frac{vU-uV}{u^2+v^2}.
 $$
 
-第一个式子给出 [[#^dirichlet-phase-x|(7.7)]]. 第二个式子的分子满足
-
-$$
-\begin{gathered}
-(vU-uV)'=(q-\lambda r)uU+vV/p\\
--vV/p-u\bigl((q-\lambda r)U-ru\bigr)\\
-=ru^2,\qquad (vU-uV)(a)=0,
-\end{gathered}
-$$
-
-积分就得到 [[#^dirichlet-phase-lambda|(7.8)]]. 因 $u'(a)=1/p(a)>0$, $u$ 在 $a$ 的右邻域内为正, 故对每个 $x>a$, 分子都为正.
+在第一式中代入方程便得 [[#^dirichlet-phase-x|(7.7)]]. 在第二式中代入刚求得的积分, 就得到 [[#^dirichlet-phase-lambda|(7.8)]].
 
 若 $\theta(x_0)=k\pi$, 则 [[#^dirichlet-phase-x|(7.7)]] 给出 $\theta'(x_0)=1/p(x_0)>0$. 在 $x_0$ 附近, 左侧相位小于 $k\pi$, 右侧大于 $k\pi$; 在端点只看区间内的一侧. 若以后再次达到该水平, 则在首次返回之前相位应大于 $k\pi$, 与返回点左侧的情形矛盾. 这些穿越就是 $u$ 的零点, 由[[Sturm比较定理与零点交错#3.1.1 零点的简单性|零点的孤立性]]知它们在闭区间上只有有限个. $\square$
 
-两个零点之间 $\partial_x\theta$ 可以为负. 一旦知道右端相位, 数零点只用到整数倍 $\pi$ 处的单向穿越. 要把右端相位同谱序号配对, 用的则是 $\partial_\lambda\theta(b,\lambda)>0$.
+回到初值 [[#^dirichlet-shooting|(7.6)]]. 两个零点之间 $\partial_x\theta$ 可以为负. 一旦知道右端相位, 数零点只用到整数倍 $\pi$ 处的单向穿越. 要把右端相位同谱序号配对, 用的则是 $\partial_\lambda\theta(b,\lambda)>0$.
 
 > [!note] 定理 7.3. 正则 Dirichlet 振荡定理
 

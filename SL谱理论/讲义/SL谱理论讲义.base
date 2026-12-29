@@ -172,6 +172,24 @@ views:
   - property: note.lecture_chapter
     direction: ASC
 - type: table
+  name: 谱带与最优恢复
+  filters:
+    or:
+    - lecture_chapter == 7
+    - lecture_chapter == 9
+    - lecture_chapter == 11
+    - lecture_chapter == 12
+    - lecture_chapter == 17
+    - lecture_chapter == 19
+    - note_type == "选读专题"
+  order:
+  - note.lecture_chapter
+  - file.name
+  - note.key_results
+  sort:
+  - property: note.lecture_chapter
+    direction: ASC
+- type: table
   name: 边界条件与测点
   filters:
     or:

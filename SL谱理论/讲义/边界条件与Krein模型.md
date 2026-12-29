@@ -1,6 +1,6 @@
 ---
 title: "Krein 边界条件与移位模型"
-date: '2026-12-28'
+date: '2026-12-29'
 tags:
 - SL
 - spectral-theory
@@ -513,7 +513,7 @@ $$
 \end{gathered}
 $$
 
-取 $f=v-z$. 因 $v-z$ 与 $v-u$ 只差仿射函数 $y$, 式 [[#^krein-derivative-variance|(12.3)]] 给出 $q_0(v-z,v-z)=q_0(v-u,v-u)$. 代入[[#^shifted-inverse-gap|引理 12.2 的配方]], 得 $q_c(u-v,u-v)\le (u,h)_{L^2}-(v,h)_{L^2}$.
+因 $v\in D(T)$ 且 $z\in D(S_{\min})\subset D(T)$, 可以取 $f=v-z$. 此时 $v-z$ 与 $v-u$ 只差仿射函数 $y$, 式 [[#^krein-derivative-variance|(12.3)]] 给出 $q_0(v-z,v-z)=q_0(v-u,v-u)$. 代入[[#^shifted-inverse-gap|引理 12.2 的配方]], 得 $q_c(u-v,u-v)\le (u,h)_{L^2}-(v,h)_{L^2}$.
 
 #### 先移位再扩张会怎样?
 
@@ -666,7 +666,7 @@ $$
 
 ## 本章小结
 
-在最小域中加进两个仿射零解, 就确定了未移位的 Krein 边界条件. 再作正移位, 得到同一域上的 $A_c$. 由[[#^krein-inverse-order|命题 12.2]], 所有非负自伴扩张的移位逆都介于 Dirichlet 和 Krein 两种实现的移位逆之间. 负边界项扣除平均斜率的能量, 移位则给仿射方向正的权重. 第一左定空间允许全部 $H^1$ 函数, 第二左定空间则要求两条斜率条件. 因而在第一层可按[[正交多项式与Krein-Sobolev系#^polynomials-first-scale|命题 13.2]] 正交化全部单项式, 到第二层则须先检验边界相容性.
+在最小域中加进两个仿射零解, 就确定了未移位的 Krein 边界条件. 再作正移位, 得到同一域上的 $A_c$. 先移位再取 Krein 扩张则保留双曲函数零解 (另见[[S2 一般左定理论与插值空间#^scale-extension-order|§S2.4.1]]). 由[[#^krein-inverse-order|命题 12.2]], 未移位算子 $S_{\min}$ 的各个非负自伴扩张的移位逆都介于 Dirichlet 和 Krein 两种实现的移位逆之间. 负边界项扣除平均斜率的能量, 移位则给仿射方向正的权重. 第一左定空间允许全部 $H^1$ 函数, 第二左定空间则要求两条斜率条件. 因而在第一层可按[[正交多项式与Krein-Sobolev系#^polynomials-first-scale|命题 13.2]] 正交化全部单项式, 到第二层则须先检验边界相容性.
 
 ## 标准参考与延伸阅读
 

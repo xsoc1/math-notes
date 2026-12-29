@@ -1,6 +1,6 @@
 ---
 title: "特征值渐近与 Weyl 公式"
-date: '2026-12-28'
+date: '2026-12-29'
 tags:
 - SL
 - spectral-theory
@@ -22,7 +22,10 @@ key_results:
   - "[[特征值渐近与Weyl公式#^eq-phase-integral|可积势的相位界]]"
   - "[[特征值渐近与Weyl公式#^integrable-cut|用有限分点确定低频谱空间]]"
   - "[[特征值渐近与Weyl公式#^fig-nodal-string|中点测量]]"
-  - "[[特征值渐近与Weyl公式#^separated-oscillation|振荡与计数]]"
+  - "[[特征值渐近与Weyl公式#^flux-phase-branches|首个相位水平]]"
+  - "[[特征值渐近与Weyl公式#^one-end-interlacing|单端严格交错]]"
+  - "[[特征值渐近与Weyl公式#^flat-crossing|通量与普通导数]]"
+  - "[[特征值渐近与Weyl公式#^separated-oscillation|可积系数的振荡定理]]"
 ---
 
 # 第 9 章 特征值渐近与 Weyl 公式
@@ -31,9 +34,9 @@ key_results:
 > [[SL · 正交展开与谱理论|正交展开与谱理论]] · [[#习题解答|本章解答]]　·　[[SL谱理论讲义总览#章节逻辑与阅读路线|返回选读路线]]
 
 > [!abstract] 本章目标
-> 对缩放相位的方程积分, 由右端相位求出 Weyl 主项. 用型域的余维控制改变端点或接口条件造成的计数差, 再用相位追踪移动的零点.
+> 对缩放相位的方程积分, 求出 Weyl 主项. 用型域的余维控制接口约束造成的计数差. 在可积系数下, 用通量相位给特征值编号, 由此证明单端交错与振荡定理.
 >
-> **基本问题.** 把一根弦在若干内点固定, 特征值不超过给定阈值的模态会少多少个? 若两列谱交错, 能否有重合的项?
+> **基本问题.** 把一根弦在若干内点固定, 特征值不超过给定阈值的模态会少多少个? 为什么只改变一个端点条件时两列谱没有公共值?
 
 > [!note] 注 9.1. 物理动机: 圆膜振动与听音辨鼓
 
@@ -816,7 +819,7 @@ $$
 0\le N_N(\lambda)-N_D(\lambda)\le2.
 $$
 
-从[[特征值的变分刻画与单调性#^courant-fischer|极小极大原理]]看, 任一 $(n+2)$ 维 Neumann 试探空间与零迹空间的交至少有 $n$ 维, 在交中取 $n$ 维子空间不会增大商的最大值. 单凭这两个约束只能得到偏移量 $2$.
+从[[特征值的变分刻画与单调性#^courant-fischer|极小极大原理 (定理 8.2)]]看, 任一 $(n+2)$ 维 Neumann 试探空间与零迹空间的交至少有 $n$ 维, 在交中取 $n$ 维子空间不会增大商的最大值. 单凭这两个约束只能得到偏移量 $2$. 若每次只改一端, 还可以用[[#^one-end-interlacing|单端交错定理]]确定两个计数恰好相差一项的区间.
 
 ### 9.5.2 Neumann 的零特征值与一般分离边界
 
@@ -1169,6 +1172,8 @@ $$
 
 对充分大的 $n$, $\lambda_n>0$. 代入 $N(\lambda_n)=n$ 得 $\sqrt{\lambda_n}=n\pi/(b-a)+O(1)$, 平方即得第二式. $\square$
 
+上面的证明先比较两个参数下的相位, 确定特征值出现的次序, 再估计高频时相位的大小, 求出 Weyl 主项. 对一般可积系数, 直接比较 $(w_u,u)$ 的辐角, 仍能[[#^flux-phase-branches|给全部特征值编号]], 还可以由此[[#^integrable-oscillation|数出本征函数的零点]].
+
 若只假定 $1/p,q,r\in L^1$, [[#^eq-stdform|(9.5)]] 中的 $F''$ 未必存在. [[#^integrable-cut|维数估计]]所用的分点随阈值 $\Lambda$ 而变, 尚未给出计数函数的首项. 若用越来越多的光滑段逼近系数, [[#^piecewise-weyl|命题 9.2]]中的计数误差界又依赖于接口数, 不能直接用于这一极限. 一般可积系数的 Weyl 主项另见章末文献.
 
 若仅假定 $1/p,q,r$ 局部可积, 则在某个有限端点附近三者都可积时称该端点正则, 其余端点称为奇异端点. 例如 $q=0$ 时, $p=1,r=x^2$ 的原点正则, $p=r=x$ 的原点奇异. 奇异端点该加几个条件? [[S1 奇异端点的选解#^weyl-endpoints|专题一 §S1.4]]从局部解回答这个问题.
@@ -1177,20 +1182,191 @@ $$
 
 ^interlacing-moving-zeros
 
-对正则分离问题, 只把右端的 Robin 条件换成 Dirichlet 条件, 两列特征值严格交错. 若再让这个 Dirichlet 端点向右移动, 每个固定序号的特征值都严格下降. 反过来, 固定谱参数后也可以问: 端点移到哪里, 给定的数才是第 $n$ 个特征值?
+在[[#^phase-count|计数命题 9.1]]中, 第一个特征值对应的整数 $k_1$ 只影响误差常数. 要从第 $n$ 个特征值读出本征函数的零点数, 还得知道第一个特征值对应哪个相位水平. 这一步可以直接在原变量中完成.
 
-本节回到原变量 $x$, 只需[[自伴边界条件与Hilbert空间框架#^regular-coefficients|正则系数条件]]. 固定 $[a,b]$ 上的 $p,q,r$ 和[[#^bc-original|左端边界角]] $\alpha\in[0,\pi)$. 在 $[a,t]$ 上取原系数的限制, 其中 $a<t\le b$. 按右端条件把第 $n$ 个特征值分别记为
+沿用[[#^integrable-regular|命题 9.4]]的假设: 在有限区间 $(a,b)$ 上, $p,q,r$ 实值, $p,r>0$ 几乎处处, $1/p,q,r\in L^1(a,b)$. 固定 [[#^bc-original|(9.2)]] 中的左端角 $\alpha\in[0,\pi)$. 在 $[a,t]$ 上取原系数的限制, 其中 $a<t\le b$. 按右端条件把第 $n$ 个特征值分别记为
 
 $$
 \begin{aligned}
 \delta_n(t)&:\quad y(t)=0,\\
-\nu_n(t;h)&:\quad p(t)y'(t)+h y(t)=0,\qquad h\in\mathbb R.
+\nu_n(t;h)&:\quad w_y(t)+h y(t)=0,\qquad h\in\mathbb R.
 \end{aligned}
 $$
 
-两列都从最低特征值起按 $n=1,2,\ldots$ 编号, 包括可能的负特征值与零特征值. 这里 $\delta_n$ 只指定右端为 Dirichlet, 左端可以是 Robin.
+通量 $w_y$ 取绝对连续代表. 两列都从最低特征值起按 $n=1,2,\ldots$ 编号, 包括可能的负特征值与零特征值. 这里 $\delta_n$ 只指定右端为 Dirichlet, 左端可以是 Robin.
 
-### 9.8.1 改变一个端点条件产生严格交错
+### 9.8.1 用通量相位确定谱序号
+
+^flux-phase-branches
+
+对每个 $\lambda\in\mathbb R$, 取同一个左端初值, 在整个 $[a,b]$ 上求实解 $u$ 及其通量 $v=w_u$:
+
+$$
+\begin{aligned}
+u'&=v/p,             & u(a,\lambda)&=\sin\alpha,\\
+v'&=(q-\lambda r)u,  & v(a,\lambda)&=\cos\alpha.
+\end{aligned}
+$$
+
+由[[#^integrable-ivp|初值唯一性]], $(v,u)$ 处处非零. 取它的长度 $\rho$ 和连续辐角 $\Theta$, 即
+
+$$
+u=\rho\sin\Theta,\qquad v=\rho\cos\Theta,\qquad
+\rho>0,\quad\Theta(a,\lambda)=\alpha.
+$$
+
+这是[[完备性与Fourier收敛#^dirichlet-phase-crossing|第 7 章的相位]]在一般左端条件下的写法. 满足左端条件的解都是这个初值解的倍数. 反过来, 若 $u$ 满足右端条件, 则因 $u$ 有界且 $r$ 可积, $u$ 和 $\tau u=\lambda u$ 都在 $L^2_r(a,t)$ 中, 故 $u$ 是本征函数.
+
+因此右 Dirichlet 谱对应 $\Theta(t,\lambda)\in\pi\mathbb Z$. 右 Robin 条件为 $\cos\Theta+h\sin\Theta=0$, 相应的谱对应 $\Theta(t,\lambda)\in\beta_h+\pi\mathbb Z$, 其中 $\beta_h\in(0,\pi)$ 由 $\cot\beta_h=-h$ 确定.
+
+> [!note] 引理 9.4. 固定左端条件的相位编号
+
+^moving-end-phase-index
+
+固定 $\lambda\in\mathbb R$, 相位 $\Theta(\cdot,\lambda)$ 在 $(a,b]$ 上为正, 每个整数倍的 $\pi$ 至多经过一次, 且只能向上穿越. 固定 $a<t\le b$, 则 $\Theta(t,\cdot)$ 在 $\mathbb R$ 上连续且严格递增. 对所有 $n\ge1$ 和 $h\in\mathbb R$,
+
+$$
+\Theta(t,\delta_n(t))=n\pi,\qquad
+\Theta(t,\nu_n(t;h))=(n-1)\pi+\beta_h.
+$$
+
+**证明.**
+
+#### (i) 在零点处看通量.
+
+^flux-crossing
+
+若 $\Theta(x_0,\lambda)=k\pi$, 则 $u(x_0)=0$, $v(x_0)\ne0$. 由连续性, $v$ 在 $x_0$ 附近保持同一严格符号. 因 $1/p>0$ 几乎处处,
+
+$$
+u(x)=\int_{x_0}^x\frac{v(s)}{p(s)}\,ds
+$$
+
+在这个邻域内严格单调. 所以 $\tan(\Theta-k\pi)=u/v$ 在 $x_0$ 左侧为负, 右侧为正. 由相位的连续性, 左侧有 $\Theta<k\pi$, 右侧有 $\Theta>k\pi$; 在端点只看区间内的一侧. 若以后又达到这个水平, 则在首次返回点的左侧应有 $\Theta>k\pi$, 矛盾. 特别地, 当 $\alpha=0$ 时相位离开左端立即为正, 当 $\alpha>0$ 时初值已为正, 此后都不能达到零.
+
+#### (ii) 在同一点比较两个参数.
+
+^flux-parameter
+
+在闭区间上, 绝对连续向量 $(v,u)$ 远离原点. 逐段接续局部光滑辐角可知 $\Theta$ 绝对连续, 且几乎处处有
+
+$$
+\begin{gathered}
+\Theta'=\frac{vu'-uv'}{u^2+v^2}\\
+=\frac1p\cos^2\Theta+(\lambda r-q)\sin^2\Theta.
+\end{gathered}
+$$
+
+取 $\mu<\nu$, 记 $\phi=\Theta(\cdot,\mu)$, $D=\Theta(\cdot,\nu)-\phi$. 仿照[[#^potential-comparison|相位比较引理 9.3]], 将两式相减得
+
+$$
+\begin{aligned}
+D'&=BD+(\nu-\mu)r\sin^2\phi,\qquad D(a)=0,\\
+B&=(\nu r-q-1/p)\int_0^1\sin\bigl(2(\phi+sD)\bigr)\,ds.
+\end{aligned}
+$$
+
+由 $|B|\le|\nu r-q-1/p|\in L^1(a,b)$, 乘以绝对连续的积分因子 $\exp(-\int_a^x B)$ 再积分, 得
+
+$$
+\begin{gathered}
+D(x)\\
+=(\nu-\mu)\int_a^x\exp\!\left(\int_s^x B(y)\,dy\right)\\
+r(s)\sin^2\phi(s)\,ds.
+\end{gathered}
+$$
+
+设 $x>a$. 若右边为零, 则由 $r>0$ 几乎处处及 $\phi$ 连续, 知 $\phi$ 在 $[a,x]$ 上恒为某个整数倍的 $\pi$. 但此时相位方程给出 $\phi(x)-\phi(a)=\int_a^x 1/p>0$, 矛盾. 因此
+
+$$
+\begin{gathered}
+0<D(x)\\
+\le(\nu-\mu)\|r\|_1\exp\!\bigl(\|\nu r-q-1/p\|_1\bigr).
+\end{gathered}
+$$
+
+在任意紧的参数区间上, 这还给出了与 $x$ 无关的 Lipschitz 常数.
+
+固定 $x>a$ 时, $\lambda\mapsto\Theta(x,\lambda)$ 严格递增. 沿 $x$ 则可一路下降. 取 $p=r=1$, $q=0$, 左端为 Neumann. 当 $\lambda=-1$ 时, $u=\cosh(x-a)$, $v=\sinh(x-a)$. 因 $\cot\Theta=v/u=\tanh(x-a)$ 严格递增, $\Theta$ 从 $\pi/2$ 开始严格递减. 若选 $\Theta(b,-1)<\beta_h<\pi/2$ (此时 $h=-\cot\beta_h<0$), 相位就会向下穿过这个 Robin 水平. 此解处处为正, 相位从未经过整数倍的 $\pi$.
+
+#### (iii) 给两列谱找一个共同的下界.
+
+^flux-energy
+
+固定 $t,h$. 本步和下一步的范数都取在 $(a,t)$ 上. 若 $\alpha\ne0$, 记 $h_a=\cot\alpha$; 若 $\alpha=0$, 则要求 $f(a)=0$ 并省去下文含 $h_a$ 的项. 对 $[a,t]$ 上绝对连续且 $E(f)=\int_a^t p|f'|^2\,dx<\infty$ 的函数, 记
+
+$$
+\begin{gathered}
+\mathfrak q_h[f]=E(f)+\int_a^t q|f|^2\,dx\\
++h_a|f(a)|^2+h|f(t)|^2.
+\end{gathered}
+$$
+
+这里不对通量施加条件. 令 $K=\|q\|_1+|h_a|+|h|$, 取 $\varepsilon>0$ 使 $K\varepsilon<1$. 由 $1/p$ 可积, 将 $[a,t]$ 分成有限个非退化小段 $I$, 使 $\int_I 1/p\le\varepsilon/2$. 对 $x,y\in I$, 由 Cauchy–Schwarz 不等式,
+
+$$
+\begin{gathered}
+|f(x)|^2\le 2|f(y)|^2\\
++2\left(\int_I\frac{ds}{p(s)}\right)\int_I p|f'|^2\,ds\\
+\le 2|f(y)|^2+\varepsilon E(f).
+\end{gathered}
+$$
+
+对 $y$ 按 $r(y)\,dy$ 在 $I$ 上取平均. 各段的质量都为正, 故 $m=\min_I\int_I r>0$. 于是
+
+$$
+\begin{aligned}
+\|f\|_\infty^2&\le\varepsilon E(f)+\frac2m\|f\|_r^2,\\
+\mathfrak q_h[f]&\ge E(f)-K\|f\|_\infty^2
+\\
+&\ge -C\|f\|_r^2,\qquad C=2K/m.
+\end{aligned}
+$$
+
+对左端初值解, $p|u'|^2=v^2/p$ 可积, 因为 $v$ 连续有界. 对绝对连续乘积 $uv$ 求导, 得 $(uv)'=p|u'|^2+(q-\lambda r)u^2$ 几乎处处成立. 左端项 $u(a)v(a)$ 在左 Dirichlet 条件下为零, 在左 Robin 条件下为 $h_a u(a)^2$. 因此积分得
+
+$$
+\mathfrak q_h[u]-\lambda\|u\|_r^2=u(t)\bigl(v(t)+hu(t)\bigr).
+$$
+
+两种右端条件都使右边为零, 故两列特征值都不小于 $-C$.
+
+#### (iv) 确定第一个相位水平.
+
+^flux-first-level
+
+取 $\mu<-C$. 若 $u(\cdot,\mu)$ 在 $\xi\in(a,t]$ 为零, 将它在 $[a,\xi]$ 上的限制向右补零到 $t$, 得到 $f$. 接合处的值相同, 故 $f$ 绝对连续, 且 $E(f)<\infty$. 这就能用 (iii) 的下界, 不要求补零后的函数属于算子域. 把 $(uv)'$ 只积到 $\xi$, 由 $u(\xi,\mu)=f(t)=0$ 得
+
+$$
+\mathfrak q_h[f]=\mu\|f\|_r^2.
+$$
+
+若 $f$ 恒为零, 则在 $[a,\xi]$ 上由 $u'=v/p$ 和 $v$ 连续可知 $v$ 也恒为零, 与初值矛盾. 故 $\|f\|_r>0$, 上式与 $\mu<-C$ 矛盾.
+
+所以左端初值解在 $(a,t]$ 无零点. 相位从 $\alpha\in[0,\pi)$ 出发, 由 (i) 得 $0<\Theta(t,\mu)<\pi$. 再对未截断的解用 (iii) 的恒等式, 得
+
+$$
+\begin{gathered}
+0<\mathfrak q_h[u]-\mu\|u\|_r^2\\
+=u(t,\mu)^2\bigl(\cot\Theta(t,\mu)-\cot\beta_h\bigr).
+\end{gathered}
+$$
+
+因余切在 $(0,\pi)$ 上严格递减, 有 $\Theta(t,\mu)<\beta_h$.
+
+由[[#^integrable-regular|命题 9.4]], $[a,t]$ 上的右 Dirichlet 谱有无穷多项. 相应的终相位是互异的正整数倍 $\pi$, 故无上界. 由 (ii) 的连续性和严格单调性, 从 $\mu$ 起增大参数, 终相位依次经过
+
+$$
+\beta_h,\quad \pi,\quad \pi+\beta_h,\quad 2\pi,\quad 2\pi+\beta_h,\quad\ldots,
+$$
+
+每个水平恰好一次. 由于 $\mu$ 以下没有特征值, 两列的编号都已确定. $\square$
+
+在假设 (A) 下, 把这个编号应用到 [[#^eq-stdform|(9.5)]], 取 $p=r=1$, 势为 $-Q$, 左端角为 $\alpha'$, 就能读出 [[#^eq-eig-cond|(9.26)]] 中的 $k$. 右端为 Dirichlet 时 $\beta'=0$, 第 $n$ 个水平对应 $k=n$; 右端为 Robin 时 $0<\beta'<\pi$, 对应 $k=n-1$. 求 Weyl 主项时, 这一个序号的差别只产生有界的计数偏移.
+
+### 9.8.2 可积系数下的交错与振荡
+
+^integrable-oscillation
 
 > [!note] 定理 9.4. 固定左端条件时的特征值交错
 
@@ -1210,96 +1386,70 @@ $$
 
 **证明.**
 
-固定 $t,h$. 设右 Robin 问题的型域为 $V$, 则右 Dirichlet 问题的型域是 $V_0=\{u\in V:u(t)=0\}$. 仿射函数 $u(x)=(x-a)/(t-a)$ 在左端为零, 不论原左端条件是哪一种, 都属于 $V$. 又 $u(t)=1$, 故 $V_0$ 在 $V$ 中的余维恰为 $1$. 在 $V_0$ 上, [[自伴边界条件与Hilbert空间框架#^sl-form|边界能量]]中的 $h|u(t)|^2$ 消失, 两个 Rayleigh 商相同. 从预解算子看, 这就是[[Green函数预解式与紧性#^form-resolvent-ex|单端秩一修正]].
-
-由[[#^form-count-constraint|余维为一的型域比较]]立刻得到 $\nu_n(t;h)\le\delta_n(t)\le\nu_{n+1}(t;h)$.
-
-为什么[[#^one-point-cut|固定中点时的重合]]在这里不会发生? 关键是两列问题在同一区间上有相同的左端条件. 在同一个谱参数下, 满足左端条件的解由一维初值空间确定, 任意两个非零解成比例. 若两列谱有公共值, 就有同一个非零解同时满足两种右端条件, 从而 $y(t)=p(t)y'(t)=0$, 与初值唯一性矛盾. 这就把两侧都改成了严格不等式.
-
-若 $h_1<h_2$, 两个 Robin 问题的型域相同, 型值之差为 $(h_2-h_1)|u(t)|^2\ge0$, 故 $\nu_n(t;h_1)\le\nu_n(t;h_2)$. 若有公共特征值, 将同一个非零解的两条右端条件相减, 得 $(h_2-h_1)y(t)=0$, 进而 $p(t)y'(t)=0$, 仍与唯一性矛盾. 所以 $\nu_n(t;h_1)<\nu_n(t;h_2)$. 分别对 $h_1,h_2$ 用刚证明的交错关系即得第二组比较. $\square$
-
-按[[#^counting|不超过阈值的计数约定]], 右 Robin 问题比右 Dirichlet 问题恰好多计一项的区间是 $[\nu_n(t;h),\delta_n(t))$, $n\ge1$. 在左端点已经计入 $\nu_n$, 到右端点又计入了 $\delta_n$, 两个计数重新相等. 其余各处计数也相同. 若两端一起改变, 两列谱可能有公共值, 如常系数弦上的 $\lambda_{n+1}^N=\lambda_n^D$.
-
-### 9.8.2 用右端相位确定每一条谱支
-
-^flux-phase-branches
-
-为跟踪移动的端点, 需要把谱序号 $n$ 与相位水平精确对应. 当 $\alpha=0$ 时左端为 Dirichlet, 否则左 Robin 参数为 $h_a=\cot\alpha$. 对每个 $\lambda\in\mathbb R$ 取同一个左端初值, 在整个 $[a,b]$ 上求解
+右端条件改变时, 左端初值解不变. 由[[#^moving-end-phase-index|相位编号引理]], 只须比较同一个严格递增函数 $\Theta(t,\cdot)$ 的取值. 因 $0<\beta_h<\pi$, 有
 
 $$
-\begin{aligned}
-u'&=v/p,             & u(a,\lambda)&=\sin\alpha,\\
-v'&=(q-\lambda r)u,  & v(a,\lambda)&=\cos\alpha.
-\end{aligned}
+(n-1)\pi+\beta_h<n\pi<n\pi+\beta_h.
 $$
 
-取 $(v,u)=(pu',u)$ 的长度 $\rho$ 和连续辐角 $\Theta$, 即
+这就得到第一组不等式. 又因 $h=-\cot\beta_h$ 随 $\beta_h$ 严格递增, $h_1<h_2$ 时有 $\beta_{h_1}<\beta_{h_2}$. 所以 $\nu_n(t;h_1)<\nu_n(t;h_2)$, 再用第一组不等式即得第二组. $\square$
+
+固定 $t$, 按[[#^counting|不超过阈值的计数约定]], 将右 Dirichlet 谱和右 Robin 谱的计数函数分别记为 $N_\delta,N_h$. 由相位编号, 对每个 $\lambda\in\mathbb R$,
 
 $$
-u=\rho\sin\Theta,\qquad v=\rho\cos\Theta,\qquad
-\rho>0,\quad\Theta(a,\lambda)=\alpha.
+\begin{gathered}
+N_\delta(\lambda)=\left\lfloor\frac{\Theta(t,\lambda)}{\pi}\right\rfloor,\\
+N_h(\lambda)=1+\left\lfloor\frac{\Theta(t,\lambda)-\beta_h}{\pi}\right\rfloor.
+\end{gathered}
 $$
 
-这里取 $(v,u)$ 而非 $(z_s,z)$ 的辐角. 若 $\alpha=0$, 则 $(u(a),v(a))=(0,1)$, 相位 $\Theta$ 正是引理 [[完备性与Fourier收敛#^dirichlet-phase-crossing|7.1]] 中的 $\theta$.
+当 $\lambda$ 处在某个 $[\nu_n(t;h),\delta_n(t))$ 中时, $N_h-N_\delta=1$, 其余各处为零. 左端点已计入 $\nu_n$, 到右端点又计入了 $\delta_n$, 两个计数重新相等. 同理, $h_1<h_2$ 时, $N_{h_1}-N_{h_2}$ 在各个 $[\nu_n(t;h_1),\nu_n(t;h_2))$ 上为 $1$, 其余各处为零.
 
-> [!note] 引理 9.4. 固定左端条件的相位编号
+在[[自伴边界条件与Hilbert空间框架#^regular-coefficients|正则系数条件 (5.4)]]下, 还可从型域看出为什么计数至多差一项. 在右 Robin 型域中加上 $f(t)=0$, 由端点迹的连续性及仿射函数 $(x-a)/(t-a)$ 可知, 所得子空间闭且余维为一. 在其上, [[自伴边界条件与Hilbert空间框架#^sl-form|(5.7)]] 中的 $h|f(t)|^2$ 消失. 由[[#^form-count-constraint|型域约束与计数的关系]]得 $\nu_n(t;h)\le\delta_n(t)\le\nu_{n+1}(t;h)$; 相应的预解算子之差见[[Green函数预解式与紧性#习题 6.6|习题 6.6]].
 
-^moving-end-phase-index
+为什么[[#^one-point-cut|推论 9.4]]后的例子中, 固定中点前后的两列谱却有公共值? 固定中点后, 两段在该点的通量无须相等, 而原来在中点取零的振型仍满足新增的约束. 若只改变右端条件, 两个问题仍在整个区间上解同一个方程. 在同一个谱参数下, 左端条件使两个非零解成比例. 同一个解若满足两种不同的右端条件, 就有 $u(t)=v(t)=0$, 与初值唯一性矛盾.
 
-令 $\beta_h\in(0,\pi)$ 由 $\cot\beta_h=-h$ 确定. 则对所有 $a<t\le b$ 和 $n\ge1$,
+若只改变左端条件, 同时反射区间和三个系数. 在反射 $x\mapsto a+t-x$ 下通量变号, 左端条件 $w_y(a)=h_a y(a)$ 就变成参数为 $h_a$ 的右 Robin 条件, 因而也有上述交错关系. 若两端一起改变, 又可能有公共值, 如均匀弦上的 $\lambda_{n+1}^N=\lambda_n^D$.
 
-$$
-\Theta(t,\delta_n(t))=n\pi,\qquad
-\Theta(t,\nu_n(t;h))=(n-1)\pi+\beta_h.
-$$
-
-**证明.**
-
-在任意紧的 $\lambda$ 区间上, 系统矩阵及其参数导数连续有界, 初值固定且模为 $1$, 解由线性系统的指数估计一致控制. 由[[Liouville标准形#^ode-parameter-dependence|参数变分引理 2.1]], $(u,v)$ 对 $\lambda$ 连续可微. 如[[完备性与Fourier收敛#^dirichlet-phase-crossing|相位穿越引理]]中那样接续局部辐角, 得 $\Theta$ 连续可微. 仍有 $(v u_\lambda-u v_\lambda)'=ru^2$, 且左端的 $u_\lambda,v_\lambda$ 均为零, 所以
-
-$$
-\Theta_\lambda(x,\lambda)=
-\frac{\displaystyle\int_a^x r(s)u(s,\lambda)^2\,ds}{u(x,\lambda)^2+v(x,\lambda)^2}>0
-\qquad (x>a).
-$$
-
-积分严格为正, 因为非零解不可能在一段区间上恒为零. 另由 $\Theta_x=(vu'-uv')/(u^2+v^2)$ 可知, 每逢 $\Theta=k\pi$ 就有 $\Theta_x=1/p>0$. 这些水平都只能向上穿越.
-
-要确定第一个相位水平, 先找一个在所有子区间上都没有零点的参数范围. 若左端 Robin 参数为负, 解在左端可以先减小, 不能靠初始斜率判断. 任取 $\mu<\delta_1(b)$. 若 $u(\cdot,\mu)$ 在 $\xi\in(a,b]$ 为零, 就把它在 $[a,\xi]$ 上的限制向右补零到 $b$, 得到 $w$. 它在接合处连续, 弱导数在两段上分别是 $u'$ 和 $0$, 故 $w$ 属于全区间右端取 Dirichlet 条件的型域.
-
-在 $[a,\xi]$ 上将方程乘以 $u$ 并分部积分. 右端项因 $u(\xi)=0$ 消失, 左端项为 $h_au(a)^2$ (左 Dirichlet 时省去), 故 $\mathfrak q[w]=\mu\|w\|_r^2$. 这与[[特征值的变分刻画与单调性#^courant-fischer|最低特征值的变分刻画]] $\mathcal R[w]\ge\delta_1(b)$ 矛盾.
-
-因此当 $\lambda<\delta_1(b)$ 时, 任意 $t\in(a,b]$ 都有 $0<\Theta(t,\lambda)<\pi$. 事实上, 若 $\alpha=0$, 相位从零以正导数出发; 若 $\alpha>0$, 初值已在 $(0,\pi)$ 中. 此后解无零点, 相位就不能离开这个区间.
-
-固定 $t$. 随 $\lambda$ 增大, $\Theta(t,\lambda)$ 连续且严格递增, 每到一个整数倍 $\pi$ 就得到一个右 Dirichlet 特征值, 反之亦然. 由[[完备性与Fourier收敛#^sl-spectral|正则谱定理]], 这样的特征值有无穷多个. 相位不能跳过任何中间水平, 因而第一个水平是 $\pi$, 第 $n$ 个就是 $n\pi$.
-
-右 Robin 条件等价于 $\cot\Theta(t,\lambda)=-h$. 由[[#^one-end-interlacing|单端交错定理]], 当 $n\ge2$ 时 $\delta_{n-1}(t)<\nu_n(t;h)<\delta_n(t)$, 所以相位在 $((n-1)\pi,n\pi)$ 中, 只能取 $(n-1)\pi+\beta_h$. 当 $n=1$ 时, 由 $\nu_1(t;h)<\delta_1(t)$ 知相位小于 $\pi$. 取 $\mu<\min\{\delta_1(b),\nu_1(t;h)\}$, 由 $\Theta(t,\mu)>0$ 和参数单调性知该相位也大于零, 故恰为 $\beta_h$. $\square$
-
-把这个编号应用到 [[#^eq-stdform|(9.5)]], 取 $p=r=1$, 势为 $-Q$, 左端角为 $\alpha'$, 就能读出 [[#^eq-eig-cond|(9.26)]] 中的 $k$. 右端为 Dirichlet 时 $\beta'=0$, 第 $n$ 个水平对应 $k=n$; 右端为 Robin 时 $0<\beta'<\pi$, 对应 $k=n-1$. 求 Weyl 主项时, 这一个序号的差别只产生有界的计数偏移.
-
-> [!note] 推论 9.6. 正则分离边界条件下的振荡定理
+> [!note] 推论 9.6. 实分离条件下的振荡定理
 
 ^separated-oscillation
 
-设 $p\in C^1[a,b]$, $q,r\in C[a,b]$ 均为实函数, $p,r>0$. 两端各取一个固定的实分离自伴边界条件. 将全部特征值从最低的一个起排为 $\lambda_1<\lambda_2<\cdots$. 则 $\lambda_n$ 的每个非零实本征函数在 $(a,b)$ 内恰有 $n-1$ 个零点.
+在有限区间 $(a,b)$ 上设 $p,r>0$ 几乎处处, $1/p,q,r\in L^1(a,b)$ 均为实函数. 按[[#^integrable-regular|命题 9.4]]在两端各取一个实分离条件. 将全部特征值从最低的一项起排为 $\lambda_1<\lambda_2<\cdots$. 则 $\lambda_n$ 的每个非零实本征函数在 $(a,b)$ 内恰有 $n-1$ 个零点, 在这些零点处通量非零且函数变号.
 
 **证明.**
 
-满足左端条件的实本征函数都是上述初值解的倍数. 相位从 $\alpha\in[0,\pi)$ 出发. 每逢 $\Theta=k\pi$ 都有 $\Theta_x=1/p>0$, 故若 $\alpha=0$, 相位立即增至正值. 此后相位不能回到零, 每个正整数倍的 $\pi$ 也至多经过一次.
+只须数 $u(\cdot,\lambda_n)$ 的零点. 在[[#^moving-end-phase-index|相位编号引理]]中取 $t=b$. 右端为 Dirichlet 时终相位为 $n\pi$, 右端为 Robin 时终相位为 $(n-1)\pi+\beta_h$. 因而
 
-在[[#^moving-end-phase-index|相位编号引理]]中取 $t=b$. 右端为 Dirichlet 时, 终相位为 $n\pi$; 右端为 Robin 时, 终相位为 $(n-1)\pi+\beta_h\in((n-1)\pi,n\pi)$. 若相位在内部已达到 $n\pi$, 由单向穿越, 此后便始终大于 $n\pi$, 与终相位不超过 $n\pi$ 矛盾. 由连续性, 内部经过的整数倍恰好是 $j\pi$ $(1\le j\le n-1)$, 每个对应一个零点. $\square$
+$$
+(n-1)\pi<\Theta(b,\lambda_n)\le n\pi.
+$$
 
-[[完备性与Fourier收敛#^dirichlet-oscillation|Dirichlet 振荡定理的证明]]从低于全谱的参数开始计数, 这里用单端交错找出 Robin 谱支的起始位置. 两种方法都包括零特征值和负特征值. 周期条件把两端耦合起来, 不在这条推论的假设内.
+相位从 $\alpha\in[0,\pi)$ 出发, 由连续性, 在开区间内必经过 $j\pi$ $(1\le j\le n-1)$. 由[[#^flux-crossing|零点处的单向穿越]], 每个水平只经过一次, 且在离开左端后相位始终为正. 若在内部达到 $n\pi$, 此后就始终大于 $n\pi$, 与终相位矛盾. 所以恰有这 $n-1$ 个内部零点, 每次穿越时通量非零且 $u$ 变号. $\square$
+
+#### 变号时普通导数可以为零.
+
+^flat-crossing
+
+在 $[-1,1]$ 上取 $q=0$, $r=1$, $p(x)=1/(2|x|)$ ($x\ne0$), $p(0)=1$. 此时 $1/p=2|x|$ 几乎处处. 取 $u(x)=x|x|$, 则 $u'(x)=2|x|$, $pu'=1$ 几乎处处. 所以通量的绝对连续代表是 $w_u\equiv1$, 特别是 $w_u(0)=1$, 而 $u'(0)=0$. 由 $w_u'=0$ 及
+
+$$
+w_u(-1)=-u(-1),\qquad w_u(1)=u(1),
+$$
+
+知 $u$ 是两端 Robin 参数都为 $-1$ 时特征值 $0$ 的本征函数. 它只在原点有一个零点, 由振荡定理得 $\lambda_2=0$, 因而 $\lambda_1<0$. 在原点两侧展开方程得 $u''-u'/x=0$, 系数 $-1/x$ 不能连续延拓到原点, 因而[[Sturm比较定理与零点交错#^ode-simple-zero|零点简单性引理 3.1]]在这里不适用.
 
 ### 9.8.3 * 移动端点与追踪零点
 
 ^motion-of-zeros
 
+[[#^flat-crossing|上例]]中, 零点处的普通导数为零, 不能用它作分母求零点的速度. 本小节回到[[自伴边界条件与Hilbert空间框架#^regular-coefficients|正则系数条件 (5.4)]]: $p\in C^1[a,b]$, $q,r\in C[a,b]$ 均为实函数, $p,r>0$ 处处成立. 此时 $v=pu'$ 逐点成立. 固定左端条件, 让右端点 $t$ 移动. 反过来, 固定谱参数 $\lambda$, 端点移到哪里时 $\lambda$ 恰是第 $n$ 个特征值?
+
 > [!note] 定理 9.5. 移动 Dirichlet 端点与零点速度
 
 ^moving-dirichlet-zero-speed
 
-固定左端条件, 则对每个 $n\ge1$, $t\mapsto\delta_n(t)$ 在 $(a,b]$ 上连续且严格递减. 对 $a<t<b$, 记 $u_n(x)=u(x,\delta_n(t))$, 则
+设系数满足 [[自伴边界条件与Hilbert空间框架#^regular-coefficients|(5.4)]], 固定左端条件. 对每个 $n\ge1$, $t\mapsto\delta_n(t)$ 在 $(a,b]$ 上连续且严格递减. 对 $a<t<b$, 记 $u_n(x)=u(x,\delta_n(t))$, 则
 
 $$
 \delta_n'(t)=-\frac{p(t)u_n'(t)^2}{\displaystyle\int_a^t r(s)u_n(s)^2\,ds}<0.
@@ -1314,6 +1464,38 @@ $$
 
 **证明.**
 
+在任意紧的参数区间上, 初值系统的矩阵及其参数导数连续有界, 系统右端对 $(u,v)$ 一致 Lipschitz, 初值与 $\lambda$ 无关. 由[[Liouville标准形#^ode-parameter-dependence|参数变分引理 2.1]], $u,v$ 对 $\lambda$ 连续可微. 记 $U=u_\lambda$, $V=v_\lambda$, 则
+
+$$
+\begin{gathered}
+U'=V/p,\\
+V'=(q-\lambda r)U-ru,\\
+U(a)=V(a)=0.
+\end{gathered}
+$$
+
+由[[#^flux-parameter|相位差的一致估计]]及相位对 $x$ 的连续性, $\Theta$ 关于 $(x,\lambda)$ 联合连续. 因而在每一点附近, 它与 $(v,u)$ 的光滑局部辐角只差 $2\pi$ 的固定整数倍, 也连续可微. 由
+
+$$
+\begin{gathered}
+(vU-uV)'=(q-\lambda r)uU+vV/p-vV/p\\
+-u\bigl((q-\lambda r)U-ru\bigr)\\
+=ru^2
+\end{gathered}
+$$
+
+及零初值, 得
+
+$$
+\begin{gathered}
+\Theta_\lambda(x,\lambda)=\frac{vU-uV}{u^2+v^2}\\
+=\frac{\displaystyle\int_a^x r(s)u(s,\lambda)^2\,ds}{u(x,\lambda)^2+v(x,\lambda)^2}>0
+\qquad (x>a).
+\end{gathered}
+$$
+
+分子严格为正, 因为非零解不能在一段区间上恒为零. 此时 $\Theta_x=(vu'-uv')/(u^2+v^2)$ 也处处成立, 故在 $u=0$ 处有 $\Theta_x=1/p>0$.
+
 由[[#^moving-end-phase-index|相位编号引理]], $\delta_n(t)$ 是 $\Theta(t,\lambda)=n\pi$ 的唯一解. 因 $\Theta_\lambda>0$, 隐函数定理给出内部的连续可微性. 在 $t=b$ 处, 任取 $\varepsilon>0$, 参数 $\delta_n(b)\pm\varepsilon$ 对应的两个相位分居 $n\pi$ 两侧. 由连续性, 当 $t$ 充分靠近 $b$ 时仍然如此, 这就给出左连续性.
 
 沿 $\Theta(t,\delta_n(t))=n\pi$ 求导. 因 $u_n(t)=0$, 有 $\Theta_x=1/p(t)$, 代入 $\Theta_\lambda$ 的积分式得
@@ -1323,9 +1505,9 @@ $$
 =-\frac{1}{p(t)}\frac{v(t,\delta_n(t))^2}{\displaystyle\int_a^t r(s)u_n(s)^2\,ds}.
 $$
 
-因 $v=pu'$ 且零点简单, 这正是所求的严格负导数. 结合左连续性即得整个区间上的严格递减.
+因 $v(t,\delta_n(t))=p(t)u_n'(t)\ne0$, 这正是所求的严格负导数. 结合左连续性即得整个区间上的严格递减.
 
-现在固定 $\lambda$. 相位从 $\alpha\in[0,\pi)$ 出发, 若从零出发则立即为正, 此后也不能向下穿过零. 每个正整数倍的 $\pi$ 至多遇到一次, 且只能向上穿越. 所以 $(a,b]$ 中有第 $n$ 个零点当且仅当 $\Theta(b,\lambda)\ge n\pi$, 亦即 $\lambda\ge\delta_n(b)$. 在这个范围内,
+现在固定 $\lambda$. 由整数倍 $\pi$ 处的[[#^flux-crossing|单向穿越]], $(a,b]$ 中有第 $n$ 个零点当且仅当 $\Theta(b,\lambda)\ge n\pi$, 亦即 $\lambda\ge\delta_n(b)$. 在这个范围内,
 
 $$
 x_n(\lambda)=t
@@ -1333,7 +1515,7 @@ x_n(\lambda)=t
 \quad\Longleftrightarrow\quad \delta_n(t)=\lambda.
 $$
 
-等号 $\lambda=\delta_n(b)$ 对应 $x_n=b$, 此时开区间内恰有 $n-1$ 个零点. 左端也取 Dirichlet 条件时, 这就回到[[完备性与Fourier收敛#^dirichlet-oscillation|Dirichlet 振荡定理]]. 若 $\lambda>\delta_n(b)$, 则 $x_n(\lambda)<b$, 对 $\delta_n(x_n(\lambda))=\lambda$ 求导得 $x_n'(\lambda)=1/\delta_n'(x_n(\lambda))$. $\square$
+等号 $\lambda=\delta_n(b)$ 对应 $x_n=b$, 此时开区间内恰有 $n-1$ 个零点. 左端也取 Dirichlet 条件时, 这就回到[[完备性与Fourier收敛#^dirichlet-oscillation|Dirichlet 振荡定理 7.3]]. 若 $\lambda>\delta_n(b)$, 则 $x_n(\lambda)<b$, 由反函数定理, 对 $\delta_n(x_n(\lambda))=\lambda$ 求导得 $x_n'(\lambda)=1/\delta_n'(x_n(\lambda))$. $\square$
 
 特别地, 两端均取 Dirichlet 条件时, 对任意两个非退化闭区间 $I\subsetneq J\subset[a,b]$, 同一序号的特征值满足 $\lambda_n^D(J)<\lambda_n^D(I)$. 先向右扩张, 再向左扩张; 后一步作反射 $x\mapsto -x$, 同时反射三个系数, 就化为移动右端的情形. 两步中至少一步移动了端点, 故总比较严格.
 
@@ -1349,7 +1531,7 @@ x_n(\lambda)=\frac{\gamma_n}{\sqrt\lambda},\qquad
 \nu_n(t;0)=\frac{(n-1)^2\pi^2}{t^2}.
 $$
 
-在 $\lambda=\delta_n(t)$ 处, $\int_0^t u^2\,dx=t/2$, $u'(t)^2=\gamma_n^2/t^2$. 代入[[#^moving-dirichlet-zero-speed|端点与零点的速度公式]], 分别得 $-2\gamma_n^2/t^3$ 和 $-t^3/(2\gamma_n^2)$, 正好互为倒数. 右端改成 Neumann 后最低特征值恒为零, 严格下降已经失效.
+取 $0<t<b$. 在 $\lambda=\delta_n(t)$ 处, $\int_0^t u^2\,dx=t/2$, $u'(t)^2=\gamma_n^2/t^2$. 代入[[#^moving-dirichlet-zero-speed|端点与零点的速度公式]], 分别得 $-2\gamma_n^2/t^3$ 和 $-t^3/(2\gamma_n^2)$, 正好互为倒数. 右端改成 Neumann 后最低特征值恒为零, 严格下降已经失效.
 
 > [!example] 例 9.4. 移动 Neumann 端点时最低特征值可以上升
 
@@ -1361,11 +1543,11 @@ $$
 \nu'(t)=\frac{t-\nu(t)}{\Theta_\lambda(t,\nu(t))}.
 $$
 
-以常数 $1$ 作试探函数, 有 $\nu(t)\le t^{-1}\int_0^t x\,dx=t/2<t$, 所以 $\nu'(t)>0$. 在移动的 Dirichlet 端点, 零点处的相位速度固定为 $1/p$; 在 Neumann 端点, 势与谱参数的大小关系会改变这个符号.
+以常数 $1$ 作试探函数, 由[[特征值的变分刻画与单调性#^courant-fischer|最低特征值的变分刻画]]得 $\nu(t)\le t^{-1}\int_0^t x\,dx=t/2<t$, 所以 $\nu'(t)>0$. 在移动的 Dirichlet 端点, 零点处的相位速度固定为 $1/p$; 在 Neumann 端点, 势与谱参数的大小关系会改变这个符号.
 
 > [!note] 注 9.7. 下一章的问题
 
-Weyl 公式告诉我们 $\lambda_n$ 随 $n$ 怎样增长. [[特征值的变分刻画与单调性#^eq-form-parseval|型展开]]又把能量写成带谱权的平方和. 从[[从L2展开到能量空间#^energy-domain-id|能量域的刻画]]出发, 可以问: 若要连同导数一起逼近, Fourier 系数需要怎样衰减, [[从L2展开到能量空间#^fourier-boundary-errors|端点条件对 Fourier 截断]]又有什么影响?
+Weyl 公式告诉我们 $\lambda_n$ 随 $n$ 怎样增长. [[特征值的变分刻画与单调性#^eq-form-parseval|型展开 (8.2)]]又把能量写成带谱权的平方和. 从[[从L2展开到能量空间#^energy-domain-id|能量域的刻画 (10.2)]]出发, 可以问: 若要连同导数一起逼近, Fourier 系数需要怎样衰减, [[从L2展开到能量空间#^fourier-boundary-errors|端点条件对 Fourier 截断 (§10.4)]]又有什么影响?
 
 ## 9.9 习题
 
@@ -1427,7 +1609,7 @@ $$
 
 [[#习题 9.4|9.4]] 先剔除分母为零的比值, 再检查重特征值.
 
-[[#习题 9.5|9.5]] 在密度为 $r_j$ 的段内取 $(y'/\sqrt{\lambda r_j},y)$ 的辐角, 则 $\vartheta'=\sqrt{\lambda r_j}$, 在跳点处比较两侧的象限, 选取使 $|\Delta\vartheta|<\pi/2$ 的相位分支. 对各段求和, 再与未缩放的连续相位比较.
+[[#习题 9.5|9.5]] 在密度为 $r_j$ 的段内取 $(y'/\sqrt{\lambda r_j},y)$ 的辐角, 则 $\vartheta'=\sqrt{\lambda r_j}$, 在跳点处比较两侧的象限, 选取使 $|\Delta\vartheta|<\pi/2$ 的相位分支. 对各段求和, 再与连续的[[#^moving-end-phase-index|通量相位]]比较.
 
 [[#习题 9.6|9.6]] 先固定左端值, 再固定右端值. 每一步只损失一个维数.
 
@@ -1437,7 +1619,9 @@ $$
 
 对满足假设 (A) 的分离问题, Liouville 变换保留带权范数, 把问题化到长度为 $\ell_{\mathrm L}=\int_a^b\sqrt{r/p}\,dx$ 的区间上. 对缩放相位的方程积分, 再换回原来的角度, 得 $\theta(\ell_{\mathrm L},\lambda)=\ell_{\mathrm L}\sqrt\lambda+O(1)$. 右端相位每达到一个新的水平 $\beta'+k\pi$ 就计入一个特征值, 因而 $N(\lambda)=\ell_{\mathrm L}\sqrt\lambda/\pi+O(1)$, $\lambda_n=(n\pi/\ell_{\mathrm L})^2+O(n)$. 当 $p=r=1$ 时, 由推论 [[#^integrable-schrodinger|9.5]], 这两式只要求实势 $q\in L^1(a,b)$. 由渐近式, 正谱上的相邻比值趋于 $1$; 由单重性, 每个比值都严格大于 $1$, 故下确界为 $1$ 而不取到. 而在 $(0,2\pi)$ 上对 $-y''$ 取周期条件, $\cos x,\sin x$ 同属特征值 $1$, 因而相邻比值能取到 $1$ (习题 [[#习题 9.4|9.4]]).
 
-先把断开的 $m$ 段按函数值接合, 再把各接口值固定为零, 每步增加 $m-1$ 个约束. 预解算子之差的秩为 $m-1$, 计数差至多为 $m-1$. 固定段数不改变 Weyl 主项. 奇异端点的例子见[[S1 奇异端点的选解#^bessel-legendre-endpoints|专题一 §S1.1]]. 把一端的 Robin 条件改为 Dirichlet 条件, 两列谱严格交错. 由单端交错确定相位编号后, [[#^separated-oscillation|任意实分离条件]]下的第 $n$ 个本征函数都有 $n-1$ 个内部零点, 包括特征值非正的情形.
+先把断开的 $m$ 段按函数值接合, 再把各接口值固定为零, 每步增加 $m-1$ 个约束. 预解算子之差的秩为 $m-1$, 计数差至多为 $m-1$. 固定段数不改变 Weyl 主项. 奇异端点的例子见[[S1 奇异端点的选解#^bessel-legendre-endpoints|专题一 §S1.1]].
+
+在[[#^integrable-regular|可积系数的假设]]下, 用能量下界找到第一个相位水平. 随谱参数增大, 右端通量相位严格递增, 所以[[#^one-end-interlacing|只改变一个端点条件时两列谱严格交错]]. 沿区间看, 相位只能向上穿越整数倍 $\pi$, 所以第 $n$ [[#^separated-oscillation|个实本征函数有]] $n-1$ 个内部零点, 包括特征值非正的情形. 零点处通量非零, [[#^flat-crossing|普通导数却可以为零]]. 在 [[自伴边界条件与Hilbert空间框架#^regular-coefficients|(5.4)]] 下, 还能求出[[#^moving-dirichlet-zero-speed|移动端点和零点的速度]].
 
 用 $M$ 个方向逼近整根弦的位移, 先取哪些振型? 只许测量 $M$ 个内点, 又该选哪些位置? 学过本章即可从[[谱逼近与最优子空间#^kolmogorov-width|宽度的定义 19.1]]转到[[谱逼近与最优子空间#^nodal-recovery|第 19.2.4 节]], 用零点计数和 Green 核解答. 若重新分配密度, [[谱逼近与最优子空间#习题 19.6|习题 19.6]]将比较单个振型的变分与等效弦长的变化.
 

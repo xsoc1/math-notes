@@ -1237,7 +1237,7 @@ u=\rho\sin\Theta,\quad  v=\rho\cos\Theta,\\
 \end{gathered}
 $$
 
-这是[[完备性与Fourier收敛#^dirichlet-phase-crossing|第 七 章的相位]]在可积系数下的写法. 满足左端条件的解都是这个初值解的倍数. 反过来, 若 $u$ 满足右端条件, 则因 $u$ 有界且 $r$ 可积, $u$ 和 $\tau u=\lambda u$ 都在 $L^2_r(a,t)$ 中, 故 $u$ 是本征函数.
+这是[[完备性与Fourier收敛#^dirichlet-phase-crossing|第 7 章的相位]]在可积系数下的写法. 满足左端条件的解都是这个初值解的倍数. 反过来, 若 $u$ 满足右端条件, 则因 $u$ 有界且 $r$ 可积, $u$ 和 $\tau u=\lambda u$ 都在 $L^2_r(a,t)$ 中, 故 $u$ 是本征函数.
 
 因此右 Dirichlet 谱对应 $\Theta(t,\lambda)\in\pi\mathbb Z$. 右 Robin 条件为 $\cos\Theta+h\sin\Theta=0$, 相应的谱对应 $\Theta(t,\lambda)\in\beta_h+\pi\mathbb Z$, 其中 $\beta_h\in(0,\pi)$ 由 $\cot\beta_h=-h$ 确定.
 
@@ -1453,7 +1453,7 @@ $$
 
 知 $u$ 是两端 Robin 参数都为 $-1$ 时特征值 $0$ 的本征函数. 它只在原点有一个零点, 由振荡定理得 $\lambda_2=0$, 因而 $\lambda_1<0$. 在原点两侧展开方程得 $u''-u'/x=0$, 系数 $-1/x$ 不能连续延拓到原点, 因而[[Sturm比较定理与零点交错#^ode-simple-zero|零点简单性引理 3.1]]在这里不适用.
 
-[[Sturm比较定理与零点交错#^sturm-separation|第 三 章的 Sturm 分离定理]]比较同一方程的两个线性无关实解的零点. 在[[#^one-end-interlacing|定理 9.4]]中, 改变一个端点条件, 交错的是两列特征值. 现在两端条件都不变, 看同一列谱中相邻两个振型的零点怎样排列.
+[[Sturm比较定理与零点交错#^sturm-separation|第 3 章的 Sturm 分离定理]]比较同一方程的两个线性无关实解的零点. 在[[#^one-end-interlacing|定理 9.4]]中, 改变一个端点条件, 交错的是两列特征值. 现在两端条件都不变, 看同一列谱中相邻两个振型的零点怎样排列.
 
 > [!note] 推论 9.7. 相邻本征函数的零点严格交错
 

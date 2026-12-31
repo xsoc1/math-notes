@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "source": "F:\\MATLAB course",
   "target": "F:\\Obsidian Storage\\数学\\MATLAB",
   "materials": 90,
   "lectures": 42,
-  "review_notes": 13,
+  "review_notes": 14,
   "files": {
     "期末备考/专项讲义/F01_矩阵的两条轴.md": {
       "source_sha256": "c3c4a240c930518db7335ac54e40bf33e3423a430c704b04665d5bc8c6a09c76",
@@ -81,6 +81,13 @@
       "copy_sha256": "b7160f04cfbbbab86b12dce53f27020699a899c4545a171b0765ba38cdee3285",
       "source_bytes": 7180,
       "copy_bytes": 7541,
+      "mode": "obsidian_navigation"
+    },
+    "期末备考/专项讲义/F12_动态规划与背包变形.md": {
+      "source_sha256": "f806a2c3597b08dcbcf5cb9b9c2f2d0a97f5c9dace53332ddc0e08e33807fb76",
+      "copy_sha256": "03eb5bb27d09656a37157993bb2e3ab23d328205c7a7185b984a7bbf455b7099",
+      "source_bytes": 7814,
+      "copy_bytes": 8197,
       "mode": "obsidian_navigation"
     },
     "期末备考/考前速查/MATLAB常用命令.md": {
@@ -1023,12 +1030,12 @@
     }
   },
   "generated": {
-    "README.md": "4f2e9162481b46598b364436cba2de8caa4eec837fe2458d432f8d313dafec59",
+    "README.md": "2e38aaa6f09cd2c7aa4ac48b4d03eb0af8b3b8659e735ee930f87613e6d23038",
     "MATLAB课程笔记.base": "f23dbf49dffcbf7e4c8b312df7eb998e6ab6ff8023cf1c0d76957c225fb745f0"
   },
   "links": {
-    "local_targets_checked": 218,
-    "wikilinks": 164,
+    "local_targets_checked": 221,
+    "wikilinks": 167,
     "file_links": 54
   },
   "stale_copies_retained": [],

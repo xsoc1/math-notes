@@ -4,7 +4,7 @@
   "target": "F:\\Obsidian Storage\\数学\\MATLAB",
   "materials": 90,
   "lectures": 42,
-  "review_notes": 15,
+  "review_notes": 16,
   "files": {
     "期末备考/专项讲义/F01_矩阵的两条轴.md": {
       "source_sha256": "c3c4a240c930518db7335ac54e40bf33e3423a430c704b04665d5bc8c6a09c76",
@@ -95,6 +95,13 @@
       "copy_sha256": "eb4d2a4bf27ea6adee2a07e434a1860d75c5d7c5537487ad247870ff90bffc3c",
       "source_bytes": 2543,
       "copy_bytes": 2929,
+      "mode": "obsidian_navigation"
+    },
+    "期末备考/考前速查/期末知识清单_课件对照.md": {
+      "source_sha256": "f410b33e9cb86604fdcbd292e84079bcf78a98fc767b0e685f2f4c0d0d7d8b30",
+      "copy_sha256": "a80afb81f5e3221837c0dde2e878a27d7c3e9cbcc42cb0e45cb323034902aeb7",
+      "source_bytes": 167193,
+      "copy_bytes": 119152,
       "mode": "obsidian_navigation"
     },
     "期末备考/考前速查/核心算法与自检.md": {
@@ -1037,12 +1044,12 @@
     }
   },
   "generated": {
-    "README.md": "25f3e1c992ddca5f4fb52a164d598220cf2cff600797cb04af1127435461aab5",
+    "README.md": "75466a800cd1a3092dd04ffd45f1a40735c7cdf437fc1e4f9f94b180f3fa52c4",
     "MATLAB课程笔记.base": "f23dbf49dffcbf7e4c8b312df7eb998e6ab6ff8023cf1c0d76957c225fb745f0"
   },
   "links": {
-    "local_targets_checked": 232,
-    "wikilinks": 178,
+    "local_targets_checked": 635,
+    "wikilinks": 581,
     "file_links": 54
   },
   "stale_copies_retained": [],

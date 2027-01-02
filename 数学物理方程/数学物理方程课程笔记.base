@@ -89,7 +89,7 @@ views:
   - type: table
     name: 期末复习
     filters: file.hasTag("pde-final") || file.hasTag("pde-exam-guide")
-    order: [file.name, note_type, status]
+    order: [file.name, status, note_type]
     sort:
       - property: file.name
         direction: ASC

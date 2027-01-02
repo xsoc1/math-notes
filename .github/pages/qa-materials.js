@@ -73,7 +73,7 @@ export function material_editor(root,{thread,source,connection,choose,save,host,
 		thread.mode="compare";save();refresh();
 	},"qa-secondary","split"));
 	root.append(el("p","只发送下面选中的材料和历史。点击条目核对原文，去掉不需要的部分。","qa-hint"),options,stack,suggestions);
-	const picked=hash=>thread.sources.some(s=>s.target===hash||s.href===hash);
+	const picked=hash=>thread.sources.some(s=>!s.selection&&(s.target===hash||s.href===hash));
 	function row(hash,name,extra,item={hash})
 	{
 		const added=!item.tex && picked(hash);

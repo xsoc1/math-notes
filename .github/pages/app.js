@@ -122,11 +122,12 @@ export function reading_context({pane="main",range,hash}={})
 		const anchor=new URLSearchParams(hash.split("?")[1]).get("at");
 		return n?location_of(n,rev,anchor || ""):null;
 	}
-	const side=pane==="reference";
-	if(!side && pane!=="main") return null;
-	const article=side?$("reference"):paper,n=side?other?.note:current;
+	const side=pane==="reference",preview=pane==="preview" && range && previews.displayed();
+	if(!side && !preview && pane!=="main") return null;
+	const article=preview?$("peek-body"):side?$("reference"):paper;
+	const n=preview?preview.note:side?other?.note:current;
 	if(!n || article.closest("[hidden]") || snapshots.has(n) || by_path.get(n.p)?.version!==n.version) return null;
-	const selection=range?passage(article,range):null;
+	const selection=range?passage(article,range,preview):null;
 	if(range && !selection) return null;
 	if(selection) return {...location_of(n,rev,selection.at),pane,selection};
 	const headings=side?[...article.querySelectorAll("h2,h3,h4")].filter(h=>!h.closest(".preview")):outlines.headings;

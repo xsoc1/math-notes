@@ -94,6 +94,7 @@ function clean_excerpt(part,href,more)
 	if(more && part.textContent.trim())
 	{
 		const link=document.createElement("a");
+		link.className="peek-more";
 		link.href=href;
 		link.textContent="查看完整内容 →";
 		part.append(link);
@@ -109,10 +110,18 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	const warm=pointer_intent(90,item=>enabled?preload(item):warm_note(item)),preview=pointer_intent(preview_delay,show);
 	const rail=$("graph-rail"),slot=$("rail-slot");
 	let active,pending,timer,holdWarm,blocked,effect,leaving,inspector;
+	// A docked request can be in flight while the previous note is still
+	// on screen. Only the note that owns the visible DOM can supply a quote.
+	let shown,drag,selectingBody=false;
+	const held=()=>drag!=null || selectingBody;
+	function displayed()
+	{
+		if(shown && !card.hidden && !card.inert) return {note:shown.note,section:shown.section,anchor:shown.anchor};
+	}
 	let mouseX,mouseY,paused=false;
 	function moving(e)
 	{
-		return !paused && !e.buttons && e.pointerType!=="touch";
+		return !paused && !held() && !e.buttons && e.pointerType!=="touch";
 	}
 	const watch=new MutationObserver(()=>
 	{
@@ -157,6 +166,8 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	}
 	function hide()
 	{
+		shown=drag=null;
+		selectingBody=false;
 		if(effect)
 		{
 			effect.onfinish=null;
@@ -208,7 +219,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	}
 	function leave(e)
 	{
-		if(!active||active.docked) return;
+		if(!active||active.docked||held()) return;
 		// An unfinished request loses its right to display immediately. Once
 		// visible, allow the pointer to cross the gap to the bookmark button.
 		if(card.hidden) return retire(false);
@@ -316,13 +327,16 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		if(active!==job) return;
 		if(!link.isConnected||link.closest("[hidden]")) return dismiss();
 		if(card.parentElement!==host) host.append(card);
+		body.classList.toggle("peek-error",!result);
 		if(result)
 		{
 			const {part,entries,selected}=result;
 			bookmarks.preview(note,part,entries,selected);
 			body.replaceChildren(part);
+			job.anchor=selected?.at;
+			shown=job;
 		}
-		else save.hidden=true;
+		else {shown=null;save.hidden=true;}
 		course.data=docked?inspector.caption(note,via,badge,subtitle):subtitle;
 		kind.hidden=docked||!badge;
 		kind.textContent=badge;
@@ -348,7 +362,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	}
 	function request(link,hash,e)
 	{
-		if(pending?.touch || active?.touch&&!active.docked) return;
+		if(held() || pending?.touch || active?.touch&&!active.docked) return;
 		const same=job=>job?.link===link && job.hash===hash;
 		if(same(active))
 		{
@@ -405,10 +419,24 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		const sel=document.getSelection();
 		return !sel.isCollapsed && article.contains(sel.anchorNode);
 	}
+	function keep_shown()
+	{
+		stay();
+		if(!shown || active===shown) return;
+		// The reader grabbed the old excerpt before the next one finished.
+		// Retire its pending replacement, including the hidden typesetting stage.
+		retire(false,true);
+		active=shown;
+		active.link.removeAttribute("title");
+		active.link.setAttribute("aria-details","peek");
+	}
 	// A selection handle can land on a link without a pointermove. Cancel
 	// just that pending preview; a fresh press on a link still goes to hold().
 	document.addEventListener("selectionchange",()=>
 	{
+		const sel=document.getSelection();
+		selectingBody=!!shown && !sel.isCollapsed && body.contains(sel.anchorNode);
+		if(selectingBody) return keep_shown();
 		if(selecting((pending || active)?.link)) interrupt();
 	});
 	function enter(e)
@@ -467,6 +495,14 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	document.addEventListener("pointerdown",e=>
 	{
 		blocked=null;
+		// The top-bar action snapshots the range on click, after pointerdown.
+		if(selectingBody && $("qa-toggle").contains(e.target) && $("qa-panel").hidden) return;
+		if(e.isPrimary && shown && body.contains(e.target))
+		{
+			drag=e.pointerId;
+			keep_shown();
+			return;
+		}
 		if(e.isPrimary&&(card.contains(e.target)||rail.contains(e.target))) return;
 		interrupt();
 		if(e.pointerType!=="touch") return;
@@ -488,6 +524,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	},true);
 	document.addEventListener("pointerup",e=>
 	{
+		if(drag===e.pointerId) drag=null;
 		if(pending?.pointer===e.pointerId) stay();
 		if(active?.pointer===e.pointerId)
 		{
@@ -499,6 +536,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	},true);
 	function cancel(e)
 	{
+		if(drag===e.pointerId) drag=null;
 		if((pending || active)?.pointer===e.pointerId) interrupt();
 	}
 	document.addEventListener("pointercancel",cancel,true);
@@ -543,14 +581,18 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 	document.addEventListener("scroll",scroll,true);
 	document.addEventListener("keydown",e=>
 	{
-		if(e.key==="Escape" && (active || pending))
+		if(e.key==="Escape" && !selectingBody && (active || pending))
 		{
 			if(active) e.preventDefault();
 			dismiss();
 		}
 	},true);
-	window.addEventListener("resize",interrupt);
-	window.addEventListener("blur",interrupt);
+	window.addEventListener("resize",()=>
+	{
+		if(held() && shown && !shown.docked) place(card,shown);
+		else interrupt();
+	});
+	window.addEventListener("blur",()=>{drag=null;if(!selectingBody) interrupt();});
 	document.addEventListener("close",e=>
 	{
 		const job=pending || active;
@@ -589,5 +631,5 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		show({link,hash,note,initial});
 		return true;
 	}
-	return {dismiss,interrupt,point,hold,moving,inspect,enable,attach(panel){inspector=panel;}};
+	return {dismiss,interrupt,point,hold,moving,inspect,displayed,enable,attach(panel){inspector=panel;}};
 }

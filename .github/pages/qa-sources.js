@@ -28,6 +28,18 @@ function text_of(node)
 	return copy.textContent.trim().replace(/\n{3,}/g,"\n\n");
 }
 
+function material(n,at,label,text,{links,origin,selection=false,clipped=false})
+{
+	if(!text.trim()) throw Error("empty");
+	const header=n.title+(label?" · "+label:"");
+	const limit=10000-header.length-20;
+	if(selection && text.length>limit) throw Error("selection_size");
+	if(text.length>limit){text=short(text,limit);clipped=true;}
+	const href=note_url(n.p,at);
+	return {path:n.p,version:n.version,at,href,target:origin||href,selection,title:n.title,header,label,text,clipped,
+		links:[...links].slice(0,24)};
+}
+
 export function materials(host)
 {
 	const maps=new Map();
@@ -55,6 +67,10 @@ export function materials(host)
 	{
 		const ref=locate(item),n=ref && host.by_path.get(ref.path);
 		if(!n || n.version!==ref.version) throw Error("stale");
+		// Preview packets already contain the complete selected TeX. Do not
+		// fetch and parse a full lecture just to add one line on a tablet.
+		if(ref.pane==="preview" && ref.selection)
+			return material(n,ref.at,"选区",selection_text(ref.selection,[]),{selection:true,links:ref.selection.links});
 		const root=await host.body(n),entries=[...statements(root,n)];
 		const nodes=[...root.querySelectorAll(".formula:not(.preview *)")];
 		const tex=nodes.some(f=>formula(f)==null)?await formulas(n,nodes.length):[];
@@ -96,7 +112,6 @@ export function materials(host)
 			text=selection_text(ref.selection,tex).trim();
 			clipped=false;
 		}
-		if(!text) throw Error("empty");
 		if(primary && (primary.at!==at || ref.selection)) links.add(note_url(n.p,primary.at));
 		if(ref.selection) links.add(note_url(n.p,at));
 		// A theorem's proof often cites the next source (e.g. Fubini →
@@ -116,18 +131,12 @@ export function materials(host)
 				if(is_citation(a) && a.hash!==note_url(n.p,at)) links.add(a.hash);
 		const heading=start?.matches("h1,h2,h3,h4")?text_of(start):entries.find(e=>e.node===start)?.text;
 		const label=item.label || (ref.selection?"选区":item.hash && cited_path(item.hash)?"引用原段":heading?short(heading,58):n.course);
-		const header=n.title+(label?" · "+label:"");
-		const limit=10000-header.length-20;
-		if(ref.selection && text.length>limit) throw Error("selection_size");
-		if(text.length>limit){text=short(text,limit);clipped=true;}
-		const href=note_url(n.p,at);
-		const origin=item.hash || (!ref.selection && primary?.node===start?note_url(n.p):href);
-		return {path:n.p,version:n.version,at,href,target:origin,selection:!!ref.selection,title:n.title,header,label,text,clipped,
-			links:[...links].slice(0,24)};
+		const origin=item.hash || (!ref.selection && primary?.node===start?note_url(n.p):null);
+		return material(n,at,label,text,{links,origin,clipped,selection:!!ref.selection});
 	}
 	function expand(item)
 	{
-		if(item.ref?.selection && host.by_path.get(item.ref.path)?.kind)
+		if(item.ref?.selection && item.ref.pane!=="preview" && host.by_path.get(item.ref.path)?.kind)
 			return [item,{hash:note_url(item.ref.path),label:"所在陈述"}];
 		const via=item.hash && cited_path(item.hash);
 		if(!via || !host.by_path.has(via)) return [item];

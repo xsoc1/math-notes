@@ -179,19 +179,17 @@ summary::-webkit-details-marker{display:none}
 .save-item:hover{background:var(--bg)}
 button[aria-pressed=true]:has(.bookmark){color:var(--accent)}
 button[aria-pressed=true] .bookmark{fill:currentColor}
-:is(#paper,#reference){
-	font:16px/1.98 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere;
-	-webkit-user-select:text;user-select:text
-}
+:is(#paper,#reference){font:16px/1.98 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+:is(#paper,#reference,#peek-body){-webkit-user-select:text;user-select:text}
 /* Keep native dragging possible from inside a formula. Only the highlight
    and the exported range snap to its boundaries, never the live handles. */
-:is(#paper,#reference) .formula:not(a *){cursor:text}
-:is(#paper,#reference) ::selection,:is(#paper,#reference) .formula.reader-selected{
+:is(#paper,#reference,#peek-body) .formula:not(a *){cursor:text}
+:is(#paper,#reference,#peek-body) ::selection,:is(#paper,#reference,#peek-body) .formula.reader-selected{
 	background:color-mix(in srgb,var(--accent) 24%,transparent)
 }
-:is(#paper,#reference) .formula.reader-selected ::selection{background:transparent;color:inherit}
-:is(#paper,#reference) .formula.reader-selected:not(.display){padding-block:clamp(0px,.5lh - .6em,.4em)}
-:is(#paper,#reference) button{-webkit-user-select:none;user-select:none}
+:is(#paper,#reference,#peek-body) .formula.reader-selected ::selection{background:transparent;color:inherit}
+:is(#paper,#reference,#peek-body) .formula.reader-selected:not(.display){padding-block:clamp(0px,.5lh - .6em,.4em)}
+:is(#paper,#reference,#peek-body) button,.peek-more{-webkit-user-select:none;user-select:none}
 /* Offscreen sections keep their text, anchors and last measured height. */
 @supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 1em){
 	@media screen{
@@ -692,7 +690,19 @@ mark{color:var(--accent);background:var(--active)}
 :root[data-theme=dark] #peek{background:#242634;border-color:#414457;box-shadow:0 7px 19px #09081652,0 1px 3px #09081652}
 #peek[inert]{pointer-events:none}
 .peek-stage{position:fixed;left:0;top:0;width:min(448px,100vw);visibility:hidden;pointer-events:none;contain:layout paint;font-size:15px}
-.peek-head{display:flex;align-items:center;gap:5px;padding:9px 10px 3px 17px}
+.peek-head{position:relative;container:peek-head / inline-size;display:flex;align-items:center;gap:5px;padding:9px 10px 3px 17px}
+/* Swap the header actions in place. Keeping the original title's box keeps
+   the text, scroll position and native selection handles at the same height. */
+.peek-head:has(>#reader-selection)>:not(#reader-selection){visibility:hidden}
+#peek #reader-selection{
+	position:absolute;inset:0;justify-content:center;padding:0 4px;width:100%;
+	border:none;box-shadow:none;background:none;flex-wrap:nowrap
+}
+#peek #reader-selection button{padding-inline:clamp(6px,2vw,12px)}
+@container peek-head (max-width:300px){
+	#peek #reader-selection button{font-size:13px;padding-inline:5px}
+	#peek #qa-selection .i{display:none}
+}
 #peek-kind{color:#3d66a7;font-weight:550;font-size:12px;flex:none;margin-right:2px}
 #peek-kind.gold{color:#9a5a06}
 :root[data-theme=dark] #peek-kind{color:#9cbef7}
@@ -706,7 +716,7 @@ mark{color:var(--accent);background:var(--active)}
 #peek-save span{display:none}
 #peek-save .i{width:17px}
 #peek-save[aria-pressed=true]{background:var(--active)}
-#peek-body{overflow:auto;overscroll-behavior:contain;padding:5px 17px 3px;font:15px/1.78 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+#peek-body{overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;padding:5px 17px 3px;font:15px/1.78 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
 #peek-body>:first-child{margin-top:0}
 #peek-body>:last-child{margin-bottom:0}
 #peek-body :is(h1,h2,h3,h4){font-size:1.05em;line-height:1.55;margin-bottom:.6em}
@@ -715,12 +725,13 @@ mark{color:var(--accent);background:var(--active)}
 #peek-body .call-title{font-size:13px;gap:7px}
 #peek-body .call-title .i{width:16px;height:16px}
 @media(any-pointer:coarse){
+	#peek .peek-head{min-height:48px}
 	body.preview-enabled :is(:is(#reader,#results,#selection,.shelf) a[href^="#note/"],[data-preview]),#map{
 		-webkit-touch-callout:none;-webkit-user-select:none;user-select:none
 	}
 	/* Pressing a link still previews it. When a range started in the
 	   surrounding text, let the browser paint the selected link as well. */
-	body.preview-enabled :is(#paper,#reference) a.reader-selected[href^="#note/"]{
+	body.preview-enabled :is(#paper,#reference,#peek-body) a.reader-selected[href^="#note/"]{
 		-webkit-user-select:text;user-select:text
 	}
 }

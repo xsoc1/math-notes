@@ -72,12 +72,12 @@ export function graph_materials(questions,previews)
 		selected=new Map();
 		if(active()) for(const [i,s] of sources.entries())
 		{
-			if(!s.path) continue;
+			if(!s.path || s.selection) continue;
 			const note=notes.get(s.path);
 			if(!note||note.version!==s.version) continue;
 			const tag="S"+(i+1),hash=s.target||s.href;
 			selected.set(hash,tag);
-			if(hash===note_url(s.path)&&!s.selection) marks.set(note.id,tag);
+			if(hash===note_url(s.path)) marks.set(note.id,tag);
 		}
 		mark();
 	}

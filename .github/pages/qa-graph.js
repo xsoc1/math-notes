@@ -6,8 +6,8 @@ import {el,button,collection,small} from "./qa-ui.js";
 export async function collect_materials(current,items,source,remove=true)
 {
 	const first=items[0],hash=first.hash,via=hash&&cited_path(hash);
-	const key=hash||first.summary.href;
-	const selected=current.find(s=>!s.selection&&(s.target||s.href)===key);
+	const key=hash||first.summary?.href;
+	const selected=key && current.find(s=>!s.selection&&(s.target||s.href)===key);
 	if(remove&&selected)
 	{
 		const keep=current.filter(s=>s!==selected);
@@ -18,8 +18,10 @@ export async function collect_materials(current,items,source,remove=true)
 	const batch=via&&items.length===1?source.expand(first):items;
 	for(const item of batch)
 	{
-		const target=item.hash||item.summary.href;
-		if(result.some(s=>!s.selection&&(s.target||s.href)===target)) continue;
+		// A quote and its enclosing statement can have the same URL. Only
+		// whole-node clicks toggle by address; a quote is identified by text.
+		const target=item.hash||item.summary?.href||item.ref.href;
+		if(!item.ref?.selection && result.some(s=>!s.selection&&(s.target||s.href)===target)) continue;
 		const part=item.summary||await source.read(item);
 		if(result.some(s=>s.href===part.href&&s.text===part.text)) continue;
 		if(result.length>=12) throw Error("capacity");
@@ -51,7 +53,7 @@ export function graph_picker({host,source,save,errors,changed,finish,compare})
 		for(const [i,s] of owner.sources.entries())
 		{
 			const label=button("",()=>host.inspect(s.target||s.href),"qa-picked-link");
-			const detail=s.target&&cited_path(s.target)?"引用原段":s.summary?"摘要":
+			const detail=s.selection?"选区":s.target&&cited_path(s.target)?"引用原段":s.summary?"摘要":
 				owner.sources.some(other=>other!==s&&s.path===other.path)?s.label:"";
 			label.append(el("b","S"+(i+1)),el("span",s.title+(detail?" · "+detail:"")));
 			label.title=s.header;
@@ -106,6 +108,7 @@ export function graph_picker({host,source,save,errors,changed,finish,compare})
 			if(t!==owner||id!==session) return;
 			const result=await collect_materials(t.sources,items,source,!path);
 			if(t!==owner||id!==session) return;
+			if(items[0].ref?.selection && result.length===t.sources.length) host.notify("这段已在本轮材料中");
 			t.sources=result;
 			if(path&&!t.draft.trim())
 			{

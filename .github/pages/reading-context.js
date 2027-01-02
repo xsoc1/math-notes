@@ -1,6 +1,7 @@
 import {note_url} from "./common.js";
 import {whole_range,passage_text} from "./selection.js";
 import {outline_entries} from "./preview.js";
+import {is_citation} from "./usage.js";
 
 // The build checks the root input against the source, and saves a separate
 // data-source when they differ. Descendant data-latex values are subexpressions.
@@ -13,7 +14,7 @@ export function formula_source(node)
 	return node.classList.contains("display")?"\\["+tex+"\\]":"\\("+tex+"\\)";
 }
 
-const excluded="button,.i,[hidden],.folded > :not(.call-title)";
+const excluded="button,.i,.peek-more,[hidden],.folded > :not(.call-title)";
 function fragment(article,range)
 {
 	const slice=whole_range(article,range,".formula");
@@ -43,32 +44,37 @@ export function copy_text(article,range)
 	return passage_text(selected.copy);
 }
 
-// Only an explicit request for a citation needs the article-wide ordinals.
-export function passage(article,range)
+// A preview can start hundreds of equations into a lecture. Its local
+// indices must never be used to look up TeX in the full article.
+export function passage(article,range,preview)
 {
 	const selected=fragment(article,range);
 	if(!selected) return null;
 	const {slice,start,element,copy}=selected;
 	const owner=element.closest("[data-block]");
 	// A reader can select a later section than the one at the screen's top.
-	const at=owner?.dataset.block || outline_entries(article).findLast(({heading})=>
-		heading.contains(start) || heading.compareDocumentPosition(start)&4)?.at;
-	const formulas=[];
-	if(copy.querySelector(".formula"))
+	const at=owner?.dataset.block || preview?.section || outline_entries(article).findLast(({heading})=>
+		heading.contains(start) || heading.compareDocumentPosition(start)&4)?.at || preview?.anchor;
+	const fields=copy.querySelectorAll(".formula");
+	const formulas=Array.from(fields,node=>({display:node.classList.contains("display"),source:formula_source(node)}));
+	if(preview && formulas.some(f=>!f.source)) return null;
+	if(!preview && formulas.length)
 	{
-		let ordinal=0;
+		let ordinal=0,i=0;
 		for(const node of article.querySelectorAll(".formula:not(.preview *)"))
 		{
-			if(slice.intersectsNode(node) && !node.closest(excluded))
-				formulas.push({ordinal,display:node.classList.contains("display"),source:formula_source(node)});
+			if(slice.intersectsNode(node) && !node.closest(excluded)) formulas[i++].ordinal=ordinal;
+			if(i===formulas.length) break;
 			ordinal++;
 		}
-		let i=0;
-		for(const node of copy.querySelectorAll(".formula")) node.textContent="〔公式 "+(++i)+"〕";
 		if(i!==formulas.length) return null;
 	}
+	fields.forEach((node,i)=>node.textContent="〔公式 "+(i+1)+"〕");
 	const text=passage_text(copy);
-	return text.trim()?{at,text,formulas}:null;
+	if(!text.trim()) return null;
+	const result={at,text,formulas};
+	if(preview) result.links=[...new Set([...copy.querySelectorAll('a[href^="#note/"]')].filter(is_citation).map(a=>a.hash))];
+	return result;
 }
 
 // Versioned locators also work for an explicit graph node or citation.

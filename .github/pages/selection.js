@@ -28,7 +28,7 @@ export function expand_paragraphs(root,range)
 		}
 		if(node.nodeType!==1) return;
 		if(node.matches(atoms)) return node;
-		if(node.matches("button,.i,.preview,[hidden],.folded > :not(.call-title)")) return;
+		if(node.matches("button,.i,.preview,.peek-more,[hidden],.folded > :not(.call-title)")) return;
 		for(let child=reverse?node.lastChild:node.firstChild;child;child=reverse?child.previousSibling:child.nextSibling)
 		{
 			if(!slice.intersectsNode(child)) continue;
@@ -76,7 +76,7 @@ export function passage_text(fragment)
 			if(!part) continue;
 			if(previous==="BR" && child.nodeType===3 && part.startsWith("\n")) part=part.slice(1);
 			if(!part.trim() && (block || previous==="block" || previous==="cell") && child.nodeName!=="BR") continue;
-			if(out && (block || previous==="block") && !out.endsWith("\n")) out+="\n";
+			if(out && (block || previous==="block") && !out.endsWith("\n") && !part.startsWith("\n")) out+="\n";
 			if(previous==="cell" && child.matches?.("td,th")) out+="\t";
 			out+=part;
 			previous=block?"block":child.matches?.("td,th")?"cell":child.nodeName;

@@ -40,7 +40,9 @@ test("one active pane, cancellable first load, and independent reading previews"
 	el("qa-code").href=new URL("./qa.js",import.meta.url).href;
 	let qa;
 	const desk=workspace({pin(){},questions:()=>qa,graphView:()=>null,previews:{enable(){}}});
-	qa=question_entry({layout:desk.layout,interrupt(){},graph:()=>null,context:()=>null,by_path:new Map(),notify:assert.fail});
+	const note={p:"B.md",version:"v1",title:"B",kind:"定理"};
+	let focus=null;
+	qa=question_entry({layout:desk.layout,interrupt(){},graph:()=>focus,context:()=>null,by_path:new Map([[note.p,note]]),notify:assert.fail});
 	function check(active)
 	{
 		const pressed=[...el("desk-modes").querySelectorAll('[aria-pressed="true"]')];
@@ -69,6 +71,15 @@ test("one active pane, cancellable first load, and independent reading previews"
 	check("tab-preview");
 	await qa.open();
 	assert.equal(el("qa-input").value,"保留草稿");
+	const ref={pane:"preview",path:note.p,version:note.version,at:"^proof",selection:{text:"引理",formulas:[],links:[]}};
+	el("tab-preview").click();
+	await qa.open({ref},"add");
+	assert.equal(el("qa-input").value,"保留草稿");
+	assert.deepEqual(qa.sources().map(s=>s.text),["引理"]);
+	el("tab-preview").click();
+	focus="#note/other";
+	await qa.open({ref},"add");
+	assert.equal(el("qa-input").value,"");
 	el("qa-toggle").click();
 	check(null);
 	el("tab-preview").click();
@@ -198,6 +209,25 @@ test("graph selection adds a citation atomically and retains a separately chosen
 	const full=Array.from({length:11},(_,i)=>({href:"#"+i}));
 	await assert.rejects(collect_materials(full,[edge],source),/capacity/);
 	assert.equal(full.length,11);
+});
+
+test("graph quotes and a whole statement at the same address can be added and removed independently",async()=>
+{
+	const note={p:"A.md",version:"v1",title:"A",kind:"定义"};
+	const host={by_path:new Map([[note.p,note]]),body:assert.fail},source=materials(host);
+	const href=note_url(note.p,"^statement");
+	const ref={pane:"preview",path:note.p,version:"v1",at:"^statement",href,
+		selection:{text:"由〔公式 1〕知",formulas:[{source:"\\(x_i\\)"}],links:["#note/B"]}};
+	const whole={text:"完整定义",href,target:href,path:note.p};
+	assert.deepEqual(source.expand({ref}),[{ref}]);
+	const batch=await collect_materials([whole],[{ref}],source);
+	assert.deepEqual(batch.map(s=>s.text),["完整定义","由\\(x_i\\)知"]);
+	assert(batch[1].selection && batch[1].picked);
+	assert.deepEqual(batch[1].links,["#note/B"]);
+	assert.deepEqual(await collect_materials(batch,[{ref}],source),batch);
+	assert.deepEqual(await collect_materials(batch,[{hash:href}],source),[batch[1]]);
+	await assert.rejects(source.read({ref:{...ref,version:"older"}}),/stale/);
+	await assert.rejects(source.read({ref:{...ref,selection:{...ref.selection,text:"长".repeat(10000)}}}),/selection_size/);
 });
 
 test("pairing accepts only complete Worker origins; the upstream key is not a credential here",()=>

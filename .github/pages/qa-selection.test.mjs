@@ -96,6 +96,22 @@ test("paragraph expansion respects reversed ranges and an empty trailing boundar
 	assert.equal(selection.focusNode,first);
 });
 
+test("preview copying keeps a single break around display math and cannot borrow an article formula by local index",t=>
+{
+	const {el}=workspace(t),body=el("peek-body"),r=document.createRange();
+	el("peek").hidden=false;
+	body.innerHTML='<p>差商\n<span class="formula display" data-source="\\[Q_h\\]">glyph</span>\n收敛。</p>';
+	r.selectNodeContents(body);
+	const expected="差商\n\\[Q_h\\]\n收敛。";
+	assert.equal(copy_text(body,r),expected);
+	assert.equal(selection_text(passage(body,r,{section:"^difference"}),["wrong"]),expected);
+	body.firstElementChild.dataset.block="^quotient";
+	r.selectNodeContents(body.firstElementChild);
+	assert.equal(passage(body,r,{section:"求导条件"}).at,"^quotient");
+	body.querySelector(".formula").removeAttribute("data-source");
+	assert.equal(passage(body,r,{section:"^difference"}),null);
+});
+
 test("touch controls stay inside the swapped pane, copy locally and add only the chosen paragraph",async t=>
 {
 	const {el,select,selection,window}=workspace(t),part=el("reference"),bar=el("reader-selection");

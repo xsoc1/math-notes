@@ -3,26 +3,51 @@ import {expand_paragraphs,whole_range} from "./selection.js";
 
 const $=id=>document.getElementById(id);
 const editable="input,textarea,[contenteditable]";
-const panes="#paper,#reference";
+const panes="#paper,#reference,#peek-body";
 
 function selected()
 {
 	const sel=document.getSelection();
 	if(sel?.rangeCount!==1 || sel.isCollapsed) return;
-	const range=sel.getRangeAt(0),node=range.commonAncestorContainer;
+	let range=sel.getRangeAt(0);
+	const node=range.commonAncestorContainer;
 	const el=node.nodeType===1?node:node.parentElement;
-	if(!el || el.closest("button,.preview,[hidden],"+editable)) return;
-	const part=el.closest(panes);
+	if(!el || el.closest("button,.preview,.peek-error,.peek-more,[hidden],[inert],"+editable)) return;
+	let part=el.closest(panes);
+	// A tablet handle may overshoot into the title or neighboring graph
+	// rows. Clip at the edge of the excerpt where the gesture started.
+	if(!part && $("peek-body").contains(sel.anchorNode))
+	{
+		part=$("peek-body");
+		if(part.closest("[hidden],[inert],.peek-error")) return;
+		range=range.cloneRange();
+		if(!part.contains(range.startContainer)) range.setStart(part,0);
+		if(!part.contains(range.endContainer)) range.setEnd(part,part.childNodes.length);
+		if(range.collapsed) return;
+	}
 	if(!part) return;
-	return {range,part,pane:part.id==="paper"?"main":"reference",
+	const pane=part.id==="peek-body"?"preview":part.id==="paper"?"main":"reference";
+	return {range,part,pane,
 		backwards:sel.focusNode===range.startContainer && sel.focusOffset===range.startOffset};
 }
 
 // Use the pane's actual rectangle: the two articles can swap sides or stack.
 // On touch screens keep the controls at the farther edge, away from the
 // system edit menu, the magnifier and the handles at both ends.
-function place(bar,{part,range,backwards},touch)
+function place(bar,{part,range,backwards,pane},touch)
 {
+	// The same preview is also mounted inside modal dialogs. Put the controls
+	// in its existing header so they stay in the top layer without reflow.
+	if(pane==="preview")
+	{
+		const head=$("peek").querySelector(".peek-head");
+		bar.style.cssText="";
+		bar.classList.remove("compact");
+		bar.setAttribute("aria-label","预览选区");
+		head.append(bar);
+		bar.hidden=false;
+		return true;
+	}
 	const bounds=part.closest("#scroll,#side-scroll").getBoundingClientRect();
 	const view=window.visualViewport;
 	const left=Math.max(bounds.left,view?.offsetLeft??0);
@@ -56,19 +81,44 @@ function place(bar,{part,range,backwards},touch)
 	return true;
 }
 
-export function reader_selection({context,notify,add})
+// Rotation can transfer scrolling from the whole bottom panel to just
+// the excerpt. Reveal the range in the new scroller, not the page behind it.
+function reveal_preview({part,range})
+{
+	const head=$("peek").querySelector(".peek-head");
+	for(const box of [part,$("rail-slot"),$("rail-scroll")])
+	{
+		if(!box.contains(part) || box.scrollHeight<=box.clientHeight) continue;
+		const bounds=box.getBoundingClientRect(),r=range.getBoundingClientRect();
+		const top=Math.max(bounds.top,head.getBoundingClientRect().bottom)+6,bottom=bounds.bottom-6;
+		if(top>=bottom || !r.height) continue;
+		const tall=r.height>bottom-top;
+		if(tall && r.top<bottom && r.bottom>top) continue;
+		if(tall || r.top<top) box.scrollTop+=r.top-top;
+		else if(r.bottom>bottom) box.scrollTop+=r.bottom-bottom;
+	}
+}
+
+export function reader_selection({context,notify,add,pausedHere})
 {
 	const bar=$("reader-selection"),ask=$("qa-selection"),copy=$("reader-copy"),toggle=$("qa-toggle");
-	let picked,drag,timer,feedback,touch=false;
+	const home=bar.parentNode,next=bar.nextSibling;
+	let picked,drag,timer,feedback,resize,touch=false;
 	function hide()
 	{
 		clearTimeout(timer);
 		if(!picked) return;
 		clearTimeout(feedback);
+		clearTimeout(resize);
 		copy.textContent="复制选段";
 		for(const node of picked.marked) node.classList.remove("reader-selected");
-		picked=null;
 		bar.hidden=true;
+		if(picked.pane==="preview")
+		{
+			home.insertBefore(bar,next);
+			bar.setAttribute("aria-label","正文选区");
+		}
+		picked=null;
 	}
 	function clear()
 	{
@@ -77,6 +127,7 @@ export function reader_selection({context,notify,add})
 	}
 	function show()
 	{
+		hide();
 		const item=selected();
 		if(!item) return;
 		const {part}=item;
@@ -92,19 +143,37 @@ export function reader_selection({context,notify,add})
 				marked.push(node);
 			}
 		}
-		ask.lastChild.textContent=$("qa-panel").hidden?"加入答疑":"加入材料";
+		const adding=!$("qa-panel").hidden || item.pane==="preview" && pausedHere?.();
+		ask.lastChild.textContent=adding?"加入材料":"加入答疑";
 		if(!place(bar,{...item,range},touch)) return;
 		for(const node of marked) node.classList.add("reader-selected");
 		picked={...item,range,marked};
 	}
 	function refresh()
 	{
-		hide();
-		if(drag==null && selected()) timer=setTimeout(show,110);
+		const item=drag==null && selected();
+		// Keep the header still while the reader extends a selection. The
+		// next tap must already refer to the latest native handles.
+		if(picked?.pane==="preview" && item?.pane==="preview")
+		{
+			clearTimeout(timer);
+			picked.range=item.range.cloneRange();
+		}
+		else hide();
+		if(item) timer=setTimeout(show,110);
 	}
-	function reposition()
+	function reposition(event)
 	{
 		if(!picked) return refresh();
+		if(picked.pane==="preview")
+		{
+			if(event?.type==="resize")
+			{
+				clearTimeout(resize);
+				resize=setTimeout(()=>reveal_preview(picked),110);
+			}
+			return;
+		}
 		clearTimeout(timer);
 		bar.hidden=true;
 		timer=setTimeout(()=>
@@ -115,7 +184,8 @@ export function reader_selection({context,notify,add})
 	function attach(item)
 	{
 		const ref=context({range:item.range,pane:item.pane});
-		if(!ref) return notify("未能读取选区，请在同一篇笔记的正文中重新选择。");
+		if(!ref) return notify(item.pane==="preview"?"预览来源已变化或原文不可用，请重新打开预览。":
+			"未能读取选区，请在同一篇笔记的正文中重新选择。");
 		clear();
 		add(ref);
 	}
@@ -135,6 +205,13 @@ export function reader_selection({context,notify,add})
 	{
 		if(picked) expand_paragraphs(picked.part,selected()?.range || picked.range);
 	};
+	function copied(item,label)
+	{
+		if(picked!==item) return;
+		clearTimeout(feedback);
+		copy.textContent=label;
+		feedback=setTimeout(()=>copy.textContent="复制选段",1600);
+	}
 	copy.onclick=async()=>
 	{
 		const item=picked;
@@ -144,12 +221,13 @@ export function reader_selection({context,notify,add})
 		try
 		{
 			await navigator.clipboard.writeText(value);
-			if(picked!==item) return;
-			clearTimeout(feedback);
-			copy.textContent="复制成功";
-			feedback=setTimeout(()=>copy.textContent="复制选段",1600);
+			copied(item,"复制成功");
 		}
-		catch {notify("请用系统菜单的「复制」或键盘快捷键复制选段。");}
+		catch
+		{
+			copied(item,"复制失败");
+			notify("请用系统菜单的「复制」或键盘快捷键复制选段。");
+		}
 	};
 	document.addEventListener("copy",e=>
 	{
@@ -167,8 +245,9 @@ export function reader_selection({context,notify,add})
 	document.addEventListener("selectionchange",refresh);
 	document.addEventListener("click",e=>
 	{
-		const node=e.target.closest("#paper .formula,#reference .formula");
-		if(!node || node.closest("a,button,.preview,.call-title") || selected()) return;
+		const node=e.target.closest("#paper .formula,#reference .formula,#peek-body .formula");
+		if(!node || node.closest("a,button,.preview") || selected()) return;
+		if(node.closest(".call-title") && !node.closest("#peek-body")) return;
 		const range=document.createRange();
 		range.selectNode(node);
 		const sel=document.getSelection();
@@ -178,8 +257,12 @@ export function reader_selection({context,notify,add})
 	document.addEventListener("pointerdown",e=>
 	{
 		if(bar.contains(e.target) || toggle.contains(e.target)) return;
-		hide();
 		touch=e.pointerType==="touch" || e.pointerType==="pen";
+		// A finger on the selected passage can be moving a handle or
+		// scrolling a wide equation. Let selectionchange decide when it ends.
+		if(picked?.pane==="preview" && touch && picked.part.contains(e.target)) return;
+		if(picked?.pane==="preview" && !$("peek").contains(e.target)) clear();
+		else hide();
 		if(e.isPrimary && !touch && e.target.closest(panes)) drag=e.pointerId;
 	},true);
 	function release(e)
@@ -197,8 +280,9 @@ export function reader_selection({context,notify,add})
 	},true);
 	document.addEventListener("keydown",e=>
 	{
-		if(e.key!=="Escape" || e.isComposing || e.defaultPrevented || e.target.closest?.(editable) ||
-			document.querySelector("dialog[open]") || !selected()) return;
+		if(e.key!=="Escape" || e.isComposing || e.defaultPrevented) return;
+		const item=selected();
+		if(!item || item.pane!=="preview" && (e.target.closest?.(editable) || document.querySelector("dialog[open]"))) return;
 		e.preventDefault();
 		e.stopPropagation();
 		clear();
@@ -206,6 +290,6 @@ export function reader_selection({context,notify,add})
 	window.addEventListener("resize",reposition);
 	window.visualViewport?.addEventListener("resize",reposition);
 	window.visualViewport?.addEventListener("scroll",reposition);
-	window.addEventListener("blur",()=>{drag=null;hide();});
+	window.addEventListener("blur",()=>{drag=null;if(picked?.pane!=="preview") hide();});
 	return {hide,selected,attach};
 }

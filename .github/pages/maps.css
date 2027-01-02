@@ -450,13 +450,16 @@
 }
 
 #graph-rail{container:preview-rail / inline-size;display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
-#rail-scroll{min-height:0;flex:auto;overflow:auto;overscroll-behavior:contain}
+#rail-scroll{min-height:0;flex:auto;overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain}
 #rail-slot{min-width:0}
 #rail-slot #peek{
 	position:relative;display:flex;width:100%;max-height:none;overflow:visible;border:0;
 	box-shadow:none;border-radius:0;background:transparent;z-index:auto
 }
-#rail-slot .peek-head{align-items:flex-start;gap:2px;padding:16px 10px 8px 19px}
+#rail-slot .peek-head{
+	position:sticky;top:0;z-index:2;background:var(--bg);
+	align-items:flex-start;gap:2px;padding:16px 10px 8px 19px
+}
 #rail-slot #peek-open{line-height:1.45;padding-top:3px;font-size:18px}
 #rail-slot #peek-title{-webkit-line-clamp:4}
 #rail-slot #peek-kind{padding-top:7px}
@@ -532,7 +535,8 @@
 	#rail-slot #peek-body{padding:4px 16px 12px}
 }
 @container preview-rail (min-width:641px){
-	#rail-scroll{display:flex;flex-direction:row;overflow:hidden}
+	#rail-scroll{display:flex;flex-direction:row;overflow:hidden;scrollbar-gutter:auto}
+	#rail-slot{scrollbar-gutter:stable}
 	#rail-slot:not(:has(#peek:not([hidden]))){display:none}
 	#rail-slot,#rail-idle{flex:1;overflow:auto}
 	#rail-links{width:38%;border-left:1px solid var(--border);overflow:auto}

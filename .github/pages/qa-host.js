@@ -6,8 +6,16 @@ const $=id=>document.getElementById(id);
 export function question_entry(host)
 {
 	const toggle=$("qa-toggle"),panel=$("qa-panel");
-	const excerpt=reader_selection({context:host.context,notify:host.notify,add:ref=>open({ref},"add")});
 	let instance,loading,paused,serial=0;
+	const picking=()=>!!instance?.picking();
+	const pausedHere=()=>paused && paused.url===location.href && paused.focus===current()?.hash;
+	const excerpt=reader_selection({context:host.context,notify:host.notify,pausedHere,add(ref)
+	{
+		if(!picking()) return open({ref},"add");
+		$("peek").closest("dialog")?.close();
+		host.interrupt();
+		instance.take([{ref}]);
+	}});
 	function close(switching=false)
 	{
 		serial++;
@@ -55,11 +63,14 @@ export function question_entry(host)
 			loading??=init();
 			instance=await loading;
 			if(id!==serial) return;
-			if(panel.hidden) host.layout(true);
-			const resume=action==="open"&&paused?.url===location.href&&paused.focus===target?.hash;
+			// Switching to Preview to collect a passage is not closing the
+			// conversation. Only resume on the same page and graph focus.
+			const resume=action==="open"?paused?.url===location.href && paused.focus===target?.hash:
+				action==="add" && target.ref?.pane==="preview" && pausedHere();
 			paused=null;
+			if(panel.hidden) host.layout(true);
 			if(resume) instance.resume();
-			else await instance.open(target,action);
+			if(!resume || action==="add") await instance.open(target,action);
 		}
 		catch(error)
 		{
@@ -85,10 +96,9 @@ export function question_entry(host)
 			else open();
 		}
 	};
-	const picking=()=>!!instance?.picking();
 	document.addEventListener("keydown",e=>
 	{
-		if(e.key!=="Escape"||e.isComposing||!picking()||document.querySelector("dialog[open]")) return;
+		if(e.key!=="Escape"||e.defaultPrevented||e.isComposing||!picking()||document.querySelector("dialog[open]")) return;
 		e.preventDefault();e.stopPropagation();
 		instance.endPick();
 	},true);

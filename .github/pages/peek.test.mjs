@@ -6,6 +6,8 @@ import {JSDOM} from "jsdom";
 import {favorites} from "./favorites.js";
 import {link_previews,pointer_intent} from "./peek.js";
 import {reader_selection} from "./reader-selection.js";
+import {passage,copy_text,location_of} from "./reading-context.js";
+import {materials} from "./qa-sources.js";
 
 const mouse=x=>({clientX:x,clientY:20,pointerType:"mouse",buttons:0});
 
@@ -183,6 +185,110 @@ test("a touch selection crossing a link cancels its preview but not the next hol
 		t.mock.timers.tick(500);
 		assert(card.hidden);
 	}
+});
+
+test("a held search preview keeps the toolbar in its dialog and quotes only the visible source",async t=>
+{
+	const {window,document,el}=preview_page(t);
+	t.mock.timers.enable({apis:["setTimeout"]});
+	const note={p:"分析/长讲义.md",title:"长讲义",version:"v1",course:"分析"};
+	const at="小节:2:例题",href=location_of(note,"edition",at).href;
+	const link=document.createElement("a"),dialog=el("modal"),card=el("peek"),body=el("peek-body");
+	link.href=href;
+	el("results").append(link);
+	dialog.setAttribute("open","");
+	link.getClientRects=()=>[new window.DOMRect(180,161,120,22)];
+	const previews=link_previews({
+		linked_note:()=>note,bookmarks:{preview(){}},pretty:x=>x,prepare_preview:async()=>null,
+		preview_content:async()=>({more:true,part:document.createRange().createContextualFragment(
+			'<h3 data-heading="例题">例题</h3><p>令<span class="formula" data-source="\\(x^2\\)">glyph</span>，由<a href="#note/B">定理</a>得证。</p>')})
+	});
+	const add=t.mock.fn();
+	reader_selection({add,notify:assert.fail,context({pane,range})
+	{
+		assert.equal(pane,"preview");
+		const source=previews.displayed(),selection=passage(body,range,source);
+		return {...location_of(source.note,"edition",selection.at),pane,selection};
+	}});
+	const touch=(target,type)=>target.dispatchEvent(Object.assign(new window.MouseEvent(type,{bubbles:true,clientX:190,clientY:170}),
+		{pointerType:"touch",pointerId:4,isPrimary:true}));
+	touch(link,"pointerdown");t.mock.timers.tick(460);touch(link,"pointerup");
+	await setImmediate();
+	assert(!card.hidden && card.classList.contains("held") && dialog.contains(card));
+	const r=document.createRange(),p=body.querySelector("p"),selection=document.getSelection();
+	touch(p,"pointerdown");
+	r.setStart(p.querySelector(".formula").firstChild,2);
+	r.setEnd(p.lastChild,1);
+	selection.addRange(r);
+	touch(p,"pointercancel");
+	t.mock.timers.tick(0);t.mock.timers.tick(120);
+	const bar=el("reader-selection");
+	assert(!bar.hidden && card.querySelector(".peek-head").contains(bar));
+	assert.equal(copy_text(body,r),"\\(x^2\\)，由定理得");
+	touch(p,"pointerdown");
+	touch(p,"pointercancel");
+	assert(!bar.hidden && !selection.isCollapsed);
+	el("reader-paragraph").click();t.mock.timers.tick(0);t.mock.timers.tick(120);
+	assert.equal(copy_text(body,selection.getRangeAt(0)),"令\\(x^2\\)，由定理得证。");
+	selection.extend(el("peek-course"),1);
+	t.mock.timers.tick(0);t.mock.timers.tick(120);
+	el("qa-selection").click();
+	const [ref]=add.mock.calls[0].arguments;
+	assert.equal(ref.href,href);
+	assert.deepEqual(ref.selection.formulas,[{display:false,source:"\\(x^2\\)"}]);
+	assert.deepEqual(ref.selection.links,["#note/B"]);
+	const source=materials({by_path:new Map([[note.p,note]]),body:assert.fail});
+	assert.equal((await source.read({ref})).text,"令\\(x^2\\)，由定理得证。");
+	assert(bar.hidden && !card.contains(bar) && selection.isCollapsed);
+	previews.dismiss();
+	assert.equal(previews.displayed(),undefined);
+});
+
+test("starting a graph selection cancels a late replacement; moving out and Escape do not lose the visible excerpt",async t=>
+{
+	const {window,document,el}=preview_page(t);
+	t.mock.timers.enable({apis:["setTimeout"]});
+	el("graph").hidden=el("desk").hidden=el("graph-rail").hidden=false;
+	const hold=Promise.withResolvers(),card=el("peek"),body=el("peek-body");
+	const previews=link_previews({
+		linked_note:p=>({p,title:p,course:"分析"}),bookmarks:{preview(){}},pretty:x=>x,prepare_preview:async()=>null,
+		preview_content:async n=>
+		{
+			if(n.p==="B") await hold.promise;
+			return {part:document.createRange().createContextualFragment("<p>"+n.p+" 的证明</p>")};
+		}
+	});
+	previews.attach({show(){},caption:n=>n.title,clear(){}});
+	reader_selection({context:assert.fail,notify:assert.fail,add:assert.fail});
+	const canvas=el("star-map");
+	previews.inspect(canvas,"A");await setImmediate();
+	previews.inspect(canvas,"B");await setImmediate();
+	assert.equal(previews.displayed().note.p,"A");
+	const p=body.querySelector("p");
+	p.dispatchEvent(Object.assign(new window.Event("pointerdown",{bubbles:true}),{pointerId:7,isPrimary:true,pointerType:"mouse"}));
+	const r=document.createRange();
+	r.selectNodeContents(p);
+	document.getSelection().addRange(r);
+	document.dispatchEvent(Object.assign(new window.Event("pointerup"),{pointerId:7}));
+	t.mock.timers.tick(0);t.mock.timers.tick(125);
+	hold.resolve();await setImmediate();
+	previews.point(canvas,"C",mouse(200));t.mock.timers.tick(300);await setImmediate();
+	assert.equal(body.textContent,"A 的证明");
+	assert.equal(previews.displayed().note.p,"A");
+	assert(!el("reader-selection").hidden && card.contains(el("reader-selection")));
+	// After rotation the same line is just outside the new scroll box.
+	Object.defineProperties(body,{scrollHeight:{value:600},clientHeight:{value:280}});
+	body.getBoundingClientRect=()=>new window.DOMRect(20,110,340,280);
+	window.Range.prototype.getBoundingClientRect=()=>new window.DOMRect(50,460,110,20);
+	window.dispatchEvent(new window.Event("resize"));
+	t.mock.timers.tick(130);
+	assert.equal(body.scrollTop,96);
+	assert.equal(el("scroll").scrollTop,0);
+	const escape=new window.KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true});
+	body.dispatchEvent(escape);t.mock.timers.tick(0);
+	assert(escape.defaultPrevented && !card.hidden && el("reader-selection").hidden);
+	previews.point(canvas,"C",mouse(250));t.mock.timers.tick(300);await setImmediate();
+	assert.equal(body.textContent,"C 的证明");
 });
 
 test("following the reference outline preview stays in the comparison pane",async t=>

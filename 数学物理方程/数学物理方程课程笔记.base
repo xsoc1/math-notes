@@ -90,6 +90,9 @@ views:
     name: 期末复习
     filters: file.hasTag("pde-final") || file.hasTag("pde-exam-guide")
     order: [file.name, note_type, status]
+    sort:
+      - property: file.name
+        direction: ASC
   - type: table
     name: 期末重点习题
     filters: file.hasTag("pde-final")

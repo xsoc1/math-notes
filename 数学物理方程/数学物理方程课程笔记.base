@@ -87,6 +87,10 @@ views:
       - writing_skill
       - status
   - type: table
+    name: 期末复习
+    filters: file.hasTag("pde-final") || file.hasTag("pde-exam-guide")
+    order: [file.name, note_type, status]
+  - type: table
     name: 期末重点习题
     filters: file.hasTag("pde-final")
     order: [file.name, status, sources]

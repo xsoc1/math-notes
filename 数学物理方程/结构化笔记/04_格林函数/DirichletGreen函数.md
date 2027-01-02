@@ -38,7 +38,7 @@ focus: "怎样消去未知的边界导数"
 > [!abstract]- 在哪里用到 · 7
 > [[Green函数的极点奇性#^pde-pole|Green 函数的极点奇性 · 陈述]] · [[Green函数的零边值#^pde-gzero|Green 函数的零边值 · 陈述]] · [[三维Green函数的正性#^pde-gpos|三维 Green 函数的正性 · 陈述]] · [[Green函数的互易性#^pde-sym|Green 函数的互易性 · 陈述]] · [[Green函数的通量归一化#^pde-mass|Green 函数的通量归一化 · 陈述]] · [[Poisson方程的Green表示#^pde-grepr|Poisson 方程的 Green 表示 · 陈述]] · [[球面反演与像源#^use-invert-step3|球面反演与像源 · 证明]]
 
-**对应题目**　[[数学物理方程/作业/作业三#题 1：三维立方体的 Green 函数|作业三 · 第 1 题]]
+**对应题目**　[[数学物理方程/作业/作业三#题 1：三维立方体的 Green 函数|作业三 · 第 1 题]] · [[数学物理方程/讲义/期末速成讲义#04　半圆盘的 Green 函数：为什么要放三个像点|速成讲义 · 第 04 题]]
 
 ---
 

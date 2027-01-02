@@ -38,6 +38,8 @@ focus: "为什么只需研究零数据"
 > [!abstract] 在哪里用到 · 3
 > [[DirichletGreen函数#^use-green-step2|Dirichlet Green 函数 · 推导]] · [[三维球的Poisson公式#^use-bp-step5|三维球的 Poisson 公式 · 证明 1.2]] · [[圆盘的Poisson公式#^use-disk-step4|圆盘的 Poisson 公式 · 证明]]
 
+**对应题目**　[[数学物理方程/期末重点习题#02　圆盘上的多项式 Poisson 问题|期末重点习题 · 第 02 题]]
+
 ---
 
 [[格林公式及其应用#分篇索引|03 · 单元索引]] · [[格林公式及其应用#^entries-uniq|单元连读 · 3.5.2 第一边值问题的唯一性]]

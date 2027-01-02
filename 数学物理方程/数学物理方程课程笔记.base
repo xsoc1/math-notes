@@ -87,6 +87,10 @@ views:
       - writing_skill
       - status
   - type: table
+    name: 期末重点习题
+    filters: file.hasTag("pde-final")
+    order: [file.name, status, sources]
+  - type: table
     name: 作业与测验
     filters: file.inFolder("数学物理方程/作业")
     order:

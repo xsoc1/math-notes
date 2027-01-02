@@ -95,7 +95,6 @@ export function materials(host)
 		{
 			text=selection_text(ref.selection,tex).trim();
 			clipped=false;
-			if(text.length>10000) throw Error("selection_size");
 		}
 		if(!text) throw Error("empty");
 		if(primary && (primary.at!==at || ref.selection)) links.add(note_url(n.p,primary.at));
@@ -119,6 +118,7 @@ export function materials(host)
 		const label=item.label || (ref.selection?"选区":item.hash && cited_path(item.hash)?"引用原段":heading?short(heading,58):n.course);
 		const header=n.title+(label?" · "+label:"");
 		const limit=10000-header.length-20;
+		if(ref.selection && text.length>limit) throw Error("selection_size");
 		if(text.length>limit){text=short(text,limit);clipped=true;}
 		const href=note_url(n.p,at);
 		const origin=item.hash || (!ref.selection && primary?.node===start?note_url(n.p):href);

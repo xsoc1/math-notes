@@ -83,27 +83,11 @@ export function bubble(t,ctx)
 	}
 	if(!t.answer) return {turn};
 	const actions=collection("qa-actions");
-	const quote=button("追问这段",()=>
-	{
-		const sel=document.getSelection();
-		let picked="";
-		if(sel?.rangeCount && !sel.isCollapsed && content.contains(sel.anchorNode) && content.contains(sel.focusNode))
-		{
-			const range=sel.getRangeAt(0).cloneRange();
-			const math=node=>(node.nodeType===1?node:node.parentElement).closest(".qa-math");
-			const a=math(range.startContainer),b=math(range.endContainer);
-			if(a) range.setStartBefore(a);
-			if(b) range.setEndAfter(b);
-			const copy=range.cloneContents();
-			for(const formula of copy.querySelectorAll(".qa-math")) formula.replaceWith(formula.dataset.tex);
-			picked=copy.textContent.trim();
-		}
-		ctx.follow(t,picked);
-	},"qa-plain","ask");
+	const quote=button("追问这段",()=>ctx.follow(t,ctx.quote(content)),"qa-plain","ask");
 	quote.onpointerdown=e=>e.preventDefault();
 	quote.title="可先选中回答里的一段文字";
 	actions.append(quote,button("整合",()=>ctx.integrate(t),"qa-plain"),
-		button("复制",()=>copy(t.answer,ctx.notify),"qa-plain"));
+		button("复制全文",()=>copy(t.answer,ctx.notify),"qa-plain"));
 	const star=small(t.star?"取消收藏回答":"收藏回答",()=>
 	{
 		t.star=!t.star;

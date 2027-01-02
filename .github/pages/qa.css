@@ -45,7 +45,9 @@
 	gap:4px;margin-block:10px 14px;background:var(--panel);border:1px solid var(--border);
 	padding:13px 15px;border-radius:12px;font-size:14px
 }
-.qa-active-source span{font-size:13px;font-weight:400;color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.qa-active-source>span{font-size:13px;font-weight:400;color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.qa-active-source>.qa-snippet{color:var(--text);line-height:1.65;font-size:14px;max-height:4em}
+.qa-snippet .katex{font-size:1.08em}
 #qa-panel .qa-prompt,#qa-panel .qa-setup-link{
 	justify-content:flex-start;min-height:44px;color:var(--ink);text-align:left;gap:12px;padding-inline:6px;font-size:14px
 }
@@ -54,6 +56,11 @@
 #qa-panel .qa-setup-link{margin-top:8px;color:var(--accent);border-top:1px solid var(--border);border-radius:0}
 .qa-footer{background:var(--bg);flex:none;padding:4px var(--qa-inset) 8px;border-top:1px solid var(--border)}
 .qa-attachments{justify-content:space-between;margin-bottom:3px}
+#qa-panel .qa-selection-actions{color:var(--accent);justify-content:flex-end;gap:6px;touch-action:manipulation}
+#qa-panel .qa-selection-actions>span{margin-right:auto;font-size:13px;white-space:nowrap}
+#qa-panel .qa-selection-actions .qa-plain{padding-inline:8px;color:inherit}
+#qa-panel .qa-selection-actions .qa-quote{background:var(--active)}
+#qa-panel .qa-selection-actions .qa-small{width:30px;min-height:0;height:auto;align-self:stretch}
 #qa-panel .qa-tray{color:var(--accent);padding-left:3px;justify-content:flex-start}
 .qa-compose{background:var(--panel);border:1px solid var(--wire);padding:9px 9px 8px;border-radius:15px;gap:8px}
 .qa-compose:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--violet)}
@@ -78,6 +85,10 @@
 .qa-speaker b{background:var(--active);color:var(--accent);padding:1px 6px;border-radius:6px;font-size:12px}
 .qa-wait,.qa-usage{color:var(--muted);font-size:12px}
 .qa-answer,.qa-typing{font-size:15px;line-height:1.85}
+.qa-answer,.qa-user,.qa-answer .qa-math{-webkit-user-select:text;user-select:text;cursor:text}
+.qa-answer .katex-mathml{-webkit-user-select:none;user-select:none}
+.qa-answer ::selection,.qa-user::selection,.qa-answer .qa-selected{background:color-mix(in srgb,var(--accent) 24%,transparent)}
+.qa-answer .qa-selected ::selection{color:inherit;background:transparent}
 .qa-typing{white-space:pre-wrap}
 #qa-panel .qa-answer :is(h1,h2,h3,h4,h5,h6){font-size:16px;margin:14px 0 8px}
 #qa-panel .qa-answer p{margin-bottom:.7em}
@@ -87,7 +98,7 @@
 .qa-answer pre,.qa-payload pre{white-space:pre-wrap;font-size:13px;overflow-wrap:anywhere;border-radius:8px;padding:12px;background:var(--panel)}
 .qa-answer .qa-math{overflow-wrap:normal}
 .qa-answer .qa-math[role=button]{cursor:pointer}
-.qa-answer .qa-math[role=button]:hover{background:var(--violet)}
+.qa-answer .qa-math[role=button]:not(.qa-selected):hover{background:var(--violet)}
 #qa-panel .qa-actions .qa-secondary[aria-pressed=true]{background:var(--active);border-color:var(--accent)}
 #qa-panel .qa-suggest>p{margin:8px 0 14px}
 #qa-panel .qa-suggest>.qa-answer{margin-block:8px 17px}
@@ -130,7 +141,6 @@
 	#qa-panel .qa-welcome{margin-top:0}
 	#qa-panel .qa-welcome h3{font-size:17px}
 	#qa-panel .qa-prompt{min-height:37px}
-	#qa-panel .qa-chat:focus-within .qa-topic{display:none}
 }
 @media(pointer:coarse){
 	#qa-panel input:not([type=checkbox]),#qa-panel #qa-input,#qa-panel textarea{font-size:16px}
@@ -148,7 +158,7 @@
 	#qa-panel .qa-attachments button{min-height:29px}
 	#qa-panel .qa-welcome .qa-active-source{margin:1px 0 4px;padding:6px}
 	#qa-panel .qa-welcome h3{display:none}
-	#qa-panel .qa-welcome .qa-active-source span{display:none}
+	#qa-panel .qa-welcome .qa-active-source>span:not(.qa-snippet){display:none}
 	#qa-panel .qa-welcome .qa-prompt{min-height:32px}
 }
 @media(max-height:520px){
@@ -156,6 +166,7 @@
 	#qa-panel .qa-footer{padding-block:0}
 	#qa-panel #qa-input{min-height:38px;max-height:75px}
 }
+/* Hiding the topic on focus moves the answer under a new selection. */
 @container qa-panel (max-height:440px){
 	#qa-panel .qa-topic{display:none}
 	#qa-panel .qa-compose{gap:3px;padding:5px}
@@ -182,8 +193,12 @@ body.picking #qa-panel{container-type:inline-size;flex:0 1 auto;max-height:46%;b
 #qa-panel .qa-attachments{gap:3px}
 #qa-panel .qa-attachments button{white-space:nowrap}
 @container qa-panel (max-width:395px){
-	#qa-panel .qa-attachments .i,#qa-panel .qa-pick-head .i{display:none}
+	#qa-panel .qa-attachments:not(.qa-selection-actions) .i,#qa-panel .qa-pick-head .i{display:none}
 	#qa-panel .qa-attachments button{font-size:12px;padding-inline:3px}
+}
+@container qa-panel (max-width:350px){
+	#qa-panel .qa-selection-actions>span{display:none}
+	#qa-panel .qa-selection-actions{justify-content:space-between}
 }
 @container qa-panel (max-height:290px){
 	#qa-panel .qa-attachments button{min-height:26px}

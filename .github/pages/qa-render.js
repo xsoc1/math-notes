@@ -15,8 +15,21 @@ function load_math()
 	return renderer;
 }
 
+// Keep the first expression whole even if it crosses the card's text limit.
+export function render_snippet(root,text)
+{
+	let end=96;
+	for(const m of text.matchAll(pattern))
+	{
+		if(m.index>=end) break;
+		end=Math.max(end,m.index+m[0].length);
+	}
+	const line=text.slice(0,end).replace(/\s*\n\s*/g," ")+(text.length>end?"…":"");
+	return render_answer(root,line,null,null);
+}
+
 // Markdown never creates actionable links. Only locally verified source IDs
-// become controls; unrecognized references stay explicitly unresolved.
+// become controls. A snippet inside a button cannot have nested controls.
 export function render_answer(root,text,sources,review)
 {
 	const slots=[];
@@ -26,7 +39,7 @@ export function render_answer(root,text,sources,review)
 		slots.push(token);
 		return "\uE400"+(slots.length-1)+"\uE401";
 	});
-	root.innerHTML=markdown.render(safe);
+	root.innerHTML=sources?markdown.render(safe):markdown.renderInline(safe);
 	const doc=root.ownerDocument,walker=doc.createTreeWalker(root,4);
 	const nodes=[];
 	while(walker.nextNode()) if(walker.currentNode.data.includes("\uE400")) nodes.push(walker.currentNode);
@@ -42,6 +55,7 @@ export function render_answer(root,text,sources,review)
 			const cite=token.match(/^\[S(\d+)\]$/);
 			if(cite)
 			{
+				if(!sources) return token;
 				const id=Number(cite[1])-1,source=sources[id];
 				if(!source) return token+"（未定位）";
 				const b=doc.createElement("button");
@@ -57,7 +71,7 @@ export function render_answer(root,text,sources,review)
 			span.textContent=token;
 			span.dataset.tex=token;
 			span.className=display?"qa-math display":"qa-math";
-			math.push([span,token.slice(count,-count).trim(),display]);
+			math.push([span,token.slice(count,-count).trim(),display && !!sources]);
 			return span;
 		}));
 	}

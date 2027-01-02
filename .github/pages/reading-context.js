@@ -1,21 +1,20 @@
 import {note_url} from "./common.js";
+import {whole_range,passage_text} from "./selection.js";
+import {outline_entries} from "./preview.js";
 
 // A consumer supplies a range explicitly. Never inspect a global selection,
 // include adjacent paragraphs, or turn MathJax's display glyphs into TeX.
 export function passage(article,range)
 {
-	if(range.collapsed || !article.contains(range.commonAncestorContainer)) return null;
-	const start=range.startContainer;
+	const slice=whole_range(article,range,".formula");
+	if(!slice) return null;
+	const start=range.startContainer.childNodes[range.startOffset] || range.startContainer;
 	const element=start.nodeType===1?start:start.parentElement;
 	if(element.closest(".preview,button")) return null;
-	const owner=element.closest("[data-block],[data-heading]");
-	const at=owner?.dataset.block || owner?.dataset.heading;
-	const slice=range.cloneRange();
-	const end=range.endContainer;
-	const first=element.closest(".formula");
-	const last=(end.nodeType===1?end:end.parentElement).closest(".formula");
-	if(first) slice.setStartBefore(first);
-	if(last) slice.setEndAfter(last);
+	const owner=element.closest("[data-block]");
+	// A reader can select a later section than the one at the screen's top.
+	const at=owner?.dataset.block || outline_entries(article).findLast(({heading})=>
+		heading.contains(start) || heading.compareDocumentPosition(start)&4)?.at;
 	const copy=slice.cloneContents();
 	if(copy.querySelector(".preview")) return null;
 	for(const button of copy.querySelectorAll("button,.i")) button.remove();
@@ -33,7 +32,8 @@ export function passage(article,range)
 		let i=0;
 		for(const node of copy.querySelectorAll(".formula")) node.replaceWith("〔公式 "+(++i)+"〕");
 	}
-	return {at,text:copy.textContent,formulas};
+	const text=passage_text(copy);
+	return text.trim()?{at,text,formulas}:null;
 }
 
 // Versioned locators also work for an explicit graph node or citation.

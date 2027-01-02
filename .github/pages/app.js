@@ -128,10 +128,11 @@ export function reading_context({pane="main",range,hash}={})
 	if(!n || article.closest("[hidden]") || snapshots.has(n) || by_path.get(n.p)?.version!==n.version) return null;
 	const selection=range?passage(article,range):null;
 	if(range && !selection) return null;
+	if(selection) return {...location_of(n,rev,selection.at),pane,selection};
 	const headings=side?[...article.querySelectorAll("h2,h3,h4")].filter(h=>!h.closest(".preview")):outlines.headings;
 	const top=(side?side_scroll:scroll).getBoundingClientRect().top+(side?70:90);
 	const h=headings[heading_index(headings,top)];
-	const at=selection?.at || (h && h.getBoundingClientRect().top<=top?h.dataset.heading:"");
+	const at=h && h.getBoundingClientRect().top<=top?h.dataset.heading:"";
 	return {...location_of(n,rev,at),pane,selection};
 }
 

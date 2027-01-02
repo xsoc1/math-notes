@@ -7,12 +7,14 @@ import {looks_secret,prepare,submit,generate} from "./qa-session.js";
 import {settings} from "./qa-settings.js";
 import {cited_path} from "./usage.js";
 import {bubble} from "./qa-answers.js";
+import {render_snippet} from "./qa-render.js";
+import {answer_selection} from "./qa-selection.js";
 import {material_editor,review_source,symbol_notes,local_work} from "./qa-materials.js";
 
 const gear='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4m4 0h8M4 12h9m4 0h3M4 18h3m4 0h9"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg>';
 const errors={capacity:"每轮至多 12 处材料。请先移除一些材料或选择较短的通路。",stale:"材料版本已变化，请重新打开对应笔记。",tex:"暂时取不到公式原文，请联网后重试。",
 	missing:"这处原文已移动，请重新定位。",empty:"这里没有可用的正文，请直接选择文字。",
-	selection_size:"选中内容太长，请缩小到一个段落。"};
+	selection_size:"这段内容连同材料标题超过了单条材料的长度限制，请缩短选区。"};
 
 export async function questions(panel,host)
 {
@@ -53,9 +55,11 @@ export async function questions(panel,host)
 		compare(){prefill("比较这两篇笔记的条件、结论与相互关系，分别指出所用的依据。","compare");}
 	});
 	panel.replaceChildren(chat,detail,picker.box);
+	const excerpt=answer_selection(panel,feed,supplements,{follow:quote_selection,notify});
 	function begin_pick()
 	{
 		if(active||adding) return notify("请先等本轮读取或答疑完成。");
+		excerpt.clear();
 		flush();
 		input.blur();
 		chat.hidden=detail.hidden=true;
@@ -166,11 +170,12 @@ export async function questions(panel,host)
 	}
 	function reflow()
 	{
-		if(follow && !chat.hidden) feed.scrollTop=feed.scrollHeight;
+		if(follow && !chat.hidden && !excerpt.holding()) feed.scrollTop=feed.scrollHeight;
 	}
 	feed.onscroll=()=>{follow=feed.scrollHeight-feed.scrollTop-feed.clientHeight<56;};
 	function page(title,go=room)
 	{
+		excerpt.clear();
 		flush();
 		detailBack=go;
 		chat.hidden=true;
@@ -202,6 +207,20 @@ export async function questions(panel,host)
 		input.focus({preventScroll:true});
 		return true;
 	}
+	function quote_selection(text)
+	{
+		const draft=thread.draft;
+		const next=draft?"「"+text+"」\n\n"+draft:"关于「"+text+"」，我想追问：";
+		if(next.length>input.maxLength) return notify("选段和草稿合计超过 6,000 字，请缩短选段或草稿。");
+		excerpt.clear();
+		// The quote is already in the question. Do not silently include the
+		// entire previous turn as well, or replace a question being written.
+		if(!draft) thread.mode="explain";
+		thread.draft=input.value=next;
+		height();save();sync();
+		input.focus({preventScroll:true});
+		input.setSelectionRange(next.length,next.length);
+	}
 	function welcome()
 	{
 		const box=el("div","","qa-welcome");
@@ -209,9 +228,18 @@ export async function questions(panel,host)
 		box.append(heading);
 		if(thread.sources.length)
 		{
-			const s=thread.sources[0];
-			const card=button("",show_materials,"qa-active-source");
-			card.append(el("strong","S1　"+s.title),el("span",s.label || "查看本轮材料"));
+			const index=Math.max(0,thread.sources.findLastIndex(s=>s.selection));
+			const s=thread.sources[index];
+			const card=button("",s.selection?()=>review(s):show_materials,"qa-active-source");
+			const label=el("span");
+			if(s.selection)
+			{
+				label.className="qa-snippet";
+				card.title="查看完整选段";
+				render_snippet(label,s.text);
+			}
+			else label.textContent=s.label || "查看本轮材料";
+			card.append(el("strong","S"+(index+1)+"　"+s.title+(s.selection?" · 选区":"")),label);
 			box.append(card);
 		}
 		else box.append(el("p","选中文字、点公式，或从图谱预览中加入一条定义。"));
@@ -271,10 +299,16 @@ export async function questions(panel,host)
 			const result=await source.read(item);
 			if(!t.temporary && !threads.has(t.id) && t!==thread) return;
 			const existing=t.sources.find(s=>s.href===result.href && s.text===result.text);
-			if(existing) return;
+			if(existing)
+			{
+				if(result.selection) notify("这段已在材料 S"+(t.sources.indexOf(existing)+1)+" 中");
+				return existing;
+			}
 			if(t.sources.length>=12){notify("每轮至多 12 处材料，请先移除不用的条目。");return;}
 			t.sources.push(result);
+			if(result.selection && t.turns.length && thread===t) notify("已加入材料 S"+t.sources.length+" · 选区");
 			save(t);
+			return result;
 		}
 		catch(e){notify(errors[e.message]||"未能读到这段笔记，请联网后重试。");}
 		finally {adding--;sync();}
@@ -377,11 +411,11 @@ export async function questions(panel,host)
 				rendered.push(finished.get(t.id));
 				continue;
 			}
-			const out=bubble(t,{review,symbols,notify,save:()=>save(),temporary:thread.temporary,status,reflow,
+			const out=bubble(t,{review,symbols,notify,save:()=>save(),temporary:thread.temporary,status,reflow,quote:excerpt.quote,
 				follow:(t,quote)=>
 				{
-					const next=quote?"关于「"+quote.slice(0,1200)+"」，我想追问：":"请进一步解释上面的这一步：";
-					if(prefill(next,"explain")){thread.include=[t.id];save();sync();}
+					if(quote) return quote_selection(quote);
+					if(prefill("请进一步解释上面的这一步：","explain")){thread.include=[t.id];save();sync();}
 				},
 				integrate:t=>
 				{
@@ -439,7 +473,8 @@ export async function questions(panel,host)
 			if(!frame) frame=requestAnimationFrame(()=>
 			{
 				frame=null;
-				if(original===thread && active===job) job.stream?.();
+				if(original!==thread || active!==job) return;
+				excerpt.paint(()=>job.stream?.());
 			});
 			if(!checkpoint) checkpoint=setTimeout(()=>{checkpoint=null;save(original);},1200);
 		});
@@ -449,12 +484,16 @@ export async function questions(panel,host)
 		if(original===thread)
 		{
 			input.value=thread.draft;
-			height();timeline(follow);sync();
+			height();
+			const toEnd=follow && !excerpt.holding();
+			excerpt.paint(()=>timeline(toEnd));
+			sync();
 		}
 		else sync();
 	}
 	function use(t)
 	{
+		excerpt.clear();
 		flush();
 		thread=t;
 		ticket++;
@@ -537,7 +576,11 @@ export async function questions(panel,host)
 		if(ref && !resume && (!t.sources.length && !t.turns.length || action==="add"))
 		{
 			const items=source.expand(target);
-			for(const item of items) await attach(item,t);
+			for(const item of items)
+			{
+				const attached=await attach(item,t);
+				if(!attached && item.ref?.selection) break;
+			}
 			if(ticket!==id || thread!==t) return;
 			if(target.hash && cited_path(target.hash) && !t.draft)
 			{
@@ -568,6 +611,7 @@ export async function questions(panel,host)
 	}
 	function leave()
 	{
+		excerpt.clear();
 		picker.end(false);
 		flush();opened=false;ticket++;held=null;
 		detail.replaceChildren();detailBack=null;
@@ -583,6 +627,7 @@ export async function questions(panel,host)
 		pause()
 		{
 			if(!thread||thread.temporary) return false;
+			excerpt.clear();
 			picker.end();
 			flush();opened=false;
 			return true;

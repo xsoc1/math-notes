@@ -398,6 +398,19 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 		const link=target.closest('a[href^="#note/"],[data-preview]');
 		if(link?.closest("#reader,#rail,#results,#selection,.shelf,#pairs,#matches,#routes,.sky-links,#qa-panel")) return link;
 	}
+	function selecting(link)
+	{
+		const article=link?.closest("#paper,#reference");
+		if(!article) return false;
+		const sel=document.getSelection();
+		return !sel.isCollapsed && article.contains(sel.anchorNode);
+	}
+	// A selection handle can land on a link without a pointermove. Cancel
+	// just that pending preview; a fresh press on a link still goes to hold().
+	document.addEventListener("selectionchange",()=>
+	{
+		if(selecting((pending || active)?.link)) interrupt();
+	});
 	function enter(e)
 	{
 		if(e.type==="pointermove" && !moving(e)) return;
@@ -409,7 +422,7 @@ export function link_previews({linked_note,preview_content,prepare_preview,warm_
 			if(leaving) leave(e);
 			return;
 		}
-		if(e.type==="focusin" && !link.matches(":focus-visible")) return;
+		if(selecting(link) || e.type==="focusin" && !link.matches(":focus-visible")) return;
 		request(link,link.dataset.preview || link.getAttribute("href"),e);
 	}
 	function exit(e)

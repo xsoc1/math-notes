@@ -2,7 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {JSDOM} from "jsdom";
-import {passage} from "./reading-context.js";
+import {note_url} from "./common.js";
+import {passage,copy_text} from "./reading-context.js";
+import {reader_selection} from "./reader-selection.js";
+import {expand_paragraphs} from "./selection.js";
 import {answer_selection,answer_text} from "./qa-selection.js";
 import {render_answer,render_snippet} from "./qa-render.js";
 import {bubble} from "./qa-answers.js";
@@ -52,6 +55,95 @@ test("note selections use the actual starting section and keep line breaks, orig
 	assert.equal(selection_text(s,["不应选中","\\(a^2\\)"]),"甲\n乙\n用\\(a^2\\)得丙");
 	range.setStart(paper.lastChild.lastChild.firstChild,0);
 	assert.equal(passage(paper,range),null);
+});
+
+test("copy and materials keep the original subscript, display and lazy formula but skip folded answers",async t=>
+{
+	const {el}=workspace(t),paper=el("paper");
+	paper.innerHTML='<p data-block="^basis">前<span class="formula"><mjx-container><mjx-math data-latex="x_{j+1}">'+
+		'<mjx-mi data-latex="j">glyph</mjx-mi></mjx-math></mjx-container></span>，由<a href="#note/B">引理</a>得</p>'+
+		'<p><span class="formula display"><mjx-container><mjx-math data-latex="a &lt; b">visual</mjx-math></mjx-container></span></p>'+
+		'<blockquote class="call folded"><div class="call-title"><button>展开</button>解答</div>'+
+		'<p>不应复制<span class="formula" data-source="hidden">hidden</span></p></blockquote>'+
+		'<p>令<span class="formula" data-eq="part:1">\\(a^2\\)</span>后</p>';
+	const r=document.createRange();
+	r.setStart(paper.querySelector("mjx-mi").firstChild,2);
+	r.setEnd(paper.querySelector("[data-eq]").firstChild,3);
+	const expected="\\(x_{j+1}\\)，由引理得\n\\[a < b\\]\n解答\n令\\(a^2\\)";
+	assert.equal(copy_text(paper,r),expected);
+	const selection=passage(paper,r);
+	assert.equal(selection.at,"^basis");
+	assert.deepEqual(selection.formulas.map(f=>f.ordinal),[0,1,3]);
+	const n={p:"A.md",title:"原理",version:"v1",kind:"定理"};
+	const source=materials({by_path:new Map([[n.p,n]]),body:async()=>paper.cloneNode(true)});
+	const result=await source.read({ref:{path:n.p,version:n.version,selection,at:selection.at}});
+	assert.equal(result.text,expected);
+	assert.equal(result.href,note_url(n.p,selection.at));
+	assert.equal(r.startOffset,2);
+	assert.equal(r.endOffset,3);
+});
+
+test("paragraph expansion respects reversed ranges and an empty trailing boundary across lecture sections",t=>
+{
+	const {el,selection}=workspace(t),paper=el("paper");
+	paper.innerHTML='<div class="lecture-part"><p>上一段</p><p>先取<strong>常数</strong>。</p></div>\n'+
+		'<div class="lecture-part"><p>由<span class="formula" data-source="\\(C\\)">C</span>得证。</p><p>下一段</p></div>';
+	const [,first,last,next]=paper.querySelectorAll("p");
+	selection.setBaseAndExtent(next.firstChild,0,first.querySelector("strong").firstChild,1);
+	expand_paragraphs(paper,selection.getRangeAt(0));
+	assert.equal(copy_text(paper,selection.getRangeAt(0)),"先取常数。\n由\\(C\\)得证。");
+	assert.equal(selection.anchorNode,last);
+	assert.equal(selection.focusNode,first);
+});
+
+test("touch controls stay inside the swapped pane, copy locally and add only the chosen paragraph",async t=>
+{
+	const {el,select,selection,window}=workspace(t),part=el("reference"),bar=el("reader-selection");
+	el("reader").classList.add("split","swapped");
+	el("side").hidden=false;
+	part.innerHTML='<p data-block="^proof">由<span class="formula" data-source="\\(a+b\\)">glyph</span>得到结论。</p><p>另一段</p>';
+	el("side-scroll").getBoundingClientRect=()=>new window.DOMRect(0,100,310,480);
+	window.Range.prototype.getClientRects=()=>[new window.DOMRect(285,150,20,16)];
+	Object.defineProperties(bar,{offsetWidth:{value:260},offsetHeight:{value:54}});
+	const writeText=t.mock.fn(async()=>{});
+	t.mock.getter(globalThis,"navigator",()=>({clipboard:{writeText}}));
+	const add=t.mock.fn(),context=t.mock.fn(({range,pane})=>({pane,selection:passage(part,range)}));
+	reader_selection({add,context,notify:assert.fail});
+	t.mock.timers.enable({apis:["setTimeout"]});
+	const formula=part.querySelector(".formula");
+	formula.dispatchEvent(Object.assign(new window.Event("pointerdown",{bubbles:true}),{pointerType:"touch",isPrimary:true,pointerId:4}));
+	formula.click();
+	t.mock.timers.tick(0);
+	t.mock.timers.tick(150);
+	assert(!bar.hidden && formula.classList.contains("reader-selected"));
+	assert.equal(bar.style.left,"25px");
+	assert.equal(bar.style.top,"518px");
+	await el("reader-copy").onclick();
+	assert.deepEqual(writeText.mock.calls[0].arguments,["\\(a+b\\)"]);
+	assert.equal(context.mock.callCount(),0);
+	el("reader-paragraph").click();
+	t.mock.timers.tick(0);
+	t.mock.timers.tick(150);
+	const expected="由\\(a+b\\)得到结论。",setData=t.mock.fn();
+	const copy=()=>Object.assign(new window.Event("copy",{bubbles:true,cancelable:true}),{clipboardData:{setData}});
+	assert.equal(part.dispatchEvent(copy()),false);
+	assert.deepEqual(setData.mock.calls[0].arguments,["text/plain",expected]);
+	assert(el("query").dispatchEvent(copy()));
+	assert.equal(setData.mock.callCount(),1);
+	el("qa-selection").click();
+	const [ref]=add.mock.calls[0].arguments;
+	assert.equal(ref.pane,"reference");
+	assert.equal(ref.selection.at,"^proof");
+	assert.equal(selection_text(ref.selection,[]),expected);
+	assert(selection.isCollapsed && bar.hidden && !part.querySelector(".reader-selected"));
+	const mixed=document.createRange();
+	mixed.setStart(el("paper"),0);
+	mixed.setEndAfter(formula);
+	select(mixed);
+	t.mock.timers.tick(150);
+	assert(bar.hidden);
+	assert(part.dispatchEvent(copy()));
+	assert.equal(add.mock.callCount(),1);
 });
 
 test("partial KaTeX endpoints resolve once, along with citations and table cell boundaries",async t=>
@@ -155,7 +247,7 @@ test("the reading action waits for release and follows the selection inside the 
 {
 	const {window,el,select}=workspace(t);
 	t.mock.timers.enable({apis:["setTimeout"]});
-	const reference=el("reference"),pane=el("side-scroll"),button=el("qa-selection");
+	const reference=el("reference"),pane=el("side-scroll"),bar=el("reader-selection");
 	el("side").hidden=false;
 	reference.textContent="只选对照笔记";
 	const context=t.mock.fn(()=>null);
@@ -167,15 +259,15 @@ test("the reading action waits for release and follows the selection inside the 
 	r.selectNodeContents(reference);
 	reference.dispatchEvent(Object.assign(new window.Event("pointerdown",{bubbles:true}),{pointerId:2,pointerType:"mouse",isPrimary:true}));
 	select(r);t.mock.timers.tick(200);
-	assert(button.hidden);
+	assert(bar.hidden);
 	document.dispatchEvent(Object.assign(new window.Event("pointerup"),{pointerId:2}));
 	t.mock.timers.tick(200);
-	assert.equal(button.style.top,"292px");
+	assert.equal(bar.style.top,"292px");
 	top=170;
 	pane.dispatchEvent(new window.Event("scroll"));
 	t.mock.timers.tick(200);
-	assert.equal(button.style.top,"202px");
-	button.click();
+	assert.equal(bar.style.top,"202px");
+	el("qa-selection").click();
 	assert.equal(context.mock.calls[0].arguments[0].pane,"reference");
 	assert.equal(context.mock.calls[0].arguments[0].range.toString(),"只选对照笔记");
 });

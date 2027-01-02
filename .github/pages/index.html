@@ -248,7 +248,12 @@
 		</section>
 		<section id="qa-panel" aria-label="AI 答疑" hidden></section>
 	</aside>
-	<button id="qa-selection" data-icon="ask" hidden>问这段</button>
+	<div id="reader-selection" role="group" aria-label="正文选区" hidden>
+		<button id="reader-paragraph">选整段</button>
+		<button id="reader-copy" aria-live="polite">复制选段</button>
+		<button id="qa-selection" data-icon="ask" aria-controls="qa-panel" title="把选段加入 AI 答疑材料">加入答疑</button>
+		<button id="reader-clear" data-icon="x" aria-label="取消选择" title="取消选择"></button>
+	</div>
 	<dialog id="contents" class="collection" aria-labelledby="contents-title">
 		<div class="row">
 			<h2 id="contents-title" data-icon="list">阅读目录</h2>

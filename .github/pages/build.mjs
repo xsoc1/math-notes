@@ -302,15 +302,20 @@ async function prepare_math(file,fragments)
 		if(!equations.has(part.text))
 		{
 			const result=await MathJax.tex2chtmlPromise(web_tex(file,tex),{display:block});
-			const markup=MathJax.startup.adaptor.outerHTML(result);
+			const {adaptor}=MathJax.startup;
+			const markup=adaptor.outerHTML(result);
 			if(markup.includes("<mjx-merror")) throw Error("MathJax: "+file.p+" "+tex);
-			equations.set(part.text,markup);
+			// Copying on a tablet must not wait for a second request. Reuse
+			// MathJax's input only when it is exactly the original expression.
+			const root=adaptor.firstChild(result);
+			const original=root && adaptor.kind(root)==="mjx-math" && adaptor.getAttribute(root,"data-latex")===tex;
+			equations.set(part.text,{markup,original});
 		}
-		const markup=equations.get(part.text);
+		const {markup,original}=equations.get(part.text);
 		if(eager || i<56 || part.heading)
 		{
 			// Preserve the text used to derive existing lecture bookmark IDs.
-			part.html=formula(markup,block,file.data.kind?"":' data-source="'+body+'"');
+			part.html=formula(markup,block,file.data.kind && original?"":' data-source="'+body+'"');
 		}
 		else
 		{
@@ -349,7 +354,7 @@ async function render_note(file)
 		{
 			if(!math || math.block) continue;
 			const key="\\("+math.tex.replace(/\s+/g," ")+"\\)";
-			if(tokens.has(key)) bookmark_math[key]=equations.get(text);
+			if(tokens.has(key)) bookmark_math[key]=equations.get(text).markup;
 		}
 	}
 	html=restore(html,fragments,"html").replace(/<p><\/p>/g,"").replace(/<table\b/g,'<div class="table-wrap"><table').replaceAll("</table>","</table></div>");

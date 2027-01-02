@@ -64,11 +64,27 @@ nav a.active:after{content:"";position:absolute;bottom:-1px;left:0;right:0;heigh
 #desk-modes:has(#show-outline[hidden]+#tab-preview[hidden]){padding:0;border:0;background:none}
 #desk-modes:has(#show-outline[hidden]+#tab-preview[hidden]) button{color:var(--accent)}
 #qa-toggle[aria-busy=true]{cursor:progress;color:var(--accent);background:var(--hover)}
-#qa-selection{
-	position:fixed;z-index:35;width:auto;height:38px;gap:6px;padding:0 13px;font-size:14px;font-weight:550;
-	border-radius:10px;background:var(--ink);color:var(--bg);box-shadow:0 3px 12px #18132e24;touch-action:manipulation
+#reader-selection{
+	position:fixed;z-index:35;display:flex;align-items:center;flex-wrap:wrap;width:max-content;gap:2px;padding:4px;
+	background:var(--bg);border:1px solid var(--wire);border-radius:13px;box-shadow:0 4px 18px #18132e24;
+	touch-action:manipulation;-webkit-user-select:none;user-select:none;white-space:nowrap
 }
-#qa-selection .i{height:16px;width:16px}
+#reader-selection button{
+	font-size:14px;font-weight:550;color:var(--text);width:auto;height:36px;padding:0 10px;gap:5px;border-radius:8px
+}
+#reader-selection #qa-selection{background:var(--active);color:var(--accent)}
+#reader-selection #reader-clear{width:36px;padding:0;color:var(--muted)}
+#reader-selection .i{height:17px;width:17px}
+@media(hover:hover){
+	#reader-selection button:hover{background:var(--hover);color:var(--accent)}
+	#reader-selection #qa-selection:hover{background:var(--accent);color:var(--bg)}
+}
+@media(any-pointer:coarse){
+	#reader-selection button{height:44px}
+	#reader-selection #reader-clear{width:44px}
+}
+#reader-selection.compact button{font-size:13px;padding:0 7px}
+#reader-selection.compact #qa-selection .i{display:none}
 #peek-ask{flex:none;color:var(--accent)}
 #peek-ask .i{height:17px;width:17px}
 #peek.held #peek-ask{width:39px;height:44px}
@@ -139,6 +155,7 @@ summary::-webkit-details-marker{display:none}
 #saved-storage{font-size:12px}
 @media(max-width:470px){#saved-storage{display:none}}
 #scroll,#rail{overflow:auto;overscroll-behavior:contain}
+#reader:not(.browsing) :is(#scroll,#side-scroll){scrollbar-gutter:stable}
 #sheet{max-width:906px;padding:0 clamp(32px,4.2vw,70px) 95px;margin:0 auto}
 #pathbar{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -6px 18px;padding-block:5px;gap:4px;min-height:47px;border-bottom:1px solid var(--border)}
 #parallel{width:auto;padding:0 8px;gap:5px;font-size:13px;white-space:nowrap}
@@ -162,7 +179,19 @@ summary::-webkit-details-marker{display:none}
 .save-item:hover{background:var(--bg)}
 button[aria-pressed=true]:has(.bookmark){color:var(--accent)}
 button[aria-pressed=true] .bookmark{fill:currentColor}
-:is(#paper,#reference){font:16px/1.98 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+:is(#paper,#reference){
+	font:16px/1.98 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere;
+	-webkit-user-select:text;user-select:text
+}
+/* Keep native dragging possible from inside a formula. Only the highlight
+   and the exported range snap to its boundaries, never the live handles. */
+:is(#paper,#reference) .formula:not(a *){cursor:text}
+:is(#paper,#reference) ::selection,:is(#paper,#reference) .formula.reader-selected{
+	background:color-mix(in srgb,var(--accent) 24%,transparent)
+}
+:is(#paper,#reference) .formula.reader-selected ::selection{background:transparent;color:inherit}
+:is(#paper,#reference) .formula.reader-selected:not(.display){padding-block:clamp(0px,.5lh - .6em,.4em)}
+:is(#paper,#reference) button{-webkit-user-select:none;user-select:none}
 /* Offscreen sections keep their text, anchors and last measured height. */
 @supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 1em){
 	@media screen{
@@ -653,6 +682,7 @@ mark{color:var(--accent);background:var(--active)}
 .saved-entry>span.entire{background:var(--hover);color:var(--muted)}
 .saved-entry small{grid-column:2}
 #toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);padding:10px 20px;z-index:10}
+#reader-selection:not([hidden])~#toast{bottom:calc(82px + var(--bottom));z-index:36;pointer-events:none}
 #peek{
 	position:fixed;z-index:12;display:flex;flex-direction:column;width:min(448px,100vw - 24px);
 	max-height:min(420px,70dvh,var(--room,70dvh));overflow:hidden;overflow-wrap:anywhere;
@@ -687,6 +717,11 @@ mark{color:var(--accent);background:var(--active)}
 @media(any-pointer:coarse){
 	body.preview-enabled :is(:is(#reader,#results,#selection,.shelf) a[href^="#note/"],[data-preview]),#map{
 		-webkit-touch-callout:none;-webkit-user-select:none;user-select:none
+	}
+	/* Pressing a link still previews it. When a range started in the
+	   surrounding text, let the browser paint the selected link as well. */
+	body.preview-enabled :is(#paper,#reference) a.reader-selected[href^="#note/"]{
+		-webkit-user-select:text;user-select:text
 	}
 }
 #peek.held{max-height:min(480px,var(--room,100dvh))}

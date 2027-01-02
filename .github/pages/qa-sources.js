@@ -3,9 +3,9 @@ import {section_nodes,target} from "./preview.js";
 import {statements} from "./favorites.js";
 import {is_citation,cited_path} from "./usage.js";
 import {locate_titles} from "./search.js";
+import {formula_source as formula} from "./reading-context.js";
 
 const short=(s,limit)=>s.length<=limit?s:s.slice(0,limit-1)+"…";
-const formula=node=>node.dataset.source ?? (node.hasAttribute("data-eq")?node.textContent:null);
 
 export function selection_text(selection,tex)
 {

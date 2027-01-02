@@ -1,4 +1,4 @@
-import {whole_range,passage_text} from "./selection.js";
+import {whole_range,passage_text,expand_paragraphs} from "./selection.js";
 import {el,button,small,collection,copy} from "./qa-ui.js";
 
 // KaTeX renders a visual tree and an accessibility tree. Neither is the
@@ -30,37 +30,18 @@ function selection_in(root)
 	return {range:clipped,content};
 }
 
-// Start from a word on a touch screen; there is no need to drag a handle
-// across a fraction or all the way to the end of a proof.
-function expand_paragraphs(feed)
-{
-	const selected=selection_in(feed);
-	if(!selected) return;
-	const {range,content}=selected;
-	const block=(node,offset)=>
-	{
-		const child=node.childNodes[offset] || node;
-		const element=child.nodeType===1?child:child.parentElement;
-		const part=element.closest("p,li,pre,tr,h1,h2,h3,h4,h5,h6,.qa-typing");
-		return part && content.contains(part)?part:element;
-	};
-	const first=block(range.startContainer,range.startOffset);
-	const last=block(range.endContainer,range.endOffset-1);
-	const expanded=range.cloneRange();
-	expanded.setStart(first,0);
-	expanded.setEnd(last,last.childNodes.length);
-	const selection=feed.ownerDocument.getSelection();
-	selection.removeAllRanges();
-	selection.addRange(expanded);
-}
-
 // Keep the controls at the composer, out of the way of native selection
 // handles. A selection is scoped to one answer, never the surrounding chat.
 export function answer_selection(panel,feed,tools,{follow,notify})
 {
 	let picked,drag,timer,pending;
 	const count=el("span");
-	const expand=button("选整段",()=>{expand_paragraphs(feed);refresh();},"qa-plain");
+	const expand=button("选整段",()=>
+	{
+		const s=selection_in(feed);
+		if(s) expand_paragraphs(s.content,s.range);
+		refresh();
+	},"qa-plain");
 	const copyPart=button("复制选段",()=>use(text=>copy(text,notify)),"qa-plain");
 	const ask=button("追问选段",()=>use(follow),"qa-plain qa-quote");
 	const cancel=small("取消选择",clear,"x");

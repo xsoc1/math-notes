@@ -5,6 +5,7 @@ import {setImmediate} from "node:timers/promises";
 import {JSDOM} from "jsdom";
 import {favorites} from "./favorites.js";
 import {link_previews,pointer_intent} from "./peek.js";
+import {reader_selection} from "./reader-selection.js";
 
 const mouse=x=>({clientX:x,clientY:20,pointerType:"mouse",buttons:0});
 
@@ -130,6 +131,58 @@ test("reader previews stay by the hovered or held link in its own reading pane",
 	await setImmediate();
 	assert.equal(card.style.left,"646px");
 	assert.equal(card.style.top,"174px");
+});
+
+test("a touch selection crossing a link cancels its preview but not the next hold or tap",async t=>
+{
+	const {window,document,el}=preview_page(t);
+	t.mock.timers.enable({apis:["setTimeout"]});
+	const note={p:"A.md",title:"原文",course:"分析"},card=el("peek"),bar=el("reader-selection");
+	const previews=link_previews({
+		linked_note:()=>note,bookmarks:{preview(){}},pretty:x=>x,prepare_preview:async()=>null,
+		preview_content:async()=>({part:document.createRange().createContextualFragment(note.title)})
+	});
+	reader_selection({context:assert.fail,add:assert.fail,notify:assert.fail});
+	el("side").hidden=false;
+	window.Range.prototype.getClientRects=()=>[new window.DOMRect(80,160,160,20)];
+	for(const id of ["paper","reference"])
+	{
+		const part=el(id);
+		part.innerHTML='<p>由<a href="#note/A">定义</a>得到</p>';
+		const a=part.querySelector("a"),p=a.parentElement;
+		part.closest("#scroll,#side-scroll").getBoundingClientRect=()=>new window.DOMRect(0,90,380,640);
+		a.getClientRects=()=>[new window.DOMRect(100,160,40,20)];
+		const touch=type=>a.dispatchEvent(Object.assign(new window.MouseEvent(type,{bubbles:true,clientX:120,clientY:170}),
+			{pointerType:"touch",pointerId:3,isPrimary:true}));
+		const tap=()=>a.dispatchEvent(new window.MouseEvent("click",{detail:1,cancelable:true,bubbles:true}));
+		touch("pointerdown");
+		t.mock.timers.tick(50);
+		const r=document.createRange();
+		r.selectNodeContents(p);
+		document.getSelection().addRange(r);
+		document.dispatchEvent(new window.Event("selectionchange"));
+		t.mock.timers.tick(520);
+		touch("pointerup");
+		a.dispatchEvent(new window.MouseEvent("pointermove",{bubbles:true,clientX:121,clientY:170}));
+		t.mock.timers.tick(250);
+		await setImmediate();
+		assert(!bar.hidden && a.classList.contains("reader-selected") && card.hidden);
+		el("reader-clear").click();
+		t.mock.timers.tick(0);
+		assert(bar.hidden && !a.classList.contains("reader-selected"));
+		touch("pointerdown");
+		t.mock.timers.tick(460);
+		touch("pointerup");
+		await setImmediate();
+		assert(card.classList.contains("held") && !card.hidden && bar.hidden);
+		assert.equal(tap(),false);
+		previews.dismiss();
+		touch("pointerdown");
+		touch("pointerup");
+		assert.equal(tap(),true);
+		t.mock.timers.tick(500);
+		assert(card.hidden);
+	}
 });
 
 test("following the reference outline preview stays in the comparison pane",async t=>

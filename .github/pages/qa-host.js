@@ -1,20 +1,17 @@
+import {reader_selection} from "./reader-selection.js";
+
 // Only the entry points live in the reader. No account or question data
 // is opened before an explicit request for the panel.
 const $=id=>document.getElementById(id);
 export function question_entry(host)
 {
-	const toggle=$("qa-toggle"),panel=$("qa-panel"),ask=$("qa-selection");
-	let instance,loading,picked,timer,paused,drag,serial=0;
-	function hide()
-	{
-		clearTimeout(timer);
-		picked=null;
-		ask.hidden=true;
-	}
+	const toggle=$("qa-toggle"),panel=$("qa-panel");
+	const excerpt=reader_selection({context:host.context,notify:host.notify,add:ref=>open({ref},"add")});
+	let instance,loading,paused,serial=0;
 	function close(switching=false)
 	{
 		serial++;
-		hide();
+		excerpt.hide();
 		toggle.removeAttribute("aria-busy");
 		if(!panel.hidden)
 		{
@@ -48,7 +45,7 @@ export function question_entry(host)
 	async function open(target=current(),action="open")
 	{
 		const id=++serial;
-		hide();
+		excerpt.hide();
 		const overlay=$("peek").closest("dialog");
 		overlay?.close();
 		host.interrupt();
@@ -73,97 +70,7 @@ export function question_entry(host)
 		finally {if(id===serial) toggle.removeAttribute("aria-busy");}
 	}
 
-	function offer(range,part,formula=false)
-	{
-		const bounds=part.closest("#scroll,#side-scroll").getBoundingClientRect();
-		const top=bounds.top+(part.id==="paper"?$("pathbar").offsetHeight:0);
-		const lines=[...range.getClientRects()].filter(r=>r.width && r.height && r.bottom>top && r.top<bounds.bottom &&
-			r.right>bounds.left && r.left<bounds.right);
-		if(!lines.length) return hide();
-		const first=lines[0],last=lines.at(-1);
-		const sel=document.getSelection();
-		const backwards=!formula && sel.focusNode===range.startContainer && sel.focusOffset===range.startOffset;
-		const end=backwards?first:last;
-		picked={range:range.cloneRange(),pane:part.id==="paper"?"main":"reference",formula};
-		ask.lastChild.textContent=panel.hidden?(formula?"问公式":"问这段"):"加入材料";
-		ask.hidden=false;
-		const middle=end.left+end.width/2;
-		const x=Math.max(bounds.left+8,Math.min(bounds.right-ask.offsetWidth-8,middle-ask.offsetWidth/2));
-		const above=first.top-ask.offsetHeight-12,below=last.bottom+12;
-		const bottom=bounds.bottom-ask.offsetHeight-6;
-		let y=backwards?above:below;
-		if(y<top || y>bottom) y=backwards?below:above;
-		if(y<top || y>bottom) y=backwards?bottom:top+6;
-		ask.style.left=x+"px";
-		ask.style.top=Math.max(top,y)+"px";
-	}
-	function selected()
-	{
-		const selection=document.getSelection();
-		if(!selection?.rangeCount || selection.isCollapsed) return;
-		const range=selection.getRangeAt(0);
-		const node=range.commonAncestorContainer;
-		const parent=node.nodeType===1?node:node.parentElement;
-		if(!parent || parent.closest("button,.preview,[hidden]")) return;
-		const part=parent.closest("#paper,#reference");
-		if(part) return {part,range};
-	}
-	function refresh()
-	{
-		hide();
-		if(drag!=null || !selected()) return;
-		timer=setTimeout(()=>
-		{
-			const s=selected();
-			if(s) offer(s.range,s.part);
-		},110);
-	}
-	document.addEventListener("selectionchange",()=>
-	{
-		if(picked?.formula && document.getSelection()?.isCollapsed) return;
-		refresh();
-	});
-	document.addEventListener("click",e=>
-	{
-		const node=e.target.closest("#paper .formula,#reference .formula");
-		if(!node || node.closest("a,button,.preview,.call-title") || selected()) return;
-		const range=document.createRange();
-		range.selectNode(node);
-		offer(range,node.closest("#paper,#reference"),true);
-	});
-	document.addEventListener("pointerdown",e=>
-	{
-		if(ask.contains(e.target) || toggle.contains(e.target)) return;
-		hide();
-		if(e.isPrimary && e.pointerType==="mouse" && e.target.closest("#paper,#reference")) drag=e.pointerId;
-	},true);
-	function release(e)
-	{
-		if(e.pointerId!==drag) return;
-		drag=null;
-		refresh();
-	}
-	document.addEventListener("pointerup",release,true);
-	document.addEventListener("pointercancel",release,true);
-	document.addEventListener("scroll",e=>
-	{
-		if(e.target===panel || panel.contains(e.target)) return;
-		if(picked || selected()) refresh();
-	},true);
-	window.addEventListener("resize",refresh);
-	window.addEventListener("blur",()=>{drag=null;hide();});
-	ask.onpointerdown=e=>e.preventDefault();
-	function ask_about(item)
-	{
-		const ref=host.context(item);
-		hide();
-		if(!ref) return host.notify("未能读取选区，请在同一篇笔记的正文中重新选择。");
-		document.getSelection()?.removeAllRanges();
-		open({ref},"add");
-	}
-	ask.onclick=()=>{if(picked) ask_about(picked);};
 	toggle.disabled=false;
-	toggle.onpointerdown=e=>{if(panel.hidden && selected()) e.preventDefault();};
 	toggle.onclick=()=>
 	{
 		if(!panel.hidden) close();
@@ -173,8 +80,8 @@ export function question_entry(host)
 		}
 		else
 		{
-			const s=selected();
-			if(s) ask_about({range:s.range,pane:s.part.id==="paper"?"main":"reference"});
+			const s=excerpt.selected();
+			if(s) excerpt.attach(s);
 			else open();
 		}
 	};
@@ -207,6 +114,6 @@ export function question_entry(host)
 		summary:summary=>picking()?instance.take([{summary}]):open({summary},"scope"),
 		endPick:()=>instance?.endPick(),
 		settle(){if(!panel.hidden) instance?.settle();},
-		route(){hide();if(!panel.hidden) instance?.visit(current());}
+		route(){excerpt.hide();if(!panel.hidden) instance?.visit(current());}
 	};
 }
